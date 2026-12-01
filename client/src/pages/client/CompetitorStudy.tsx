@@ -4,6 +4,7 @@ import { AiRefineButton } from "@/components/ui/AiRefineButton";
 import CreditCostBadge from "@/components/CreditCostBadge";
 import { COMPETITOR_CREDIT_COSTS, canUseCompetitorAnalysis } from "@shared/competitorCredits";
 import { PageTourButton } from "@/components/ui/TourGuide";
+import ContentDnaSection from "@/components/competitor/ContentDnaSection";
 import ViralityTester from "@/pages/client/ViralityTester";
 import CompetitorWatchlist from "@/pages/client/CompetitorWatchlist";
 import ClientLayout from "@/components/layout/ClientLayout";
@@ -39,7 +40,7 @@ import { normalizeInstagramProfileUrl } from "@shared/instagramHandle";
 
 // ─── Cross-section context ────────────────────────────────────────────────────
 
-type SectionId = "competitor" | "methodology" | "virality" | "watchlist" | "feed" | "ideas" | "growth" | "digest" | "leaderboard" | "gap" | "daily-intel";
+type SectionId = "competitor" | "methodology" | "virality" | "watchlist" | "feed" | "ideas" | "growth" | "digest" | "leaderboard" | "gap" | "daily-intel" | "content-dna";
 
 interface CompetitorCtxValue {
   setActiveSection: (s: SectionId | null) => void;
@@ -4232,6 +4233,7 @@ function LandingNav() {
       color: "border-pink-500/20",
       items: [
         { key: "competitor" as SectionId, icon: Instagram, label: "Competitor Analysis", desc: "You vs one competitor — 9-section deep dive, full strategy to steal", color: "pink" },
+        { key: "content-dna" as SectionId, icon: Dna, label: "Competitor Content DNA", desc: "Winning hooks, formats, topics, length & posting rhythm of a competitor or your whole watchlist · compare with yours", color: "violet" },
         { key: "methodology" as SectionId, icon: Dna, label: "My Content DNA", desc: "Analyse your own posts · improve hooks · A/B test · AI rewriter", color: "violet" },
         { key: "virality" as SectionId, icon: Flame, label: "Virality Tester", desc: "Score any script or reel · retention curve · hook analysis · viral rewrite", color: "red" },
       ],
@@ -5309,6 +5311,7 @@ export default function CompetitorStudy({ useAdmin = false }: { useAdmin?: boole
                   : activeSection === "leaderboard" ? "Leaderboard"
                   : activeSection === "gap" ? "Content Gap Detector"
                   : activeSection === "daily-intel" ? "Daily Intel"
+                  : activeSection === "content-dna" ? "Content DNA"
                   : "Competitor Study"}
               </h1>
             </div>
@@ -5324,6 +5327,7 @@ export default function CompetitorStudy({ useAdmin = false }: { useAdmin?: boole
                 : activeSection === "leaderboard" ? "All watchlist accounts ranked · Format breakdown · Follower growth"
                 : activeSection === "gap" ? "AI finds topics competitors aren't covering that you can own"
                 : activeSection === "daily-intel" ? "Today's competitor signals · AI-generated ideas · ready to steal"
+                : activeSection === "content-dna" ? "Winning hooks, formats, topics, length and posting rhythm · compare with your own"
                 : "Choose a module below"}
             </p>
           </div>
@@ -5533,6 +5537,7 @@ export default function CompetitorStudy({ useAdmin = false }: { useAdmin?: boole
         {activeSection === "leaderboard" && <LeaderboardSection />}
         {activeSection === "gap" && <ContentGapSection />}
         {activeSection === "daily-intel" && <DailyIntelSection />}
+        {activeSection === "content-dna" && <ContentDnaSection onOpenWatchlist={() => setActiveSection("watchlist")} onOpenMyDna={() => setActiveSection("methodology")} />}
 
       </div>
     </Layout>

@@ -15,6 +15,7 @@ import fs from "fs";
 import { sql, eq, desc, asc, and, inArray } from "drizzle-orm";
 import { storage, pool, db } from "./storage";
 import { captureLeadToCrmInBackground, pickUtm } from "./crmLeadCapture";
+import { registerContentDnaRoutes } from "./contentDnaRoutes";
 import { onWebinarRegisteredInBackground } from "./webinarCrmPipeline";
 import { ensurePageDomainsSchema, backfillSubdomains, ensureSubdomain, registerPageDomainRoutes } from "./pageDomains";
 import { ensurePageStudioSchema, registerPageStudioRoutes } from "./pageStudio";
@@ -15639,6 +15640,7 @@ Return JSON only:
   // Public lead-capture endpoint used by the Brandverse landing page.
   // Configure with GHL_API_KEY (+ optional GHL_LOCATION_ID, GHL_PIPELINE_ID, GHL_STAGE_ID).
   registerCrmRoutes(app);
+  registerContentDnaRoutes(app, requireAuth);
 
   // ── CRM Suite (native, GHL-style — Contacts · Pipelines · Activities · Tasks) ─
   await bootstrapCrmSuite().catch(err => console.error("[crm-suite] bootstrap failed:", err));
