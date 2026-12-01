@@ -34,6 +34,12 @@ export interface CaptureLeadInput {
   utm?: UtmParams;
 }
 
+/** crm_contacts.source for a webinar signup: names the webinar so the CRM can filter by it. */
+export function webinarContactSource(title: string | null | undefined): string {
+  const t = (title || "").trim().replace(/\s+/g, " ");
+  return t ? `Webinar: ${t}`.slice(0, 120) : "webinar";
+}
+
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign"] as const;
 
 /** Pull utm_source / utm_medium / utm_campaign from an untrusted request body. */

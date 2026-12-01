@@ -21,7 +21,7 @@ import nodemailer from "nodemailer";
 import { WEBINAR_OUTBOUND_DISABLED, noteWebinarOutboundDisabled } from "./webinarOutboundDisabled";
 import { pool } from "./storage";
 import { emitCrmEvent } from "./routes/crm-events";
-import { getOrCreateCrmContactId } from "./crmLeadCapture";
+import { getOrCreateCrmContactId, webinarContactSource } from "./crmLeadCapture";
 
 type Queryable = { query: (text: string, params?: any[]) => Promise<{ rows: any[] }> };
 
@@ -164,7 +164,7 @@ export async function onWebinarRegistered(input: {
   if (!funnel.userId) return;
   const contact = await getOrCreateCrmContactId({
     userId: funnel.userId, email: input.email, name: input.name, phone: input.phone,
-    source: "webinar", tags: ["webinar-registrant", `webinar:${funnel.slug}`],
+    source: webinarContactSource(funnel.title), tags: ["webinar-registrant", `webinar:${funnel.slug}`],
   });
   if (!contact) return;
 
@@ -198,7 +198,7 @@ async function resolveForRegistration(webinarId: string, registrationId: string)
   if (!reg) return null;
   const contact = await getOrCreateCrmContactId({
     userId: funnel.userId, email: reg.email, name: reg.name, phone: reg.phone,
-    source: "webinar", tags: ["webinar-registrant", `webinar:${funnel.slug}`],
+    source: webinarContactSource(funnel.title), tags: ["webinar-registrant", `webinar:${funnel.slug}`],
   });
   if (!contact) return null;
   return { funnel, reg, contactId: contact.contactId };

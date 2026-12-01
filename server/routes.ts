@@ -14,7 +14,7 @@ import path from "path";
 import fs from "fs";
 import { sql, eq, desc, asc, and, inArray } from "drizzle-orm";
 import { storage, pool, db } from "./storage";
-import { captureLeadToCrmInBackground, pickUtm } from "./crmLeadCapture";
+import { captureLeadToCrmInBackground, pickUtm, webinarContactSource } from "./crmLeadCapture";
 import { registerContentDnaRoutes } from "./contentDnaRoutes";
 import { onWebinarRegisteredInBackground } from "./webinarCrmPipeline";
 import { ensurePageDomainsSchema, backfillSubdomains, ensureSubdomain, registerPageDomainRoutes } from "./pageDomains";
@@ -11395,7 +11395,7 @@ Rules:
         captureLeadToCrmInBackground({
           userId: funnel.userId,
           email, name, phone,
-          source: "webinar",
+          source: webinarContactSource(funnel.title),
           tags: ["webinar-registrant", `webinar:${funnel.slug}`, ...(tier === "vip" ? ["access:vip-interested"] : tier === "general" ? ["access:general"] : [])],
           activityTitle: already ? `Re-registered for webinar "${funnel.title}"` : `Registered for webinar "${funnel.title}"`,
           activityBody: `Scheduled for ${funnel.scheduledAt.toISOString()}`,
@@ -13536,6 +13536,19 @@ Return ONLY a valid JSON object with a "conditions" key (no markdown):
       const reg = await storage.createWebinarRegistration({
         webinarId: p(req.params.id), name, email, phone: phone || null,
       });
+      // CRM: attach the registrant to the webinar owner's contacts (fire-and-forget)
+      storage.getWebinar(p(req.params.id)).then(w => {
+        if (!w) return;
+        captureLeadToCrmInBackground({
+          userId: w.userId, email, name, phone,
+          source: webinarContactSource(w.title),
+          tags: ["webinar-registrant", `webinar:${w.meetingCode}`],
+          activityTitle: `Registered for webinar "${w.title}"`,
+          activityBody: `Scheduled for ${new Date(w.scheduledAt).toISOString()}`,
+          context: { webinarId: w.id, webinarCode: w.meetingCode, scheduledAt: new Date(w.scheduledAt).toISOString() },
+          utm: pickUtm(req.body),
+        });
+      }).catch(() => {});
       // Auto-send confirmation email if configured (non-blocking)
       try {
         const { sendRegistrationConfirmation } = await import("./jobs/webinar-email-scheduler");
@@ -14988,6 +15001,16 @@ Return JSON only:
           webinarCode: webinar.meetingCode,
         });
       } catch (_) { }
+      // CRM: attach the registrant to the webinar owner's CRM contacts (fire-and-forget)
+      captureLeadToCrmInBackground({
+        userId: webinar.userId, email, name, phone,
+        source: webinarContactSource(webinar.title),
+        tags: ["webinar-registrant", `webinar:${webinar.meetingCode}`],
+        activityTitle: `Registered for webinar "${webinar.title}"`,
+        activityBody: `Scheduled for ${new Date(webinar.scheduledAt).toISOString()}`,
+        context: { webinarId: webinar.id, webinarCode: webinar.meetingCode, scheduledAt: new Date(webinar.scheduledAt).toISOString() },
+        utm: pickUtm(req.body),
+      });
       const lp = await storage.getWebinarLandingPage(webinar.id);
       if (lp) {
         await storage.incrementLandingPageRegistration(lp.id);
