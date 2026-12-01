@@ -62,14 +62,14 @@ export function LaunchVideo() {
   return (
     <div className="lp-frame">
      <div className="lp-stage">
-      <video ref={ref} poster={`${base}launch.jpg`} playsInline muted loop preload="auto"
+      <video ref={ref} poster={`${base}hero.jpg`} playsInline muted loop preload="auto"
         onClick={() => started && toggle()}
         onPlay={() => setPlaying(true)} onLoadStart={() => {}} onWaiting={() => setWait(true)} onPlaying={() => setWait(false)} onCanPlay={() => setWait(false)} onSeeked={() => setWait(false)} onPause={() => setPlaying(false)}
         onEnded={backToPreview}
         onTimeUpdate={e => { setT(e.currentTarget.currentTime); if (e.currentTarget.currentTime > 0) setWait(false); }}
         onLoadedMetadata={e => setDur(e.currentTarget.duration)} onDurationChange={e => setDur(e.currentTarget.duration)}>
-        <source src={`${base}launch_16x9.mp4`} type="video/mp4" />
-        <source src={`${base}launch_16x9.webm`} type="video/webm" />
+        <source src={`${base}hero_16x9.mp4`} type="video/mp4" />
+        <source src={`${base}hero_16x9.webm`} type="video/webm" />
       </video>
       {!started && (
         <button type="button" className="lp-bigplay" onClick={start} aria-label="Play the Oravini video">
