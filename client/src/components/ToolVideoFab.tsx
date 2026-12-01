@@ -5,6 +5,18 @@ const mediaFor = (id: string) => (["coach", "webinar", "ytlive"].includes(id) ? 
 // Only the original five have vertical cuts (mp4 only). Newer videos are 16:9 and used on every screen size.
 // These media3 videos only ship as mp4 (no webm), so skip the webm request that would 404.
 const NO_WEBM = new Set(["documents", "competitor", "design", "analyser", "aivideo", "editor", "recorder", "projecttracker", "tools"]);
+// Promo videos shipped in the repo (client/public/promos). They override the remote media URLs.
+const PROMO: Record<string, string> = {
+  competitor: "/promos/oravini-01-competitor-study.mp4",
+  design: "/promos/oravini-02-design-studio.mp4",
+  analyser: "/promos/oravini-03-content-analyser.mp4",
+  editor: "/promos/oravini-04-video-editor.mp4",
+  recorder: "/promos/oravini-05-recorder.mp4",
+  projecttracker: "/promos/oravini-06-project-tracker.mp4",
+  webinar: "/promos/oravini-07-webinars.mp4",
+  documents: "/promos/oravini-08-files-library.mp4",
+  video: "/promos/oravini-09-host-share-grow.mp4",
+};
 const VERTICAL = new Set(["dm", "web", "ideas", "sched", "hero"]);
 const TITLES: Record<string, string> = {
   dm: "DM Automation in 30 seconds",
@@ -143,8 +155,8 @@ export function ToolVideoFab({ id: ids }: { id: keyof typeof TITLES | (keyof typ
             )}
             <div style={{ padding: "0 24px" }}>
               <video key={shape + id} ref={(el) => { if (el && !el.dataset.init) { el.dataset.init = "1"; el.muted = auto; const go = () => { const p = el.play(); if (p) p.catch(() => { el.muted = true; el.play().catch(() => {}); }); }; go(); el.addEventListener("canplay", () => { if (el.paused && el.currentTime === 0) go(); }, { once: true }); } }} poster={`${mediaFor(id)}${id}.jpg`} autoPlay muted={auto} loop playsInline controls preload="auto" style={{ display: "block", width: "100%", aspectRatio: tall ? "9/16" : "16/9", background: "#eef4fe", objectFit: "cover", borderRadius: 12, border: "1px solid #e3e9f3" }}>
-                {!tall && !NO_WEBM.has(id) && <source src={`${mediaFor(id)}${id}_${shape}.webm`} type="video/webm" />}
-                <source src={`${mediaFor(id)}${id}_${shape}.mp4`} type="video/mp4" />
+                {!tall && !PROMO[id] && !NO_WEBM.has(id) && <source src={`${mediaFor(id)}${id}_${shape}.webm`} type="video/webm" />}
+                <source src={PROMO[id] || `${mediaFor(id)}${id}_${shape}.mp4`} type="video/mp4" />
               </video>
             </div>
             {info && (
