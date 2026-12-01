@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import ClientLayout from "@/components/layout/ClientLayout";
 import { useAuth } from "@/hooks/use-auth";
+import { type StageId, type Task, type ProjectHealth, STAGE_PROGRESS, taskProgress, riskReasons, summarizeProjects } from "@/lib/projectTracker";
 import ClientPartnershipTracker from "@/components/ClientPartnershipTracker";
 
 const BLUE = "#2e78ef";
@@ -13,8 +14,12 @@ const STAGES = [
   { id: "review", label: "Review", tint: "#f3f0ff" },
   { id: "done", label: "Done", tint: "#e9f8f0" },
 ] as const;
-type StageId = (typeof STAGES)[number]["id"];
-type Task = { id: string; title: string; project: string; assignee: string; due: string; stage: StageId; created: number };
+const HEALTH_UI: Record<ProjectHealth, { label: string; color: string; bg: string }> = {
+  off: { label: "Off track", color: "#d12f2f", bg: "#fdecec" },
+  risk: { label: "At risk", color: "#b36a00", bg: "#fff3df" },
+  ok: { label: "On track", color: "#1f8a57", bg: "#e5f6ed" },
+  complete: { label: "Complete", color: "#5b6675", bg: "#eef2f8" },
+};
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 const today = () => new Date(new Date().toDateString()).getTime();
@@ -45,6 +50,8 @@ function Board() {
   const [drag, setDrag] = useState<string | null>(null);
   const [over, setOver] = useState<StageId | null>(null);
   const [q, setQ] = useState("");
+  const [view, setView] = useState<"board" | "projects">("board");
+  const [riskOnly, setRiskOnly] = useState(false);
 
   useEffect(() => {
     try { const raw = localStorage.getItem(key); setTasks(raw ? JSON.parse(raw) : SEED); } catch { setTasks(SEED); }
@@ -52,17 +59,20 @@ function Board() {
   }, [key]);
   useEffect(() => { if (ready) try { localStorage.setItem(key, JSON.stringify(tasks)); } catch {} }, [tasks, ready, key]);
 
-  const visible = useMemo(() => tasks.filter(t => !q || (t.title + t.project + t.assignee).toLowerCase().includes(q.toLowerCase())), [tasks, q]);
+  const visible = useMemo(() => tasks.filter(t => (!q || (t.title + t.project + t.assignee).toLowerCase().includes(q.toLowerCase())) && (!riskOnly || riskReasons(t).length > 0)), [tasks, q, riskOnly]);
+  const projects = useMemo(() => summarizeProjects(tasks), [tasks]);
   const stats = useMemo(() => {
     const open = tasks.filter(t => t.stage !== "done");
     const t0 = today();
     const overdue = open.filter(t => t.due && new Date(t.due + "T00:00:00").getTime() < t0).length;
     const week = open.filter(t => { if (!t.due) return false; const d = new Date(t.due + "T00:00:00").getTime(); return d >= t0 && d <= t0 + 7 * 86400000; }).length;
     const pct = tasks.length ? Math.round((tasks.filter(t => t.stage === "done").length / tasks.length) * 100) : 0;
-    return { open: open.length, overdue, week, pct };
+    const atRisk = open.filter(t => riskReasons(t).length > 0).length;
+    return { open: open.length, overdue, week, pct, atRisk };
   }, [tasks]);
 
-  const move = (id: string, stage: StageId) => setTasks(ts => ts.map(t => (t.id === id ? { ...t, stage } : t)));
+  const move = (id: string, stage: StageId) => setTasks(ts => ts.map(t => (t.id === id ? { ...t, stage, progress: STAGE_PROGRESS[stage] } : t)));
+  const patch = (id: string, p: Partial<Task>) => setTasks(ts => ts.map(t => (t.id === id ? { ...t, ...p } : t)));
   const remove = (id: string) => setTasks(ts => ts.filter(t => t.id !== id));
   const add = (stage: StageId) => {
     if (!form.title.trim()) return;
@@ -84,15 +94,39 @@ function Board() {
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 14, marginBottom: 22 }}>
-        {[["Open tasks", stats.open], ["Due this week", stats.week], ["Overdue", stats.overdue], ["Complete", stats.pct + "%"]].map(([l, v]) => (
+        {[["Open tasks", stats.open], ["Due this week", stats.week], ["At risk", stats.atRisk], ["Overdue", stats.overdue], ["Complete", stats.pct + "%"]].map(([l, v]) => (
           <div key={String(l)} style={{ background: "rgba(255,255,255,.85)", border: "1px solid #e6ecf6", borderRadius: 18, padding: "16px 18px", boxShadow: "0 10px 30px -20px rgba(46,120,239,.35)" }}>
             <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".07em", textTransform: "uppercase", color: "#8a94a3" }}>{l}</div>
-            <div style={{ fontSize: 28, fontWeight: 800, letterSpacing: "-0.03em", marginTop: 4, color: l === "Overdue" && Number(v) > 0 ? "#d12f2f" : "#101828" }}>{v}</div>
+            <div style={{ fontSize: 28, fontWeight: 800, letterSpacing: "-0.03em", marginTop: 4, color: (l === "Overdue" || l === "At risk") && Number(v) > 0 ? (l === "Overdue" ? "#d12f2f" : "#b36a00") : "#101828" }}>{v}</div>
           </div>
         ))}
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(285px,1fr))", gap: 16, alignItems: "start" }}>
+      <div style={{ display: "flex", gap: 8, marginBottom: 16, flexWrap: "wrap", alignItems: "center" }}>
+        {([["board", "Board"], ["projects", `All projects (${projects.length})`]] as const).map(([id, l]) => (
+          <button key={id} type="button" data-testid={`pt-view-${id}`} onClick={() => setView(id)} style={{ border: 0, cursor: "pointer", padding: "7px 14px", borderRadius: 999, fontWeight: 600, fontSize: 13, background: view === id ? "#101828" : "#eef2f8", color: view === id ? "#fff" : "#5b6675" }}>{l}</button>
+        ))}
+        <button type="button" data-testid="pt-risk-only" onClick={() => { setView("board"); setRiskOnly(v => !v); }} style={{ border: 0, cursor: "pointer", padding: "7px 14px", borderRadius: 999, fontWeight: 600, fontSize: 13, background: riskOnly ? "#b36a00" : "#fff3df", color: riskOnly ? "#fff" : "#b36a00" }}>{riskOnly ? "Showing at risk only" : `At risk only (${stats.atRisk})`}</button>
+      </div>
+
+      {view === "projects" && (
+        <div data-testid="pt-projects" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(285px,1fr))", gap: 16 }}>
+          {projects.length === 0 && <div style={{ color: "#8a94a3", fontSize: 14 }}>No projects yet. Add a task with a project name.</div>}
+          {projects.map(p => { const h = HEALTH_UI[p.health]; return (
+            <button key={p.name} type="button" onClick={() => { setQ(p.name); setView("board"); }} style={{ textAlign: "left", cursor: "pointer", background: "#fff", border: p.health === "off" ? "1px solid #f3b4b4" : "1px solid #e6ecf6", borderRadius: 18, padding: 18, boxShadow: "0 10px 30px -22px rgba(16,24,40,.4)" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}>
+                <div style={{ fontSize: 16, fontWeight: 750, color: "#101828" }}>{p.name}</div>
+                <span style={chip(h.color, h.bg)}>{h.label}</span>
+              </div>
+              <div style={{ margin: "14px 0 6px", height: 8, borderRadius: 99, background: "#eef2f8", overflow: "hidden" }}><div style={{ width: `${p.progress}%`, height: "100%", background: h.color === "#5b6675" ? BLUE : h.color }} /></div>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, color: "#5b6675" }}><span>{p.progress}% complete</span><span>{p.done}/{p.total} tasks done</span></div>
+              <div style={{ marginTop: 10, fontSize: 12.5, color: p.health === "off" ? "#d12f2f" : "#5b6675" }}>{p.reason}{p.nextDue ? ` · next due ${new Date(p.nextDue + "T00:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" })}` : ""}</div>
+            </button>
+          ); })}
+        </div>
+      )}
+
+      {view === "board" && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(285px,1fr))", gap: 16, alignItems: "start" }}>
         {STAGES.map(st => {
           const col = visible.filter(t => t.stage === st.id);
           return (
@@ -125,22 +159,32 @@ function Board() {
               <div style={{ display: "grid", gap: 10 }}>
                 {col.map(t => {
                   const di = dueInfo(t.due, t.stage); const i = STAGES.findIndex(s => s.id === t.stage);
+                  const rr = riskReasons(t); const pr = taskProgress(t);
                   return (
                     <div key={t.id} draggable onDragStart={() => setDrag(t.id)} onDragEnd={() => { setDrag(null); setOver(null); }}
-                      style={{ background: "#fff", borderRadius: 14, padding: "12px 14px", boxShadow: "0 8px 22px -16px rgba(16,24,40,.35)", cursor: "grab", opacity: drag === t.id ? 0.5 : 1, border: "1px solid #eef2f8" }}>
+                      style={{ background: "#fff", borderRadius: 14, padding: "12px 14px", boxShadow: "0 8px 22px -16px rgba(16,24,40,.35)", cursor: "grab", opacity: drag === t.id ? 0.5 : 1, border: rr.length ? "1px solid #f3c98b" : "1px solid #eef2f8" }}>
                       <div style={{ fontSize: 11, fontWeight: 700, color: BLUE, letterSpacing: ".05em", textTransform: "uppercase" }}>{t.project}</div>
                       <div style={{ fontSize: 14, fontWeight: 650, margin: "4px 0 10px", textDecoration: t.stage === "done" ? "line-through" : "none", color: t.stage === "done" ? "#8a94a3" : "#101828" }}>{t.title}</div>
                       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                         <span style={chip(di.color, di.bg)}>{di.text}</span>
+                        {rr.length > 0 && <span data-testid="pt-at-risk-chip" title={rr.join(", ")} style={chip("#b36a00", "#fff3df")}>At risk</span>}
                         <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: "#5b6675" }}>
                           <span style={{ width: 20, height: 20, borderRadius: "50%", background: "#dbe8fd", color: BLUE, fontSize: 10, fontWeight: 800, display: "grid", placeItems: "center" }}>{(t.assignee[0] || "M").toUpperCase()}</span>{t.assignee}
                         </span>
                         <span style={{ marginLeft: "auto", display: "flex", gap: 4 }}>
                           {i > 0 && <button type="button" aria-label="Move back" onClick={() => move(t.id, STAGES[i - 1].id)} style={mv}>‹</button>}
                           {i < STAGES.length - 1 && <button type="button" aria-label="Move forward" onClick={() => move(t.id, STAGES[i + 1].id)} style={mv}>›</button>}
+                          {t.stage !== "done" && <button type="button" aria-label={t.atRisk ? "Clear at risk flag" : "Flag at risk"} title={t.atRisk ? "Clear at risk flag" : "Flag at risk"} onClick={() => patch(t.id, { atRisk: !t.atRisk })} style={{ ...mv, color: t.atRisk ? "#fff" : "#b36a00", background: t.atRisk ? "#b36a00" : "#fff3df", fontSize: 12 }}>!</button>}
                           <button type="button" aria-label="Delete task" onClick={() => remove(t.id)} style={{ ...mv, color: "#d12f2f" }}>×</button>
                         </span>
                       </div>
+                      {t.stage !== "done" && (
+                        <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 10 }}>
+                          <input type="range" min={0} max={100} step={5} value={pr} aria-label="Progress" onChange={e => patch(t.id, { progress: Number(e.target.value) })} style={{ flex: 1, accentColor: rr.length ? "#b36a00" : BLUE }} />
+                          <span style={{ fontSize: 11.5, color: "#5b6675", width: 32, textAlign: "right" }}>{pr}%</span>
+                        </div>
+                      )}
+                      {rr.length > 0 && <div style={{ marginTop: 6, fontSize: 11.5, color: "#b36a00" }}>{rr.join(" · ")}</div>}
                     </div>
                   );
                 })}
@@ -149,8 +193,8 @@ function Board() {
             </div>
           );
         })}
-      </div>
-      <p style={{ marginTop: 18, fontSize: 12, color: "#9aa4b2" }}>Saved in this browser. Drag cards between columns or use the arrows.</p>
+      </div>}
+      <p style={{ marginTop: 18, fontSize: 12, color: "#9aa4b2" }}>Saved in this browser. Drag cards between columns or use the arrows. A task is at risk when it is flagged with !, overdue, or due within 2 days under 50% progress.</p>
     </div>
   );
 }
