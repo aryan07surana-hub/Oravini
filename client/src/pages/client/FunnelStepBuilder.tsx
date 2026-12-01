@@ -11,6 +11,8 @@ import {
   Shield, TrendingUp, CornerDownRight, RefreshCw,
   MousePointer, Layers, ChevronRight, LayoutTemplate, Radio,
 } from "lucide-react";
+import HostedVideoPicker from "@/components/funnel/HostedVideoPicker";
+import { funnelVideoEmbedSrc } from "@shared/funnelVideo";
 import ThemedPage, { applyFieldEdit } from "@/components/pages/ThemedPage";
 import TemplateGallery from "@/components/pages/TemplateGallery";
 import { instantiateTemplate, type PageTemplate } from "@shared/pageTemplates";
@@ -211,19 +213,18 @@ function PreviewSection({ section, accent, isSelected, onClick, onFieldChange, o
   );
 
   if (section.type === "video") {
-    const embed = s.videoUrl?.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\s]+)/)?.[1]
-      ? `https://www.youtube.com/embed/${s.videoUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\s]+)/)[1]}?rel=0`
-      : s.videoUrl;
+    const embed = funnelVideoEmbedSrc(s.videoUrl, { youtubeParams: "rel=0" });
     return (
       <div style={ring} onClick={handleClick} className="px-6 py-10 max-w-4xl mx-auto">
         <div className="aspect-video rounded-2xl overflow-hidden flex items-center justify-center" style={{ border:`1px solid ${accent}20`, background:CARD }}>
           {embed ? <iframe src={embed} className="w-full h-full" title="preview" allow="fullscreen" /> : (
             <div className="flex flex-col items-center gap-3">
               <div className="w-14 h-14 rounded-full flex items-center justify-center" style={{ background:`${accent}18`, border:`2px solid ${accent}35` }}><Play className="w-6 h-6" style={{ color:accent }} /></div>
-              <p className="text-zinc-500 text-sm">Paste YouTube/Vimeo URL in settings</p>
+              <p className="text-zinc-500 text-sm">{isSelected ? "Pick a hosted video below" : "Click to pick a hosted video or paste a URL"}</p>
             </div>
           )}
         </div>
+        {isSelected && <HostedVideoPicker value={s.videoUrl||""} accent={accent} onChange={v=>up("videoUrl",v)} />}
         {(s.caption||isSelected) && <ET as="p" value={s.caption||""} onChange={v=>up("caption",v)} placeholder="Caption…" className="text-center text-zinc-400 text-sm mt-4 block" />}
       </div>
     );

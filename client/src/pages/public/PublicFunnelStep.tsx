@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { funnelVideoEmbedSrc } from "@shared/funnelVideo";
 import { useRoute, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
@@ -15,14 +16,7 @@ const ACCENT_MAP: Record<string, string> = {
   green: "#22c55e", red: "#ef4444", orange: "#f97316", cyan: "#06b6d4",
 };
 
-function getEmbedUrl(url: string) {
-  if (!url) return "";
-  const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\s]+)/);
-  if (yt) return `https://www.youtube.com/embed/${yt[1]}?rel=0&modestbranding=1`;
-  const vm = url.match(/vimeo\.com\/(\d+)/);
-  if (vm) return `https://player.vimeo.com/video/${vm[1]}`;
-  return url;
-}
+const getEmbedUrl = (url: string) => funnelVideoEmbedSrc(url);
 
 function useCountdown(iso: string) {
   const [cd, setCd] = useState({ d: 0, h: 0, m: 0, s: 0 });
