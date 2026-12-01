@@ -66,52 +66,75 @@ function isProduction(): boolean {
 // ─── Security Headers (Helmet) ──────────────────────────────────────────────
 
 function applyHelmet(app: Express) {
-  app.use(
-    helmet({
-      // Content Security Policy
-      contentSecurityPolicy: {
-        directives: {
-          defaultSrc: ["'self'"],
-          scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://accounts.google.com", "https://www.facebook.com", "https://connect.facebook.net"],
-          styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
-          imgSrc: ["'self'", "data:", "blob:", "https:", "http:"],
-          mediaSrc: ["'self'", "blob:", "https://oravini-media.pages.dev", "https://res.cloudinary.com"],
-          fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
-          connectSrc: ["'self'", "https://api.anthropic.com", "https://graph.facebook.com", "https://api.linkedin.com", "https://api.twitter.com", "wss:", "ws:"],
-          frameSrc: [
-            "'self'", "https://accounts.google.com", "https://www.facebook.com",
-            // Webinar live room embeds (YouTube Live player + slide decks)
-            "https://www.youtube.com", "https://www.youtube-nocookie.com", "https://docs.google.com",
-            "https://www.canva.com", "https://res.cloudinary.com",
-          ],
-          objectSrc: ["'none'"],
-          baseUri: ["'self'"],
-          formAction: ["'self'", "https://accounts.google.com", "https://www.facebook.com", "https://www.linkedin.com", "https://twitter.com"],
-          frameAncestors: ["'self'"],
-          reportUri: "/api/security/csp-report",
-          upgradeInsecureRequests: isProduction() ? [] : null,
-        },
-      },
-      // Strict Transport Security (HTTPS enforcement)
-      strictTransportSecurity: isProduction()
-        ? { maxAge: 31536000, includeSubDomains: true, preload: true }
-        : false,
-      // Prevent clickjacking
-      frameguard: { action: "sameorigin" },
-      // Prevent MIME type sniffing
-      noSniff: true,
-      // XSS filter (legacy browsers)
-      xssFilter: true,
-      // Hide X-Powered-By
-      hidePoweredBy: true,
-      // Referrer Policy
-      referrerPolicy: { policy: "strict-origin-when-cross-origin" },
-      // Cross-Origin policies
-      crossOriginEmbedderPolicy: false, // disabled to allow loading external images
-      crossOriginResourcePolicy: { policy: "cross-origin" },
-      crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
-    })
-  );
+  const baseCspDirectives = {
+    defaultSrc: ["'self'"],
+    scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://accounts.google.com", "https://www.facebook.com", "https://connect.facebook.net"],
+    styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+    imgSrc: ["'self'", "data:", "blob:", "https:", "http:"],
+    mediaSrc: ["'self'", "blob:", "https://oravini-media.pages.dev", "https://res.cloudinary.com"],
+    fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
+    connectSrc: ["'self'", "https://api.anthropic.com", "https://graph.facebook.com", "https://api.linkedin.com", "https://api.twitter.com", "wss:", "ws:"],
+    frameSrc: [
+      "'self'", "https://accounts.google.com", "https://www.facebook.com",
+      // Webinar live room embeds (YouTube Live player + slide decks)
+      "https://www.youtube.com", "https://www.youtube-nocookie.com", "https://docs.google.com",
+      "https://www.canva.com", "https://res.cloudinary.com",
+      // Oravini's own embed player (/embed/:id), so funnel pages served from
+      // custom domains can iframe hosted videos
+      "https://oravini.com", "https://www.oravini.com",
+    ],
+    objectSrc: ["'none'"],
+    baseUri: ["'self'"],
+    formAction: ["'self'", "https://accounts.google.com", "https://www.facebook.com", "https://www.linkedin.com", "https://twitter.com"],
+    reportUri: "/api/security/csp-report",
+    upgradeInsecureRequests: isProduction() ? ([] as string[]) : null,
+  };
+
+  // The public video embed player (/embed/:id) is built to be iframed on any
+  // external site (Wistia-style). It is a public, unauthenticated page, so it
+  // gets its own policy: frame-ancestors * and no X-Frame-Options. Every other
+  // route keeps frame-ancestors 'self' + frameguard sameorigin.
+  const embedHelmet = helmet({
+    contentSecurityPolicy: { directives: { ...baseCspDirectives, frameAncestors: ["*"] } },
+    strictTransportSecurity: isProduction()
+      ? { maxAge: 31536000, includeSubDomains: true, preload: true }
+      : false,
+    frameguard: false,
+    noSniff: true,
+    xssFilter: true,
+    hidePoweredBy: true,
+    referrerPolicy: { policy: "strict-origin-when-cross-origin" },
+    crossOriginEmbedderPolicy: false,
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+    crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
+  });
+
+  const mainHelmet = helmet({
+    // Content Security Policy
+    contentSecurityPolicy: {
+      directives: { ...baseCspDirectives, frameAncestors: ["'self'"] },
+    },
+    // Strict Transport Security (HTTPS enforcement)
+    strictTransportSecurity: isProduction()
+      ? { maxAge: 31536000, includeSubDomains: true, preload: true }
+      : false,
+    // Prevent clickjacking
+    frameguard: { action: "sameorigin" },
+    // Prevent MIME type sniffing
+    noSniff: true,
+    // XSS filter (legacy browsers)
+    xssFilter: true,
+    // Hide X-Powered-By
+    hidePoweredBy: true,
+    // Referrer Policy
+    referrerPolicy: { policy: "strict-origin-when-cross-origin" },
+    // Cross-Origin policies
+    crossOriginEmbedderPolicy: false, // disabled to allow loading external images
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+    crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
+  });
+
+  app.use((req, res, next) => (req.path.startsWith("/embed/") ? embedHelmet : mainHelmet)(req, res, next));
 }
 
 // ─── CORS ───────────────────────────────────────────────────────────────────

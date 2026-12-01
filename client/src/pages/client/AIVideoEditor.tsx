@@ -8,6 +8,8 @@ import { useToast } from "@/hooks/use-toast";
 import ClientLayout from "@/components/layout/ClientLayout";
 import AdminLayout from "@/components/layout/AdminLayout";
 import CanvaPanel from "@/components/canva/CanvaPanel";
+import EditPlanTimeline from "@/components/video-editor/EditPlanTimeline";
+import SmartCutPanel from "@/components/video-editor/SmartCutPanel";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
@@ -425,6 +427,19 @@ export default function AIVideoEditor({ useAdmin }: { useAdmin?: boolean }) {
     mutationFn: (id: number) => apiRequest("DELETE", `/api/broll/${id}`),
     onSuccess: () => qcBroll.invalidateQueries({ queryKey: ["/api/broll"] }),
   });
+  // Smart Cut panel b-roll saves (keyed by string so panel rows stay stable)
+  const [panelSavingBrolls, setPanelSavingBrolls] = useState<Set<string>>(new Set());
+  const [panelSavedBrolls, setPanelSavedBrolls] = useState<Set<string>>(new Set());
+  const savePanelBrollToLibrary = async (text: string, key: string) => {
+    setPanelSavingBrolls(prev => new Set(prev).add(key));
+    try {
+      await apiRequest("POST", "/api/broll", { title: text.slice(0, 80), description: text, category: "General" });
+      qcBroll.invalidateQueries({ queryKey: ["/api/broll"] });
+      setPanelSavedBrolls(prev => new Set(prev).add(key));
+      toast({ title: "Saved to B-Roll Library!" });
+    } catch { toast({ title: "Failed to save", variant: "destructive" }); }
+    finally { setPanelSavingBrolls(prev => { const s = new Set(prev); s.delete(key); return s; }); }
+  };
   const saveAiBrollToLibrary = async (text: string, index: number) => {
     setSavingBrolls(prev => new Set(prev).add(index));
     try {
@@ -778,6 +793,7 @@ export default function AIVideoEditor({ useAdmin }: { useAdmin?: boolean }) {
     ...(isIdeaResult && result?.fullScript   ? [{ id: "script",   label: "Script",    icon: FileText  }] : []),
     ...(isIdeaResult && result?.shotList?.length ? [{ id: "shotlist", label: "Shot List", icon: Camera  }] : []),
     { id: "timeline",  label: `Edit Plan${appliedEdits.size > 0 ? ` (${appliedEdits.size}/${result?.timeline?.length || 0})` : ""}`, icon: Scissors },
+    { id: "smartcuts", label: "Smart Cuts", icon: Wand2 },
     { id: "captions",  label: "Captions",  icon: Hash       },
     { id: "hooks",     label: "Hooks",     icon: Zap        },
     { id: "audio",     label: "Audio",     icon: Radio      },
@@ -1856,11 +1872,13 @@ export default function AIVideoEditor({ useAdmin }: { useAdmin?: boolean }) {
                       {appliedEdits.size > 0 && <Badge className="bg-green-500/20 text-green-400 border-green-500/30 border text-xs flex-shrink-0 mt-1">{appliedEdits.size}/{result.timeline?.length} done</Badge>}
                     </div>
                     {result.timeline?.length > 0 && (
-                      <div className="flex gap-0.5 h-5 rounded-lg overflow-hidden mb-2">
-                        {result.timeline.map((seg: any, i: number) => (
-                          <div key={i} className={`flex-1 ${appliedEdits.has(seg.id ?? i) ? "opacity-20" : "opacity-80"} ${TYPE_COLORS[seg.type] || "bg-muted"} transition-opacity cursor-default`} title={seg.label} />
-                        ))}
-                      </div>
+                      <EditPlanTimeline
+                        timeline={result.timeline}
+                        cuts={result.cuts || []}
+                        visuals={result.visuals || []}
+                        appliedEdits={appliedEdits}
+                        onToggle={toggleApplied}
+                      />
                     )}
                     <div className="space-y-2">
                       {(result.timeline || []).map((seg: any, i: number) => {
@@ -1888,21 +1906,30 @@ export default function AIVideoEditor({ useAdmin }: { useAdmin?: boolean }) {
                       })}
                     </div>
                     {result.cuts?.length > 0 && (
-                      <div>
-                        <p className="text-xs font-bold text-foreground mb-2 flex items-center gap-2"><Scissors className="w-3.5 h-3.5 text-red-400" />Cut Suggestions</p>
-                        <div className="space-y-2">
-                          {result.cuts.map((c: any, i: number) => (
-                            <div key={i} className={`flex items-start gap-3 p-3 rounded-xl border ${c.severity === "high" ? "bg-red-500/10 border-red-500/20" : c.severity === "medium" ? "bg-yellow-500/10 border-yellow-500/20" : "bg-muted/10 border-muted/20"}`}>
-                              <div className="flex-shrink-0 w-16 text-center">
-                                <p className="text-[10px] font-mono text-foreground">{c.timestamp}</p>
-                                <Badge className={`mt-1 text-[9px] px-1.5 py-0 border-0 ${c.severity === "high" ? "bg-red-500/20 text-red-400" : c.severity === "medium" ? "bg-yellow-500/20 text-yellow-400" : "bg-muted text-muted-foreground"}`}>{c.severity}</Badge>
-                              </div>
-                              <div className="flex-1"><p className="text-xs text-foreground font-medium">{c.reason}</p><p className="text-xs text-muted-foreground mt-0.5">→ {c.fix}</p></div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab("smartcuts")}
+                        data-testid="btn-open-smart-cuts"
+                        className="w-full flex items-center justify-between gap-2 p-3 rounded-xl border border-red-500/25 bg-red-500/5 hover:bg-red-500/10 transition-colors"
+                      >
+                        <span className="text-xs font-bold text-foreground flex items-center gap-2"><Scissors className="w-3.5 h-3.5 text-red-400" />{result.cuts.length} cut suggestion{result.cuts.length === 1 ? "" : "s"} in this plan</span>
+                        <span className="text-[10px] font-semibold text-primary flex items-center gap-1">Open Smart Cuts <ArrowRight className="w-3 h-3" /></span>
+                      </button>
                     )}
+                  </div>
+                )}
+
+                {/* Smart Cuts */}
+                {activeTab === "smartcuts" && (
+                  <div className="space-y-4">
+                    <SectionHeader icon={Wand2} title="Smart Cut Suggestions" desc="Every cut, zoom and b-roll move from this edit plan, on one timecode-sorted panel" color="from-red-500/20 to-red-500/5 border-red-500/30" />
+                    <SmartCutPanel
+                      cuts={result.cuts || []}
+                      visuals={result.visuals || []}
+                      onSaveBroll={savePanelBrollToLibrary}
+                      savedBrolls={panelSavedBrolls}
+                      savingBrolls={panelSavingBrolls}
+                    />
                   </div>
                 )}
 
