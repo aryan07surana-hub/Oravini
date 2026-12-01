@@ -368,6 +368,7 @@ function AppRoutes() {
       <Route path="/video-marketing-landing" component={Landing} />
       <Route path="/brandverse" component={Brandverse} />
       <Route path="/login" component={Login} />
+      <Route path="/pricing">{() => { window.location.replace("/#pricing"); return null; }}</Route>
       <Route path="/register">{() => { window.location.replace("/login?tab=register"); return null; }}</Route>
       <Route path="/preview" component={DashboardPreview} />
       <Route path="/privacy" component={Privacy} />

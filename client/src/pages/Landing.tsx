@@ -143,6 +143,20 @@ export default function Landing() {
   const [showPopup, setShowPopup] = useState(false);
   const [popupDismissed, setPopupDismissed] = useState(false);
 
+  // Post-render hash scroll so /#pricing (or any #section) opens on that section on a cold load.
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+    if (!id) return;
+    let tries = 0;
+    const timer = window.setInterval(() => {
+      const el = document.getElementById(id);
+      tries++;
+      if (el) { el.scrollIntoView({ block: "start" }); if (tries > 8) window.clearInterval(timer); }
+      else if (tries > 30) window.clearInterval(timer);
+    }, 150);
+    return () => window.clearInterval(timer);
+  }, []);
+
   useEffect(() => {
     if (popupDismissed || sessionStorage.getItem("oravini-audit-popup")) return;
     // Exit intent only: opens when the cursor leaves through the top of the page. Never while scrolling.
@@ -406,6 +420,9 @@ export default function Landing() {
     <Link href="/" className="logo" style={{"fontSize":"17px"}}><OraviniMark size={18} />oravini</Link>
     <div className="foot-links"><a href={CALENDLY} target="_blank" rel="noopener noreferrer">Book a call</a><Link href="/login">Portal login</Link><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link><a href="https://www.instagram.com/oravini_ai/" target="_blank" rel="noopener noreferrer">Instagram</a></div>
     <div>© 2026 Oravini · Powered by Brandverse</div>
+  </div>
+  <div className="wrap" style={{ paddingTop: 10 }}>
+    <div style={{ fontSize: 12, opacity: 0.75, textAlign: "center", width: "100%", display: "block" }}>Music: "Deliberate Thought" by Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener noreferrer">incompetech.com</a>), licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. The track was edited (shortened and mixed under voiceover).</div>
   </div>
 </footer>
 
