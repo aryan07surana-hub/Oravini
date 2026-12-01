@@ -5,9 +5,9 @@ export const TERM_STEPS=[1,3,6,12] as const;
 export type PricingTerm=typeof TERM_STEPS[number];
 export const TERM_PLANS=[
  {id:"free",name:"Free",price:0,credits:100,ai:0.25,video:null,webinars:false,terms:[1]},
- {id:"growth",name:"Growth",price:49,credits:400,ai:4,video:null,webinars:false,terms:TERM_STEPS},
- {id:"pro",name:"Pro",price:59,credits:700,ai:6,video:{storage:10,stream:30},webinars:true,terms:TERM_STEPS},
- {id:"growth_video",name:"Growth + Video",price:69,credits:1000,ai:19.70,video:{storage:5,stream:15},webinars:true,terms:TERM_STEPS},
+ {id:"growth",name:"Growth",price:29,credits:400,ai:4,video:null,webinars:false,terms:TERM_STEPS},
+ {id:"pro",name:"Pro",price:39,credits:700,ai:6,video:{storage:10,stream:30},webinars:true,terms:TERM_STEPS},
+ {id:"growth_video",name:"Growth + Video",price:49,credits:1000,ai:19.70,video:{storage:5,stream:15},webinars:true,terms:TERM_STEPS},
 ] as const;
 export type PricingPlan=typeof TERM_PLANS[number]['id'];
 function validateTerm(months:number):asserts months is PricingTerm{if(!(TERM_STEPS as readonly number[]).includes(months))throw new Error("Unsupported prepaid term");}
