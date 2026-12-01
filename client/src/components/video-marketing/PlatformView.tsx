@@ -1,6 +1,7 @@
 import {useSearch} from "wouter";
 import {studioView} from "@shared/videoMarketingNavigation";
 import { useState, useCallback, useEffect, useRef } from "react";
+import WebinarLeadIntel from "@/components/video-marketing/WebinarLeadIntel";
 import { useLocation } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -1406,6 +1407,7 @@ function CRMTab() {
   return (
     <div className="space-y-6">
       {/* Stage summary */}
+      <WebinarLeadIntel />
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {STAGES.map((s) => (
           <div
