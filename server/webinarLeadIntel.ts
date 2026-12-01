@@ -13,6 +13,7 @@
 import type { Express, Request, Response } from "express";
 import { pool } from "./storage";
 import { emitCrmEvent } from "./routes/crm-events";
+import { getOrCreateCrmContactId } from "./crmLeadCapture";
 
 type Row = {
   registrationId: string; webinarId: string; webinarTitle: string; ownerId: string;
@@ -187,7 +188,7 @@ export function registerWebinarLeadIntelRoutes(app: Express, requireAuth: any) {
     } catch (e: any) { res.status(500).json({ message: e?.message || "Failed" }); }
   });
 
-  // Webinars workspace CRM tab: read from the main CRM so it matches it (plus any legacy rows not in the CRM).
+  // Webinars workspace CRM tab: read from the main CRM so it matches it .
   app.get("/api/webinar-contacts", requireAuth, async (req: Request, res: Response) => {
     try {
       const { userId, isAdmin } = scope(req);
@@ -209,19 +210,49 @@ export function registerWebinarLeadIntelRoutes(app: Express, requireAuth: any) {
           watchSeconds: watch, ctaClicks: l.reduce((s, x) => s + x.ctaClicks, 0), crm: true,
         };
       });
-      const have = new Set(out.map(c => norm(c.email)));
-      const legacy = await pool.query(`SELECT * FROM webinar_contacts WHERE ($1 OR user_id = $2) ORDER BY created_at DESC`, [isAdmin, userId]);
-      for (const r of legacy.rows) {
-        if (r.email && have.has(norm(r.email))) continue;
-        out.push({ id: r.id, name: r.name, email: r.email, phone: r.phone, company: r.company, source: r.source, segment: r.segment,
-          stage: r.stage, notes: r.notes, createdAt: r.created_at, watchSeconds: 0, ctaClicks: 0, crm: false });
-      }
       res.setHeader("Cache-Control", "no-store");
       res.json(out);
     } catch (e: any) {
       console.error("[webinar-lead-intel] contacts failed:", e?.message || e);
       res.status(500).json({ message: e?.message || "Failed" });
     }
+  });
+
+  // Add / edit / delete from that tab now act on the main CRM (legacy ids fall through to the old handlers).
+  app.post("/api/webinar-contacts", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const { userId } = scope(req);
+      const b = req.body || {};
+      const out = await getOrCreateCrmContactId({ userId, email: b.email, name: b.name, phone: b.phone, source: "manual", tags: [] });
+      if (!out) return res.status(400).json({ message: "A valid email is required" });
+      if (b.company) await pool.query(`UPDATE crm_contacts SET company = COALESCE(company, $2) WHERE id = $1`, [out.contactId, String(b.company)]);
+      res.status(201).json({ id: out.contactId });
+    } catch (e: any) { res.status(500).json({ message: e?.message || "Failed" }); }
+  });
+
+  app.patch("/api/webinar-contacts/:id", requireAuth, async (req: Request, res: Response, next: any) => {
+    try {
+      const { userId, isAdmin } = scope(req);
+      const id = String(req.params.id);
+      const found = await pool.query(`SELECT 1 FROM crm_contacts WHERE id = $1 AND deleted_at IS NULL AND ($2 OR owner_id = $3)`, [id, isAdmin, userId]);
+      if (!found.rows.length) return next();
+      if (req.body?.stage === "converted") {
+        await pool.query(`UPDATE crm_contacts SET status = 'customer', lifecycle_stage = 'customer', updated_at = now() WHERE id = $1`, [id]);
+        emitCrmEvent({ kind: "contact.updated", id });
+      }
+      res.json({ id });
+    } catch (e: any) { res.status(500).json({ message: e?.message || "Failed" }); }
+  });
+
+  app.delete("/api/webinar-contacts/:id", requireAuth, async (req: Request, res: Response, next: any) => {
+    try {
+      const { userId, isAdmin } = scope(req);
+      const id = String(req.params.id);
+      const r = await pool.query(`UPDATE crm_contacts SET deleted_at = now() WHERE id = $1 AND deleted_at IS NULL AND ($2 OR owner_id = $3)`, [id, isAdmin, userId]);
+      if (!r.rowCount) return next();
+      emitCrmEvent({ kind: "contact.deleted", id });
+      res.json({ message: "Deleted" });
+    } catch (e: any) { res.status(500).json({ message: e?.message || "Failed" }); }
   });
 
   // Keep the CRM fresh without anyone opening the page.
