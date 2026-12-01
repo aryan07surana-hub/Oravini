@@ -319,7 +319,7 @@ test("billing v2 ledger (Postgres)", { skip: !url && "TEST_DATABASE_URL not set"
       const r = await post("/api/billing/v2/checkout", { planId: "growth", termMonths: 3, userId: "h2", amountCents: 1, whopPlanId: offer("pro", 12).whopPlanId, monthlyAllowance: 99999 }, "h1");
       assert.equal(r.status, 200);
       const j: any = await r.json();
-      assert.equal(j.offer.amountCents, 13230); assert.equal(j.offer.monthlyAllowance, 550); assert.equal(j.offer.autoRenew, false);
+      assert.equal(j.offer.amountCents, 7830); assert.equal(j.offer.monthlyAllowance, 550); assert.equal(j.offer.autoRenew, false);
       const co = (await pool.query("SELECT user_id, whop_plan_id, whop_checkout_id FROM billing_checkouts_v2 WHERE id=$1", [j.checkoutId])).rows[0];
       assert.deepEqual([co.user_id, co.whop_plan_id], ["h1", offer("growth", 3).whopPlanId]);
       assert.equal((await post("/api/billing/v2/checkout", { planId: "growth", termMonths: 2 }, "h1")).status, 400);

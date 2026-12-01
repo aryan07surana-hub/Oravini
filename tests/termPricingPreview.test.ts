@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {TERM_PLANS,termPrice,WORK_WITH_US_DRAFT,TERM_STEPS,monthlyCredits} from "../client/src/components/video-marketing/TermPricingPreview";
 for(const plan of TERM_PLANS){for(const term of [1,3,6,12]){test(`${plan.id} ${term} month total`,()=>{const price=termPrice(plan.id,plan.price,term);const pct=(plan.id==="pro"||plan.id==="free")?0:({1:0,3:10,6:15,12:25}[term]||0);assert.equal(price.discount,pct);assert.equal(price.total,Math.round(plan.price*term*(1-pct/100)*100)/100);assert.equal(price.normal,plan.price*term);assert.ok(Math.abs(price.total/term-price.monthly)<.001);});}}
 test("Free has no paid term options",()=>{for(const p of TERM_PLANS.filter(p=>p.id==="free"))assert.deepEqual(p.terms,[1]);});
-test("webinar and video cards preserve latest caps",()=>{const pro=TERM_PLANS.find(p=>p.id==="pro")!;const video=TERM_PLANS.find(p=>p.id==="growth_video")!;assert.equal(pro.webinars,true);assert.equal(video.webinars,true);assert.deepEqual(pro.video,{storage:10,stream:30});assert.deepEqual(video.video,{storage:5,stream:15});assert.equal(pro.price,59);});
+test("webinar and video cards preserve latest caps",()=>{const pro=TERM_PLANS.find(p=>p.id==="pro")!;const video=TERM_PLANS.find(p=>p.id==="growth_video")!;assert.equal(pro.webinars,true);assert.equal(video.webinars,true);assert.deepEqual(pro.video,{storage:10,stream:30});assert.deepEqual(video.video,{storage:5,stream:15});assert.equal(pro.price,39);});
 
 test("Work with us stays custom and non-self-serve without changing existing grants",()=>{assert.equal(WORK_WITH_US_DRAFT.price,null);assert.equal(WORK_WITH_US_DRAFT.selfServe,false);assert.equal(WORK_WITH_US_DRAFT.bookingEnabled,false);assert.equal(WORK_WITH_US_DRAFT.existingAccountsChanged,false);});
 
@@ -11,7 +11,7 @@ test("slider positions offer exactly 1, 3, 6 and 12 months",()=>{assert.deepEqua
 
 test("two-month pricing is rejected rather than quoted",()=>{for(const p of TERM_PLANS)assert.throws(()=>termPrice(p.id,p.price,2),/Unsupported prepaid term/);});
 
-test("GrowthVideo offers all four terms with six and twelve month draft savings",()=>{const p=TERM_PLANS.find(p=>p.id==="growth_video")!;assert.deepEqual(p.terms,[1,3,6,12]);assert.equal(termPrice(p.id,p.price,6).total,351.9);assert.equal(termPrice(p.id,p.price,12).total,621);});
+test("GrowthVideo offers all four terms with six and twelve month draft savings",()=>{const p=TERM_PLANS.find(p=>p.id==="growth_video")!;assert.deepEqual(p.terms,[1,3,6,12]);assert.equal(termPrice(p.id,p.price,6).total,249.9);assert.equal(termPrice(p.id,p.price,12).total,441);});
 
 test("Free proposes100credits and small draft cost guard",()=>{const p=TERM_PLANS.find(p=>p.id==="free")!;assert.equal(p.price,0);assert.equal(p.credits,100);assert.equal(p.ai,0.25);assert.equal(p.webinars,false);assert.equal(p.video,null);});
 
@@ -24,7 +24,7 @@ test("term bonus credits are monthly and independent of price discounts",()=>{fo
 test("final prices keep checkout disabled until verified server offers are available",async()=>{
  const {displayOffer,termLabel}=await import("../client/src/components/video-marketing/TermPricingPreview");
  for(const st of [null,{checkoutOpen:false,fulfillmentOpen:false,offers:null},{checkoutOpen:false,fulfillmentOpen:true,offers:[{planId:"growth",termMonths:3,amountCents:1,discountPercent:99,monthlyAllowance:9}]}]){
-  const o=displayOffer(st as any,"growth",49,3);assert.equal(o.final,false);assert.equal(o.discount,10);assert.equal(o.total,132.3);assert.equal(o.credits,null);
+  const o=displayOffer(st as any,"growth",29,3);assert.equal(o.final,false);assert.equal(o.discount,10);assert.equal(o.total,78.3);assert.equal(o.credits,null);
  }
  const fin=displayOffer({checkoutOpen:true,fulfillmentOpen:true,offers:[{planId:"growth",termMonths:12,amountCents:47040,discountPercent:20,monthlyAllowance:650}]},"growth",49,12);
  assert.deepEqual([fin.final,fin.total,fin.monthly,fin.discount,fin.credits],[true,470.4,39.2,20,650]);
@@ -93,7 +93,7 @@ test("cards show dollar savings for each term beside its discount percent",async
  const React=await import("react");(globalThis as any).React=React;
  const {renderToStaticMarkup}=await import("react-dom/server");
  const {default:Pricing}=await import("../client/src/components/video-marketing/TermPricingPreview");
- for(const [term,growth,video,pct] of [[3,"14.70","20.70",10],[6,"44.10","62.10",15],[12,"147.00","207.00",25]] as const){
+ for(const [term,growth,video,pct] of [[3,"8.70","14.70",10],[6,"26.10","44.10",15],[12,"87.00","147.00",25]] as const){
   (globalThis as any).location={search:`?term=${term}`};
   const html=renderToStaticMarkup(React.createElement(Pricing));
   assert.ok(html.includes(`Save $${growth} (${pct}%)`),`Growth ${term}-month savings`);
@@ -109,7 +109,7 @@ test("old-look pricing keeps current plans and gives only Growth+Video the popul
  const {renderToStaticMarkup}=await import("react-dom/server");
  const {default:Pricing}=await import("../client/src/components/video-marketing/TermPricingPreview");
  const html=renderToStaticMarkup(React.createElement(Pricing));
- for(const name of ["plan-free","plan-growth ","plan-pro","plan-growth_video featured","Most Popular","Start free.","Scale when ready.","$132.30","$177.00","$186.30"])assert.ok(html.includes(name),name);
+ for(const name of ["plan-free","plan-growth ","plan-pro","plan-growth_video featured","Most Popular","Start free.","Scale when ready.","$78.30","$117.00","$132.30"])assert.ok(html.includes(name),name);
  const featured=html.match(/<article\b[^>]*class="[^"]*\bfeatured\b[^"]*"[\s\S]*?<\/article>/g)||[];
  assert.equal(featured.length,1,"exactly one featured plan");
  assert.match(featured[0],/plan-growth_video/);assert.match(featured[0],/Most Popular/);

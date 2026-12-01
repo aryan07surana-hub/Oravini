@@ -381,7 +381,7 @@ const QUIZ_QUESTIONS = [
   {
     question: "What's your monthly budget for growing your brand?",
     options: [
-      { text: "Under $50 — I want maximum value at a low cost", tier: 3 },
+      { text: "Under $30 — I want maximum value at a low cost", tier: 3 },
       { text: "$50–$100 — I'm ready to invest in real tools", tier: 4 },
       { text: "$100+ — I'll pay for a system that actually scales me", tier: 5 },
     ],
@@ -392,14 +392,14 @@ const TIER_RESULTS: Record<number, { name: string; tagline: string; price: strin
   3: {
     name: "Tier 3 — Growth",
     tagline: "You're ready to stop guessing and start growing with a real system.",
-    price: "$49/mo",
+    price: "$29/mo",
     features: ["250 AI credits / month", "Competitor Analysis", "ICP Builder", "Audience Psychology Map", "No watermarks"],
     accent: GOLD,
   },
   4: {
     name: "Tier 4 — Pro",
     tagline: "You need the full toolkit — video, coaching, planning, and automation.",
-    price: "$59/mo",
+    price: "$39/mo",
     features: ["500 AI credits / month", "Full Video Marketing Suite — included free", "AI Content Planner", "DM Tracker", "Priority support"],
     accent: "#34d399",
   },
@@ -573,9 +573,8 @@ function PricingQuiz({ onClose, onGoToPricing }: { onClose: () => void; onGoToPr
 // ── Pricing tiers ─────────────────────────────────────────────────────────────
 const PRICING_TIERS = [
   { tier: "Tier 1", name: "Free", price: "Free", period: "", credits: "20 credits / month", accent: "rgba(255,255,255,0.55)", bg: "rgba(255,255,255,0.02)", border: "rgba(255,255,255,0.08)", highlight: false, features: ["20 AI credits per month", "Access to all AI tools", "Group community access", "AI Content Ideas — 3 credits", "Virality Tester — 4 credits", "Basic carousel generation", "Partial audit preview"], cta: "Join Free" },
-  { tier: "Tier 2", name: "Starter", price: "$19", period: "/mo", credits: "100 credits / month", accent: "#818cf8", bg: "rgba(99,102,241,0.06)", border: "rgba(99,102,241,0.25)", highlight: false, features: ["100 AI credits / month", "Everything in Free", "Full audit access", "AI Content Ideas — 5 credits", "Carousel Studio — 5 credits", "Story Generator — 2 credits", "Lead Magnet Generator — 6 credits", "Brand Kit Builder — 6 credits", "Virality Tester — 4 credits", "IG Growth Tracker — 1 credit/scan"], cta: "Get Started" },
-  { tier: "Tier 3", name: "Growth", price: "$49", period: "/mo", credits: "250 credits / month", accent: GOLD, bg: `${GOLD}0a`, border: `${GOLD}44`, highlight: true, features: ["250 AI credits / month", "Everything in Starter", "No watermarks", "Competitor Analysis — 12 credits", "Reel vs Reel Compare — 5 credits", "Steal Strategy Plan — 10 credits", "ICP Builder — 6 credits", "Audience Psychology Map — 6 credits", "Content DNA Analysis — 7 credits", "Priority processing"], cta: "Start Growing" },
-  { tier: "Tier 4", name: "Pro", price: "$59", period: "/mo", credits: "500 credits / month", accent: "#34d399", bg: "rgba(52,211,153,0.05)", border: "rgba(52,211,153,0.22)", highlight: false, features: ["500 AI credits / month", "Everything in Growth", "Full Video Marketing Suite INCLUDED", "Unlimited video hosting + VSL pages", "Unlimited webinars + CRM + reminders", "AI Clip Finder + white-label pages", "AI Video Editor — 2 credits/msg", "SOP Generator — 7 credits", "AI Content Planner — 7 credits", "DM Tracker", "Direct team messaging", "Priority support"], cta: "Go Pro" },
+  { tier: "Tier 3", name: "Growth", price: "$29", period: "/mo", credits: "250 credits / month", accent: GOLD, bg: `${GOLD}0a`, border: `${GOLD}44`, highlight: true, features: ["250 AI credits / month", "Everything in Free", "No watermarks", "Competitor Analysis — 12 credits", "Reel vs Reel Compare — 5 credits", "Steal Strategy Plan — 10 credits", "ICP Builder — 6 credits", "Audience Psychology Map — 6 credits", "Content DNA Analysis — 7 credits", "Priority processing"], cta: "Start Growing" },
+  { tier: "Tier 4", name: "Pro", price: "$39", period: "/mo", credits: "500 credits / month", accent: "#34d399", bg: "rgba(52,211,153,0.05)", border: "rgba(52,211,153,0.22)", highlight: false, features: ["500 AI credits / month", "Everything in Growth", "Full Video Marketing Suite INCLUDED", "Unlimited video hosting + VSL pages", "Unlimited webinars + CRM + reminders", "AI Clip Finder + white-label pages", "AI Video Editor — 2 credits/msg", "SOP Generator — 7 credits", "AI Content Planner — 7 credits", "DM Tracker", "Direct team messaging", "Priority support"], cta: "Go Pro" },
 ];
 
 // ── Follower Growth Chart ─────────────────────────────────────────────────────

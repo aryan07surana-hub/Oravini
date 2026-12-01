@@ -18,13 +18,13 @@ test("valid finalized catalog maps every plan x term to an immutable snapshot", 
   assert.equal(c.offers.length, 12);
   const g12 = findOffer(c, "growth_video", 12)!;
   assert.equal(g12.monthlyAllowance, 1250);
-  assert.equal(g12.amountCents, 69 * 12 * 75);
+  assert.equal(g12.amountCents, 49 * 12 * 75);
   assert.equal(g12.autoRenew, false);
   assert.deepEqual(g12.featureRights, { webinars: true, videoMarketing: true, competitorDeep: true });
   assert.throws(() => { (g12 as any).amountCents = 1; });
   assert.equal(findOffer(c, "growth", 3)!.monthlyAllowance, 550);
   assert.equal(findOffer(c, "pro", 6)!.monthlyAllowance, 900);
-  assert.equal(findOffer(c, "pro", 12)!.amountCents, 59 * 12 * 100);
+  assert.equal(findOffer(c, "pro", 12)!.amountCents, 39 * 12 * 100);
   assert.equal(findOffer(c, "free", 1), null);
   assert.equal(findOffer(c, "growth", 2), null);
   assert.equal(snapshotHash(g12), snapshotHash({ ...g12 }));
@@ -120,8 +120,8 @@ export function paidPayment(over: Record<string, unknown> = {}) {
     checkout_configuration_id: TEST_WHOP_CHECKOUT_ID,
     metadata: { oravini_checkout_id: "11111111-1111-4111-8111-111111111111" },
     currency: "usd",
-    total: usdMoney("132.30"), subtotal: usdMoney("147.00"), tax_amount: null, tax_behavior: "exclusive",
-    refunded_amount: null, amount_charged: usdMoney("132.30"),
+    total: usdMoney("78.30"), subtotal: usdMoney("87.00"), tax_amount: null, tax_behavior: "exclusive",
+    refunded_amount: null, amount_charged: usdMoney("78.30"),
     paid_at: "2026-11-22T10:00:00.000Z", auto_refunded: false,
     dispute_created_at: null, dispute_alerted_at: null,
     ...over,
@@ -135,7 +135,7 @@ const verificationCode = (raw: any, persisted: string | null = TEST_WHOP_CHECKOU
 };
 
 test("payment verification: exact business/product/variant/status/client binding", () => {
-  assert.equal(expectedAmountCents("growth", 3, 10), 13230);
+  assert.equal(expectedAmountCents("growth", 3, 10), 7830);
   assert.equal(verificationCode(paidPayment()), "ok");
   assert.equal(verificationCode(paidPayment({ account_id: "biz_Pluxa0001" })), "business-mismatch");
   assert.equal(verificationCode(paidPayment({ account_id: null })), "business-mismatch");
@@ -158,46 +158,46 @@ test("payment verification: exact business/product/variant/status/client binding
 });
 
 test("Money is an exact decimal string: parse cents, reject malformed/sub-cent/unsafe/currency", () => {
-  assert.equal(parseMoneyCents(usdMoney("132.30"), "usd"), 13230);
+  assert.equal(parseMoneyCents(usdMoney("78.30"), "usd"), 7830);
   assert.equal(parseMoneyCents(usdMoney("0.01"), "usd"), 1);
   assert.equal(parseMoneyCents(usdMoney("0.00"), "usd"), 0);
   assert.equal(parseMoneyCents(null, "usd"), null);
   assert.equal(parseMoneyCents({ amount: "12.340", currency: "usd", decimals: 3, display_decimals: 2 }, "usd"), 1234);
   const bad = (v: unknown) => assert.throws(() => parseMoneyCents(v, "usd"), (e: any) => e.code === "invalid-money" || e.code === "currency-mismatch");
-  bad(132.3);                                             // number, not a string
-  bad("132.30");                                          // bare string
-  bad(usdMoney("132.301"));                               // sub-cent precision
+  bad(78.3);                                             // number, not a string
+  bad("78.30");                                          // bare string
+  bad(usdMoney("78.301"));                               // sub-cent precision
   bad({ amount: "12.345", currency: "usd", decimals: 3, display_decimals: 2 }); // 1234.5 cents
   bad(usdMoney("-0.01"));                                 // negative money
   bad(usdMoney("12.abc"));
-  assert.equal(verificationCode(paidPayment({ total: usdMoney("-132.30") })), "invalid-money");
+  assert.equal(verificationCode(paidPayment({ total: usdMoney("-78.30") })), "invalid-money");
   assert.equal(verificationCode(paidPayment({ tax_amount: usdMoney("-1.00") })), "invalid-money");
   assert.equal(verificationCode(paidPayment({ refunded_amount: usdMoney("-1.00") })), "invalid-money");
   assert.equal(verificationCode(paidPayment({ amount_charged: usdMoney("-1.00") })), "invalid-money");
   assert.equal(verificationCode(paidPayment({ subtotal: usdMoney("-1.00") })), "invalid-money");
-  bad({ amount: "132.30", currency: "USD", decimals: 2, display_decimals: 2 });
-  bad({ amount: "132.30", currency: "eur", decimals: 2, display_decimals: 2 });
-  bad({ amount: "132.30", currency: "usd", decimals: "2", display_decimals: 2 });
-  bad({ amount: "132.30", currency: "usd", decimals: 2 });
+  bad({ amount: "78.30", currency: "USD", decimals: 2, display_decimals: 2 });
+  bad({ amount: "78.30", currency: "eur", decimals: 2, display_decimals: 2 });
+  bad({ amount: "78.30", currency: "usd", decimals: "2", display_decimals: 2 });
+  bad({ amount: "78.30", currency: "usd", decimals: 2 });
   bad(usdMoney("99999999999999999.99"));                   // unsafe integer
-  assert.equal(verificationCode(paidPayment({ total: usdMoney("132.301") })), "invalid-money");
-  assert.equal(verificationCode(paidPayment({ total: 132.3 })), "invalid-money");
-  assert.equal(verificationCode(paidPayment({ amount_charged: { ...usdMoney("132.30"), currency: "eur" } })), "currency-mismatch");
+  assert.equal(verificationCode(paidPayment({ total: usdMoney("78.301") })), "invalid-money");
+  assert.equal(verificationCode(paidPayment({ total: 78.3 })), "invalid-money");
+  assert.equal(verificationCode(paidPayment({ amount_charged: { ...usdMoney("78.30"), currency: "eur" } })), "currency-mismatch");
 });
 
 test("tax exclusive/inclusive totals, buyer fees and subtotal are handled distinctly", () => {
   assert.equal(verificationCode(paidPayment()), "ok", "exclusive with no tax");
-  assert.equal(verificationCode(paidPayment({ tax_behavior: "exclusive", tax_amount: usdMoney("10.00"), total: usdMoney("142.30") })), "ok", "tax added on top");
-  assert.equal(verificationCode(paidPayment({ tax_behavior: "exclusive", tax_amount: usdMoney("10.00"), total: usdMoney("132.30") })), "amount-mismatch");
-  assert.equal(verificationCode(paidPayment({ tax_behavior: "inclusive", tax_amount: usdMoney("10.00"), total: usdMoney("132.30") })), "ok", "tax already inside price");
-  assert.equal(verificationCode(paidPayment({ tax_behavior: "inclusive", tax_amount: usdMoney("10.00"), total: usdMoney("142.30") })), "amount-mismatch");
+  assert.equal(verificationCode(paidPayment({ tax_behavior: "exclusive", tax_amount: usdMoney("10.00"), total: usdMoney("88.30") })), "ok", "tax added on top");
+  assert.equal(verificationCode(paidPayment({ tax_behavior: "exclusive", tax_amount: usdMoney("10.00"), total: usdMoney("78.30") })), "amount-mismatch");
+  assert.equal(verificationCode(paidPayment({ tax_behavior: "inclusive", tax_amount: usdMoney("10.00"), total: usdMoney("78.30") })), "ok", "tax already inside price");
+  assert.equal(verificationCode(paidPayment({ tax_behavior: "inclusive", tax_amount: usdMoney("10.00"), total: usdMoney("88.30") })), "amount-mismatch");
   assert.equal(verificationCode(paidPayment({ tax_behavior: "inclusive", tax_amount: usdMoney("200.00") })), "invalid-money");
   assert.equal(verificationCode(paidPayment({ tax_behavior: "unspecified" })), "unsupported-tax-behavior");
   assert.equal(verificationCode(paidPayment({ tax_behavior: null })), "unsupported-tax-behavior");
   assert.equal(verificationCode(paidPayment({ amount_charged: usdMoney("150.00") })), "ok", "buyer fees are not the sold price");
-  assert.equal(verificationCode(paidPayment({ total: usdMoney("150.00"), amount_charged: usdMoney("132.30") })), "amount-mismatch");
-  assert.equal(verificationCode(paidPayment({ subtotal: usdMoney("100.00") })), "amount-mismatch");
-  assert.equal(verificationCode(paidPayment({ total: usdMoney("132.29") })), "amount-mismatch");
+  assert.equal(verificationCode(paidPayment({ total: usdMoney("150.00"), amount_charged: usdMoney("78.30") })), "amount-mismatch");
+  assert.equal(verificationCode(paidPayment({ subtotal: usdMoney("70.00") })), "amount-mismatch");
+  assert.equal(verificationCode(paidPayment({ total: usdMoney("78.29") })), "amount-mismatch");
   assert.equal(verificationCode(paidPayment({ total: undefined })), "invalid-money");
   assert.equal(verificationCode(paidPayment({ currency: "eur" })), "currency-mismatch");
 });
@@ -221,7 +221,7 @@ test("current refund/dispute fields and paid_at validity fail closed without wid
 test("old self-authored payment fixtures are rejected, not silently accepted", () => {
   const legacy = {
     id: "pay_Abc12345", status: "paid", substatus: "succeeded", company: { id: TEST_COMPANY },
-    product: { id: "prod_growthX" }, plan: { id: "plan_growth3m" }, total: 132.3, currency: "usd",
+    product: { id: "prod_growthX" }, plan: { id: "plan_growth3m" }, total: 78.3, currency: "usd",
     refunded_amount: 0, paid_at: "2026-11-22T10:00:00Z", metadata: { oravini_checkout_id: "11111111-1111-4111-8111-111111111111" },
   };
   assert.equal(verificationCode(legacy), "unsupported-payment-schema");
