@@ -27,6 +27,7 @@ import { pool } from "./storage";
 import { saveMedia } from "./mediaStorage";
 import { onWebinarAttendedInBackground, onWebinarCtaClickedInBackground } from "./webinarCrmPipeline";
 import type { WebinarFunnel } from "@shared/schema";
+import { registerWebinarLeadIntelRoutes } from "./webinarLeadIntel";
 
 type RequireAuth = (req: Request, res: Response, next: Function) => any;
 type GetOwned = (id: string, userId: string) => Promise<WebinarFunnel | undefined>;
@@ -154,6 +155,7 @@ const toMsg = (r: any) => ({
 });
 
 export function registerWebinarFunnelLiveRoutes(app: Express, requireAuth: RequireAuth, getOwnedFunnel: GetOwned) {
+  registerWebinarLeadIntelRoutes(app, requireAuth);
   // ── Public: poll chat ─────────────────────────────────────────────────────
   app.get("/api/public/webinars/:slug/chat", async (req: Request, res: Response) => {
     try {
