@@ -14,6 +14,7 @@ import type { Express, Request, Response } from "express";
 import { pool } from "./storage";
 import { emitCrmEvent } from "./routes/crm-events";
 import { getOrCreateCrmContactId } from "./crmLeadCapture";
+import { syncWebinarPurchases } from "./webinarPurchaseSync";
 
 type Row = {
   registrationId: string; webinarId: string; webinarTitle: string; ownerId: string;
@@ -88,6 +89,8 @@ async function logOnce(contactId: string, ownerId: string, event: string, webina
 
 /** Push watch time, hot / buyer state into the CRM. Returns how many contacts changed. */
 export async function syncWebinarLeadsToCrm(userId: string, isAdmin: boolean): Promise<number> {
+  // Payments first: registrants who paid become customers, then everything below tags them and moves the deal to Won.
+  await syncWebinarPurchases(userId, isAdmin).catch((e: any) => { console.error("[webinar-lead-intel] purchase sync failed", e?.message || e); });
   const leads = await loadWebinarLeads(userId, isAdmin);
   const byContact = new Map<string, Row[]>();
   for (const l of leads) if (l.contactId) byContact.set(l.contactId, [...(byContact.get(l.contactId) || []), l]);
