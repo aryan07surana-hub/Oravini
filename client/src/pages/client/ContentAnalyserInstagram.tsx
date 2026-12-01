@@ -4,6 +4,7 @@ import { useLocation } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
 import ClientLayout from "@/components/layout/ClientLayout";
 import MindMap from "@/components/MindMap";
+import { exportIgAnalysisPDF } from "@/lib/igAnalysisExport";
 import { useToast } from "@/hooks/use-toast";
 import {
   Instagram, ArrowLeft, Search, Plus, Trash2, Copy, CheckCircle,
@@ -365,18 +366,35 @@ export default function ContentAnalyserInstagram() {
               )}
 
               {/* ─── MIND MAP ─── */}
-              {activeTab === "mindmap" && result.mindmap && (
-                <div>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
-                    <span style={{ fontSize: 11, fontWeight: 800, color: "rgba(255,255,255,0.32)", textTransform: "uppercase", letterSpacing: "0.1em" }}>Content Mind Map</span>
-                    <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-                      <div style={{ display: "flex", gap: 6, alignItems: "center" }}><div style={{ width: 10, height: 10, borderRadius: "50%", background: GOLD }} /><span style={{ fontSize: 10, color: "rgba(255,255,255,0.28)" }}>Center</span></div>
-                      <div style={{ display: "flex", gap: 6, alignItems: "center" }}><div style={{ width: 7, height: 7, borderRadius: "50%", background: "#4AC88E" }} /><span style={{ fontSize: 10, color: "rgba(255,255,255,0.28)" }}>Branch</span></div>
-                    </div>
-                  </div>
-                  <MindMap data={result.mindmap} />
+              {activeTab === "mindmap" && (
+                <div data-testid="ig-mindmap-panel">
+                  {result.mindmap?.branches?.length ? (
+                    <>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18, flexWrap: "wrap", gap: 10 }}>
+                        <div>
+                          <span style={{ fontSize: 11, fontWeight: 800, color: "rgba(255,255,255,0.32)", textTransform: "uppercase", letterSpacing: "0.1em", display: "block", marginBottom: 3 }}>Content Mind Map</span>
+                          <span style={{ fontSize: 11.5, color: "rgba(255,255,255,0.2)" }}>{result.mindmap.branches.length} branches · Visual concept map</span>
+                        </div>
+                        <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+                          <div style={{ display: "flex", gap: 6, alignItems: "center" }}><div style={{ width: 10, height: 10, borderRadius: "50%", background: GOLD }} /><span style={{ fontSize: 10, color: "rgba(255,255,255,0.28)" }}>Center topic</span></div>
+                          <div style={{ display: "flex", gap: 6, alignItems: "center" }}><div style={{ width: 7, height: 7, borderRadius: "50%", background: "#4A7CF7" }} /><span style={{ fontSize: 10, color: "rgba(255,255,255,0.28)" }}>Branch</span></div>
+                          <div style={{ display: "flex", gap: 6, alignItems: "center" }}><div style={{ width: 5, height: 5, borderRadius: "50%", background: "rgba(255,255,255,0.4)" }} /><span style={{ fontSize: 10, color: "rgba(255,255,255,0.28)" }}>Node</span></div>
+                        </div>
+                      </div>
+                      <MindMap data={result.mindmap} />
+                    </>
+                  ) : (
+                    <p style={{ color: "rgba(255,255,255,0.25)", fontSize: 13, textAlign: "center", padding: "40px 0" }}>Mind map not available for this analysis.</p>
+                  )}
                 </div>
               )}
+            </div>
+
+            <div style={{ marginTop: 16, display: "flex", justifyContent: "flex-end" }}>
+              <button onClick={() => exportIgAnalysisPDF(result)} data-testid="btn-export-pdf-ig"
+                style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 20px", background: "rgba(212,180,97,0.08)", border: `1px solid ${GOLD}25`, borderRadius: 10, cursor: "pointer", fontSize: 13, fontWeight: 700, color: GOLD }}>
+                Export Full Analysis as PDF (with mind map)
+              </button>
             </div>
           </div>
         )}

@@ -16,6 +16,7 @@ import { sql, eq, desc, asc, and, inArray } from "drizzle-orm";
 import { storage, pool, db } from "./storage";
 import { captureLeadToCrmInBackground, pickUtm, webinarContactSource } from "./crmLeadCapture";
 import { registerContentDnaRoutes } from "./contentDnaRoutes";
+import { resolveIgMindmap } from "../shared/igMindmap";
 import { onWebinarRegisteredInBackground } from "./webinarCrmPipeline";
 import { ensurePageDomainsSchema, backfillSubdomains, ensureSubdomain, registerPageDomainRoutes } from "./pageDomains";
 import { ensurePageStudioSchema, registerPageStudioRoutes } from "./pageStudio";
@@ -10897,6 +10898,8 @@ For every field: be SPECIFIC to these actual posts. Quote captions. Use actual n
         throw new Error("AI returned invalid JSON. Please try again.");
       }
       const posts = items.slice(0, 6).map((p: any) => ({ thumbnail: p.displayUrl || p.thumbnailUrl, caption: p.caption || "(no caption)", likes: p.likesCount || 0, comments: p.commentsCount || 0, views: p.videoViewCount, type: p.type || "post", url: p.url, hashtags: p.hashtags?.slice(0, 5), timestamp: p.timestamp }));
+      // Always return a usable mind map: validate the AI one, else build it from the analysis.
+      analysis.mindmap = resolveIgMindmap(analysis, posts);
       return res.json({ posts, ...analysis });
     } catch (err: any) {
       console.error("[Instagram Analyse] FULL ERROR:", err.message);
