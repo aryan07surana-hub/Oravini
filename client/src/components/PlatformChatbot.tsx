@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useLocation } from "wouter";
+import { apiRequest } from "@/lib/queryClient";
 import { Bot, X, Send, Loader2, ChevronDown, Copy, Check, ThumbsUp, ThumbsDown, MessageSquarePlus, Sparkles } from "lucide-react";
 
 const GOLD = "#d4b461";
@@ -11,6 +12,8 @@ type Message = {
   role: "user" | "assistant";
   content: string;
   followUps?: string[];
+  // A checkout link Oravi proposed. Nothing is created until the user taps Confirm.
+  checkoutProposal?: { title: string; price: number; redirectUrl: string; status?: "created" | "cancelled"; link?: string } | null;
 };
 
 // ── Session storage ───────────────────────────────────────────────────────────
@@ -36,7 +39,7 @@ async function chatWithOravi(
   messages: { role: string; content: string }[],
   context: string,
   onToken: (token: string) => void
-): Promise<{ reply: string; followUps: string[] }> {
+): Promise<{ reply: string; followUps: string[]; checkoutProposal?: Message["checkoutProposal"] }> {
   const r = await fetch("/api/platform/ai/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -51,6 +54,7 @@ async function chatWithOravi(
   let buf = "";
   let reply = "";
   let followUps: string[] = [];
+  let checkoutProposal: Message["checkoutProposal"] = null;
 
   while (true) {
     const { done, value } = await reader.read();
@@ -64,12 +68,12 @@ async function chatWithOravi(
       try {
         const parsed = JSON.parse(raw);
         if (parsed.t) onToken(parsed.t);
-        if (parsed.done) { reply = parsed.reply; followUps = parsed.followUps || []; }
+        if (parsed.done) { reply = parsed.reply; followUps = parsed.followUps || []; checkoutProposal = parsed.checkoutProposal || null; }
         if (parsed.error) throw new Error(parsed.error);
       } catch { /* ignore parse errors on individual chunks */ }
     }
   }
-  return { reply, followUps };
+  return { reply, followUps, checkoutProposal };
 }
 
 async function sendFeedback(content: string, vote: "up" | "down", context: string) {
@@ -315,6 +319,57 @@ function ThumbsFeedback({ content, context }: { content: string; context: string
 
 // ── Message bubble ────────────────────────────────────────────────────────────
 
+// ── Checkout link confirmation (Oravini Payments) ────────────────────────────
+function CheckoutProposalCard({ p, onResolve }: { p: NonNullable<Message["checkoutProposal"]>; onResolve: (u: Partial<NonNullable<Message["checkoutProposal"]>>) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const [copied, setCopied] = useState(false);
+  const cents = Math.round(p.price * 100);
+  const fee = Math.max(1, Math.round((cents * 150) / 10000));
+  const usd = (c: number) => `$${(c / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  async function confirm() {
+    setBusy(true); setErr("");
+    try {
+      const status: any = await apiRequest("GET", "/api/whop-platform/status");
+      if (!status?.enabled) throw new Error("Payments are not switched on yet.");
+      if (!status?.account) throw new Error("Connect your own Whop account on the Oravini Payments page first, then confirm again.");
+      const r: any = await apiRequest("POST", "/api/whop-platform/checkouts", { title: p.title, price: p.price, redirectUrl: p.redirectUrl || "" });
+      if (!r?.checkout?.link) throw new Error(r?.message || "Could not create the link.");
+      onResolve({ status: "created", link: r.checkout.link });
+    } catch (e: any) { setErr(e?.message || "Could not create the link."); }
+    finally { setBusy(false); }
+  }
+  if (p.status === "cancelled") return <p className="text-[11px] text-zinc-500 px-1">Link not created.</p>;
+  return (
+    <div className="rounded-xl p-3 space-y-2 text-xs" style={{ background: `${GOLD}0d`, border: `1px solid ${GOLD}40` }} data-testid="checkout-proposal">
+      <p className="font-bold text-zinc-100">{p.status === "created" ? "Checkout link created" : "Confirm this checkout link"}</p>
+      <div className="text-zinc-300 space-y-0.5">
+        <div className="flex justify-between"><span>Name</span><b>{p.title}</b></div>
+        <div className="flex justify-between"><span>Price (one-time, USD)</span><b>{usd(cents)}</b></div>
+        <div className="flex justify-between"><span>Oravini fee (1.5%)</span><span>{usd(fee)}</span></div>
+        {p.redirectUrl && <div className="flex justify-between gap-2"><span>After payment</span><span className="truncate">{p.redirectUrl}</span></div>}
+      </div>
+      {p.status === "created" ? (
+        <div className="space-y-1">
+          <p className="break-all text-zinc-300">{p.link}</p>
+          <button className="px-3 py-1.5 rounded-lg text-xs font-semibold text-white" style={{ background: GOLD }}
+            onClick={async () => { try { await navigator.clipboard.writeText(p.link || ""); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { } }}>
+            {copied ? "Copied" : "Copy link"}
+          </button>
+        </div>
+      ) : (
+        <div className="flex gap-2">
+          <button disabled={busy} onClick={confirm} data-testid="button-confirm-proposal" className="px-3 py-1.5 rounded-lg text-xs font-semibold text-white disabled:opacity-40" style={{ background: GOLD }}>
+            {busy ? "Creating..." : "Confirm and create"}
+          </button>
+          <button disabled={busy} onClick={() => onResolve({ status: "cancelled" })} className="px-3 py-1.5 rounded-lg text-xs text-zinc-300 border border-zinc-700">Cancel</button>
+        </div>
+      )}
+      {err && <p className="text-red-400">{err}</p>}
+    </div>
+  );
+}
+
 function Bubble({ role, content, context }: { role: "user" | "assistant"; content: string; context: string }) {
   const isUser = role === "user";
   return (
@@ -475,6 +530,7 @@ export default function PlatformChatbot() {
         role: "assistant",
         content: d.reply,
         followUps: d.followUps || [],
+        checkoutProposal: d.checkoutProposal || null,
       }]);
       if (!open) setUnread(n => n + 1);
     } catch {
@@ -588,12 +644,17 @@ export default function PlatformChatbot() {
                 {messages.map((m, i) => (
                   <div key={i} className="space-y-2">
                     <Bubble role={m.role} content={m.content} context={meta.label} />
+                    {m.role === "assistant" && m.checkoutProposal && (
+                      <CheckoutProposalCard p={m.checkoutProposal} onResolve={(u) => {
+                        setMessages(prev => { const next = prev.map((x, k) => k === i && x.checkoutProposal ? { ...x, checkoutProposal: { ...x.checkoutProposal, ...u } } : x); saveSession(next); return next; });
+                      }} />
+                    )}
                     {m.role === "assistant" && i === lastAssistantIdx && !loading && (m.followUps?.length ?? 0) > 0 && (
                       <FollowUpChips chips={m.followUps!} onSelect={send} />
                     )}
                   </div>
                 ))}
-                {streamingContent && <StreamingBubble content={streamingContent} />}
+                {streamingContent && <StreamingBubble content={streamingContent.split(/\n?CHECKOUT_PROPOSAL:/)[0]} />}
                 {loading && !streamingContent && <TypingIndicator />}
               </>
             )}

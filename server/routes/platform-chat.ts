@@ -1,6 +1,7 @@
 import type { Express, Request, Response } from "express";
 import { pool } from "../storage";
 import { aiChatStream } from "../aiService";
+import { CHECKOUT_PROMPT, extractCheckoutProposal } from "../checkoutProposal";
 
 // Streaming goes through the shared provider layer: Groq by default, OpenRouter fallback.
 async function callAIStream(
@@ -481,6 +482,7 @@ export function registerPlatformChatRoutes(app: Express, requireAuth: any) {
       const systemContent = [
         PLATFORM_SYSTEM_PROMPT,
         FOLLOWUP_SUFFIX,
+        CHECKOUT_PROMPT,
         accountSnapshot,
         context ? `\nUser is currently on: ${context}` : "",
       ].join("");
@@ -498,15 +500,19 @@ export function registerPlatformChatRoutes(app: Express, requireAuth: any) {
         res.write(`data: ${JSON.stringify({ t: token })}\n\n`);
       });
 
+      // The SUGGESTIONS line comes last. Take it off first, then look for a checkout proposal.
       const suggestionsMatch = raw.match(/\nSUGGESTIONS:\s*(.+)$/m);
-      const reply = suggestionsMatch
-        ? raw.slice(0, suggestionsMatch.index).trim()
-        : raw.trim();
+      const beforeSuggestions = suggestionsMatch ? raw.slice(0, suggestionsMatch.index).trim() : raw.trim();
+      const extracted = extractCheckoutProposal(beforeSuggestions);
+      const reply = extracted.rejected && !extracted.proposal
+        ? `${extracted.reply}\n\nI could not set that link up. The name needs 2 to 80 characters and the price must be a one-time amount from $1 to $5,000 (USD). Tell me the name and price again.`.trim()
+        : extracted.reply;
+      const checkoutProposal = extracted.proposal;
       const followUps = suggestionsMatch
         ? suggestionsMatch[1].split("||").map((s: string) => s.trim()).filter(Boolean).slice(0, 3)
         : [];
 
-      res.write(`data: ${JSON.stringify({ done: true, reply, followUps })}\n\n`);
+      res.write(`data: ${JSON.stringify({ done: true, reply, followUps, checkoutProposal })}\n\n`);
       res.end();
     } catch (err: any) {
       console.error("[platform-chat] error:", err.message);
