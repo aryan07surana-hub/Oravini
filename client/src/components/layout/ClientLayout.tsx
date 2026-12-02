@@ -346,7 +346,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
                   }`}
               >
                 <CreditCard className="w-4 h-4 flex-shrink-0" />
-                <span className="flex-1">Payments</span>
+                <span className="flex-1">Oravini Payments</span>
                 {!paymentsActive && <ChevronRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />}
               </Link>
 

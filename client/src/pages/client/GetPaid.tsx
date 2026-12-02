@@ -45,6 +45,27 @@ export function FeeNotice({ compact }: { compact?: boolean }) {
   );
 }
 
+export function PaymentsGuide() {
+  return (
+    <details className="rounded-2xl p-5 text-sm text-foreground/80 group" style={card} open data-testid="payments-guide">
+      <summary className="cursor-pointer font-bold text-foreground">How Oravini Payments works (read this first)</summary>
+      <div className="mt-3 space-y-3 text-xs leading-relaxed">
+        <p>Oravini Payments lets you take payments for your own offers, including inside your webinars, without leaving Oravini.</p>
+        <ol className="list-decimal pl-4 space-y-1.5">
+          <li><b>Connect your own Whop account.</b> The money from every sale goes into this account. Press "Connect with Whop". Whop opens a secure page where you verify your identity and add a payout method. Oravini never sees your card or bank details.</li>
+          <li><b>Create a checkout link.</b> Give it a product name, a price and an optional description. Price can be anything from $1 to $5,000 per checkout, one-time, in US dollars. You can also set the button text and colour, and a thank-you page (https link) to send buyers to after they pay.</li>
+          <li><b>Share it or use it in a webinar.</b> Copy the link and send it anywhere. Or attach it to one of your webinars: it becomes an offer banner in the live room, and you press "Show to viewers now" when you want viewers to see it. Press it again to hide it.</li>
+          <li><b>Buyers pay you directly.</b> The sale goes to your Whop account. Oravini never holds your money.</li>
+          <li><b>Get paid out.</b> Use "Payouts and balance" to open Whop and withdraw. Whop sets the payout rules and timing.</li>
+        </ol>
+        <p><b>What you can do here:</b> create as many checkout links as you like, copy them, pause and resume a link, attach a link to a webinar or change which webinar it is attached to, show or hide it in the live room, and see your sales, gross total and the Oravini fee at the top.</p>
+        <p><b>Fees:</b> Oravini takes 1.5% of every sale (minimum 1 cent). Whop also charges its own card fee, about 2.7% + $0.30 for US cards, which comes out of your side. The 1.5% is not refunded if you refund a buyer. The price calculator under "New checkout link" shows what you keep before you create a link.</p>
+        <p><b>Good to know:</b> links are one-time payments only. There are no subscriptions or other currencies yet. You handle refunds and disputes through your Whop account.</p>
+      </div>
+    </details>
+  );
+}
+
 function NewCheckout({ funnels, onDone }: { funnels: { id: string; title: string }[]; onDone: () => void }) {
   const { toast } = useToast();
   const [title, setTitle] = useState("");
@@ -202,8 +223,9 @@ export default function GetPaid() {
     <ClientLayout>
       <div className="max-w-3xl mx-auto p-4 sm:p-8 space-y-5" data-testid="get-paid-page">
         <div>
-          <h1 className="text-2xl font-bold text-foreground flex items-center gap-2"><Wallet className="w-6 h-6" style={{ color: GOLD }} />Get paid</h1>
+          <h1 className="text-2xl font-bold text-foreground flex items-center gap-2"><Wallet className="w-6 h-6" style={{ color: GOLD }} />Oravini Payments</h1>
           <p className="text-sm text-muted-foreground mt-1">Connect your own Whop account, make checkout links, and sell inside your webinars.</p>
+          <p className="text-sm font-bold text-foreground mt-2" data-testid="fee-headline">Oravini takes 1.5% of all of your payments.</p>
         </div>
         {isLoading && <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />}
         {data && !data.enabled && (
@@ -212,6 +234,7 @@ export default function GetPaid() {
         {data?.sandbox && data.enabled && (
           <div className="rounded-xl p-3 text-xs text-amber-300 border border-amber-500/30 bg-amber-500/10">Test mode: no real money moves. Use Whop's test cards.</div>
         )}
+        <PaymentsGuide />
         <FeeNotice />
 
         <div className="rounded-2xl p-5 space-y-3" style={card} data-testid="connect-card">
@@ -219,6 +242,7 @@ export default function GetPaid() {
             {acct ? <CheckCircle2 className="w-5 h-5 text-emerald-500" /> : <ShieldCheck className="w-5 h-5 text-muted-foreground" />}
             <p className="text-sm font-bold text-foreground">{acct ? "Your Whop account is connected" : "Connect your Whop account"}</p>
           </div>
+          <p className="text-xs font-semibold text-foreground" data-testid="connect-fee-line">The money goes into your own Whop account. Oravini takes 1.5% of all of your payments.</p>
           <p className="text-xs text-muted-foreground">
             {acct ? "Buyers pay your Whop account directly. Finish identity checks and add your payout method on Whop so you can withdraw."
               : "Whop opens a secure page to verify your identity and add a payout method. Oravini never sees your card or bank details."}

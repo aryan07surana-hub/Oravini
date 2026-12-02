@@ -45,42 +45,48 @@ const Card = ({ children, style }: { children: ReactNode; style?: React.CSSPrope
 const Lbl = ({ children }: { children: ReactNode }) => <span className="lbl">{children}</span>;
 
 /* ---------- views (p advances every 900ms) ---------- */
-const TARGETS = [150000, 86000, 112000, 71000, 128000, 94000, 165000, 78000];
-function DashView({ p, t }: { p: number; t: number }) {
-  // Continuous: the follower count eases toward a new target every cycle, starting from wherever it is.
-  const st = useRef({ v: 60000, last: t, hist: [] as number[], lastPush: t });
-  const S = st.current; const cyc = Math.floor(t / 7); const target = TARGETS[((cyc % TARGETS.length) + TARGETS.length) % TARGETS.length];
-  const dt = Math.max(0, Math.min(0.1, t - S.last)); S.last = t;
-  if (!Number.isFinite(S.v)) S.v = 60000;
-  S.v += (target - S.v) * (1 - Math.exp(-dt / 1.6));
-  if (t - S.lastPush > 0.3) { S.lastPush = t; S.hist.push(S.v); if (S.hist.length > 30) S.hist.shift(); }
-  const followers = Math.round(S.v);
-  const mode = Math.floor(t / 14) % 3;
-  if (S.hist.length < 30) { S.hist = Array.from({ length: 30 }, (_, i) => S.v - (30 - i) * 40); }
-  const hs = S.hist;
-  const tlo = Math.min(...hs), thi = Math.max(...hs);
-  const R = (S as any).r || ((S as any).r = { lo: tlo, hi: thi });
-  R.lo += (tlo - R.lo) * 0.08; R.hi += (thi - R.hi) * 0.08;
-  const rng = Math.max(4000, R.hi - R.lo);
-  const pts2 = hs.map((v, i) => [(i / (hs.length - 1)) * 300, 56 - ((v - R.lo) / rng) * 40] as [number, number]);
+// Followers loop: 0 -> 150K with an ease-out ramp, a hold, a quick smooth reset, repeat.
+const LOOP_UP = 5.5, LOOP_HOLD = 2.4, LOOP_DOWN = 1.0, LOOP_GAP = 0.4;
+const LOOP = LOOP_UP + LOOP_HOLD + LOOP_DOWN + LOOP_GAP;
+const easeOutCubic = (p: number) => 1 - Math.pow(1 - p, 3);
+const easeInOutCubic = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+const fmtK = (n: number) => (n < 1000 ? `${n}` : n < 100000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, "")}K` : `${Math.round(n / 1000)}K`);
+
+function DashView({ p, t, reduced = false }: { p: number; t: number; reduced?: boolean }) {
+  const phase = reduced ? 0 : ((t % LOOP) + LOOP) % LOOP;
+  const upRaw = reduced ? 1 : Math.min(1, phase / LOOP_UP);
+  const downF = reduced ? 1 : phase < LOOP_UP + LOOP_HOLD ? 1 : phase < LOOP_UP + LOOP_HOLD + LOOP_DOWN ? 1 - easeInOutCubic((phase - LOOP_UP - LOOP_HOLD) / LOOP_DOWN) : 0;
+  const followers = Math.round(150000 * easeOutCubic(upRaw) * downF);
+  // Chart climbs from bottom-left to top-right with the counter: a strong
+  // overall rise with realistic small dips (roller-coaster growth). The left
+  // edge stays low, the right edge tracks the current value, and the whole
+  // curve sinks back to the baseline when the loop resets.
+  const frac = easeOutCubic(upRaw) * downF;
+  const hs = Array.from({ length: 30 }, (_, i) => {
+    const f = i / 29;
+    const base = 0.1 + 0.9 * Math.pow(f, 1.1);
+    const rough = (0.05 * Math.sin(i * 1.9 + 1.3) + 0.035 * Math.sin(i * 0.73 + 0.5)) * Math.min(1, f * 3);
+    const dips = 0.14 * Math.exp(-Math.pow((f - 0.38) / 0.07, 2)) + 0.1 * Math.exp(-Math.pow((f - 0.72) / 0.06, 2));
+    return 150000 * Math.max(0.015, base + rough - dips) * frac;
+  });
+  const pts2 = hs.map((v, i) => [(i / (hs.length - 1)) * 300, 56 - (v / 165000) * 44] as [number, number]);
   const path = pts2.map(([x, y], i) => {
     if (!i) return `M${x.toFixed(1)},${y.toFixed(1)}`;
     const [px, py] = pts2[i - 1]; const cx = (px + x) / 2;
     return `C${cx.toFixed(1)},${py.toFixed(1)} ${cx.toFixed(1)},${y.toFixed(1)} ${x.toFixed(1)},${y.toFixed(1)}`;
   }).join(" ");
   const last = pts2[pts2.length - 1];
-  const trend = target >= S.v;
-  const goal = Math.round(58 + 10 * Math.sin(t / 7));
-  const seq = [0, 0, 1, 2, 3, 3, 3, 3, 2, 1, 0, 0];
-  const done = seq[Math.floor(t / 0.9) % seq.length];
-  const score = Math.round(810 + 22 * Math.sin(t / 3.1));
-  const delta = (trend ? 1 : -1) * (1.2 + Math.abs(target - S.v) / 40000);
+  const goal = reduced ? 66 : Math.round(58 + 10 * Math.sin(t / 7));
+  const checksAt = [0.9, 1.7, 2.5];
+  const done = reduced ? 3 : phase < LOOP_UP + LOOP_HOLD + LOOP_DOWN ? checksAt.filter((c) => phase > c).length : 0;
+  const score = reduced ? 830 : Math.round(810 + 22 * Math.sin(t / 3.1));
+  const delta = 12;
   return (
     <>
       <div className="app-grid">
         <Card>
           <Lbl>Followers</Lbl>
-          <div className="big" style={{ fontVariantNumeric: "tabular-nums" }}>{fmt(followers)}<span className="delta">{delta >= 0 ? "+" : ""}{delta.toFixed(1)}%</span></div>
+          <div className="big" style={{ fontVariantNumeric: "tabular-nums" }}>{fmtK(followers)}<span className="delta">+{delta}%</span></div>
           <svg width="100%" height="72" viewBox="0 0 300 72" preserveAspectRatio="none" style={{ marginTop: 10, overflow: "visible" }}>
             <defs><linearGradient id="dmg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={BLUE} stopOpacity=".22" /><stop offset="1" stopColor={BLUE} stopOpacity="0" /></linearGradient></defs>
             <path d={`${path} L${last[0]},72 L0,72 Z`} fill="url(#dmg)" />
@@ -98,7 +104,7 @@ function DashView({ p, t }: { p: number; t: number }) {
       <div className="app-row">
         <Card>
           <Lbl>My big 3 today</Lbl>
-          {["Post 3 reels", "Record webinar", "Reply to DMs"].map((x, i) => (
+          {["Post 3 reels", "Order the webinar", "Reply to DMs"].map((x, i) => (
             <div key={x} className={"todo" + (done > i ? " done" : "")} style={{ transition: "color .5s ease, opacity .5s ease" }}><span className="box" style={{ transition: "all .5s ease" }}></span>{x}</div>
           ))}
         </Card>
@@ -265,7 +271,20 @@ const TABS = [
 
 const sideBtn = (on: boolean): React.CSSProperties => ({ border: 0, background: on ? undefined : "transparent", textAlign: "left", width: "100%", font: "inherit", cursor: "pointer" });
 
+function useReducedMotion() {
+  const [r, setR] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setR(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  return r;
+}
+
 export function DashMock() {
+  const reduced = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const [vis, setVis] = useState(false);
   const [tab, setTab] = useState(0);
@@ -297,7 +316,7 @@ export function DashMock() {
   const p = Math.floor((t - tabAt.current) / 0.9);
   const render = (i: number, pp: number, out: boolean) => {
     const V = TABS[i].V as any;
-    return <div key={TABS[i].id + (out ? "o" : "i")} style={{ position: out ? "absolute" : "relative", inset: out ? "0 0 auto 0" : undefined, animation: (out ? "mockOut" : "mockIn") + " .45s ease both", pointerEvents: out ? "none" : undefined }}><V p={pp} t={t} /></div>;
+    return <div key={TABS[i].id + (out ? "o" : "i")} style={{ position: out ? "absolute" : "relative", inset: out ? "0 0 auto 0" : undefined, animation: (out ? "mockOut" : "mockIn") + " .45s ease both", pointerEvents: out ? "none" : undefined }}><V p={pp} t={t} reduced={reduced} /></div>;
   };
   return (
     <div className="app" ref={ref}>

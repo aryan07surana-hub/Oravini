@@ -465,8 +465,9 @@ html.calm-light body, html.calm-light { font-family: Inter, "Open Sans", ui-sans
 .oravini-landing .chart{margin-top:10px}
 .oravini-landing .app-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px}
 .oravini-landing .todo{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500;color:#414a58;margin-top:8px}
-.oravini-landing .todo .box{width:14px;height:14px;border-radius:5px;border:1.5px solid #cfd6e1;flex:none}
+.oravini-landing .todo .box{position:relative;width:14px;height:14px;border-radius:5px;border:1.5px solid #cfd6e1;flex:none}
 .oravini-landing .todo.done .box{background:var(--blue);border-color:var(--blue)}
+.oravini-landing .todo.done .box::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .oravini-landing .todo.done{color:#9aa4b2;text-decoration:line-through}
 .oravini-landing .ring-wrap{display:flex;align-items:center;gap:12px;margin-top:8px}
 .oravini-landing .ring-bg{stroke:#e9edf3}
@@ -744,6 +745,7 @@ html.calm-light body, html.calm-light { font-family: Inter, "Open Sans", ui-sans
 .oravini-landing .spinner{width:14px;height:14px;border-radius:50%;border:2px solid #dbe8fb;border-top-color:#2e78ef;animation:lp-spin .8s linear infinite}
 @keyframes lp-spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.oravini-landing .dm *{animation:none!important;opacity:1!important}}
+@media (prefers-reduced-motion:reduce){.oravini-landing .app .todo,.oravini-landing .app .box{transition:none!important}}
 .oravini-landing /* frame capture mode: ?t=SECONDS freezes every demo at that time */
 .dm.freeze *{animation-play-state:paused!important;animation-delay:calc(var(--t) * -1s)!important}
 .oravini-landing .dwrap{width:100%;max-width:360px;height:248px}
