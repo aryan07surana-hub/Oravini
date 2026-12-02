@@ -214,7 +214,7 @@ export default function Payments() {
         </div>
 
         <a href="/get-paid" className="block rounded-2xl p-4 text-sm text-zinc-200 hover:bg-white/[0.04]" style={cardStyle} data-testid="link-get-paid">
-          <span className="font-bold text-white">Sell with Oravini checkout.</span> Connect your Whop account, make checkout links and sell inside your webinars. Oravini takes 1.5% per sale.
+          <span className="font-bold text-white">Oravini Payments.</span> Connect your Whop account, make checkout links and sell inside your webinars. Oravini takes 1.5% per sale.
         </a>
 
         {isLoading ? (

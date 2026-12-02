@@ -202,7 +202,7 @@ export default function GetPaid() {
     <ClientLayout>
       <div className="max-w-3xl mx-auto p-4 sm:p-8 space-y-5" data-testid="get-paid-page">
         <div>
-          <h1 className="text-2xl font-bold text-foreground flex items-center gap-2"><Wallet className="w-6 h-6" style={{ color: GOLD }} />Get paid</h1>
+          <h1 className="text-2xl font-bold text-foreground flex items-center gap-2"><Wallet className="w-6 h-6" style={{ color: GOLD }} />Oravini Payments</h1>
           <p className="text-sm text-muted-foreground mt-1">Connect your own Whop account, make checkout links, and sell inside your webinars.</p>
         </div>
         {isLoading && <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />}
