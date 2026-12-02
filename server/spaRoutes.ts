@@ -5,6 +5,7 @@
 // is added there without updating this list.
 export const SPA_ROUTES: string[] = [
   "/",
+  "/pricing",
   "/admin",
   "/admin/ai-ideas",
   "/admin/ai-video-planner",

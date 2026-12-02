@@ -581,7 +581,24 @@ export function registerCrmSuiteRoutes(app: Express, requireAuth: any) {
       }
       let filtered = rows;
       if (tag) filtered = rows.filter(r => Array.isArray(r.tags) && r.tags.includes(tag));
-      res.json(filtered);
+      // Webinar engagement aggregates, written by webinarLeadIntel's sync into
+      // custom_fields.webinarEngagement. Flattened here so list views can sort and
+      // render them without reaching into custom fields.
+      const withEngagement = filtered.map((r: any) => {
+        const cf = r.customFields && typeof r.customFields === "object" && !Array.isArray(r.customFields) ? r.customFields : {};
+        const e = cf.webinarEngagement && typeof cf.webinarEngagement === "object" ? cf.webinarEngagement : null;
+        return {
+          ...r,
+          webinarEngagement: e,
+          webinarsAttended: Number(e?.webinarsAttended) || 0,
+          webinarsRegistered: Number(e?.webinarsRegistered) || 0,
+          webinarSessions: Number(e?.totalSessions) || 0,
+          webinarWatchSeconds: Number(e?.totalWatchSeconds) || 0,
+          webinarBestWatchPct: Number(e?.bestWatchPct) || 0,
+          webinarSegment: typeof e?.segment === "string" ? e.segment : null,
+        };
+      });
+      res.json(withEngagement);
     } catch (err: any) { res.status(500).json({ message: err.message }); }
   });
 

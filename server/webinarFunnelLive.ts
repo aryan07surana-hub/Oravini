@@ -270,6 +270,8 @@ export function registerWebinarFunnelLiveRoutes(app: Express, requireAuth: Requi
            watch_seconds = webinar_attendance.watch_seconds
              + LEAST(GREATEST(EXTRACT(EPOCH FROM (NOW() - webinar_attendance.last_seen)), 0), ${MAX_CREDIT_PER_BEAT})::int,
            last_seen = NOW(),
+           attend_count = webinar_attendance.attend_count
+             + CASE WHEN webinar_attendance.last_seen < NOW() - INTERVAL '30 minutes' THEN 1 ELSE 0 END,
            email = COALESCE(webinar_attendance.email, EXCLUDED.email),
            registration_id = COALESCE(webinar_attendance.registration_id, EXCLUDED.registration_id)`,
         [f.id, parsed.data.viewerKey, reg?.email ?? null, reg?.id ?? null, live ? "live" : "replay"],
