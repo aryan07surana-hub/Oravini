@@ -8,18 +8,22 @@
  *
  * Segments: bought | hot (watched a lot or clicked the offer, has not bought) | warm | watched | no_show
  * Sync writes: contact score, tags (hot-lead / webinar-buyer), custom_fields.webinarEngagement,
- * and moves a buyer's open webinar deal to the Won stage. Purely additive, idempotent.
+ * and moves the open deal of the webinar that was actually bought to the Won stage.
+ * "Bought" is per webinar registration: a verified purchase tied to that registration id
+ * (webinar_purchases, classification 'verified'), a manual mark, or that webinar's own deal
+ * already Won. A contact's global Customer status never makes other webinar rows Bought.
  */
 import type { Express, Request, Response } from "express";
 import { pool } from "./storage";
 import { emitCrmEvent } from "./routes/crm-events";
 import { getOrCreateCrmContactId } from "./crmLeadCapture";
+import { syncWebinarPurchases, ensureWebinarPurchasesTable, autoClassifierEnabled } from "./webinarPurchaseSync";
 
 type Row = {
   registrationId: string; webinarId: string; webinarTitle: string; ownerId: string;
   name: string; email: string; phone: string | null; registeredAt: string;
   durationSec: number; watchSeconds: number; watchPct: number; lastSeen: string | null;
-  ctaClicks: number; contactId: string | null; contactStatus: string | null;
+  ctaClicks: number; sessions: number; contactId: string | null; contactStatus: string | null;
   stage: string | null; dealStatus: string | null; bought: boolean; segment: string; score: number;
 };
 
@@ -30,6 +34,22 @@ function scope(req: Request) {
   return { userId: u.id as string, isAdmin: u.role === "admin" };
 }
 
+/** Registration ids with a verified (exact-id or manual) purchase. Unclassified payments never appear here. */
+async function verifiedRegistrationIds(regIds: string[]): Promise<Set<string>> {
+  if (!regIds.length) return new Set();
+  try {
+    await ensureWebinarPurchasesTable();
+    const { rows } = await pool.query(
+      `SELECT DISTINCT registration_id FROM webinar_purchases
+        WHERE classification = 'verified' AND registration_id = ANY($1::varchar[]) AND ($2 OR payment_id LIKE 'manual:%')`,
+      [regIds, autoClassifierEnabled()]);
+    return new Set(rows.map((r: any) => String(r.registration_id)));
+  } catch (e: any) {
+    console.error("[webinar-lead-intel] purchase lookup failed", e?.message || e);
+    return new Set();
+  }
+}
+
 export async function loadWebinarLeads(userId: string, isAdmin: boolean): Promise<Row[]> {
   const ownerCond = isAdmin ? "" : "WHERE f.user_id = $1";
   const params = isAdmin ? [] : [userId];
@@ -38,7 +58,8 @@ export async function loadWebinarLeads(userId: string, isAdmin: boolean): Promis
             COALESCE(f.duration_minutes, 60) * 60 AS dur,
             COALESCE((SELECT SUM(a.watch_seconds) FROM webinar_attendance a WHERE a.registration_id = r.id), 0)::int AS ws,
             (SELECT MAX(a.last_seen) FROM webinar_attendance a WHERE a.registration_id = r.id) AS last_seen,
-            (SELECT COUNT(*) FROM webinar_cta_clicks c WHERE c.registration_id = r.id)::int AS cta
+            (SELECT COUNT(*) FROM webinar_cta_clicks c WHERE c.registration_id = r.id)::int AS cta,
+            COALESCE((SELECT SUM(a.attend_count) FROM webinar_attendance a WHERE a.registration_id = r.id), 0)::int AS sessions
        FROM webinar_funnel_registrations r JOIN webinar_funnels f ON f.id = r.webinar_id
        ${ownerCond} ORDER BY r.created_at DESC LIMIT 2000`, params);
   if (!rows.length) return [];
@@ -50,12 +71,13 @@ export async function loadWebinarLeads(userId: string, isAdmin: boolean): Promis
     `SELECT o.contact_id, o.status, s.name AS stage, s.is_won, o.custom_fields->>'webinarId' AS wid
        FROM crm_opportunities o JOIN crm_pipeline_stages s ON s.id = o.stage_id
       WHERE o.contact_id = ANY($1::varchar[])`, [contacts.map((c: any) => c.id)]);
+  const boughtRegs = await verifiedRegistrationIds(rows.map((r: any) => r.rid));
   const cByKey = new Map<string, any>(contacts.map((c: any) => [`${c.owner_id}:${c.email}`, c]));
   return rows.map((r: any): Row => {
     const c = cByKey.get(`${r.owner_id}:${norm(r.email)}`);
     const mine = c ? opps.filter((o: any) => o.contact_id === c.id) : [];
-    const webinarOpp = mine.find((o: any) => o.wid === r.webinar_id) || mine[0];
-    const bought = !!c && (c.status === "customer" || mine.some((o: any) => o.status === "won" || o.is_won));
+    const webinarOpp = mine.find((o: any) => o.wid === r.webinar_id);
+    const bought = boughtRegs.has(r.rid) || (!!c && !!webinarOpp && (webinarOpp.status === "won" || webinarOpp.is_won));
     const pct = r.dur ? Math.min(1, r.ws / r.dur) : 0;
     let segment = "no_show";
     if (bought) segment = "bought";
@@ -69,7 +91,7 @@ export async function loadWebinarLeads(userId: string, isAdmin: boolean): Promis
       registrationId: r.rid, webinarId: r.webinar_id, webinarTitle: r.title, ownerId: r.owner_id,
       name: r.name, email: r.email, phone: r.phone, registeredAt: r.created_at,
       durationSec: r.dur, watchSeconds: r.ws, watchPct: Math.round(pct * 100), lastSeen: r.last_seen,
-      ctaClicks: r.cta, contactId: c?.id ?? null, contactStatus: c?.status ?? null,
+      ctaClicks: r.cta, sessions: Math.max(Number(r.sessions) || 0, (Number(r.ws) || 0) > 0 ? 1 : 0), contactId: c?.id ?? null, contactStatus: c?.status ?? null,
       stage: webinarOpp?.stage ?? null, dealStatus: webinarOpp?.status ?? null, bought, segment, score,
     };
   });
@@ -88,6 +110,8 @@ async function logOnce(contactId: string, ownerId: string, event: string, webina
 
 /** Push watch time, hot / buyer state into the CRM. Returns how many contacts changed. */
 export async function syncWebinarLeadsToCrm(userId: string, isAdmin: boolean): Promise<number> {
+  // Pick up verified purchases first so the rows below carry fresh buyer status.
+  await syncWebinarPurchases(userId, isAdmin).catch((e: any) => { console.error("[webinar-lead-intel] purchase sync failed", e?.message || e); return 0; });
   const leads = await loadWebinarLeads(userId, isAdmin);
   const byContact = new Map<string, Row[]>();
   for (const l of leads) if (l.contactId) byContact.set(l.contactId, [...(byContact.get(l.contactId) || []), l]);
@@ -95,14 +119,19 @@ export async function syncWebinarLeadsToCrm(userId: string, isAdmin: boolean): P
   for (const [contactId, list] of byContact) {
     try {
       const ownerId = list[0].ownerId;
-      const bought = list.some(l => l.bought);
-      const hot = !bought && list.some(l => l.segment === "hot");
+      const boughtRows = list.filter(l => l.bought);
+      const bought = boughtRows.length > 0;
+      const open = list.filter(l => !l.bought);
+      // A purchase for one webinar must not hide a prospect on another.
+      const hot = open.some(l => l.segment === "hot");
       const totalWatch = list.reduce((s, l) => s + l.watchSeconds, 0);
       const best = Math.max(...list.map(l => l.watchPct));
       const clicks = list.reduce((s, l) => s + l.ctaClicks, 0);
-      const score = bought ? 100 : Math.max(...list.map(l => l.score));
-      const seg = bought ? "bought" : hot ? "hot" : list.some(l => l.segment === "warm") ? "warm" : totalWatch >= 15 ? "watched" : "no_show";
-      const eng = { totalWatchSeconds: totalWatch, bestWatchPct: best, ctaClicks: clicks, webinarsRegistered: list.length, segment: seg };
+      const score = open.length ? Math.max(...open.map(l => l.score)) : 100;
+      const seg = !open.length ? "bought" : hot ? "hot" : list.some(l => l.segment === "warm") ? "warm" : totalWatch >= 15 ? "watched" : "no_show";
+      const attendedRows = list.filter(l => l.watchSeconds > 0 || l.sessions > 0);
+      const totalSessions = list.reduce((s, l) => s + (l.sessions || 0), 0);
+      const eng = { totalWatchSeconds: totalWatch, bestWatchPct: best, ctaClicks: clicks, webinarsRegistered: list.length, webinarsBought: boughtRows.length, webinarsAttended: attendedRows.length, totalSessions, segment: seg };
       const { rows } = await pool.query(`SELECT tags, custom_fields, score, status FROM crm_contacts WHERE id = $1`, [contactId]);
       const cur = rows[0];
       if (!cur) continue;
@@ -124,20 +153,21 @@ export async function syncWebinarLeadsToCrm(userId: string, isAdmin: boolean): P
         changed++;
       }
       if (hot) {
-        const l = list.find(x => x.segment === "hot")!;
+        const l = open.find(x => x.segment === "hot")!;
         await logOnce(contactId, ownerId, "webinar_hot_lead", l.webinarId, "Hot lead from webinar",
           `Watched ${l.watchPct}% of "${l.webinarTitle}"${l.ctaClicks ? " and clicked the offer" : ""}, no purchase yet.`);
       }
-      if (bought) {
-        const { rows: open } = await pool.query(
+      for (const br of boughtRows) {
+        // Only the deal for the webinar that was bought.
+        const { rows: deals } = await pool.query(
           `SELECT o.id, o.pipeline_id FROM crm_opportunities o JOIN crm_pipeline_stages s ON s.id = o.stage_id
-            WHERE o.contact_id = $1 AND o.status = 'open' AND s.is_won = false AND s.is_lost = false AND o.custom_fields ? 'webinarId'`, [contactId]);
-        for (const o of open) {
+            WHERE o.contact_id = $1 AND o.status = 'open' AND s.is_won = false AND s.is_lost = false AND o.custom_fields->>'webinarId' = $2`, [contactId, br.webinarId]);
+        for (const o of deals) {
           const won = await pool.query(`SELECT id FROM crm_pipeline_stages WHERE pipeline_id = $1 AND is_won = true ORDER BY position LIMIT 1`, [o.pipeline_id]);
           if (!won.rows[0]) continue;
           await pool.query(`UPDATE crm_opportunities SET stage_id = $1, status = 'won', closed_at = now(), updated_at = now() WHERE id = $2`, [won.rows[0].id, o.id]);
           emitCrmEvent({ kind: "opportunity.updated", id: o.id, pipelineId: o.pipeline_id, stageId: won.rows[0].id });
-          await logOnce(contactId, ownerId, "webinar_purchased", list[0].webinarId, "Purchased after webinar", "Bought, so the webinar deal was moved to Won.");
+          await logOnce(contactId, ownerId, "webinar_purchased", br.webinarId, "Purchased after webinar", `Bought "${br.webinarTitle}", so its webinar deal was moved to Won.`);
         }
       }
     } catch (err: any) {
@@ -178,11 +208,20 @@ export function registerWebinarLeadIntelRoutes(app: Express, requireAuth: any) {
     try {
       const { userId, isAdmin } = scope(req);
       const id = String(req.params.contactId);
+      const onlyReg = typeof req.body?.registrationId === "string" ? req.body.registrationId : null;
       const { rowCount } = await pool.query(
         `UPDATE crm_contacts SET status = 'customer', lifecycle_stage = 'customer', updated_at = now()
           WHERE id = $1 AND deleted_at IS NULL AND ($2 OR owner_id = $3)`, [id, isAdmin, userId]);
       if (!rowCount) return res.status(404).json({ message: "Contact not found" });
       emitCrmEvent({ kind: "contact.updated", id });
+      // An explicit human mark is recorded per registration (all of this contact's webinar rows unless one is named).
+      const mine = (await loadWebinarLeads(userId, isAdmin)).filter(l => l.contactId === id && (!onlyReg || l.registrationId === onlyReg));
+      for (const l of mine) {
+        await pool.query(
+          `INSERT INTO webinar_purchases (payment_id, owner_id, provider, email, registration_id, contact_id, webinar_id, classification)
+           VALUES ($1,$2,'manual',$3,$4,$5,$6,'verified') ON CONFLICT (payment_id) DO NOTHING`,
+          [`manual:${l.registrationId}`, l.ownerId, l.email, l.registrationId, id, l.webinarId]);
+      }
       await syncWebinarLeadsToCrm(userId, isAdmin);
       res.json({ ok: true });
     } catch (e: any) { res.status(500).json({ message: e?.message || "Failed" }); }
@@ -201,7 +240,7 @@ export function registerWebinarLeadIntelRoutes(app: Express, requireAuth: any) {
       const out: any[] = rows.map((c: any) => {
         const l = by.get(c.id) || [];
         const watch = l.reduce((s, x) => s + x.watchSeconds, 0);
-        const bought = c.status === "customer" || l.some(x => x.bought);
+        const bought = l.length ? l.some(x => x.bought) : c.status === "customer";
         const stage = bought ? "converted" : watch >= 15 ? "attended" : l.length ? "registered" : "lead";
         const seg = bought ? "bought" : l.length ? (["hot", "warm", "watched"].find(s => l.some(x => x.segment === s)) || "no_show") : null;
         return {

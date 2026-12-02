@@ -559,9 +559,9 @@ function ContactsTab({
 
         {/* Table */}
         <div style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.06)", borderRadius: 12, overflow: "hidden" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "32px 1.5fr 1.4fr 1fr 0.8fr 1fr 0.8fr", gap: 0, padding: "12px 16px", background: "rgba(0,0,0,0.4)", borderBottom: "1px solid rgba(255,255,255,0.06)", fontSize: 10, fontWeight: 800, color: "rgba(255,255,255,0.45)", letterSpacing: "0.12em", textTransform: "uppercase", alignItems: "center" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "32px 1.5fr 1.4fr 1fr 0.8fr 1fr 0.9fr 0.8fr", gap: 0, padding: "12px 16px", background: "rgba(0,0,0,0.4)", borderBottom: "1px solid rgba(255,255,255,0.06)", fontSize: 10, fontWeight: 800, color: "rgba(255,255,255,0.45)", letterSpacing: "0.12em", textTransform: "uppercase", alignItems: "center" }}>
             <input type="checkbox" checked={allSelected} onChange={toggleAll} style={{ accentColor: GOLD, cursor: "pointer" }} />
-            <div>Name</div><div>Email</div><div>Phone</div><div>Status</div><div>Tags</div><div style={{ textAlign: "right" }}>Updated</div>
+            <div>Name</div><div>Email</div><div>Phone</div><div>Status</div><div>Tags</div><div style={{ textAlign: "right" }}>Webinars attended</div><div style={{ textAlign: "right" }}>Updated</div>
           </div>
           {isLoading ? (
             <div style={{ padding: 32, textAlign: "center", color: "rgba(255,255,255,0.4)", fontSize: 13 }}>Loading…</div>
@@ -576,7 +576,7 @@ function ContactsTab({
               return (
                 <div key={c.id}
                   style={{
-                    display: "grid", gridTemplateColumns: "32px 1.5fr 1.4fr 1fr 0.8fr 1fr 0.8fr",
+                    display: "grid", gridTemplateColumns: "32px 1.5fr 1.4fr 1fr 0.8fr 1fr 0.9fr 0.8fr",
                     gap: 0, padding: "10px 16px",
                     borderBottom: "1px solid rgba(255,255,255,0.04)",
                     alignItems: "center",
@@ -613,6 +613,20 @@ function ContactsTab({
                       ))}
                       {(c.tags || []).length > 3 && <span style={{ fontSize: 10, color: "rgba(255,255,255,0.4)" }}>+{(c.tags || []).length - 3}</span>}
                     </div>
+                  </button>
+                  <button onClick={() => onOpenContact(c.id)} style={{ ...rowBtn(), textAlign: "right" }}>
+                    {(() => {
+                      const att = Number((c as any).webinarsAttended) || 0;
+                      const reg = Number((c as any).webinarsRegistered) || 0;
+                      const sess = Number((c as any).webinarSessions) || 0;
+                      if (!reg) return <div style={{ textAlign: "right", fontSize: 11, color: "rgba(255,255,255,0.25)", paddingRight: 12 }}>—</div>;
+                      return (
+                        <div style={{ textAlign: "right", paddingRight: 12 }}>
+                          <div style={{ fontSize: 12, fontWeight: 700, color: att ? "#fff" : "rgba(255,255,255,0.4)" }}>{att}<span style={{ fontWeight: 500, color: "rgba(255,255,255,0.35)" }}>{` / ${reg}`}</span></div>
+                          {sess > att && <div style={{ fontSize: 10, color: "rgba(255,255,255,0.35)" }}>{sess} sessions</div>}
+                        </div>
+                      );
+                    })()}
                   </button>
                   <button onClick={() => onOpenContact(c.id)} style={{ ...rowBtn(), textAlign: "right" }}>
                     <div style={{ textAlign: "right", fontSize: 11, color: "rgba(255,255,255,0.4)" }}>{timeAgo(c.updatedAt)}</div>

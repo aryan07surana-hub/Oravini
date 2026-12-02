@@ -236,6 +236,52 @@ export function ContactDrawer({ contactId, onClose }: { contactId: string; onClo
   );
 }
 
+/* Read-only webinar attendance, from the lead-intel sync. Hidden for contacts who never registered. */
+function WebinarEngagement({ contact }: { contact: CrmContact }) {
+  const c = contact as any;
+  const cf = c?.customFields && typeof c.customFields === "object" && !Array.isArray(c.customFields) ? c.customFields : {};
+  const e = (c?.webinarEngagement && typeof c.webinarEngagement === "object" ? c.webinarEngagement : null)
+    || (cf.webinarEngagement && typeof cf.webinarEngagement === "object" ? cf.webinarEngagement : null);
+  const registered = Number(c?.webinarsRegistered ?? e?.webinarsRegistered) || 0;
+  if (!e && !registered) return null;
+  const attended = Number(c?.webinarsAttended ?? e?.webinarsAttended) || 0;
+  const sessions = Number(c?.webinarSessions ?? e?.totalSessions) || 0;
+  const pct = Math.round(Number(c?.webinarBestWatchPct ?? e?.bestWatchPct) || 0);
+  const segment = (typeof c?.webinarSegment === "string" ? c.webinarSegment : null) || (typeof e?.segment === "string" ? e.segment : null);
+  const SEG: Record<string, { label: string; color: string }> = {
+    bought: { label: "Bought", color: "#34d399" },
+    hot: { label: "Hot", color: "#f87171" },
+    warm: { label: "Warm", color: "#fbbf24" },
+    watched: { label: "Watched", color: "#60a5fa" },
+    no_show: { label: "No show", color: "rgba(255,255,255,0.4)" },
+  };
+  const seg = segment ? SEG[segment] : null;
+  const stat = (label: string, value: string, sub?: string) => (
+    <div>
+      <div style={{ fontSize: 10, fontWeight: 800, color: "rgba(255,255,255,0.4)", letterSpacing: "0.1em", textTransform: "uppercase" }}>{label}</div>
+      <div style={{ fontSize: 15, fontWeight: 800, color: "#fff", marginTop: 3 }}>{value}</div>
+      {sub && <div style={{ fontSize: 10, color: "rgba(255,255,255,0.35)", marginTop: 1 }}>{sub}</div>}
+    </div>
+  );
+  return (
+    <div style={{ gridColumn: "1 / -1", marginTop: 8 }}>
+      <Label>Webinars</Label>
+      <div style={{ marginTop: 8, padding: "14px 16px", borderRadius: 10, background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.06)", display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 14, alignItems: "start" }}>
+        {stat("Attended", `${attended} / ${registered}`, sessions > attended ? `${sessions} session${sessions === 1 ? "" : "s"}` : undefined)}
+        {stat("Best watch", `${pct}%`)}
+        <div>
+          <div style={{ fontSize: 10, fontWeight: 800, color: "rgba(255,255,255,0.4)", letterSpacing: "0.1em", textTransform: "uppercase" }}>Segment</div>
+          <div style={{ marginTop: 5 }}>
+            {seg
+              ? <span style={{ fontSize: 10, fontWeight: 700, padding: "3px 9px", borderRadius: 99, background: `${seg.color}22`, color: seg.color, textTransform: "uppercase", letterSpacing: "0.06em" }}>{seg.label}</span>
+              : <span style={{ fontSize: 12, color: "rgba(255,255,255,0.3)" }}>—</span>}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ─── Tabs ─── */
 function DetailsTab({ contact, edit, setEdit }: { contact: CrmContact; edit: Partial<CrmContact>; setEdit: (e: Partial<CrmContact>) => void }) {
   const set = (k: keyof CrmContact, v: any) => setEdit({ ...edit, [k]: v });
@@ -254,6 +300,8 @@ function DetailsTab({ contact, edit, setEdit }: { contact: CrmContact; edit: Par
       <Field label="Score" type="number" value={String(f("score") ?? 0)} onChange={v => set("score", parseInt(v) || 0)} />
       <Field label="City" value={f("city") || ""} onChange={v => set("city", v)} icon={<MapPin className="w-3.5 h-3.5" />} />
       <Field label="Country" value={f("country") || ""} onChange={v => set("country", v)} />
+
+      <WebinarEngagement contact={contact} />
 
       <div style={{ gridColumn: "1 / -1", marginTop: 8 }}>
         <Label>Social</Label>

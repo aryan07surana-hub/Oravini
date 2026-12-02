@@ -1447,8 +1447,10 @@ async function runMigrations() {
         join_at TIMESTAMP DEFAULT NOW(),
         last_seen TIMESTAMP DEFAULT NOW(),
         watch_seconds INTEGER NOT NULL DEFAULT 0,
+        attend_count INTEGER NOT NULL DEFAULT 1,
         CONSTRAINT webinar_attendance_webinar_id_webinar_funnels_id_fk FOREIGN KEY (webinar_id) REFERENCES webinar_funnels(id) ON DELETE CASCADE
       );
+      ALTER TABLE webinar_attendance ADD COLUMN IF NOT EXISTS attend_count INTEGER NOT NULL DEFAULT 1;
       CREATE UNIQUE INDEX IF NOT EXISTS uq_webinar_attendance_viewer ON webinar_attendance(webinar_id, viewer_key);
       CREATE INDEX IF NOT EXISTS idx_webinar_attendance_webinar ON webinar_attendance(webinar_id, last_seen);
       CREATE TABLE IF NOT EXISTS webinar_cta_clicks (
