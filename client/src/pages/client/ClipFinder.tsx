@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 import ClientLayout from "@/components/layout/ClientLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,6 +10,9 @@ import {
   Sparkles, Youtube, TrendingUp, Clock, Zap,
   Film, Upload, ChevronRight, Mic, Download, Loader2,
 } from "lucide-react";
+
+/** Build-time switch (VITE_CLIP_PIPELINE_ENABLED=true), paired with the server's CLIP_PIPELINE_ENABLED. Off = button hidden. */
+const AUTOPOST_ENABLED = import.meta.env.VITE_CLIP_PIPELINE_ENABLED === "true";
 
 type Clip = {
   id: number;
@@ -113,6 +117,20 @@ export default function ClipFinder() {
   const [mode, setMode] = useState<"upload" | "youtube">("upload");
   const [url, setUrl] = useState("");
   const [result, setResult] = useState<Result | null>(null);
+  const [autopostBusy, setAutopostBusy] = useState(false);
+  // Top clips by virality (10 = the smallest paid cap; the server enforces the user's real cap) -> draft batch -> review page.
+  const startAutopost = async (r: Result) => {
+    setAutopostBusy(true);
+    try {
+      const top = [...r.clips].sort((a, b) => b.viralityScore - a.viralityScore).slice(0, 10)
+        .map((c: any) => ({ title: c.title, startSeconds: c.startSeconds, endSeconds: c.endSeconds, hook: c.hook, caption: c.suggestedCaption }));
+      const b = await apiRequest("POST", "/api/clip-pipeline/batches", { clips: top, sourceEditId: r.editorProjectId, sourceLabel: r.title });
+      window.location.href = `/clip-autopost?batch=${b.id}`;
+    } catch (e: any) {
+      toast({ title: "Could not start auto-posting", description: e.message, variant: "destructive" });
+      setAutopostBusy(false);
+    }
+  };
   const [isPending, setIsPending] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [msgIdx, setMsgIdx] = useState(0);
@@ -468,6 +486,11 @@ export default function ClipFinder() {
                     )}
                   </div>
                 </div>
+                {AUTOPOST_ENABLED && result.isUpload && result.editorProjectId && (
+                  <Button size="sm" variant="outline" disabled={autopostBusy} onClick={() => startAutopost(result)} data-testid="button-autopost">
+                    {autopostBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" /> : <Youtube className="w-3.5 h-3.5 mr-1.5" />} Auto-post clips
+                  </Button>
+                )}
                 {result.videoId && (
                   <a href={`https://youtube.com/watch?v=${result.videoId}`} target="_blank" rel="noopener noreferrer"
                     className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors flex-shrink-0">
