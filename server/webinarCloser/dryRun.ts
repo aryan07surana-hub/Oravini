@@ -25,7 +25,7 @@ export function ensureCloserSchema(query: Query) {
   return ready;
 }
 
-/** Registrants of recently ended funnels who clicked the CTA. Purchased flag comes from webinar_purchases. */
+/** Registrants of recently ended funnels who watched 50%+ or clicked the CTA (decideStep filters). Purchased flag comes from webinar_purchases. */
 const CANDIDATES = `
   SELECT f.id AS webinar_id, f.title, f.host_name, f.cta_url,
          f.scheduled_at + (COALESCE(f.duration_minutes,60) * INTERVAL '1 minute') AS ended_at,
@@ -34,6 +34,8 @@ const CANDIDATES = `
                   AND (p.webinar_id = f.id OR p.webinar_id IS NULL OR p.registration_id = r.id)) AS purchased,
          EXISTS (SELECT 1 FROM webinar_cta_clicks c WHERE c.webinar_id = f.id
                   AND (c.registration_id = r.id OR LOWER(TRIM(c.email)) = LOWER(TRIM(r.email)))) AS clicked,
+         COALESCE((SELECT SUM(a.watch_seconds) FROM webinar_attendance a WHERE a.registration_id = r.id), 0)::int AS watch_seconds,
+         COALESCE(f.duration_minutes,60) * 60 AS dur_seconds,
          ARRAY(SELECT l.step FROM webinar_closer_log l WHERE l.webinar_id = f.id AND l.registration_id = r.id) AS done_steps
     FROM webinar_funnels f JOIN webinar_funnel_registrations r ON r.webinar_id = f.id
    WHERE f.status IN ('published','ended') AND f.reminders_enabled = TRUE
@@ -53,11 +55,11 @@ export async function runCloserDryRun(
   const stats = { drafted: 0, skipped: {} as Record<string, number>, sent: 0, outboundDisabled: WEBINAR_OUTBOUND_DISABLED };
   for (const r of (await query(CANDIDATES, [now])).rows) {
     const d = decideStep({
-      endedAt: new Date(r.ended_at), now, clicked: r.clicked, purchased: r.purchased,
+      endedAt: new Date(r.ended_at), now, clicked: r.clicked, watchedPct: r.dur_seconds ? Math.min(1, r.watch_seconds / r.dur_seconds) : 0, purchased: r.purchased,
       optedOut: await isOptedOut(r.email_norm), doneSteps: r.done_steps as CloserStep[], dailyCapReached: drafted >= DAILY_DRAFT_CAP,
     });
     if ("skip" in d) { stats.skipped[d.skip] = (stats.skipped[d.skip] || 0) + 1; continue; }
-    const draft = draftMessage(d.step, { name: r.name, webinarTitle: r.title, hostName: r.host_name, ctaUrl: r.cta_url });
+    const draft = draftMessage(d.step, { name: r.name, webinarTitle: r.title, hostName: r.host_name, ctaUrl: r.cta_url, reason: r.clicked ? "clicked" : "watched" });
     const claim = await query(
       `INSERT INTO webinar_closer_log(webinar_id,registration_id,email_norm,step,mode,draft_subject,draft_text)
        VALUES($1,$2,$3,$4,'dry_run',$5,$6) ON CONFLICT DO NOTHING RETURNING id`,
