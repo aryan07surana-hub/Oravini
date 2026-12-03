@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { format } from "date-fns";
 import { Calendar, Clock, CheckCircle2, XCircle } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 export default function CancelBooking() {
   const params = useParams<{ bookingId: string }>();

@@ -22,8 +22,8 @@ import {
 } from "recharts";
 import { useToast } from "@/hooks/use-toast";
 
-const GOLD = "#d4b461";
-const PIE_COLORS = ["#d4b461", "#e879a0", "#60a5fa", "#34d399", "#a78bfa", "#fb923c", "#f97316"];
+const GOLD = "#2e78ef";
+const PIE_COLORS = ["#2e78ef", "#e879a0", "#60a5fa", "#34d399", "#5b9bf5", "#fb923c", "#f97316"];
 
 const PLATFORMS = [
   { id: "instagram", label: "Instagram Reels", icon: "📸" },

@@ -5,7 +5,7 @@ import { AlertTriangle, ArrowLeft, RefreshCw } from "lucide-react";
 import type { FunnelDisplayStatus } from "./eventTime";
 import { DISPLAY_STATUS_LABEL } from "./eventTime";
 
-export const GOLD = "#d4b461";
+export const GOLD = "#2e78ef";
 
 /** Surface tokens (kept as literal Tailwind classes so JIT picks them up). */
 export const surface = {
@@ -15,7 +15,7 @@ export const surface = {
 };
 
 export const focusRing =
-  "outline-none focus-visible:ring-2 focus-visible:ring-[#d4b461]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b0b0e]";
+  "outline-none focus-visible:ring-2 focus-visible:ring-[#2e78ef]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b0b0e]";
 
 type BtnVariant = "primary" | "secondary" | "ghost" | "danger";
 type BtnSize = "sm" | "md" | "lg";
@@ -29,7 +29,7 @@ export function btn(variant: BtnVariant = "secondary", size: BtnSize = "md") {
     lg: "h-12 px-6 text-[15px]",
   };
   const variants: Record<BtnVariant, string> = {
-    primary: "bg-[#d4b461] text-[#14110a] hover:bg-[#dfc277] disabled:hover:bg-[#d4b461]",
+    primary: "bg-[#2e78ef] text-[#14110a] hover:bg-[#dfc277] disabled:hover:bg-[#2e78ef]",
     secondary: "bg-white/[0.04] text-zinc-200 border border-white/[0.1] hover:bg-white/[0.08] hover:text-white",
     ghost: "text-zinc-400 hover:text-white hover:bg-white/[0.05]",
     danger: "text-zinc-400 hover:text-red-300 hover:bg-red-500/10",

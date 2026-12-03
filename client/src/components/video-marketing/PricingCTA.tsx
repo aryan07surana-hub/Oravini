@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Check, ArrowRight, Crown, Zap, Sparkles } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 export default function PricingCTA() {
     const plans = [
@@ -88,7 +88,7 @@ export default function PricingCTA() {
                                 p.highlight
                                     ? {
                                         background:
-                                            "linear-gradient(180deg, rgba(212,180,97,0.08), rgba(18,14,30,0.6))",
+                                            "linear-gradient(180deg, rgba(46,120,239,0.08), rgba(18,14,30,0.6))",
                                         border: `1px solid ${GOLD}40`,
                                         boxShadow: `0 0 40px ${GOLD}15`,
                                     }

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
 import { Calendar, Clock, CheckCircle2, XCircle, ArrowLeft } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 function formatInTz(isoStr: string, fmt: string): string {
   try {

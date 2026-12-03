@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { getPlanCredits, getLowCreditThreshold } from "@shared/planConfig";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 export default function LowCreditsBanner() {
   const { user } = useAuth();
@@ -37,14 +37,14 @@ export default function LowCreditsBanner() {
       style={{
         background: isEmpty
           ? "linear-gradient(90deg, rgba(239,68,68,0.12) 0%, rgba(239,68,68,0.06) 100%)"
-          : "linear-gradient(90deg, rgba(212,180,97,0.1) 0%, rgba(212,180,97,0.04) 100%)",
-        borderBottom: `1px solid ${isEmpty ? "rgba(239,68,68,0.2)" : "rgba(212,180,97,0.2)"}`,
+          : "linear-gradient(90deg, rgba(46,120,239,0.1) 0%, rgba(46,120,239,0.04) 100%)",
+        borderBottom: `1px solid ${isEmpty ? "rgba(239,68,68,0.2)" : "rgba(46,120,239,0.2)"}`,
       }}
       className="w-full px-4 py-2.5 flex items-center gap-3"
     >
       <div
         className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0"
-        style={{ background: isEmpty ? "rgba(239,68,68,0.15)" : "rgba(212,180,97,0.12)" }}
+        style={{ background: isEmpty ? "rgba(239,68,68,0.15)" : "rgba(46,120,239,0.12)" }}
       >
         <Zap className="w-3.5 h-3.5" style={{ color: isEmpty ? "#ef4444" : GOLD }} />
       </div>

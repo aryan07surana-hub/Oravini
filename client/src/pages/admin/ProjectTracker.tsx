@@ -178,17 +178,17 @@ export default function AdminProjectTracker() {
     <AdminLayout>
       <div className="p-5 lg:p-8 max-w-[1600px] mx-auto space-y-6">
         {/* ═══════════════ HEADER ═══════════════ */}
-        <div className="relative overflow-hidden rounded-[28px] border border-card-border bg-[radial-gradient(circle_at_top_left,_rgba(212,180,97,0.15),_transparent_30%),linear-gradient(140deg,#0f0f10_0%,#131314_58%,#171718_100%)] p-6">
-          <div className="absolute inset-y-0 right-0 w-72 bg-[radial-gradient(circle_at_center,_rgba(212,180,97,0.1),_transparent_60%)] pointer-events-none" />
+        <div className="relative overflow-hidden rounded-[28px] border border-card-border bg-[radial-gradient(circle_at_top_left,_rgba(46,120,239,0.15),_transparent_30%),linear-gradient(140deg,#0f0f10_0%,#131314_58%,#171718_100%)] p-6">
+          <div className="absolute inset-y-0 right-0 w-72 bg-[radial-gradient(circle_at_center,_rgba(46,120,239,0.1),_transparent_60%)] pointer-events-none" />
           <div className="relative flex items-start justify-between gap-6 flex-wrap">
             <div className="space-y-2">
-              <Badge className="rounded-full border border-[#d4b461]/30 bg-[#d4b461]/15 text-[#f3deb0]">Admin Command Center</Badge>
+              <Badge className="rounded-full border border-[#2e78ef]/30 bg-[#2e78ef]/15 text-[#f3deb0]">Admin Command Center</Badge>
               <h1 className="text-2xl lg:text-3xl font-semibold tracking-tight text-foreground">Project Tracker</h1>
               <p className="text-sm text-muted-foreground">Full delivery control across all Tier 5 client missions.</p>
             </div>
             {/* Alerts */}
             <div className="rounded-2xl border border-card-border bg-black/25 backdrop-blur px-4 py-3 min-w-[260px]">
-              <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#d4b461]">Live Alerts</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#2e78ef]">Live Alerts</p>
               <div className="mt-2 space-y-1.5">
                 {(data?.alerts.length ?? 0) === 0 ? (
                   <p className="text-xs text-muted-foreground">All missions stable.</p>
@@ -212,7 +212,7 @@ export default function AdminProjectTracker() {
         <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
           {statCards.map(({ label, value, icon: Icon }) => (
             <div key={label} className="rounded-[20px] border border-card-border bg-gradient-to-br from-[#141414] to-[#0d0d0d] p-4">
-              <div className="w-10 h-10 rounded-xl bg-[#d4b461]/15 text-[#d4b461] flex items-center justify-center mb-3">
+              <div className="w-10 h-10 rounded-xl bg-[#2e78ef]/15 text-[#2e78ef] flex items-center justify-center mb-3">
                 <Icon className="w-5 h-5" />
               </div>
               <p className="text-2xl font-semibold text-foreground">{value}</p>
@@ -235,7 +235,7 @@ export default function AdminProjectTracker() {
                 (data?.projects || []).map((project) => {
                   const active = project.client.id === selectedProject?.client.id;
                   return (
-                    <button key={project.client.id} onClick={() => setSelectedClientId(project.client.id)} className={`w-full text-left p-3 transition-all ${active ? "bg-[#141414] border-l-2 border-[#d4b461]" : "hover:bg-black/20"}`}>
+                    <button key={project.client.id} onClick={() => setSelectedClientId(project.client.id)} className={`w-full text-left p-3 transition-all ${active ? "bg-[#141414] border-l-2 border-[#2e78ef]" : "hover:bg-black/20"}`}>
                       <div className="flex items-center justify-between gap-2">
                         <p className="text-xs font-semibold text-foreground truncate">{project.client.name}</p>
                         <Badge className={`text-[8px] border ${healthTone[project.tracker.health]}`}>{project.tracker.health.replace("_", " ")}</Badge>
@@ -243,7 +243,7 @@ export default function AdminProjectTracker() {
                       <div className="mt-2">
                         <div className="flex items-center justify-between text-[10px] text-muted-foreground">
                           <span>{project.currentPhase?.title || "—"}</span>
-                          <span className="font-semibold text-[#d4b461]">{project.completion}%</span>
+                          <span className="font-semibold text-[#2e78ef]">{project.completion}%</span>
                         </div>
                         <Progress value={project.completion} className="h-1 mt-1.5 bg-white/10" />
                       </div>
@@ -297,7 +297,7 @@ export default function AdminProjectTracker() {
                   <TabsContent value="command" className="space-y-4">
                     {/* Project settings */}
                     <div className="rounded-[20px] border border-card-border bg-card p-5">
-                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#d4b461] mb-4">Project Settings</p>
+                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#2e78ef] mb-4">Project Settings</p>
                       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
                         <div>
                           <p className="text-[10px] text-muted-foreground mb-1.5">Project Name</p>
@@ -324,15 +324,15 @@ export default function AdminProjectTracker() {
                     {/* Command matrix */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                       <div className="rounded-[20px] border border-card-border bg-card p-4">
-                        <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#d4b461] mb-2">Current Focus</p>
+                        <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#2e78ef] mb-2">Current Focus</p>
                         <Textarea value={draft.currentFocus} onChange={(e) => updateDraft((c) => ({ ...c, currentFocus: e.target.value }))} rows={3} />
                       </div>
                       <div className="rounded-[20px] border border-card-border bg-card p-4">
-                        <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#d4b461] mb-2">Next Client Action</p>
+                        <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#2e78ef] mb-2">Next Client Action</p>
                         <Textarea value={draft.nextClientAction} onChange={(e) => updateDraft((c) => ({ ...c, nextClientAction: e.target.value }))} rows={3} />
                       </div>
                       <div className="rounded-[20px] border border-card-border bg-card p-4">
-                        <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#d4b461] mb-2">Risk Pulse</p>
+                        <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#2e78ef] mb-2">Risk Pulse</p>
                         <div className="grid grid-cols-2 gap-2 mt-2">
                           <div className="rounded-lg bg-black/30 p-2 text-center">
                             <p className="text-lg font-semibold text-foreground">{weeklyReview.stuck}</p>
@@ -347,7 +347,7 @@ export default function AdminProjectTracker() {
                             <p className="text-[9px] text-muted-foreground">Done</p>
                           </div>
                           <div className="rounded-lg bg-black/30 p-2 text-center">
-                            <p className="text-lg font-semibold text-[#d4b461]">{weeklyReview.highPriorityOpen}</p>
+                            <p className="text-lg font-semibold text-[#2e78ef]">{weeklyReview.highPriorityOpen}</p>
                             <p className="text-[9px] text-muted-foreground">High Priority</p>
                           </div>
                         </div>
@@ -376,7 +376,7 @@ export default function AdminProjectTracker() {
                     <div className="rounded-[20px] border border-card-border bg-card p-5">
                       <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
                         <div>
-                          <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#d4b461]">Client Onboarding</p>
+                          <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#2e78ef]">Client Onboarding</p>
                           <p className="text-sm font-semibold text-foreground mt-1">Strategic Foundation</p>
                           <p className="text-[11px] text-muted-foreground mt-1">Read-only view of what the client submitted. Update strategy notes based on this.</p>
                         </div>
@@ -392,47 +392,47 @@ export default function AdminProjectTracker() {
                       {draft.onboardingData?.businessModel ? (
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           <div className="rounded-xl border border-card-border bg-black/20 p-4">
-                            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#d4b461] mb-2">Business Model</p>
+                            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#2e78ef] mb-2">Business Model</p>
                             <p className="text-xs text-foreground whitespace-pre-line">{draft.onboardingData.businessModel}</p>
                           </div>
                           <div className="rounded-xl border border-card-border bg-black/20 p-4 grid grid-cols-2 gap-3">
                             <div>
-                              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#d4b461] mb-1">Current Revenue</p>
+                              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#2e78ef] mb-1">Current Revenue</p>
                               <p className="text-sm font-semibold text-foreground">{draft.onboardingData.currentRevenue || "—"}</p>
                             </div>
                             <div>
-                              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#d4b461] mb-1">Target Revenue</p>
+                              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#2e78ef] mb-1">Target Revenue</p>
                               <p className="text-sm font-semibold text-foreground">{draft.onboardingData.targetRevenue || "—"}</p>
                             </div>
                             <div>
-                              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#d4b461] mb-1">Team Size</p>
+                              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#2e78ef] mb-1">Team Size</p>
                               <p className="text-sm font-semibold text-foreground">{draft.onboardingData.teamSize || 1}</p>
                             </div>
                             <div>
-                              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#d4b461] mb-1">Time Commitment</p>
+                              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#2e78ef] mb-1">Time Commitment</p>
                               <p className="text-sm font-semibold text-foreground">{draft.onboardingData.timeCommitment || "—"}</p>
                             </div>
                           </div>
                           <div className="rounded-xl border border-card-border bg-black/20 p-4">
-                            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#d4b461] mb-2">Pain Points</p>
+                            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#2e78ef] mb-2">Pain Points</p>
                             <ul className="text-xs text-foreground space-y-1">
                               {(draft.onboardingData.mainPainPoints || []).length === 0 ? <li className="text-muted-foreground">—</li> : draft.onboardingData.mainPainPoints.map((p, i) => <li key={i}>• {p}</li>)}
                             </ul>
                           </div>
                           <div className="rounded-xl border border-card-border bg-black/20 p-4">
-                            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#d4b461] mb-2">Current Systems</p>
+                            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#2e78ef] mb-2">Current Systems</p>
                             <ul className="text-xs text-foreground space-y-1">
                               {(draft.onboardingData.currentSystems || []).length === 0 ? <li className="text-muted-foreground">—</li> : draft.onboardingData.currentSystems.map((s, i) => <li key={i}>• {s}</li>)}
                             </ul>
                           </div>
                           <div className="rounded-xl border border-card-border bg-black/20 p-4">
-                            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#d4b461] mb-2">Success Metrics</p>
+                            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#2e78ef] mb-2">Success Metrics</p>
                             <ul className="text-xs text-foreground space-y-1">
                               {(draft.onboardingData.successMetrics || []).length === 0 ? <li className="text-muted-foreground">—</li> : draft.onboardingData.successMetrics.map((s, i) => <li key={i}>• {s}</li>)}
                             </ul>
                           </div>
                           <div className="rounded-xl border border-card-border bg-black/20 p-4">
-                            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#d4b461] mb-2">Risk Factors</p>
+                            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#2e78ef] mb-2">Risk Factors</p>
                             <ul className="text-xs text-foreground space-y-1">
                               {(draft.onboardingData.riskFactors || []).length === 0 ? <li className="text-muted-foreground">—</li> : draft.onboardingData.riskFactors.map((r, i) => <li key={i}>• {r}</li>)}
                             </ul>
@@ -454,10 +454,10 @@ export default function AdminProjectTracker() {
                       const isExpanded = expandedPhases.has(phase.id);
                       const isActive = phase.status === "in_progress";
                       return (
-                        <div key={phase.id} className={`rounded-[20px] border transition-all ${isActive ? "border-[#d4b461]/30" : "border-card-border"} bg-card overflow-hidden`}>
+                        <div key={phase.id} className={`rounded-[20px] border transition-all ${isActive ? "border-[#2e78ef]/30" : "border-card-border"} bg-card overflow-hidden`}>
                           {/* Phase header */}
                           <button onClick={() => togglePhase(phase.id)} className="w-full flex items-center gap-3 p-4 text-left hover:bg-black/10 transition-colors">
-                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 text-xs font-bold ${isActive ? "bg-[#d4b461]/15 text-[#d4b461]" : phase.status === "completed" ? "bg-emerald-500/15 text-emerald-300" : "bg-zinc-800/50 text-zinc-500"}`}>
+                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 text-xs font-bold ${isActive ? "bg-[#2e78ef]/15 text-[#2e78ef]" : phase.status === "completed" ? "bg-emerald-500/15 text-emerald-300" : "bg-zinc-800/50 text-zinc-500"}`}>
                               {phase.status === "completed" ? <CheckCircle2 className="w-4 h-4" /> : phaseIndex + 1}
                             </div>
                             <div className="flex-1 min-w-0">
@@ -555,7 +555,7 @@ export default function AdminProjectTracker() {
                                     type="button"
                                     size="sm"
                                     variant="outline"
-                                    className="w-full h-8 text-[10px] border-dashed border-card-border text-muted-foreground hover:text-foreground hover:border-[#d4b461]/40"
+                                    className="w-full h-8 text-[10px] border-dashed border-card-border text-muted-foreground hover:text-foreground hover:border-[#2e78ef]/40"
                                     onClick={() => updateDraft((c) => {
                                       const phases = [...c.phases];
                                       const steps = [...phase.steps];
@@ -591,7 +591,7 @@ export default function AdminProjectTracker() {
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                       {/* Execution Board */}
                       <div className="rounded-[20px] border border-card-border bg-card p-5">
-                        <p className="text-xs font-semibold text-foreground flex items-center gap-2 mb-4"><KanbanSquare className="w-4 h-4 text-[#d4b461]" /> Execution Board</p>
+                        <p className="text-xs font-semibold text-foreground flex items-center gap-2 mb-4"><KanbanSquare className="w-4 h-4 text-[#2e78ef]" /> Execution Board</p>
                         <div className="grid grid-cols-1 gap-2 max-h-[500px] overflow-y-auto pr-1">
                           {(draft.executionColumns || []).map((col, index) => (
                             <div key={col.id} className="rounded-lg border border-card-border bg-black/20 p-3 space-y-2">
@@ -614,7 +614,7 @@ export default function AdminProjectTracker() {
 
                       {/* SOPs */}
                       <div className="rounded-[20px] border border-card-border bg-card p-5">
-                        <p className="text-xs font-semibold text-foreground flex items-center gap-2 mb-4"><Gauge className="w-4 h-4 text-[#d4b461]" /> SOPs & Playbooks</p>
+                        <p className="text-xs font-semibold text-foreground flex items-center gap-2 mb-4"><Gauge className="w-4 h-4 text-[#2e78ef]" /> SOPs & Playbooks</p>
                         <div className="space-y-3">
                           {(draft.sopTemplates || []).map((template, index) => (
                             <div key={template.id} className="rounded-lg border border-card-border bg-black/20 p-3 space-y-2">
@@ -628,7 +628,7 @@ export default function AdminProjectTracker() {
 
                       {/* Automation Rules */}
                       <div className="rounded-[20px] border border-card-border bg-card p-5">
-                        <p className="text-xs font-semibold text-foreground flex items-center gap-2 mb-4"><Zap className="w-4 h-4 text-[#d4b461]" /> Automation Rules</p>
+                        <p className="text-xs font-semibold text-foreground flex items-center gap-2 mb-4"><Zap className="w-4 h-4 text-[#2e78ef]" /> Automation Rules</p>
                         <div className="space-y-2">
                           {(draft.automationRules || []).map((rule, index) => (
                             <div key={rule.id} className="rounded-lg border border-card-border bg-black/20 p-3 space-y-2">
@@ -648,7 +648,7 @@ export default function AdminProjectTracker() {
 
                       {/* Deliverables */}
                       <div className="rounded-[20px] border border-card-border bg-card p-5">
-                        <p className="text-xs font-semibold text-foreground flex items-center gap-2 mb-4"><Layers3 className="w-4 h-4 text-[#d4b461]" /> Deliverables</p>
+                        <p className="text-xs font-semibold text-foreground flex items-center gap-2 mb-4"><Layers3 className="w-4 h-4 text-[#2e78ef]" /> Deliverables</p>
                         <div className="space-y-2">
                           {(draft.deliverables || []).map((deliverable, index) => (
                             <div key={deliverable.id} className="rounded-lg border border-card-border bg-black/20 p-3 grid grid-cols-1 md:grid-cols-[1fr_120px_80px] gap-2 items-center">
@@ -673,7 +673,7 @@ export default function AdminProjectTracker() {
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                       {/* Funnel Stages */}
                       <div className="rounded-[20px] border border-card-border bg-card p-5">
-                        <p className="text-xs font-semibold text-foreground flex items-center gap-2 mb-4"><BarChart3 className="w-4 h-4 text-[#d4b461]" /> Funnel Stages</p>
+                        <p className="text-xs font-semibold text-foreground flex items-center gap-2 mb-4"><BarChart3 className="w-4 h-4 text-[#2e78ef]" /> Funnel Stages</p>
                         <div className="space-y-2">
                           {(draft.funnelStages || []).map((stage, index) => (
                             <div key={stage.id} className="rounded-lg border border-card-border bg-black/20 p-3 grid grid-cols-[1fr_100px_80px_100px] gap-2 items-center">
@@ -691,7 +691,7 @@ export default function AdminProjectTracker() {
 
                       {/* CRM Pipeline */}
                       <div className="rounded-[20px] border border-card-border bg-card p-5">
-                        <p className="text-xs font-semibold text-foreground flex items-center gap-2 mb-4"><Users className="w-4 h-4 text-[#d4b461]" /> CRM Pipeline</p>
+                        <p className="text-xs font-semibold text-foreground flex items-center gap-2 mb-4"><Users className="w-4 h-4 text-[#2e78ef]" /> CRM Pipeline</p>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                           {(draft.crmPipeline || []).map((stage, index) => (
                             <div key={stage.id} className="rounded-lg border border-card-border bg-black/20 p-3 grid grid-cols-[1fr_60px] gap-2 items-center">
@@ -704,7 +704,7 @@ export default function AdminProjectTracker() {
 
                       {/* Content Pipeline */}
                       <div className="rounded-[20px] border border-card-border bg-card p-5">
-                        <p className="text-xs font-semibold text-foreground flex items-center gap-2 mb-4"><MessageSquare className="w-4 h-4 text-[#d4b461]" /> Content Pipeline</p>
+                        <p className="text-xs font-semibold text-foreground flex items-center gap-2 mb-4"><MessageSquare className="w-4 h-4 text-[#2e78ef]" /> Content Pipeline</p>
                         <div className="space-y-2">
                           {(draft.contentPipeline || []).map((item, index) => (
                             <div key={item.id} className="rounded-lg border border-card-border bg-black/20 p-3 grid grid-cols-[80px_1fr_120px] gap-2 items-center">
@@ -721,7 +721,7 @@ export default function AdminProjectTracker() {
 
                       {/* Communication Threads */}
                       <div className="rounded-[20px] border border-card-border bg-card p-5">
-                        <p className="text-xs font-semibold text-foreground flex items-center gap-2 mb-4"><MessageSquare className="w-4 h-4 text-[#d4b461]" /> Communication Threads</p>
+                        <p className="text-xs font-semibold text-foreground flex items-center gap-2 mb-4"><MessageSquare className="w-4 h-4 text-[#2e78ef]" /> Communication Threads</p>
                         {(draft.communicationThreads || []).length === 0 ? (
                           <p className="text-xs text-muted-foreground">No active threads.</p>
                         ) : (
@@ -746,7 +746,7 @@ export default function AdminProjectTracker() {
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                       {/* Team Members */}
                       <div className="rounded-[20px] border border-card-border bg-card p-5">
-                        <p className="text-xs font-semibold text-foreground flex items-center gap-2 mb-4"><Users className="w-4 h-4 text-[#d4b461]" /> Team Members</p>
+                        <p className="text-xs font-semibold text-foreground flex items-center gap-2 mb-4"><Users className="w-4 h-4 text-[#2e78ef]" /> Team Members</p>
                         <div className="space-y-2">
                           {(draft.teamMembers || []).map((member, index) => (
                             <div key={member.id} className="rounded-lg border border-card-border bg-black/20 p-3 grid grid-cols-1 md:grid-cols-[1fr_1fr_120px] gap-2 items-center">
@@ -763,7 +763,7 @@ export default function AdminProjectTracker() {
 
                       {/* Weekly Review */}
                       <div className="rounded-[20px] border border-card-border bg-card p-5">
-                        <p className="text-xs font-semibold text-foreground flex items-center gap-2 mb-4"><Calendar className="w-4 h-4 text-[#d4b461]" /> Weekly Review</p>
+                        <p className="text-xs font-semibold text-foreground flex items-center gap-2 mb-4"><Calendar className="w-4 h-4 text-[#2e78ef]" /> Weekly Review</p>
                         <div className="grid grid-cols-2 gap-3">
                           <div className="rounded-lg border border-card-border bg-black/20 p-3 text-center">
                             <p className="text-2xl font-semibold text-foreground">{weeklyReview.done}</p>
@@ -778,7 +778,7 @@ export default function AdminProjectTracker() {
                             <p className="text-[10px] text-muted-foreground mt-1">Overdue</p>
                           </div>
                           <div className="rounded-lg border border-card-border bg-black/20 p-3 text-center">
-                            <p className="text-2xl font-semibold text-[#d4b461]">{weeklyReview.highPriorityOpen}</p>
+                            <p className="text-2xl font-semibold text-[#2e78ef]">{weeklyReview.highPriorityOpen}</p>
                             <p className="text-[10px] text-muted-foreground mt-1">High Priority</p>
                           </div>
                         </div>
@@ -786,7 +786,7 @@ export default function AdminProjectTracker() {
 
                       {/* Client Feed */}
                       <div className="rounded-[20px] border border-card-border bg-card p-5 lg:col-span-2">
-                        <p className="text-xs font-semibold text-foreground flex items-center gap-2 mb-4"><CircleDot className="w-4 h-4 text-[#d4b461]" /> Client Updates Feed</p>
+                        <p className="text-xs font-semibold text-foreground flex items-center gap-2 mb-4"><CircleDot className="w-4 h-4 text-[#2e78ef]" /> Client Updates Feed</p>
                         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">
                           {draft.updates.slice(0, 6).map((update) => (
                             <div key={update.id} className="flex items-start gap-2.5 rounded-lg border border-card-border bg-black/20 p-3">
@@ -822,7 +822,7 @@ export default function AdminProjectTracker() {
                       </div>
                       <div className="rounded-[20px] border border-card-border bg-card p-4 text-center">
                         <p className="text-xs text-muted-foreground">CRM Closed</p>
-                        <p className="text-3xl font-semibold text-[#d4b461] mt-2">{draft.crmPipeline?.find((x) => x.id === "crm-closed")?.count ?? 0}</p>
+                        <p className="text-3xl font-semibold text-[#2e78ef] mt-2">{draft.crmPipeline?.find((x) => x.id === "crm-closed")?.count ?? 0}</p>
                       </div>
                     </div>
 

@@ -391,8 +391,8 @@ function TourMascot() {
     <div
       className="w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0"
       style={{
-        background: "linear-gradient(135deg, #b89848 0%, #d4b461 50%, #f0d280 100%)",
-        boxShadow: "0 0 18px rgba(212,180,97,0.55), 0 0 36px rgba(212,180,97,0.18)",
+        background: "linear-gradient(135deg, #b89848 0%, #2e78ef 50%, #f0d280 100%)",
+        boxShadow: "0 0 18px rgba(46,120,239,0.55), 0 0 36px rgba(46,120,239,0.18)",
       }}
     >
       <Bot className="w-5 h-5 text-black" />
@@ -433,8 +433,8 @@ function SpotlightOverlay({ rect, onNext }: { rect: DOMRect | null; onNext: () =
           left: x, top: y, width: w, height: h,
           zIndex: 9995,
           borderRadius: 14,
-          border: "2.5px solid #d4b461",
-          boxShadow: "0 0 0 3px rgba(212,180,97,0.18), 0 0 28px rgba(212,180,97,0.4), inset 0 0 20px rgba(212,180,97,0.05)",
+          border: "2.5px solid #2e78ef",
+          boxShadow: "0 0 0 3px rgba(46,120,239,0.18), 0 0 28px rgba(46,120,239,0.4), inset 0 0 20px rgba(46,120,239,0.05)",
           cursor: "pointer",
         }}
         title="Click to continue"
@@ -475,9 +475,9 @@ function TourCard({
     width: cardW,
     maxWidth: "92vw",
     background: "linear-gradient(160deg, rgba(20,16,36,0.99) 0%, rgba(12,10,22,0.99) 100%)",
-    border: "1px solid rgba(212,180,97,0.22)",
+    border: "1px solid rgba(46,120,239,0.22)",
     borderRadius: 18,
-    boxShadow: "0 24px 64px rgba(0,0,0,0.85), 0 0 40px rgba(212,180,97,0.08)",
+    boxShadow: "0 24px 64px rgba(0,0,0,0.85), 0 0 40px rgba(46,120,239,0.08)",
   };
 
   if (isCentered) {
@@ -526,7 +526,7 @@ function TourCard({
           <TourMascot />
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: "#d4b461" }}>
+              <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: "#2e78ef" }}>
                 Step {stepIndex + 1} of {totalSteps}
               </p>
               <button
@@ -547,10 +547,10 @@ function TourCard({
         {step.tip && (
           <div
             className="mt-3 p-3 rounded-xl"
-            style={{ background: "rgba(212,180,97,0.06)", border: "1px solid rgba(212,180,97,0.14)" }}
+            style={{ background: "rgba(46,120,239,0.06)", border: "1px solid rgba(46,120,239,0.14)" }}
           >
             <p className="text-[11px] text-zinc-300 leading-relaxed">
-              <span className="font-bold" style={{ color: "#d4b461" }}>Pro tip: </span>
+              <span className="font-bold" style={{ color: "#2e78ef" }}>Pro tip: </span>
               {step.tip}
             </p>
           </div>
@@ -560,7 +560,7 @@ function TourCard({
         <div className="mt-4 mb-4 h-1.5 bg-zinc-800 rounded-full overflow-hidden">
           <div
             className="h-full rounded-full transition-all duration-500"
-            style={{ width: `${progress}%`, background: "linear-gradient(90deg, #b89848, #d4b461)" }}
+            style={{ width: `${progress}%`, background: "linear-gradient(90deg, #b89848, #2e78ef)" }}
           />
         </div>
 
@@ -593,7 +593,7 @@ function TourCard({
           <button
             onClick={onNext}
             className="flex items-center gap-2 text-[14px] font-black px-6 py-2.5 rounded-xl transition-all active:scale-95 select-none"
-            style={{ background: "linear-gradient(135deg, #c9a94e, #d4b461, #e8ca77)", color: "#000", cursor: "pointer", boxShadow: "0 4px 16px rgba(212,180,97,0.35), 0 2px 4px rgba(0,0,0,0.4)" }}
+            style={{ background: "linear-gradient(135deg, #c9a94e, #2e78ef, #e8ca77)", color: "#000", cursor: "pointer", boxShadow: "0 4px 16px rgba(46,120,239,0.35), 0 2px 4px rgba(0,0,0,0.4)" }}
           >
             {isLast ? "Finish ✓" : "Next"}
             {!isLast && <ChevronRight className="w-4 h-4" />}
@@ -750,7 +750,7 @@ export function TourButton({ className }: { className?: string }) {
       onClick={startTour}
       data-testid="btn-take-tour"
       className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm transition-all hover:opacity-90 active:scale-95 ${className ?? ""}`}
-      style={{ background: "rgba(212,180,97,0.1)", border: "1px solid rgba(212,180,97,0.3)", color: "#d4b461" }}
+      style={{ background: "rgba(46,120,239,0.1)", border: "1px solid rgba(46,120,239,0.3)", color: "#2e78ef" }}
     >
       <Map className="w-4 h-4" />
       Take a Tour
@@ -765,7 +765,7 @@ export function PageTourButton({ pageKey, className }: { pageKey: string; classN
       onClick={() => startPageTour(pageKey)}
       data-testid={`btn-page-tour-${pageKey}`}
       className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all hover:opacity-90 active:scale-95 flex-shrink-0 ${className ?? ""}`}
-      style={{ background: "rgba(212,180,97,0.08)", border: "1px solid rgba(212,180,97,0.25)", color: "#d4b461" }}
+      style={{ background: "rgba(46,120,239,0.08)", border: "1px solid rgba(46,120,239,0.25)", color: "#2e78ef" }}
     >
       <Map className="w-3.5 h-3.5" />
       Take a Tour

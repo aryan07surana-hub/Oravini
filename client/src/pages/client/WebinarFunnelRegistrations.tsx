@@ -87,7 +87,7 @@ export default function WebinarFunnelRegistrations({ id }: { id: string }) {
             <label htmlFor="reg-search" className="sr-only">Search registrations</label>
             <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden />
             <input id="reg-search" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search name, email or phone"
-              className={`w-full h-11 pl-10 pr-4 rounded-lg text-sm text-white placeholder:text-zinc-600 bg-white/[0.03] border border-white/[0.1] focus:border-[#d4b461]/60 ${focusRing}`} />
+              className={`w-full h-11 pl-10 pr-4 rounded-lg text-sm text-white placeholder:text-zinc-600 bg-white/[0.03] border border-white/[0.1] focus:border-[#2e78ef]/60 ${focusRing}`} />
           </div>
         )}
 

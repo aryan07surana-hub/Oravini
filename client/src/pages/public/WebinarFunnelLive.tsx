@@ -164,10 +164,10 @@ function OfferCard({ webinar, phase, registrationId, email }: { webinar: PublicW
   if (phase === "waiting" || (!hasCta && !webinar.offerText && !webinar.offerPrice)) return null;
 
   return (
-    <section className="rounded-xl border border-[#d4b461]/30 bg-[#111115] p-4 sm:p-5" data-testid="webinar-offer" aria-label="Offer">
+    <section className="rounded-xl border border-[#2e78ef]/30 bg-[#111115] p-4 sm:p-5" data-testid="webinar-offer" aria-label="Offer">
       <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
         <div className="flex-1 min-w-0">
-          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#d4b461] mb-1.5">{phase === "replay" ? "Offer" : "Today's offer"}</p>
+          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#2e78ef] mb-1.5">{phase === "replay" ? "Offer" : "Today's offer"}</p>
           {webinar.offerText && <p className="text-[15px] text-white font-medium leading-snug whitespace-pre-line break-words" data-testid="offer-text">{webinar.offerText}</p>}
           {(webinar.offerPrice || hasExpiry) && (
             <div className="flex items-center gap-3 flex-wrap mt-2">
@@ -262,7 +262,7 @@ export default function WebinarFunnelLive() {
           ) : (
             <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider h-6 px-2 rounded-md flex-shrink-0 bg-white/[0.05] text-zinc-300 border border-white/[0.1]"
               data-testid={phase === "replay" ? "badge-replay" : "badge-waiting"}>
-              <span className={`w-1.5 h-1.5 rounded-full ${phase === "replay" ? "bg-zinc-400" : "bg-[#d4b461]"}`} aria-hidden /> {phase === "replay" ? "Replay" : "Starting soon"}
+              <span className={`w-1.5 h-1.5 rounded-full ${phase === "replay" ? "bg-zinc-400" : "bg-[#2e78ef]"}`} aria-hidden /> {phase === "replay" ? "Replay" : "Starting soon"}
             </span>
           )}
           <h1 className="text-sm sm:text-[15px] font-semibold truncate flex-1 min-w-0" data-testid="webinar-title">{webinar.title}</h1>
@@ -303,7 +303,7 @@ export default function WebinarFunnelLive() {
                 <p className="text-sm text-zinc-600">Welcome — glad you're here.</p>
               )}
               {!reg && webinar.status === "published" && phase !== "waiting" && (
-                <Link href={`/w/${webinar.slug}`} className={`inline-block mt-4 text-[13px] font-medium text-[#d4b461] hover:underline underline-offset-2 rounded ${focusRing}`}>
+                <Link href={`/w/${webinar.slug}`} className={`inline-block mt-4 text-[13px] font-medium text-[#2e78ef] hover:underline underline-offset-2 rounded ${focusRing}`}>
                   Not registered yet? Save your spot to get the replay →
                 </Link>
               )}
@@ -351,9 +351,9 @@ function Sidebar({ tabs, tab, setTab, chat, webinar, phase, defaultName, registr
             <button key={t.id} id={`${idp}-tab-${t.id}`} role="tab" aria-selected={active} aria-controls={`${idp}-panel`} tabIndex={active ? 0 : -1}
               onClick={() => setTab(t.id)} data-testid={`tab-${t.id}`}
               className={`flex-1 flex items-center justify-center gap-1.5 h-9 rounded-lg text-[13px] font-medium transition-colors ${focusRing} ${active ? "text-white bg-white/[0.07]" : "text-zinc-500 hover:text-zinc-200 hover:bg-white/[0.03]"}`}>
-              <t.icon className={`w-3.5 h-3.5 ${active ? "text-[#d4b461]" : ""}`} aria-hidden />
+              <t.icon className={`w-3.5 h-3.5 ${active ? "text-[#2e78ef]" : ""}`} aria-hidden />
               {t.label}
-              {!!t.count && <span className="text-[10px] font-semibold px-1.5 rounded-full tabular-nums bg-[#d4b461]/20 text-[#d4b461]" aria-label={`${t.count} open`}>{t.count}</span>}
+              {!!t.count && <span className="text-[10px] font-semibold px-1.5 rounded-full tabular-nums bg-[#2e78ef]/20 text-[#2e78ef]" aria-label={`${t.count} open`}>{t.count}</span>}
             </button>
           );
         })}

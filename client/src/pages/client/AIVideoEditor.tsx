@@ -229,7 +229,7 @@ function CopyButton({ text }: { text: string }) {
 }
 
 function ScoreRing({ score }: { score: number }) {
-  const color = score >= 75 ? "#22c55e" : score >= 50 ? "#d4b461" : "#ef4444";
+  const color = score >= 75 ? "#22c55e" : score >= 50 ? "#2e78ef" : "#ef4444";
   return (
     <div className="relative w-20 h-20 flex-shrink-0">
       <svg className="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
@@ -841,7 +841,7 @@ export default function AIVideoEditor({ useAdmin }: { useAdmin?: boolean }) {
               </Button>
             </a>
             <a href="/video-studio">
-              <Button size="sm" className="bg-primary text-black hover:bg-primary/90 gap-1.5 font-black shadow-[0_0_12px_rgba(212,180,97,0.3)]" data-testid="btn-open-video-studio">
+              <Button size="sm" className="bg-primary text-black hover:bg-primary/90 gap-1.5 font-black shadow-[0_0_12px_rgba(46,120,239,0.3)]" data-testid="btn-open-video-studio">
                 <Film className="w-3.5 h-3.5" /> Video Studio
               </Button>
             </a>
@@ -1149,7 +1149,7 @@ export default function AIVideoEditor({ useAdmin }: { useAdmin?: boolean }) {
                       {/* ── YouTube Live Player ─────────────────────────────── */}
                       {liveYtId && (
                         <>
-                          <div className="relative rounded-2xl overflow-hidden border border-primary/30 shadow-[0_0_48px_rgba(212,180,97,0.15)]" style={{ aspectRatio: "16/9" }}>
+                          <div className="relative rounded-2xl overflow-hidden border border-primary/30 shadow-[0_0_48px_rgba(46,120,239,0.15)]" style={{ aspectRatio: "16/9" }}>
                             <iframe
                               ref={playerRef}
                               src={`https://www.youtube.com/embed/${liveYtId}?enablejsapi=1&modestbranding=1&rel=0&origin=${window.location.origin}`}
@@ -1206,7 +1206,7 @@ export default function AIVideoEditor({ useAdmin }: { useAdmin?: boolean }) {
                                 seekYouTube(Math.round(((e.clientX - rect.left) / rect.width) * 60));
                               }} data-testid="btn-seekbar">
                                 <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${(seekTime / 60) * 100}%` }} />
-                                <div className="absolute top-1/2 -translate-y-1/2 w-3 h-3 bg-primary rounded-full shadow-[0_0_8px_rgba(212,180,97,0.8)] -translate-x-1/2" style={{ left: `${(seekTime / 60) * 100}%` }} />
+                                <div className="absolute top-1/2 -translate-y-1/2 w-3 h-3 bg-primary rounded-full shadow-[0_0_8px_rgba(46,120,239,0.8)] -translate-x-1/2" style={{ left: `${(seekTime / 60) * 100}%` }} />
                               </div>
                               <span className="text-[9px] text-muted-foreground font-mono flex-shrink-0">1:00</span>
                             </div>
@@ -1219,7 +1219,7 @@ export default function AIVideoEditor({ useAdmin }: { useAdmin?: boolean }) {
                         <div className="flex justify-center">
                           <div className="relative" style={{ width: "240px" }}>
                             {/* Phone frame */}
-                            <div className="relative bg-gray-950 rounded-[28px] border-2 border-white/20 overflow-hidden shadow-[0_0_40px_rgba(212,180,97,0.12),inset_0_0_0_1px_rgba(255,255,255,0.05)]" style={{ aspectRatio: "9/16" }}>
+                            <div className="relative bg-gray-950 rounded-[28px] border-2 border-white/20 overflow-hidden shadow-[0_0_40px_rgba(46,120,239,0.12),inset_0_0_0_1px_rgba(255,255,255,0.05)]" style={{ aspectRatio: "9/16" }}>
                               {/* Notch */}
                               <div className="absolute top-0 left-0 right-0 h-7 bg-gray-950 z-10 flex items-center justify-center">
                                 <div className="w-16 h-3 bg-black rounded-full" />
@@ -1571,14 +1571,14 @@ export default function AIVideoEditor({ useAdmin }: { useAdmin?: boolean }) {
             </div>
 
             {/* ── Video Studio CTA ─────────────────────────────────────────────── */}
-            <div className="relative overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/12 via-primary/5 to-transparent shadow-[0_0_40px_rgba(212,180,97,0.08)]">
+            <div className="relative overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/12 via-primary/5 to-transparent shadow-[0_0_40px_rgba(46,120,239,0.08)]">
               {/* Decorative glow orb */}
               <div className="absolute -top-12 -right-12 w-48 h-48 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
 
               <div className="relative p-6 space-y-5">
                 {/* Header */}
                 <div className="flex items-start gap-4">
-                  <div className="w-14 h-14 rounded-2xl bg-primary/15 border border-primary/30 flex items-center justify-center flex-shrink-0 shadow-[0_0_20px_rgba(212,180,97,0.2)]">
+                  <div className="w-14 h-14 rounded-2xl bg-primary/15 border border-primary/30 flex items-center justify-center flex-shrink-0 shadow-[0_0_20px_rgba(46,120,239,0.2)]">
                     <Film className="w-7 h-7 text-primary" />
                   </div>
                   <div className="flex-1 min-w-0">
@@ -1632,7 +1632,7 @@ export default function AIVideoEditor({ useAdmin }: { useAdmin?: boolean }) {
                     onClick={sendToStudio}
                     disabled={sentToStudio}
                     size="lg"
-                    className="bg-primary text-black hover:bg-primary/90 gap-2 font-black text-sm h-12 px-8 shadow-[0_0_20px_rgba(212,180,97,0.3)]"
+                    className="bg-primary text-black hover:bg-primary/90 gap-2 font-black text-sm h-12 px-8 shadow-[0_0_20px_rgba(46,120,239,0.3)]"
                   >
                     {sentToStudio
                       ? <><Loader2 className="w-4 h-4 animate-spin" /> Opening Studio…</>
@@ -1652,7 +1652,7 @@ export default function AIVideoEditor({ useAdmin }: { useAdmin?: boolean }) {
               const dockDrive = (!dockYtId && !dockIg) ? getGoogleDriveEmbedInfo(inputValue) : null;
               if (!dockYtId && !dockIg && !dockDrive) return null;
               return (
-                <div className="bg-card border border-primary/20 rounded-2xl overflow-hidden shadow-[0_0_24px_rgba(212,180,97,0.08)]">
+                <div className="bg-card border border-primary/20 rounded-2xl overflow-hidden shadow-[0_0_24px_rgba(46,120,239,0.08)]">
                   {/* Dock header */}
                   <button onClick={() => setVideoDockedOpen(o => !o)}
                     className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted/5 transition-colors border-b border-primary/15"
@@ -2015,7 +2015,7 @@ export default function AIVideoEditor({ useAdmin }: { useAdmin?: boolean }) {
                       <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
                         {CAPTION_STYLES.map(style => (
                           <button key={style.id} onClick={() => setCaptionStyle(style.id)}
-                            className={`flex flex-col items-center gap-1.5 p-2.5 rounded-xl border text-center transition-all ${captionStyle === style.id ? "bg-primary/15 border-primary/50 shadow-[0_0_12px_rgba(212,180,97,0.2)]" : "bg-muted/5 border-muted/20 hover:border-muted/40"}`}
+                            className={`flex flex-col items-center gap-1.5 p-2.5 rounded-xl border text-center transition-all ${captionStyle === style.id ? "bg-primary/15 border-primary/50 shadow-[0_0_12px_rgba(46,120,239,0.2)]" : "bg-muted/5 border-muted/20 hover:border-muted/40"}`}
                             data-testid={`btn-caption-style-${style.id}`}>
                             <span className="text-lg">{style.emoji}</span>
                             <span className={`text-[10px] font-bold leading-none ${captionStyle === style.id ? "text-primary" : "text-foreground"}`}>{style.name}</span>
@@ -2311,7 +2311,7 @@ export default function AIVideoEditor({ useAdmin }: { useAdmin?: boolean }) {
             </div>
 
             {/* ── AI Chat Editor ──────────────────────────────────────────────── */}
-            <div className="bg-card border border-primary/25 rounded-2xl overflow-hidden shadow-[0_0_32px_rgba(212,180,97,0.08)]">
+            <div className="bg-card border border-primary/25 rounded-2xl overflow-hidden shadow-[0_0_32px_rgba(46,120,239,0.08)]">
               <div className="flex items-center gap-3 px-5 py-4 border-b border-primary/20 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent">
                 <div className="relative">
                   <div className="w-9 h-9 rounded-xl bg-primary/20 border border-primary/30 flex items-center justify-center">

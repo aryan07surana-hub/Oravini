@@ -6,8 +6,8 @@ import {
   Plus, Key, Copy, ShieldOff, Trash2, ExternalLink, X, CheckCircle2, AlertTriangle,
 } from "lucide-react";
 
-const GOLD = "#d4b461";
-const GOLD_BRIGHT = "#f0c84b";
+const GOLD = "#2e78ef";
+const GOLD_BRIGHT = "#5b9bf5";
 
 type ApiKey = {
   id: string;
@@ -105,7 +105,7 @@ export function ApiKeysPanel() {
                     </div>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginTop: 6 }}>
                       {(k.scopes || []).map(s => <span key={s} style={pill(GOLD)}>{s}</span>)}
-                      {(k.defaultTags || []).slice(0, 3).map(t => <span key={t} style={pill("#a78bfa")}>tag: {t}</span>)}
+                      {(k.defaultTags || []).slice(0, 3).map(t => <span key={t} style={pill("#5b9bf5")}>tag: {t}</span>)}
                       {k.defaultSource && <span style={pill("#60a5fa")}>source: {k.defaultSource}</span>}
                     </div>
                   </div>
@@ -314,7 +314,7 @@ function EmbedCodeModal({ apiKey, onClose }: { apiKey: ApiKey; onClose: () => vo
   data-submit="Send"
   data-success="Thanks. We'll be in touch shortly."
   data-tags="${(apiKey.defaultTags || []).join(",") || "landing"}"
-  data-accent="#d4b461"
+  data-accent="#2e78ef"
 ></script>`;
 
   const formSnippet = `<!-- Use your own form markup, just add the data-oravini-form attribute. -->
@@ -397,7 +397,7 @@ function EmbedCodeModal({ apiKey, onClose }: { apiKey: ApiKey; onClose: () => vo
               {copied ? <CheckCircle2 className="w-3 h-3" /> : <Copy className="w-3 h-3" />} {copied ? "Copied" : "Copy"}
             </button>
           </div>
-          <div style={{ marginTop: 14, padding: "12px 14px", background: "rgba(212,180,97,0.06)", border: `1px solid ${GOLD}33`, borderRadius: 10, fontSize: 12, color: "rgba(255,255,255,0.7)", lineHeight: 1.7 }}>
+          <div style={{ marginTop: 14, padding: "12px 14px", background: "rgba(46,120,239,0.06)", border: `1px solid ${GOLD}33`, borderRadius: 10, fontSize: 12, color: "rgba(255,255,255,0.7)", lineHeight: 1.7 }}>
             <strong style={{ color: GOLD }}>How it works:</strong> the embed script POSTs to{" "}
             <code style={{ background: "rgba(0,0,0,0.4)", padding: "1px 6px", borderRadius: 4 }}>POST /api/v1/crm/contacts</code>{" "}
             with your <code>Authorization: Bearer</code> header. Every field below is recognized — anything else is auto-saved to <code>customFields</code> on the contact:

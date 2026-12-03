@@ -2,7 +2,7 @@ import { useLocation } from "wouter";
 import ClientLayout from "@/components/layout/ClientLayout";
 import { Youtube, Instagram, ArrowRight, Sparkles, FileSearch } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 export default function ContentAnalyser() {
   const [, navigate] = useLocation();
@@ -31,7 +31,7 @@ export default function ContentAnalyser() {
           {/* YouTube */}
           <button onClick={() => navigate("/content-analyser/youtube")} data-testid="card-analyser-youtube"
             style={{ flex: "1 1 280px", maxWidth: 320, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 20, padding: "36px 28px", cursor: "pointer", textAlign: "left", transition: "all 0.22s", position: "relative", overflow: "hidden" }}
-            onMouseEnter={e => { e.currentTarget.style.border = `1px solid ${GOLD}40`; e.currentTarget.style.background = "rgba(212,180,97,0.06)"; e.currentTarget.style.transform = "translateY(-3px)"; }}
+            onMouseEnter={e => { e.currentTarget.style.border = `1px solid ${GOLD}40`; e.currentTarget.style.background = "rgba(46,120,239,0.06)"; e.currentTarget.style.transform = "translateY(-3px)"; }}
             onMouseLeave={e => { e.currentTarget.style.border = "1px solid rgba(255,255,255,0.08)"; e.currentTarget.style.background = "rgba(255,255,255,0.03)"; e.currentTarget.style.transform = "translateY(0)"; }}
           >
             <div style={{ position: "absolute", top: 0, right: 0, width: 120, height: 120, borderRadius: "0 20px 0 100%", background: "rgba(255,0,0,0.04)", pointerEvents: "none" }} />
@@ -55,7 +55,7 @@ export default function ContentAnalyser() {
           {/* Instagram */}
           <button onClick={() => navigate("/content-analyser/instagram")} data-testid="card-analyser-instagram"
             style={{ flex: "1 1 280px", maxWidth: 320, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 20, padding: "36px 28px", cursor: "pointer", textAlign: "left", transition: "all 0.22s", position: "relative", overflow: "hidden" }}
-            onMouseEnter={e => { e.currentTarget.style.border = `1px solid ${GOLD}40`; e.currentTarget.style.background = "rgba(212,180,97,0.06)"; e.currentTarget.style.transform = "translateY(-3px)"; }}
+            onMouseEnter={e => { e.currentTarget.style.border = `1px solid ${GOLD}40`; e.currentTarget.style.background = "rgba(46,120,239,0.06)"; e.currentTarget.style.transform = "translateY(-3px)"; }}
             onMouseLeave={e => { e.currentTarget.style.border = "1px solid rgba(255,255,255,0.08)"; e.currentTarget.style.background = "rgba(255,255,255,0.03)"; e.currentTarget.style.transform = "translateY(0)"; }}
           >
             <div style={{ position: "absolute", top: 0, right: 0, width: 120, height: 120, borderRadius: "0 20px 0 100%", background: "rgba(225,48,108,0.04)", pointerEvents: "none" }} />

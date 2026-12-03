@@ -8,7 +8,7 @@ import { MY_WHY } from "./myWhy";
 type Section = { title: string; blocks: string[] };
 
 const THEMES = [
-  { accent: "#d4b461", accent2: "#f97316", icon: Crown },       // intro
+  { accent: "#2e78ef", accent2: "#f97316", icon: Crown },       // intro
   { accent: "#06b6d4", accent2: "#3b82f6", icon: Home },        // the life
   { accent: "#f97316", accent2: "#ef4444", icon: Zap },         // the person
   { accent: "#ec4899", accent2: "#a855f7", icon: Heart },       // family
@@ -41,7 +41,7 @@ const HIGHLIGHTS: { color: string; label: string; words: string[] }[] = [
   { color: "#22d3ee", label: "Dream life", words: [
     "Chevrolet Corvette Stingray", "Czech Republic", "Prague", "personal chef", "beautiful household", "freedom",
   ] },
-  { color: "#f472b6", label: "Family", words: [
+  { color: "#38bdf8", label: "Family", words: [
     "my parents", "your parents", "my father", "my mother", "my family", "my future wife and children", "family", "parents",
   ] },
   { color: "#fb923c", label: "Discipline", words: [
@@ -203,7 +203,7 @@ export default function MyWhyCard() {
           className="absolute inset-0 opacity-40"
           style={{
             background:
-              "radial-gradient(40% 80% at 10% 20%, #d4b46155, transparent), radial-gradient(40% 80% at 90% 30%, #ec489944, transparent), radial-gradient(50% 90% at 50% 120%, #06b6d444, transparent)",
+              "radial-gradient(40% 80% at 10% 20%, #2e78ef55, transparent), radial-gradient(40% 80% at 90% 30%, #ec489944, transparent), radial-gradient(50% 90% at 50% 120%, #06b6d444, transparent)",
           }}
           animate={{ opacity: [0.3, 0.5, 0.3] }}
           transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
@@ -211,7 +211,7 @@ export default function MyWhyCard() {
         <div className="relative flex items-start gap-4">
           <motion.div
             className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl"
-            style={{ background: "linear-gradient(135deg, #d4b461, #f97316, #ec4899)" }}
+            style={{ background: "linear-gradient(135deg, #2e78ef, #f97316, #ec4899)" }}
             animate={{ rotate: [0, -6, 6, 0] }}
             transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
           >
@@ -221,7 +221,7 @@ export default function MyWhyCard() {
             <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground">Read this every day</p>
             <h2
               className="mt-1 text-3xl md:text-4xl font-black tracking-tight bg-clip-text text-transparent"
-              style={{ backgroundImage: "linear-gradient(90deg, #d4b461, #f97316, #ec4899, #a855f7)" }}
+              style={{ backgroundImage: "linear-gradient(90deg, #2e78ef, #f97316, #ec4899, #a855f7)" }}
             >
               MY WHY
             </h2>

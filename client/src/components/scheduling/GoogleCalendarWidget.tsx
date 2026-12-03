@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { SiGoogle } from "react-icons/si";
 import { Video, Unlink } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 interface GoogleCalendarWidgetProps {
   calStatus: { connected: boolean; email: string | null } | undefined;

@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, CheckCircle2, Copy, ExternalLink, Globe, Link2, Loader2, RefreshCw, Trash2, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 const BORDER = "rgba(255,255,255,0.08)";
 
 type DomainRow = {

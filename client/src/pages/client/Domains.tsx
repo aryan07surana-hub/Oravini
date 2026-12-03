@@ -9,7 +9,7 @@ import {
   GitBranch, FileText,
 } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 const BG = "#040406";
 const CARD = "#0c0c10";
 const SIDEBAR = "#06060b";
@@ -32,7 +32,7 @@ type DnsRecord = {
 const TLD_POPULAR = ["com", "io", "co", "net", "org", "ai", "app", "dev"];
 
 const TLD_COLORS: Record<string, string> = {
-  com: "#d4b461", io: "#3b82f6", co: "#22c55e", net: "#a855f7",
+  com: "#2e78ef", io: "#3b82f6", co: "#22c55e", net: "#a855f7",
   org: "#06b6d4", ai: "#f97316", app: "#ef4444", dev: "#22c55e",
   xyz: "#71717a", shop: "#f97316", me: "#a855f7", tech: "#3b82f6",
 };
@@ -250,7 +250,7 @@ function DnsRow({ record, onDelete, onEdit }: {
 }) {
   const TYPE_COLORS: Record<string, string> = {
     A: "#22c55e", AAAA: "#3b82f6", CNAME: "#a855f7", MX: "#f97316",
-    TXT: "#d4b461", NS: "#06b6d4", SRV: "#ef4444", CAA: "#71717a",
+    TXT: "#2e78ef", NS: "#06b6d4", SRV: "#ef4444", CAA: "#71717a",
   };
   const color = TYPE_COLORS[record.type] || GOLD;
   return (
@@ -576,7 +576,7 @@ function DomainDetail({ domain, funnels, onClose, onUpdate }: {
                       disabled={connectMut.isPending}
                       className="w-full flex items-center gap-3 p-3 rounded-xl text-left transition-all"
                       style={{
-                        background: f.id === domain.funnel_id ? "rgba(212,180,97,0.1)" : "rgba(255,255,255,0.03)",
+                        background: f.id === domain.funnel_id ? "rgba(46,120,239,0.1)" : "rgba(255,255,255,0.03)",
                         border: `1px solid ${f.id === domain.funnel_id ? `${GOLD}35` : BORDER}`,
                       }}>
                       <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0"

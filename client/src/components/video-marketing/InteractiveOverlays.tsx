@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { Lock, ExternalLink, X, Mail, ArrowRight } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Shared types

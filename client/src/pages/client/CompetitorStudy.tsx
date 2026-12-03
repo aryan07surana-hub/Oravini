@@ -143,7 +143,7 @@ function FlowBar({ activeNode }: { activeNode: number }) {
           <div key={i} className="flex items-center flex-1 min-w-0">
             <div className={`flex flex-col items-center gap-1 flex-shrink-0 transition-all duration-300 ${isActive ? "scale-110" : ""}`}>
               <div className={`w-8 h-8 rounded-xl flex items-center justify-center border transition-all duration-300 ${
-                isActive ? "bg-primary/20 border-primary/50 shadow-[0_0_12px_rgba(212,180,97,0.3)]"
+                isActive ? "bg-primary/20 border-primary/50 shadow-[0_0_12px_rgba(46,120,239,0.3)]"
                 : isPast ? "bg-emerald-500/15 border-emerald-500/30"
                 : "bg-muted/20 border-border"
               }`}>
@@ -298,8 +298,8 @@ function WorkflowTour({ onClose }: { onClose: () => void }) {
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
-const GOLD = "#d4b461";
-const PIE_COLORS = ["#d4b461", "#e879a0", "#60a5fa", "#34d399", "#a78bfa", "#fb923c"];
+const GOLD = "#2e78ef";
+const PIE_COLORS = ["#2e78ef", "#e879a0", "#60a5fa", "#34d399", "#5b9bf5", "#fb923c"];
 
 const HOOK_COLORS: Record<string, string> = {
   curiosity: "bg-purple-500/15 text-purple-300 border-purple-500/30",
@@ -2036,7 +2036,7 @@ function StealStrategySection({ analysis, onGenerate, generating }: { analysis: 
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-primary/10 rounded-full blur-3xl" />
         </div>
         <div className="relative z-10">
-          <div className="w-24 h-24 rounded-3xl bg-gradient-to-br from-primary/30 to-primary/10 border border-primary/30 flex items-center justify-center mx-auto mb-6 shadow-[0_0_40px_rgba(212,180,97,0.2)]">
+          <div className="w-24 h-24 rounded-3xl bg-gradient-to-br from-primary/30 to-primary/10 border border-primary/30 flex items-center justify-center mx-auto mb-6 shadow-[0_0_40px_rgba(46,120,239,0.2)]">
             <Sword className="w-12 h-12 text-primary" />
           </div>
           <div className="inline-flex items-center gap-2 bg-primary/20 border border-primary/30 rounded-full px-4 py-1.5 mb-4">
@@ -2055,7 +2055,7 @@ function StealStrategySection({ analysis, onGenerate, generating }: { analysis: 
             size="lg"
             onClick={onGenerate}
             disabled={generating}
-            className="gap-3 px-10 py-6 text-base font-bold rounded-2xl bg-primary text-black hover:bg-primary/90 shadow-[0_0_30px_rgba(212,180,97,0.4)] hover:shadow-[0_0_50px_rgba(212,180,97,0.6)] transition-all duration-300"
+            className="gap-3 px-10 py-6 text-base font-bold rounded-2xl bg-primary text-black hover:bg-primary/90 shadow-[0_0_30px_rgba(46,120,239,0.4)] hover:shadow-[0_0_50px_rgba(46,120,239,0.6)] transition-all duration-300"
             data-testid="button-steal-strategy"
           >
             {generating
@@ -2079,7 +2079,7 @@ function StealStrategySection({ analysis, onGenerate, generating }: { analysis: 
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3 mb-6">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary/30 to-primary/10 border border-primary/30 flex items-center justify-center shadow-[0_0_20px_rgba(212,180,97,0.2)]">
+        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary/30 to-primary/10 border border-primary/30 flex items-center justify-center shadow-[0_0_20px_rgba(46,120,239,0.2)]">
           <Sword className="w-5 h-5 text-primary" />
         </div>
         <div>
@@ -2481,7 +2481,7 @@ function FullReport({ analysis, onDelete }: { analysis: any; onDelete: () => voi
           <div className="absolute top-1/2 left-0 -translate-y-1/2 w-32 h-32 bg-primary/10 rounded-full blur-2xl" />
         </div>
         <div className="relative flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-primary/20 border border-primary/30 flex items-center justify-center flex-shrink-0 shadow-[0_0_20px_rgba(212,180,97,0.15)] group-hover:shadow-[0_0_30px_rgba(212,180,97,0.25)] transition-all">
+          <div className="w-12 h-12 rounded-2xl bg-primary/20 border border-primary/30 flex items-center justify-center flex-shrink-0 shadow-[0_0_20px_rgba(46,120,239,0.15)] group-hover:shadow-[0_0_30px_rgba(46,120,239,0.25)] transition-all">
             <Sword className="w-6 h-6 text-primary" />
           </div>
           <div className="flex-1 text-left">
@@ -2542,8 +2542,8 @@ function DataQualityBanner({ report }: { report: any }) {
 }
 
 const OPENING_COLORS: Record<string, string> = {
-  question: "#60a5fa", contrarian: "#f87171", "number/stat": "#fbbf24", story: "#a78bfa",
-  "list/promise": "#34d399", "direct-address": "#f472b6", statement: "#94a3b8",
+  question: "#60a5fa", contrarian: "#f87171", "number/stat": "#fbbf24", story: "#5b9bf5",
+  "list/promise": "#34d399", "direct-address": "#38bdf8", statement: "#94a3b8",
 };
 
 function TranscriptInsightsSection({ report, analysis }: { report: any; analysis: any }) {
@@ -5010,7 +5010,7 @@ function GrowthChartSection() {
                   <XAxis dataKey="date" tick={{ fontSize: 9, fill: "#888" }} axisLine={false} tickLine={false} />
                   <YAxis tick={{ fontSize: 9, fill: "#888" }} axisLine={false} tickLine={false} width={40} tickFormatter={(v: number) => `${v}%`} />
                   <Tooltip contentStyle={tooltipStyle} />
-                  <Line type="monotone" dataKey="avgEngagement" stroke="#d4b461" strokeWidth={2} dot={false} name="Engagement %" connectNulls />
+                  <Line type="monotone" dataKey="avgEngagement" stroke="#2e78ef" strokeWidth={2} dot={false} name="Engagement %" connectNulls />
                 </LineChart>
               </ResponsiveContainer>
             </div>

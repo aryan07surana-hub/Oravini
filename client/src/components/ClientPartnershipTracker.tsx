@@ -50,7 +50,7 @@ const CALENDLY: Record<string, string> = {
 const OWNER_CFG = {
   us:   { label: 'We Handle',  color: '#10b981', bg: 'rgba(16,185,129,0.1)'  },
   you:  { label: 'You Handle', color: '#f59e0b', bg: 'rgba(245,158,11,0.1)'  },
-  both: { label: 'Together',   color: '#818cf8', bg: 'rgba(129,140,248,0.1)' },
+  both: { label: 'Together',   color: '#5b9bf5', bg: 'rgba(129,140,248,0.1)' },
 } as const;
 
 const STATUS_CFG: Record<TaskStatus, { color: string }> = {
@@ -572,7 +572,7 @@ const BOXES: BoxData[] = [
     title: 'Automation',
     subtitle: 'DMs, Bots & Smart Sequences',
     timeline: 'Week 4–5',
-    color: '#8b5cf6',
+    color: '#2e78ef',
     tasks: [
       {
         id: 'au-1',
@@ -789,7 +789,7 @@ const BOXES: BoxData[] = [
     title: 'Paid Traffic',
     subtitle: 'Meta, TikTok & Retargeting',
     timeline: 'Week 7+',
-    color: '#d4b461',
+    color: '#2e78ef',
     tasks: [
       {
         id: 'pt-1',
@@ -1013,7 +1013,7 @@ export default function ClientPartnershipTracker() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <div style={{
               width: 36, height: 36, borderRadius: 10,
-              background: 'linear-gradient(135deg, #d4b461, #f0c84b)',
+              background: 'linear-gradient(135deg, #2e78ef, #5b9bf5)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}>
               <Layers size={17} color="#000" />
@@ -1046,10 +1046,10 @@ export default function ClientPartnershipTracker() {
                 <motion.div
                   animate={{ width: `${overallPct}%` }}
                   transition={{ duration: 0.6, ease: 'easeOut' }}
-                  style={{ height: '100%', background: 'linear-gradient(90deg, #d4b461, #10b981)', borderRadius: 99 }}
+                  style={{ height: '100%', background: 'linear-gradient(90deg, #2e78ef, #10b981)', borderRadius: 99 }}
                 />
               </div>
-              <span style={{ fontSize: 13, fontWeight: 700, color: '#d4b461', minWidth: 34 }}>{overallPct}%</span>
+              <span style={{ fontSize: 13, fontWeight: 700, color: '#2e78ef', minWidth: 34 }}>{overallPct}%</span>
             </div>
 
             {/* Quick Actions */}
@@ -1353,9 +1353,9 @@ export default function ClientPartnershipTracker() {
                             style={{
                               display: 'flex', alignItems: 'center', gap: 4,
                               padding: '3px 8px', borderRadius: 5,
-                              background: 'rgba(99,102,241,0.08)',
-                              border: '1px solid rgba(99,102,241,0.2)',
-                              color: '#818cf8', fontSize: 10, fontWeight: 500,
+                              background: 'rgba(46,120,239,0.08)',
+                              border: '1px solid rgba(46,120,239,0.2)',
+                              color: '#5b9bf5', fontSize: 10, fontWeight: 500,
                               cursor: 'pointer', whiteSpace: 'nowrap',
                             }}
                           >

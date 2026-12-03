@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { format } from "date-fns";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 const PLAN_ORDER: Record<string, number> = { free: 0, starter: 1, pro: 2 };
 
 const PLAN_INFO = {

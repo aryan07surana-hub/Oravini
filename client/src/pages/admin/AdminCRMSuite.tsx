@@ -26,8 +26,8 @@ import { AIPipelineBuilder, AIQuickAddContact, AISuggestAction, AIEmailDrafter }
 import { useCrmRealtime } from "./crm-suite/useCrmRealtime";
 import { downloadFile } from "./crm-suite/csv";
 
-const GOLD = "#d4b461";
-const GOLD_BRIGHT = "#f0c84b";
+const GOLD = "#2e78ef";
+const GOLD_BRIGHT = "#5b9bf5";
 
 type TabKey = "dashboard" | "calls" | "contacts" | "pipelines" | "tasks" | "settings";
 
@@ -304,7 +304,7 @@ function DashboardTab({
     { label: "Total contacts",       value: c.contacts.toLocaleString(),           accent: GOLD,       icon: <Users className="w-4 h-4" /> },
     { label: "Active leads",         value: c.leads.toLocaleString(),              accent: "#60a5fa",  icon: <Target className="w-4 h-4" /> },
     { label: "Customers",            value: c.customers.toLocaleString(),          accent: "#22c55e",  icon: <CheckCircle2 className="w-4 h-4" /> },
-    { label: "Open opportunities",   value: c.openOpportunities.toLocaleString(),  accent: "#a78bfa",  icon: <Columns3 className="w-4 h-4" /> },
+    { label: "Open opportunities",   value: c.openOpportunities.toLocaleString(),  accent: "#5b9bf5",  icon: <Columns3 className="w-4 h-4" /> },
     { label: "Pipeline value",       value: formatMoney(r.pipelineCents),          accent: GOLD,       icon: <DollarSign className="w-4 h-4" /> },
     { label: "Closed won",           value: formatMoney(r.wonCents),               accent: "#22c55e",  icon: <TrendingUp className="w-4 h-4" /> },
     { label: "Open tasks",           value: c.openTasks.toLocaleString(),          accent: "#f59e0b",  icon: <ListTodo className="w-4 h-4" /> },
@@ -318,8 +318,8 @@ function DashboardTab({
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <button onClick={onShowImport} style={tbBtn(GOLD)}><Upload className="w-3.5 h-3.5" /> Import CSV</button>
           <button onClick={onExportCSV} style={tbBtn("rgba(255,255,255,0.7)")}><Download className="w-3.5 h-3.5" /> Export CSV</button>
-          <button onClick={onAIQuickAdd} style={tbBtn("#a78bfa")}><Sparkles className="w-3.5 h-3.5" /> Quick-add with AI</button>
-          <button onClick={onAIPipeline} style={tbBtn("#a78bfa")}><Wand2 className="w-3.5 h-3.5" /> Build pipeline with AI</button>
+          <button onClick={onAIQuickAdd} style={tbBtn("#5b9bf5")}><Sparkles className="w-3.5 h-3.5" /> Quick-add with AI</button>
+          <button onClick={onAIPipeline} style={tbBtn("#5b9bf5")}><Wand2 className="w-3.5 h-3.5" /> Build pipeline with AI</button>
           {isAdmin && (
             <>
               <button onClick={() => importMut.mutate()} disabled={importMut.isPending} style={tbBtn(GOLD)}>
@@ -534,7 +534,7 @@ function ContactsTab({
             {tags.map(t => <option key={t.id} value={t.name} style={{ background: "#0a0a0c" }}>{t.name}</option>)}
           </select>
           <button onClick={() => setShowSaveList(true)} style={tbBtn(GOLD)}><Bookmark className="w-3.5 h-3.5" /> Save view</button>
-          <button onClick={onAIQuickAdd} style={tbBtn("#a78bfa")}><Sparkles className="w-3.5 h-3.5" /> AI quick-add</button>
+          <button onClick={onAIQuickAdd} style={tbBtn("#5b9bf5")}><Sparkles className="w-3.5 h-3.5" /> AI quick-add</button>
           <button onClick={onNewContact} style={{ background: `linear-gradient(135deg, ${GOLD_BRIGHT}, ${GOLD})`, color: "#000", border: "none", borderRadius: 8, padding: "10px 16px", fontWeight: 800, fontSize: 13, cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }}>
             <Plus className="w-3.5 h-3.5" /> New contact
           </button>
@@ -587,7 +587,7 @@ function ContactsTab({
                   <input type="checkbox" checked={isSel} onChange={() => toggleOne(c.id)} style={{ accentColor: GOLD, cursor: "pointer" }} onClick={e => e.stopPropagation()} />
                   <button onClick={() => onOpenContact(c.id)} style={rowBtn()}>
                     <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
-                      <div style={{ width: 28, height: 28, borderRadius: 8, background: `linear-gradient(135deg, ${GOLD}, #b8962e)`, color: "#000", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 800, flexShrink: 0 }}>
+                      <div style={{ width: 28, height: 28, borderRadius: 8, background: `linear-gradient(135deg, ${GOLD}, #2566d6)`, color: "#000", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 800, flexShrink: 0 }}>
                         {initials(c)}
                       </div>
                       <div style={{ minWidth: 0, fontSize: 13, fontWeight: 600, color: "#fff", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
@@ -609,7 +609,7 @@ function ContactsTab({
                   <button onClick={() => onOpenContact(c.id)} style={rowBtn()}>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 4, paddingRight: 12, minWidth: 0 }}>
                       {(c.tags || []).slice(0, 3).map(t => (
-                        <span key={t} style={{ fontSize: 10, fontWeight: 600, padding: "2px 7px", borderRadius: 99, background: "rgba(212,180,97,0.1)", border: "1px solid rgba(212,180,97,0.25)", color: GOLD, whiteSpace: "nowrap" }}>{t}</span>
+                        <span key={t} style={{ fontSize: 10, fontWeight: 600, padding: "2px 7px", borderRadius: 99, background: "rgba(46,120,239,0.1)", border: "1px solid rgba(46,120,239,0.25)", color: GOLD, whiteSpace: "nowrap" }}>{t}</span>
                       ))}
                       {(c.tags || []).length > 3 && <span style={{ fontSize: 10, color: "rgba(255,255,255,0.4)" }}>+{(c.tags || []).length - 3}</span>}
                     </div>
@@ -678,7 +678,7 @@ function BulkStatusButton({ onPick }: { onPick: (s: string) => void }) {
           {(["lead", "prospect", "customer", "inactive"] as const).map(s => (
             <button key={s} onClick={() => { onPick(s); setOpen(false); }}
               style={{ display: "block", width: "100%", textAlign: "left", padding: "6px 12px", background: "none", border: "none", color: "#fff", fontSize: 12, cursor: "pointer", borderRadius: 6 }}
-              onMouseEnter={e => e.currentTarget.style.background = "rgba(212,180,97,0.1)"}
+              onMouseEnter={e => e.currentTarget.style.background = "rgba(46,120,239,0.1)"}
               onMouseLeave={e => e.currentTarget.style.background = "none"}
             >
               {STATUS_LABEL[s]}
@@ -702,7 +702,7 @@ function BulkTagButton({ tags, onAdd }: { tags: CrmTag[]; onAdd: (name: string) 
             {tags.map(t => (
               <button key={t.id} onClick={() => { onAdd(t.name); setOpen(false); }}
                 style={{ display: "flex", alignItems: "center", gap: 6, width: "100%", textAlign: "left", padding: "5px 8px", background: "none", border: "none", color: "#fff", fontSize: 12, cursor: "pointer", borderRadius: 6 }}
-                onMouseEnter={e => e.currentTarget.style.background = "rgba(212,180,97,0.1)"}
+                onMouseEnter={e => e.currentTarget.style.background = "rgba(46,120,239,0.1)"}
                 onMouseLeave={e => e.currentTarget.style.background = "none"}
               >
                 <span style={{ width: 6, height: 6, borderRadius: 99, background: t.color }} />
@@ -1020,7 +1020,7 @@ function SettingsTab({ isAdmin }: { isAdmin: boolean }) {
   const { data: tags = [] } = useQuery<CrmTag[]>({ queryKey: ["/api/crm-suite/tags"] });
   const { toast } = useToast();
   const [newStageName, setNewStageName] = useState("");
-  const [newStageColor, setNewStageColor] = useState("#d4b461");
+  const [newStageColor, setNewStageColor] = useState("#2e78ef");
   const [activePipelineId, setActivePipelineId] = useState<string | null>(null);
   const active = pipelines.find(p => p.id === (activePipelineId || pipelines[0]?.id)) || pipelines[0];
   const [newTagName, setNewTagName] = useState("");

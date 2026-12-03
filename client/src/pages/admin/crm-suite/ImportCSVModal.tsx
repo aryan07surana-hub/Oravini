@@ -5,7 +5,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Upload, FileText, CheckCircle2, X } from "lucide-react";
 import { parseCSV } from "./csv";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 export function ImportCSVModal({ onClose }: { onClose: () => void }) {
   const { toast } = useToast();
@@ -66,7 +66,7 @@ export function ImportCSVModal({ onClose }: { onClose: () => void }) {
 
           {parsed && (
             <>
-              <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 14px", background: "rgba(212,180,97,0.06)", border: `1px solid ${GOLD}33`, borderRadius: 10 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 14px", background: "rgba(46,120,239,0.06)", border: `1px solid ${GOLD}33`, borderRadius: 10 }}>
                 <FileText className="w-4 h-4" style={{ color: GOLD }} />
                 <div style={{ flex: 1, fontSize: 13, color: "#fff" }}>
                   <strong>{parsed.rows.length}</strong> row{parsed.rows.length === 1 ? "" : "s"} ready · {parsed.headers.length} columns detected
@@ -135,7 +135,7 @@ export function ImportCSVModal({ onClose }: { onClose: () => void }) {
             disabled={!parsed?.rows.length || importMut.isPending}
             onClick={() => parsed && importMut.mutate(parsed.rows)}
             style={{
-              background: parsed?.rows.length ? `linear-gradient(135deg, ${GOLD}, #b8962e)` : "rgba(255,255,255,0.04)",
+              background: parsed?.rows.length ? `linear-gradient(135deg, ${GOLD}, #2566d6)` : "rgba(255,255,255,0.04)",
               color: parsed?.rows.length ? "#000" : "rgba(255,255,255,0.3)",
               border: "none", borderRadius: 10, padding: "10px 22px", fontWeight: 800, fontSize: 13,
               cursor: parsed?.rows.length ? "pointer" : "not-allowed",

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Send, Users, Play, Square, Clock } from "lucide-react";
 import { format } from "date-fns";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 interface Props {
   webinarId: string;

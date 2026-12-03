@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Bell, X, CheckCheck, Info, AlertTriangle, CheckCircle2 } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 async function apiFetch(path: string, opts: RequestInit = {}) {
   const r = await fetch(path, {

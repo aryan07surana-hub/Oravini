@@ -3,10 +3,10 @@ import { useParams, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Loader2, Crown, ShieldCheck, Shield, CheckCircle, X } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 const ROLE_INFO: Record<string, { label: string; icon: any; color: string }> = {
-  host: { label: "Host", icon: Crown, color: "#d4b461" },
+  host: { label: "Host", icon: Crown, color: "#2e78ef" },
   co_host: { label: "Co-Host", icon: ShieldCheck, color: "#34d399" },
   panelist: { label: "Panelist", icon: Shield, color: "#60a5fa" },
 };

@@ -98,7 +98,7 @@ export default function AdminToolHeatmap() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#d4b461]"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#2e78ef]"></div>
       </div>
     );
   }
@@ -110,7 +110,7 @@ export default function AdminToolHeatmap() {
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <div className="flex items-center gap-3">
-          <div className="p-3 bg-gradient-to-br from-[#d4b461] to-[#b8964d] rounded-xl">
+          <div className="p-3 bg-gradient-to-br from-[#2e78ef] to-[#b8964d] rounded-xl">
             <Flame className="w-6 h-6 text-white" />
           </div>
           <div>
@@ -252,7 +252,7 @@ export default function AdminToolHeatmap() {
                     <div key={section.section} className="space-y-2">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
-                          <div className="w-2 h-2 rounded-full bg-[#d4b461]"></div>
+                          <div className="w-2 h-2 rounded-full bg-[#2e78ef]"></div>
                           <span className="font-semibold text-gray-900">{section.section}</span>
                         </div>
                         <div className="flex items-center gap-4 text-sm">
@@ -266,7 +266,7 @@ export default function AdminToolHeatmap() {
                       </div>
                       <div className="w-full bg-gray-200 rounded-full h-2">
                         <div
-                          className="bg-gradient-to-r from-[#d4b461] to-[#b8964d] h-2 rounded-full transition-all"
+                          className="bg-gradient-to-r from-[#2e78ef] to-[#b8964d] h-2 rounded-full transition-all"
                           style={{
                             width: `${
                               (section.uses /
@@ -303,7 +303,7 @@ export default function AdminToolHeatmap() {
                       className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
                     >
                       <div className="flex items-center gap-4">
-                        <div className="flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-br from-[#d4b461] to-[#b8964d] text-white font-bold text-sm">
+                        <div className="flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-br from-[#2e78ef] to-[#b8964d] text-white font-bold text-sm">
                           {idx + 1}
                         </div>
                         <div>
@@ -352,7 +352,7 @@ export default function AdminToolHeatmap() {
                     <div key={tool.tool} className="space-y-2">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
-                          <div className="flex items-center justify-center w-6 h-6 rounded-full bg-[#d4b461] text-white text-xs font-bold">
+                          <div className="flex items-center justify-center w-6 h-6 rounded-full bg-[#2e78ef] text-white text-xs font-bold">
                             {idx + 1}
                           </div>
                           <span className="font-semibold text-gray-900">

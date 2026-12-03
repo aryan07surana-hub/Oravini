@@ -230,7 +230,7 @@ export default function SequenceBuilder({ useAdmin = false }: { useAdmin?: boole
 
           {stepsLoading ? (
             <div className="text-center py-8">
-              <div className="w-6 h-6 rounded-full border-2 animate-spin mx-auto" style={{ borderColor: "#d4b461", borderTopColor: "transparent" }} />
+              <div className="w-6 h-6 rounded-full border-2 animate-spin mx-auto" style={{ borderColor: "#2e78ef", borderTopColor: "transparent" }} />
             </div>
           ) : steps.length === 0 ? (
             <div className="text-center py-16 border border-dashed border-border rounded-2xl">

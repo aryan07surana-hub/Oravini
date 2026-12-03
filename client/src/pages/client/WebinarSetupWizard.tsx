@@ -377,7 +377,7 @@ export default function WebinarSetupWizard({ id }: { id?: string }) {
                 <h2 id="wizard-step-title" className="text-lg sm:text-xl font-semibold text-white tracking-tight">{STEPS[s.step].title}</h2>
               </div>
 
-              <div className="px-5 sm:px-7 py-6 space-y-4"><details className="rounded-xl border border-[#d4b461]/20"><summary className="p-4 text-sm text-[#d4b461] cursor-pointer">Draft with Webinar Assistant</summary><WebinarAssistant onApply={d=>{setS(prev=>({...prev,title:d.title,description:[d.description,d.pageCopy].filter(Boolean).join("\n\n"),offerText:d.offerText,communityLinks:prev.communityLinks.map((link,i)=>i===0?{...link,label:d.groupCtaText||link.label}:link)}));}}/></details>
+              <div className="px-5 sm:px-7 py-6 space-y-4"><details className="rounded-xl border border-[#2e78ef]/20"><summary className="p-4 text-sm text-[#2e78ef] cursor-pointer">Draft with Webinar Assistant</summary><WebinarAssistant onApply={d=>{setS(prev=>({...prev,title:d.title,description:[d.description,d.pageCopy].filter(Boolean).join("\n\n"),offerText:d.offerText,communityLinks:prev.communityLinks.map((link,i)=>i===0?{...link,label:d.groupCtaText||link.label}:link)}));}}/></details>
                 {s.step === 0 && (
                   <StepConnect s={s} set={set} yt={yt.data} ytLoading={yt.isLoading} ytInfo={ytInfo} creating={creatingStream}
                     onCreate={createYoutubeStream} scheduledIso={scheduledIso} onUseLink={() => set("step", LINK_STEP)} />
@@ -709,7 +709,7 @@ function Step4({ s, set, ctaUrlInvalid, ctaIncomplete, deckLinkInvalid }: StepPr
       {(s.ctaText || s.offerText || s.offerPrice) && (
         <div>
           <p className="text-[13px] font-medium text-zinc-300 mb-2">Preview — how it appears under the video</p>
-          <div className="rounded-lg p-4 flex flex-col sm:flex-row sm:items-center gap-4 bg-[#111115] border border-[#d4b461]/30">
+          <div className="rounded-lg p-4 flex flex-col sm:flex-row sm:items-center gap-4 bg-[#111115] border border-[#2e78ef]/30">
             <div className="flex-1 min-w-0">
               <p className="text-[11px] font-medium uppercase tracking-[0.14em]" style={{ color: GOLD }}>Today's offer</p>
               {s.offerText && <p className="text-[15px] font-medium text-white mt-1.5 whitespace-pre-line break-words">{s.offerText}</p>}

@@ -9,9 +9,9 @@ import {
   Clock, Zap, ClipboardList, Users, Mail, GitBranch, TrendingUp,
 } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 const TYPE_LABELS: Record<string, string> = { form: "Form", quiz: "Quiz", survey: "Survey", event: "Event Registration" };
-const TYPE_COLORS: Record<string, string> = { form: "#818cf8", quiz: "#34d399", survey: GOLD, event: "#f472b6" };
+const TYPE_COLORS: Record<string, string> = { form: "#5b9bf5", quiz: "#34d399", survey: GOLD, event: "#38bdf8" };
 
 function CreateModal({ onClose, onCreate }: { onClose: () => void; onCreate: (data: any) => void }) {
   const [title, setTitle] = useState("");
@@ -30,7 +30,7 @@ function CreateModal({ onClose, onCreate }: { onClose: () => void; onCreate: (da
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(0,0,0,0.7)", backdropFilter: "blur(8px)" }}>
-      <div className="w-full max-w-md rounded-2xl p-6" style={{ background: "#0e0e10", border: "1px solid rgba(212,180,97,0.2)" }}>
+      <div className="w-full max-w-md rounded-2xl p-6" style={{ background: "#0e0e10", border: "1px solid rgba(46,120,239,0.2)" }}>
         <h2 className="text-lg font-black text-white mb-5">Create New Form</h2>
         <div className="space-y-4">
           <div>
@@ -137,7 +137,7 @@ export default function FormsHub() {
         {/* Header */}
         <div data-tour="forms-hub-main" className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "rgba(212,180,97,0.12)", border: "1px solid rgba(212,180,97,0.2)" }}>
+            <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "rgba(46,120,239,0.12)", border: "1px solid rgba(46,120,239,0.2)" }}>
               <ClipboardList className="w-4 h-4" style={{ color: GOLD }} />
             </div>
             <div>
@@ -149,12 +149,12 @@ export default function FormsHub() {
             <button
               onClick={() => navigate("/tools/forms/crm")}
               className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-bold transition-all hover:scale-105"
-              style={{ background: "rgba(99,102,241,0.1)", border: "1px solid rgba(99,102,241,0.25)", color: "#818cf8" }}
+              style={{ background: "rgba(46,120,239,0.1)", border: "1px solid rgba(46,120,239,0.25)", color: "#5b9bf5" }}
             >
               <Users className="w-4 h-4" />
               CRM
               {contacts.length > 0 && (
-                <span className="text-[10px] font-black px-1.5 py-0.5 rounded-md" style={{ background: "rgba(99,102,241,0.2)", color: "#818cf8" }}>
+                <span className="text-[10px] font-black px-1.5 py-0.5 rounded-md" style={{ background: "rgba(46,120,239,0.2)", color: "#5b9bf5" }}>
                   {contacts.length}
                 </span>
               )}
@@ -176,8 +176,8 @@ export default function FormsHub() {
             {[
               { label: "Total Forms", value: formsList.length, icon: FileText, color: GOLD },
               { label: "Published", value: published.length, icon: CheckCircle2, color: "#34d399" },
-              { label: "Drafts", value: drafts.length, icon: Clock, color: "#818cf8" },
-              { label: "Contacts", value: contacts.length, icon: Users, color: "#f472b6" },
+              { label: "Drafts", value: drafts.length, icon: Clock, color: "#5b9bf5" },
+              { label: "Contacts", value: contacts.length, icon: Users, color: "#38bdf8" },
             ].map(({ label, value, icon: Icon, color }) => (
               <div key={label} className="rounded-2xl p-4" style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.06)" }}>
                 <div className="flex items-center gap-2 mb-2">
@@ -194,10 +194,10 @@ export default function FormsHub() {
         {contacts.length > 0 && formsList.length > 0 && (
           <div
             className="flex items-center gap-4 px-5 py-4 rounded-2xl mb-6 cursor-pointer transition-all hover:scale-[1.005]"
-            style={{ background: "rgba(99,102,241,0.06)", border: "1px solid rgba(99,102,241,0.2)" }}
+            style={{ background: "rgba(46,120,239,0.06)", border: "1px solid rgba(46,120,239,0.2)" }}
             onClick={() => navigate("/tools/forms/crm")}
           >
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(99,102,241,0.12)", border: "1px solid rgba(99,102,241,0.25)" }}>
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(46,120,239,0.12)", border: "1px solid rgba(46,120,239,0.25)" }}>
               <Users className="w-4.5 h-4.5 text-indigo-400" style={{ width: 18, height: 18 }} />
             </div>
             <div className="flex-1 min-w-0">
@@ -206,7 +206,7 @@ export default function FormsHub() {
                 {contacts.filter((c: any) => c.email).length} with email · {contacts.filter((c: any) => c.phone).length} with phone
               </p>
             </div>
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold flex-shrink-0" style={{ background: "rgba(99,102,241,0.15)", color: "#818cf8" }}>
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold flex-shrink-0" style={{ background: "rgba(46,120,239,0.15)", color: "#5b9bf5" }}>
               Open CRM →
             </div>
           </div>
@@ -220,7 +220,7 @@ export default function FormsHub() {
           </div>
         ) : formsList.length === 0 ? (
           <div className="text-center py-20">
-            <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4" style={{ background: "rgba(212,180,97,0.08)", border: "1px solid rgba(212,180,97,0.15)" }}>
+            <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4" style={{ background: "rgba(46,120,239,0.08)", border: "1px solid rgba(46,120,239,0.15)" }}>
               <ClipboardList className="w-7 h-7" style={{ color: GOLD }} />
             </div>
             <p className="text-white font-bold text-lg mb-2">No forms yet</p>

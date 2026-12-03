@@ -2,8 +2,8 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { useLocation } from "wouter";
 
 
-const GOLD = "#d4b461";
-const GOLD_BRIGHT = "#f0c84b";
+const GOLD = "#2e78ef";
+const GOLD_BRIGHT = "#5b9bf5";
 
 // Growth with video marketing purchased, Pro, or Elite can access
 export function hasVideoMarketingAccess(plan: string | undefined | null, hasVideoMarketing: boolean = false): boolean {
@@ -120,7 +120,7 @@ const PRICING_TIERS = [
         route: "/select-plan",
     },
     {
-        name: "Elite", price: "$99", period: "/mo", accent: "#c084fc",
+        name: "Elite", price: "$99", period: "/mo", accent: "#7db4ff",
         bg: "rgba(168,85,247,0.05)", border: "rgba(168,85,247,0.22)", highlight: false,
         tag: "White Glove",
         features: ["Everything in Pro", "Unlimited AI credits", "1-on-1 strategy sessions", "Done-for-you content audits", "Priority video rendering", "White-label platform branding"],
@@ -139,10 +139,10 @@ function Navbar({ onUpgrade, needsAddon }: { onUpgrade: () => void; needsAddon: 
         return () => window.removeEventListener("scroll", fn);
     }, []);
     return (
-        <nav style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 500, background: scrolled ? "rgba(0,0,0,0.92)" : "transparent", backdropFilter: scrolled ? "blur(20px)" : "none", borderBottom: scrolled ? "1px solid rgba(212,180,97,0.1)" : "none", transition: "all 0.4s ease" }}>
+        <nav style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 500, background: scrolled ? "rgba(0,0,0,0.92)" : "transparent", backdropFilter: scrolled ? "blur(20px)" : "none", borderBottom: scrolled ? "1px solid rgba(46,120,239,0.1)" : "none", transition: "all 0.4s ease" }}>
             <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 28px", height: 68, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <img src="/oravini-logo.png" alt="Oravini" style={{ height: 42, width: 42, objectFit: "cover", objectPosition: "50% 32%", borderRadius: 8, filter: "drop-shadow(0 0 12px rgba(212,180,97,0.3))" }} />
+                    <img src="/oravini-logo.png" alt="Oravini" style={{ height: 42, width: 42, objectFit: "cover", objectPosition: "50% 32%", borderRadius: 8, filter: "drop-shadow(0 0 12px rgba(46,120,239,0.3))" }} />
                     <div>
                         <div style={{ fontSize: 13, fontWeight: 900, letterSpacing: "0.18em", textTransform: "uppercase", color: "#fff", lineHeight: 1.1 }}>ORAVINI</div>
                         <div style={{ fontSize: 9, color: `${GOLD}66`, letterSpacing: "0.12em", textTransform: "uppercase" }}>Video Marketing</div>
@@ -206,7 +206,7 @@ export default function TierGate({ currentPlan, userName, hasVideoMarketing = fa
             <style>{`
                 @keyframes shimmer { 0%{ background-position:-400px 0; } 100%{ background-position:400px 0; } }
 
-                .vm-feature-card:hover { border-color: rgba(212,180,97,0.4) !important; box-shadow: 0 0 40px rgba(212,180,97,0.08) !important; }
+                .vm-feature-card:hover { border-color: rgba(46,120,239,0.4) !important; box-shadow: 0 0 40px rgba(46,120,239,0.08) !important; }
                 .vm-pricing-card:hover { transform: translateY(-6px) !important; }
             `}</style>
 
@@ -245,7 +245,7 @@ export default function TierGate({ currentPlan, userName, hasVideoMarketing = fa
             </section>
 
             {/* ── STATS ────────────────────────────────────────────────────────── */}
-            <section style={{ borderTop: "1px solid rgba(255,255,255,0.05)", borderBottom: "1px solid rgba(255,255,255,0.05)", padding: "80px 24px", background: "rgba(212,180,97,0.02)" }}>
+            <section style={{ borderTop: "1px solid rgba(255,255,255,0.05)", borderBottom: "1px solid rgba(255,255,255,0.05)", padding: "80px 24px", background: "rgba(46,120,239,0.02)" }}>
                 <div style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 40, textAlign: "center" }}>
                     {STATS.map(s => (
                         <Anim key={s.label}>
@@ -285,7 +285,7 @@ export default function TierGate({ currentPlan, userName, hasVideoMarketing = fa
             </section>
 
             {/* ── HOW IT WORKS ─────────────────────────────────────────────────── */}
-            <section style={{ padding: "120px 24px", borderTop: "1px solid rgba(255,255,255,0.05)", background: "radial-gradient(ellipse 90% 60% at 50% 0%, rgba(212,180,97,0.04) 0%, transparent 65%)" }}>
+            <section style={{ padding: "120px 24px", borderTop: "1px solid rgba(255,255,255,0.05)", background: "radial-gradient(ellipse 90% 60% at 50% 0%, rgba(46,120,239,0.04) 0%, transparent 65%)" }}>
                 <div style={{ maxWidth: 1100, margin: "0 auto" }}>
                     <Anim style={{ textAlign: "center", marginBottom: 80 }}>
                         <div style={{ fontSize: 11, letterSpacing: "0.3em", color: GOLD, textTransform: "uppercase", marginBottom: 14 }}>How It Works</div>
@@ -327,12 +327,12 @@ export default function TierGate({ currentPlan, userName, hasVideoMarketing = fa
                             <Anim key={step.num} delay={i * 100}>
                                 <div style={{
                                     position: "relative",
-                                    background: i === 1 ? `rgba(212,180,97,0.04)` : "rgba(255,255,255,0.015)",
-                                    border: i === 1 ? `1px solid rgba(212,180,97,0.22)` : "1px solid rgba(255,255,255,0.06)",
+                                    background: i === 1 ? `rgba(46,120,239,0.04)` : "rgba(255,255,255,0.015)",
+                                    border: i === 1 ? `1px solid rgba(46,120,239,0.22)` : "1px solid rgba(255,255,255,0.06)",
                                     borderRadius: 20, padding: "36px 30px", height: "100%",
                                     display: "flex", flexDirection: "column", gap: 0, overflow: "hidden",
                                 }}>
-                                    <div style={{ position: "absolute", top: -12, right: 20, fontSize: 110, fontWeight: 900, lineHeight: 1, color: i === 1 ? `rgba(212,180,97,0.07)` : "rgba(255,255,255,0.04)", userSelect: "none", pointerEvents: "none", letterSpacing: "-0.04em" }}>{step.num}</div>
+                                    <div style={{ position: "absolute", top: -12, right: 20, fontSize: 110, fontWeight: 900, lineHeight: 1, color: i === 1 ? `rgba(46,120,239,0.07)` : "rgba(255,255,255,0.04)", userSelect: "none", pointerEvents: "none", letterSpacing: "-0.04em" }}>{step.num}</div>
                                     <div style={{ fontSize: 30, marginBottom: 16 }}>{step.icon}</div>
                                     <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.18em", textTransform: "uppercase", marginBottom: 10, color: i === 1 ? GOLD : "rgba(255,255,255,0.3)" }}>Step {step.num}</div>
                                     <div style={{ fontSize: 19, fontWeight: 800, color: "#fff", marginBottom: 14, lineHeight: 1.25 }}>{step.title}</div>
@@ -351,7 +351,7 @@ export default function TierGate({ currentPlan, userName, hasVideoMarketing = fa
                     </div>
 
                     <Anim style={{ textAlign: "center", marginTop: 64 }}>
-                        <div style={{ display: "inline-flex", alignItems: "center", gap: 12, background: "rgba(212,180,97,0.06)", border: "1px solid rgba(212,180,97,0.18)", borderRadius: 99, padding: "12px 28px" }}>
+                        <div style={{ display: "inline-flex", alignItems: "center", gap: 12, background: "rgba(46,120,239,0.06)", border: "1px solid rgba(46,120,239,0.18)", borderRadius: 99, padding: "12px 28px" }}>
                             <span style={{ fontSize: 16 }}>🤖</span>
                             <span style={{ fontSize: 13, color: "rgba(255,255,255,0.6)", fontWeight: 500 }}>
                                 Email reminders, replay delivery, and CRM updates run automatically — you just show up and present.
@@ -362,7 +362,7 @@ export default function TierGate({ currentPlan, userName, hasVideoMarketing = fa
             </section>
 
             {/* ── OUTCOMES ─────────────────────────────────────────────────────── */}
-            <section style={{ padding: "100px 24px", background: "radial-gradient(ellipse 80% 60% at 50% 100%, rgba(212,180,97,0.05) 0%, transparent 70%)" }}>
+            <section style={{ padding: "100px 24px", background: "radial-gradient(ellipse 80% 60% at 50% 100%, rgba(46,120,239,0.05) 0%, transparent 70%)" }}>
                 <div style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 80, alignItems: "center" }} className="vm-outcomes-grid">
                     <Anim from="translateX(-40px)">
                         <div style={{ fontSize: 11, letterSpacing: "0.3em", color: GOLD, textTransform: "uppercase", marginBottom: 14 }}>Real Outcomes</div>

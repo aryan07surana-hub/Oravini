@@ -4,8 +4,8 @@ import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 const oraviniLogoPath = "/oravini-logo.png";
 
-const GOLD = "#d4b461";
-const GOLD_BRIGHT = "#f0c84b";
+const GOLD = "#2e78ef";
+const GOLD_BRIGHT = "#5b9bf5";
 const CALENDLY = "https://calendly.com/brandversee/30min";
 
 // ── Particle Canvas ──────────────────────────────────────────────────────────
@@ -72,7 +72,7 @@ function ParticleCanvas() {
         if (p.y > canvas.height) p.y = 0;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(212,180,97,${p.o})`;
+        ctx.fillStyle = `rgba(46,120,239,${p.o})`;
         ctx.fill();
       });
 
@@ -85,7 +85,7 @@ function ParticleCanvas() {
             ctx.beginPath();
             ctx.moveTo(ps[i].x, ps[i].y);
             ctx.lineTo(ps[j].x, ps[j].y);
-            ctx.strokeStyle = `rgba(212,180,97,${alpha})`;
+            ctx.strokeStyle = `rgba(46,120,239,${alpha})`;
             ctx.lineWidth = 0.6;
             ctx.stroke();
           }
@@ -101,7 +101,7 @@ function ParticleCanvas() {
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(mx, my);
-            ctx.strokeStyle = `rgba(212,180,97,${alpha})`;
+            ctx.strokeStyle = `rgba(46,120,239,${alpha})`;
             ctx.lineWidth = 0.4;
             ctx.stroke();
           }
@@ -192,10 +192,10 @@ function SplashModal({ onDone }: { onDone: () => void }) {
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 9999, background: "#000", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
       <div style={{ opacity: phase >= 1 ? 1 : 0, transition: "opacity 0.8s ease", marginBottom: 24 }}>
-        <img src={oraviniLogoPath} alt="Oravini" style={{ width: 120, height: 120, objectFit: "contain", filter: "drop-shadow(0 0 40px #d4b46188)" }} />
+        <img src={oraviniLogoPath} alt="Oravini" style={{ width: 120, height: 120, objectFit: "contain", filter: "drop-shadow(0 0 40px #2e78ef88)" }} />
       </div>
       <div style={{ opacity: phase >= 2 ? 1 : 0, transform: phase >= 2 ? "scale(1)" : "scale(0.8)", transition: "all 0.7s ease", textAlign: "center", marginBottom: 12 }}>
-        <div style={{ fontSize: "clamp(32px, 6vw, 64px)", fontWeight: 900, letterSpacing: "0.12em", background: `linear-gradient(135deg, ${GOLD_BRIGHT} 0%, ${GOLD} 50%, #b8962e 100%)`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", textTransform: "uppercase" }}>ORAVINI</div>
+        <div style={{ fontSize: "clamp(32px, 6vw, 64px)", fontWeight: 900, letterSpacing: "0.12em", background: `linear-gradient(135deg, ${GOLD_BRIGHT} 0%, ${GOLD} 50%, #2566d6 100%)`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", textTransform: "uppercase" }}>ORAVINI</div>
       </div>
       <div style={{ opacity: phase >= 3 ? 1 : 0, transition: "opacity 0.7s ease" }}>
         <span style={{ fontSize: 13, letterSpacing: "0.25em", color: "rgba(255,255,255,0.45)", textTransform: "uppercase" }}>Powered by Brandverse</span>
@@ -212,7 +212,7 @@ function EmailPopup({ onClose }: { onClose: () => void }) {
   const [, nav] = useLocation();
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 9000, background: "rgba(0,0,0,0.8)", backdropFilter: "blur(14px)", display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
-      <div style={{ background: "#0a0a0a", border: `1px solid ${GOLD}44`, borderRadius: 22, padding: "44px 38px", maxWidth: 420, width: "100%", textAlign: "center", position: "relative", boxShadow: `0 0 80px rgba(212,180,97,0.12)` }}>
+      <div style={{ background: "#0a0a0a", border: `1px solid ${GOLD}44`, borderRadius: 22, padding: "44px 38px", maxWidth: 420, width: "100%", textAlign: "center", position: "relative", boxShadow: `0 0 80px rgba(46,120,239,0.12)` }}>
         <button aria-label="Close sign-up offer" onClick={onClose} style={{ position: "absolute", top: 16, right: 16, background: "none", border: "none", color: "rgba(255,255,255,0.35)", fontSize: 20, cursor: "pointer" }}>✕</button>
         <div style={{ fontSize: 44, marginBottom: 12 }}>🎁</div>
         <div style={{ fontSize: 22, fontWeight: 800, color: "#fff", marginBottom: 8 }}>Start with 100 credits a month</div>
@@ -458,7 +458,7 @@ function PricingQuiz({ onClose, onGoToPricing }: { onClose: () => void; onGoToPr
       <div onClick={onClose} style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.85)", backdropFilter: "blur(8px)" }} />
 
       {/* Modal */}
-      <div style={{ position: "relative", background: "#0a0a0f", border: `1px solid ${GOLD}33`, borderRadius: 24, padding: "40px 36px", maxWidth: 560, width: "100%", maxHeight: "90vh", overflowY: "auto", boxShadow: `0 0 80px rgba(212,180,97,0.1)`, animation: "bvExpand 0.3s ease" }}>
+      <div style={{ position: "relative", background: "#0a0a0f", border: `1px solid ${GOLD}33`, borderRadius: 24, padding: "40px 36px", maxWidth: 560, width: "100%", maxHeight: "90vh", overflowY: "auto", boxShadow: `0 0 80px rgba(46,120,239,0.1)`, animation: "bvExpand 0.3s ease" }}>
         {/* Close button */}
         <button onClick={onClose} style={{ position: "absolute", top: 16, right: 16, background: "none", border: "none", color: "rgba(255,255,255,0.4)", fontSize: 22, cursor: "pointer", lineHeight: 1 }}
           onMouseEnter={e => (e.currentTarget.style.color = "#fff")}
@@ -631,7 +631,7 @@ function FollowerChart() {
             <stop offset="100%" stopColor={GOLD} stopOpacity="0.01" />
           </linearGradient>
           <linearGradient id="fgLineGrad" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#b8962e" />
+            <stop offset="0%" stopColor="#2566d6" />
             <stop offset="100%" stopColor={GOLD_BRIGHT} />
           </linearGradient>
         </defs>
@@ -771,9 +771,9 @@ function Navbar() {
     return () => window.removeEventListener("scroll", fn);
   }, []);
   return (
-    <nav style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 500, background: scrolled ? "rgba(0,0,0,0.92)" : "transparent", backdropFilter: scrolled ? "blur(20px)" : "none", borderBottom: scrolled ? "1px solid rgba(212,180,97,0.1)" : "none", transition: "all 0.4s ease" }}>
+    <nav style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 500, background: scrolled ? "rgba(0,0,0,0.92)" : "transparent", backdropFilter: scrolled ? "blur(20px)" : "none", borderBottom: scrolled ? "1px solid rgba(46,120,239,0.1)" : "none", transition: "all 0.4s ease" }}>
       <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 28px", height: 68, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <img src={oraviniLogoPath} alt="Oravini" style={{ height: 46, width: 46, objectFit: "cover", objectPosition: "50% 32%", borderRadius: 8, filter: "drop-shadow(0 0 12px rgba(212,180,97,0.35))" }} />
+        <img src={oraviniLogoPath} alt="Oravini" style={{ height: 46, width: 46, objectFit: "cover", objectPosition: "50% 32%", borderRadius: 8, filter: "drop-shadow(0 0 12px rgba(46,120,239,0.35))" }} />
         <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
           <button
             onClick={() => {
@@ -847,22 +847,22 @@ export default function OraviniLanding() {
         @keyframes floatY { 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-16px); } }
         @keyframes logoFloat { 0%{ transform:translateY(0) rotate(-1deg) scale(1); } 25%{ transform:translateY(-18px) rotate(1deg) scale(1.04); } 50%{ transform:translateY(-26px) rotate(-0.5deg) scale(1.06); } 75%{ transform:translateY(-12px) rotate(1.5deg) scale(1.02); } 100%{ transform:translateY(0) rotate(-1deg) scale(1); } }
         @keyframes shimmer { 0%{ background-position:-400px 0; } 100%{ background-position:400px 0; } }
-        @keyframes pulse-ring { 0%{ transform:scale(0.95); box-shadow:0 0 0 0 rgba(212,180,97,0.4); } 70%{ transform:scale(1); box-shadow:0 0 0 20px rgba(212,180,97,0); } 100%{ transform:scale(0.95); box-shadow:0 0 0 0 rgba(212,180,97,0); } }
+        @keyframes pulse-ring { 0%{ transform:scale(0.95); box-shadow:0 0 0 0 rgba(46,120,239,0.4); } 70%{ transform:scale(1); box-shadow:0 0 0 20px rgba(46,120,239,0); } 100%{ transform:scale(0.95); box-shadow:0 0 0 0 rgba(46,120,239,0); } }
         @keyframes fadeUp { from{ opacity:0; transform:translateY(30px); } to{ opacity:1; transform:none; } }
         @keyframes orbFloat1 { 0%,100%{ transform:translate(0,0) scale(1); } 33%{ transform:translate(60px,-40px) scale(1.1); } 66%{ transform:translate(-30px,50px) scale(0.9); } }
         @keyframes orbFloat2 { 0%,100%{ transform:translate(0,0) scale(1); } 40%{ transform:translate(-50px,60px) scale(1.15); } 70%{ transform:translate(40px,-30px) scale(0.85); } }
         @keyframes orbFloat3 { 0%,100%{ transform:translate(0,0); } 50%{ transform:translate(30px,-60px) scale(1.08); } }
         @keyframes bvExpand { from{ opacity:0; transform:translateY(-20px); } to{ opacity:1; transform:translateY(0); } }
-        @keyframes glowPulse { 0%,100%{ filter:drop-shadow(0 0 14px rgba(240,200,75,0.45)); } 50%{ filter:drop-shadow(0 0 32px rgba(240,200,75,0.85)) drop-shadow(0 0 60px rgba(240,200,75,0.35)); } }
+        @keyframes glowPulse { 0%,100%{ filter:drop-shadow(0 0 14px rgba(91,155,245,0.45)); } 50%{ filter:drop-shadow(0 0 32px rgba(91,155,245,0.85)) drop-shadow(0 0 60px rgba(91,155,245,0.35)); } }
         .hero-title { animation: fadeUp 1s ease 0.3s both; }
         .hero-sub { animation: fadeUp 1s ease 0.6s both; }
         .hero-powered { animation: fadeUp 1s ease 0.9s both; }
         .hero-cta { animation: fadeUp 1s ease 1.1s both; }
         .hero-scroll { animation: fadeUp 1s ease 1.4s both; }
-        .feature-card:hover { border-color: rgba(212,180,97,0.4) !important; box-shadow: 0 0 40px rgba(212,180,97,0.08) !important; }
+        .feature-card:hover { border-color: rgba(46,120,239,0.4) !important; box-shadow: 0 0 40px rgba(46,120,239,0.08) !important; }
         .pricing-card:hover { transform: translateY(-6px) !important; }
-        .nav-btn:hover { color: #d4b461; }
-        input:focus { border-color: rgba(212,180,97,0.5) !important; }
+        .nav-btn:hover { color: #2e78ef; }
+        input:focus { border-color: rgba(46,120,239,0.5) !important; }
       `}</style>
 
       {showSplash && <SplashModal onDone={handleSplashDone} />}
@@ -882,7 +882,7 @@ export default function OraviniLanding() {
         <div style={{ position: "absolute", inset: 0, zIndex: 1, pointerEvents: "none", background: "linear-gradient(to bottom, rgba(0,0,0,0.45) 0%, transparent 18%, transparent 75%, rgba(0,0,0,0.7) 100%)" }} />
         <ParticleCanvas />
         {/* Radial glow */}
-        <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse 60% 50% at 50% 50%, rgba(212,180,97,0.07) 0%, transparent 70%)", pointerEvents: "none", zIndex: 1 }} />
+        <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse 60% 50% at 50% 50%, rgba(46,120,239,0.07) 0%, transparent 70%)", pointerEvents: "none", zIndex: 1 }} />
 
         {/* Welcome to — pinned near top */}
         <div className="hero-title" style={{ position: "absolute", top: 110, left: 0, right: 0, textAlign: "center", zIndex: 2, fontSize: "clamp(13px, 2vw, 15px)", letterSpacing: "0.35em", color: GOLD, textTransform: "uppercase", fontWeight: 600 }}>
@@ -911,9 +911,9 @@ export default function OraviniLanding() {
             See What's Inside
           </button>
           <button onClick={() => window.location.href = "/preview"}
-            style={{ background: `rgba(212,180,97,0.07)`, color: GOLD, fontWeight: 600, fontSize: 15, border: `1px solid ${GOLD}44`, borderRadius: 12, padding: "16px 32px", cursor: "pointer" }}
-            onMouseEnter={e => { const b = e.currentTarget as HTMLButtonElement; b.style.background = `rgba(212,180,97,0.12)`; b.style.borderColor = `${GOLD}88`; }}
-            onMouseLeave={e => { const b = e.currentTarget as HTMLButtonElement; b.style.background = `rgba(212,180,97,0.07)`; b.style.borderColor = `${GOLD}44`; }}>
+            style={{ background: `rgba(46,120,239,0.07)`, color: GOLD, fontWeight: 600, fontSize: 15, border: `1px solid ${GOLD}44`, borderRadius: 12, padding: "16px 32px", cursor: "pointer" }}
+            onMouseEnter={e => { const b = e.currentTarget as HTMLButtonElement; b.style.background = `rgba(46,120,239,0.12)`; b.style.borderColor = `${GOLD}88`; }}
+            onMouseLeave={e => { const b = e.currentTarget as HTMLButtonElement; b.style.background = `rgba(46,120,239,0.07)`; b.style.borderColor = `${GOLD}44`; }}>
             Get a Live Preview →
           </button>
         </div>
@@ -980,7 +980,7 @@ export default function OraviniLanding() {
       </section>
 
       {/* ── STATS ────────────────────────────────────────────────────────────── */}
-      <section style={{ borderTop: "1px solid rgba(255,255,255,0.05)", borderBottom: "1px solid rgba(255,255,255,0.05)", padding: "80px 24px", background: "rgba(212,180,97,0.02)" }}>
+      <section style={{ borderTop: "1px solid rgba(255,255,255,0.05)", borderBottom: "1px solid rgba(255,255,255,0.05)", padding: "80px 24px", background: "rgba(46,120,239,0.02)" }}>
         <div style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 40, textAlign: "center" }}>
           {STATS.map(s => (
             <Anim key={s.label}>
@@ -1020,7 +1020,7 @@ export default function OraviniLanding() {
       </section>
 
       {/* ── HOW IT WORKS ─────────────────────────────────────────────────────── */}
-      <section style={{ padding: "120px 24px", borderTop: "1px solid rgba(255,255,255,0.05)", background: "radial-gradient(ellipse 90% 60% at 50% 0%, rgba(212,180,97,0.04) 0%, transparent 65%)" }}>
+      <section style={{ padding: "120px 24px", borderTop: "1px solid rgba(255,255,255,0.05)", background: "radial-gradient(ellipse 90% 60% at 50% 0%, rgba(46,120,239,0.04) 0%, transparent 65%)" }}>
         <div style={{ maxWidth: 1100, margin: "0 auto" }}>
           <Anim style={{ textAlign: "center", marginBottom: 80 }}>
             <div style={{ fontSize: 11, letterSpacing: "0.3em", color: GOLD, textTransform: "uppercase", marginBottom: 14 }}>How It Works</div>
@@ -1068,8 +1068,8 @@ export default function OraviniLanding() {
                 <div
                   style={{
                     position: "relative",
-                    background: i === 1 ? `rgba(212,180,97,0.04)` : "rgba(255,255,255,0.015)",
-                    border: i === 1 ? `1px solid rgba(212,180,97,0.22)` : "1px solid rgba(255,255,255,0.06)",
+                    background: i === 1 ? `rgba(46,120,239,0.04)` : "rgba(255,255,255,0.015)",
+                    border: i === 1 ? `1px solid rgba(46,120,239,0.22)` : "1px solid rgba(255,255,255,0.06)",
                     borderRadius: 20,
                     padding: "36px 30px",
                     height: "100%",
@@ -1083,7 +1083,7 @@ export default function OraviniLanding() {
                   <div style={{
                     position: "absolute", top: -12, right: 20,
                     fontSize: 110, fontWeight: 900, lineHeight: 1,
-                    color: i === 1 ? `rgba(212,180,97,0.07)` : "rgba(255,255,255,0.04)",
+                    color: i === 1 ? `rgba(46,120,239,0.07)` : "rgba(255,255,255,0.04)",
                     userSelect: "none", pointerEvents: "none", letterSpacing: "-0.04em",
                   }}>{step.num}</div>
 
@@ -1119,7 +1119,7 @@ export default function OraviniLanding() {
 
           {/* Bottom note */}
           <Anim style={{ textAlign: "center", marginTop: 64 }}>
-            <div style={{ display: "inline-flex", alignItems: "center", gap: 12, background: "rgba(212,180,97,0.06)", border: "1px solid rgba(212,180,97,0.18)", borderRadius: 99, padding: "12px 28px" }}>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: 12, background: "rgba(46,120,239,0.06)", border: "1px solid rgba(46,120,239,0.18)", borderRadius: 99, padding: "12px 28px" }}>
               <span style={{ fontSize: 16 }}>🤖</span>
               <span style={{ fontSize: 13, color: "rgba(255,255,255,0.6)", fontWeight: 500 }}>
                 The AI runs in the background 24/7 — you just show up and create.
@@ -1130,7 +1130,7 @@ export default function OraviniLanding() {
       </section>
 
       {/* ── VIDEO MARKETING ──────────────────────────────────────────────────── */}
-      <section style={{ padding: "120px 24px", borderTop: "1px solid rgba(255,255,255,0.05)", background: "radial-gradient(ellipse 80% 50% at 50% 100%, rgba(212,180,97,0.05) 0%, transparent 70%)" }}>
+      <section style={{ padding: "120px 24px", borderTop: "1px solid rgba(255,255,255,0.05)", background: "radial-gradient(ellipse 80% 50% at 50% 100%, rgba(46,120,239,0.05) 0%, transparent 70%)" }}>
         <div style={{ maxWidth: 1100, margin: "0 auto" }}>
           <Anim style={{ textAlign: "center", marginBottom: 72 }}>
             <div style={{ fontSize: 11, letterSpacing: "0.3em", color: GOLD, textTransform: "uppercase", marginBottom: 14 }}>Video Marketing · Free on Pro · Add-on for Growth</div>
@@ -1164,7 +1164,7 @@ export default function OraviniLanding() {
                 title: "AI Clip Finder",
                 desc: "Feed in any long-form video — a webinar replay, a podcast, a VSL. The AI scans the full timeline and extracts the highest-value clips ready to repurpose.",
                 bullets: ["Auto-detects high-energy moments", "Batch process multiple videos", "Clips exported and ready to post", "Works on webinar replays + long VSLs"],
-                accent: "#a78bfa",
+                accent: "#5b9bf5",
               },
               {
                 icon: "🗂️",
@@ -1208,7 +1208,7 @@ export default function OraviniLanding() {
               <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
                 <button
                   onClick={() => { const el = document.getElementById("pricing"); el?.scrollIntoView({ behavior: "smooth" }); }}
-                  style={{ background: `linear-gradient(135deg, #f0c84b, ${GOLD})`, color: "#000", fontWeight: 800, fontSize: 14, border: "none", borderRadius: 12, padding: "14px 28px", cursor: "pointer" }}>
+                  style={{ background: `linear-gradient(135deg, #5b9bf5, ${GOLD})`, color: "#000", fontWeight: 800, fontSize: 14, border: "none", borderRadius: 12, padding: "14px 28px", cursor: "pointer" }}>
                   See Plans & Add-ons →
                 </button>
                 <button
@@ -1223,7 +1223,7 @@ export default function OraviniLanding() {
       </section>
 
       {/* ── QUICK PREVIEW ────────────────────────────────────────────────────── */}
-      <section style={{ padding: "100px 24px", background: "radial-gradient(ellipse 70% 50% at 50% 50%, rgba(212,180,97,0.05) 0%, transparent 70%)", borderTop: "1px solid rgba(255,255,255,0.05)" }}>
+      <section style={{ padding: "100px 24px", background: "radial-gradient(ellipse 70% 50% at 50% 50%, rgba(46,120,239,0.05) 0%, transparent 70%)", borderTop: "1px solid rgba(255,255,255,0.05)" }}>
         <div style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 80, alignItems: "center" }} className="preview-grid">
           <Anim from="translateX(-40px)">
             <div style={{ fontSize: 11, letterSpacing: "0.3em", color: GOLD, textTransform: "uppercase", marginBottom: 14, fontWeight: 700 }}>Interactive Preview</div>
@@ -1246,7 +1246,7 @@ export default function OraviniLanding() {
           </Anim>
           <Anim from="translateX(40px)">
             {/* Live Tier 5 dashboard preview — scrollable */}
-            <div style={{ position: "relative", borderRadius: 20, overflow: "hidden", border: "1px solid rgba(212,180,97,0.22)", boxShadow: "0 0 80px rgba(212,180,97,0.07)", background: "#0a0a0a" }}>
+            <div style={{ position: "relative", borderRadius: 20, overflow: "hidden", border: "1px solid rgba(46,120,239,0.22)", boxShadow: "0 0 80px rgba(46,120,239,0.07)", background: "#0a0a0a" }}>
 
               {/* Browser chrome bar */}
               <div style={{ background: "rgba(255,255,255,0.04)", borderBottom: "1px solid rgba(255,255,255,0.06)", padding: "8px 14px", display: "flex", alignItems: "center", gap: 6 }}>
@@ -1260,13 +1260,13 @@ export default function OraviniLanding() {
               <div style={{ maxHeight: 480, overflowY: "auto", padding: "14px 14px", display: "flex", flexDirection: "column", gap: 10, scrollbarWidth: "none" }}>
 
                 {/* Mission Control */}
-                <div style={{ position: "relative", borderRadius: 16, overflow: "hidden", background: "linear-gradient(135deg, rgba(212,180,97,0.1) 0%, rgba(0,0,0,0.5) 100%)", border: "1px solid rgba(212,180,97,0.28)" }}>
+                <div style={{ position: "relative", borderRadius: 16, overflow: "hidden", background: "linear-gradient(135deg, rgba(46,120,239,0.1) 0%, rgba(0,0,0,0.5) 100%)", border: "1px solid rgba(46,120,239,0.28)" }}>
                   <div style={{ position: "absolute", top: 0, right: 0, width: 180, height: 180, borderRadius: "50%", background: GOLD, opacity: 0.05, filter: "blur(40px)", transform: "translate(30%,-30%)", pointerEvents: "none" }} />
-                  <div style={{ position: "relative", padding: "16px 16px 12px", borderBottom: "1px solid rgba(212,180,97,0.12)" }}>
+                  <div style={{ position: "relative", padding: "16px 16px 12px", borderBottom: "1px solid rgba(46,120,239,0.12)" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 7 }}>
                       <div style={{ width: 6, height: 6, borderRadius: "50%", background: GOLD, boxShadow: `0 0 5px ${GOLD}` }} />
                       <span style={{ fontSize: 7.5, fontWeight: 800, letterSpacing: "0.2em", textTransform: "uppercase", color: GOLD }}>Mission Briefing</span>
-                      <span style={{ fontSize: 7.5, fontWeight: 800, padding: "2px 7px", borderRadius: 999, background: "rgba(212,180,97,0.14)", color: GOLD, border: "1px solid rgba(212,180,97,0.28)" }}>Tier 5 · Elite</span>
+                      <span style={{ fontSize: 7.5, fontWeight: 800, padding: "2px 7px", borderRadius: 999, background: "rgba(46,120,239,0.14)", color: GOLD, border: "1px solid rgba(46,120,239,0.28)" }}>Tier 5 · Elite</span>
                     </div>
                     <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
                       <div>
@@ -1288,7 +1288,7 @@ export default function OraviniLanding() {
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr" }}>
                     {[
                       { label: "Next Action", value: "Content review", text: true,  color: "rgba(255,255,255,0.65)" },
-                      { label: "Pending",     value: "3",              text: false, color: "#a78bfa" },
+                      { label: "Pending",     value: "3",              text: false, color: "#5b9bf5" },
                       { label: "In Review",   value: "2",              text: false, color: "#60a5fa" },
                       { label: "Blockers",    value: "0",              text: false, color: "#34d399" },
                     ].map(({ label, value, text, color }, i) => (
@@ -1306,8 +1306,8 @@ export default function OraviniLanding() {
                   <p style={{ fontSize: 7.5, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", color: GOLD, margin: "0 0 10px" }}>Quick Tools</p>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 8 }}>
                     {[
-                      { icon: "✨", label: "AI Ideas",   color: GOLD,      bg: "rgba(212,180,97,0.12)" },
-                      { icon: "🎬", label: "Video Edit", color: "#a78bfa", bg: "rgba(167,139,250,0.1)" },
+                      { icon: "✨", label: "AI Ideas",   color: GOLD,      bg: "rgba(46,120,239,0.12)" },
+                      { icon: "🎬", label: "Video Edit", color: "#5b9bf5", bg: "rgba(167,139,250,0.1)" },
                       { icon: "🕵️", label: "Competitor", color: "#60a5fa", bg: "rgba(96,165,250,0.1)" },
                     ].map(({ icon, label, color, bg }) => (
                       <div key={label} style={{ background: bg, borderRadius: 10, padding: "10px 8px", textAlign: "center", border: `1px solid ${color}22` }}>
@@ -1319,9 +1319,9 @@ export default function OraviniLanding() {
                 </div>
 
                 {/* Creator Score */}
-                <div style={{ background: "linear-gradient(135deg, rgba(212,180,97,0.08) 0%, rgba(212,180,97,0.03) 100%)", border: "1px solid rgba(212,180,97,0.22)", borderRadius: 14, padding: "14px" }}>
+                <div style={{ background: "linear-gradient(135deg, rgba(46,120,239,0.08) 0%, rgba(46,120,239,0.03) 100%)", border: "1px solid rgba(46,120,239,0.22)", borderRadius: 14, padding: "14px" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                    <div style={{ width: 44, height: 44, borderRadius: 12, background: "rgba(212,180,97,0.15)", border: "1px solid rgba(212,180,97,0.28)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, flexShrink: 0 }}>👑</div>
+                    <div style={{ width: 44, height: 44, borderRadius: 12, background: "rgba(46,120,239,0.15)", border: "1px solid rgba(46,120,239,0.28)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, flexShrink: 0 }}>👑</div>
                     <div style={{ flex: 1 }}>
                       <p style={{ fontSize: 7.5, fontWeight: 700, letterSpacing: "0.18em", textTransform: "uppercase", color: "rgba(255,255,255,0.3)", margin: "0 0 2px" }}>Creator Score</p>
                       <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
@@ -1346,7 +1346,7 @@ export default function OraviniLanding() {
                     <p style={{ fontSize: 7.5, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "rgba(255,255,255,0.4)", margin: "0 0 8px" }}>My Big 3 Today</p>
                     {[
                       { label: "🥇", text: "Post 3 reels", color: GOLD },
-                      { label: "🥈", text: "Record webinar", color: "#a78bfa" },
+                      { label: "🥈", text: "Record webinar", color: "#5b9bf5" },
                       { label: "🥉", text: "Reply DMs", color: "#34d399" },
                     ].map(({ label, text, color }) => (
                       <div key={text} style={{ display: "flex", alignItems: "center", gap: 6, padding: "5px 8px", borderRadius: 8, background: `${color}0d`, border: `1px solid ${color}25`, marginBottom: 5 }}>
@@ -1355,7 +1355,7 @@ export default function OraviniLanding() {
                       </div>
                     ))}
                   </div>
-                  <div style={{ background: "rgba(212,180,97,0.06)", border: "1px solid rgba(212,180,97,0.2)", borderRadius: 14, padding: "12px 12px", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+                  <div style={{ background: "rgba(46,120,239,0.06)", border: "1px solid rgba(46,120,239,0.2)", borderRadius: 14, padding: "12px 12px", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
                     <p style={{ fontSize: 7.5, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "rgba(255,255,255,0.3)", margin: "0 0 6px" }}>Income Goal</p>
                     <p style={{ fontSize: 28, fontWeight: 900, color: "#fff", margin: 0, lineHeight: 1 }}>$100K</p>
                     <p style={{ fontSize: 9, color: "rgba(255,255,255,0.35)", margin: "4px 0 0" }}>in 6 months</p>
@@ -1370,7 +1370,7 @@ export default function OraviniLanding() {
                   </div>
                   {[
                     { name: "Alex M.", post: "Just hit 50K followers using the AI Ideas tool 🔥", color: GOLD },
-                    { name: "Sarah K.", post: "Competitor study saved my content strategy completely", color: "#a78bfa" },
+                    { name: "Sarah K.", post: "Competitor study saved my content strategy completely", color: "#5b9bf5" },
                   ].map(({ name, post, color }) => (
                     <div key={name} style={{ display: "flex", alignItems: "flex-start", gap: 8, padding: "8px 14px", borderBottom: "1px solid rgba(255,255,255,0.04)" }}>
                       <div style={{ width: 22, height: 22, borderRadius: "50%", background: `${color}20`, border: `1px solid ${color}30`, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 8, fontWeight: 800, color }}>{name[0]}</div>
@@ -1394,12 +1394,12 @@ export default function OraviniLanding() {
       </section>
 
       {/* ── OUTCOMES ─────────────────────────────────────────────────────────── */}
-      <section style={{ padding: "100px 24px", background: "radial-gradient(ellipse 80% 60% at 50% 100%, rgba(212,180,97,0.05) 0%, transparent 70%)" }}>
+      <section style={{ padding: "100px 24px", background: "radial-gradient(ellipse 80% 60% at 50% 100%, rgba(46,120,239,0.05) 0%, transparent 70%)" }}>
         <div style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 80, alignItems: "center" }} className="outcomes-grid">
           <Anim from="translateX(-40px)">
             <div style={{ fontSize: 11, letterSpacing: "0.3em", color: GOLD, textTransform: "uppercase", marginBottom: 14 }}>Real Outcomes</div>
             <h2 style={{ fontSize: "clamp(28px, 4vw, 50px)", fontWeight: 900, lineHeight: 1.15, letterSpacing: "-0.02em", marginBottom: 24 }}>
-              Stop guessing.<br />Start <span style={{ background: `linear-gradient(135deg, ${GOLD_BRIGHT} 0%, #fff8c0 40%, ${GOLD} 70%, #f0c84b 100%)`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", filter: "drop-shadow(0 0 18px rgba(240,200,75,0.55))", animation: "glowPulse 2.8s ease-in-out infinite" }}>glowing.</span>
+              Stop guessing.<br />Start <span style={{ background: `linear-gradient(135deg, ${GOLD_BRIGHT} 0%, #fff8c0 40%, ${GOLD} 70%, #5b9bf5 100%)`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", filter: "drop-shadow(0 0 18px rgba(91,155,245,0.55))", animation: "glowPulse 2.8s ease-in-out infinite" }}>glowing.</span>
             </h2>
             <p style={{ fontSize: 15, color: "rgba(255,255,255,0.45)", lineHeight: 1.8, marginBottom: 32 }}>
               Every creator in Oravini gets a personalized system built around their niche, platform, and goals. No fluff. No templates. Real frameworks that work.
@@ -1419,7 +1419,7 @@ export default function OraviniLanding() {
 
 
       {/* ── COMMUNITY & CALLS ─────────────────────────────────────────────────── */}
-      <section style={{ padding: "120px 24px", borderTop: "1px solid rgba(255,255,255,0.05)", background: `radial-gradient(ellipse 80% 60% at 50% 0%, rgba(212,180,97,0.04) 0%, transparent 70%)` }}>
+      <section style={{ padding: "120px 24px", borderTop: "1px solid rgba(255,255,255,0.05)", background: `radial-gradient(ellipse 80% 60% at 50% 0%, rgba(46,120,239,0.04) 0%, transparent 70%)` }}>
         <div style={{ maxWidth: 1100, margin: "0 auto" }}>
           <Anim style={{ textAlign: "center", marginBottom: 72 }}>
             <div style={{ fontSize: 11, letterSpacing: "0.3em", color: GOLD, textTransform: "uppercase", marginBottom: 14 }}>Beyond the Tools</div>
@@ -1435,7 +1435,7 @@ export default function OraviniLanding() {
             {/* Community */}
             <Anim delay={0}>
               <TiltCard>
-                <div style={{ background: "rgba(255,255,255,0.02)", border: `1px solid rgba(212,180,97,0.2)`, borderRadius: 20, padding: "36px 32px", height: "100%", transition: "border-color 0.3s" }}>
+                <div style={{ background: "rgba(255,255,255,0.02)", border: `1px solid rgba(46,120,239,0.2)`, borderRadius: 20, padding: "36px 32px", height: "100%", transition: "border-color 0.3s" }}>
                   <div style={{ fontSize: 40, marginBottom: 20 }}>🏛️</div>
                   <div style={{ fontSize: 11, fontWeight: 700, color: GOLD, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 10 }}>Members Only</div>
                   <div style={{ fontSize: 20, fontWeight: 800, color: "#fff", marginBottom: 12, lineHeight: 1.2 }}>Private Community Forum</div>
@@ -1604,9 +1604,9 @@ export default function OraviniLanding() {
 
           {/* Tier 5 special card */}
           <Anim delay={200}>
-            <div className="pricing-card" style={{ background: `linear-gradient(135deg, rgba(212,180,97,0.1) 0%, rgba(212,180,97,0.03) 100%)`, border: `1px solid ${GOLD}55`, borderRadius: 24, padding: "52px 48px", textAlign: "center", position: "relative", overflow: "hidden", boxShadow: `0 0 80px rgba(212,180,97,0.12)`, transition: "transform 0.3s, box-shadow 0.3s" }}>
+            <div className="pricing-card" style={{ background: `linear-gradient(135deg, rgba(46,120,239,0.1) 0%, rgba(46,120,239,0.03) 100%)`, border: `1px solid ${GOLD}55`, borderRadius: 24, padding: "52px 48px", textAlign: "center", position: "relative", overflow: "hidden", boxShadow: `0 0 80px rgba(46,120,239,0.12)`, transition: "transform 0.3s, box-shadow 0.3s" }}>
               <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 3, background: `linear-gradient(90deg, transparent, ${GOLD_BRIGHT}, ${GOLD}, transparent)` }} />
-              <div style={{ position: "absolute", inset: 0, backgroundImage: "linear-gradient(rgba(212,180,97,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(212,180,97,0.03) 1px, transparent 1px)", backgroundSize: "40px 40px", pointerEvents: "none" }} />
+              <div style={{ position: "absolute", inset: 0, backgroundImage: "linear-gradient(rgba(46,120,239,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(46,120,239,0.03) 1px, transparent 1px)", backgroundSize: "40px 40px", pointerEvents: "none" }} />
               <div style={{ position: "relative", zIndex: 1 }}>
                 <div style={{ display: "inline-block", fontSize: 9, fontWeight: 800, color: "#000", background: `linear-gradient(135deg, ${GOLD_BRIGHT}, ${GOLD})`, borderRadius: 99, padding: "4px 12px", letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 16 }}>Tier 5 — Exclusive</div>
                 <h3 style={{ fontSize: "clamp(24px, 4vw, 44px)", fontWeight: 900, color: "#fff", marginBottom: 12, lineHeight: 1.1, letterSpacing: "-0.02em" }}>
@@ -1623,11 +1623,11 @@ export default function OraviniLanding() {
                   ))}
                 </div>
                 <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
-                  <button onClick={() => nav("/brandverse")} style={{ background: `linear-gradient(135deg, ${GOLD_BRIGHT}, ${GOLD})`, color: "#000", fontWeight: 800, fontSize: 15, border: "none", borderRadius: 12, padding: "15px 36px", cursor: "pointer", boxShadow: `0 0 40px rgba(212,180,97,0.25)` }}>
+                  <button onClick={() => nav("/brandverse")} style={{ background: `linear-gradient(135deg, ${GOLD_BRIGHT}, ${GOLD})`, color: "#000", fontWeight: 800, fontSize: 15, border: "none", borderRadius: 12, padding: "15px 36px", cursor: "pointer", boxShadow: `0 0 40px rgba(46,120,239,0.25)` }}>
                     Learn About Tier 5 →
                   </button>
                   <a href={CALENDLY} target="_blank" rel="noopener noreferrer" style={{ background: "rgba(255,255,255,0.04)", border: `1.5px solid ${GOLD}55`, color: GOLD, fontWeight: 700, fontSize: 15, borderRadius: 12, padding: "15px 32px", cursor: "pointer", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 8, transition: "background 0.2s" }}
-                    onMouseEnter={e => (e.currentTarget.style.background = `rgba(212,180,97,0.1)`)}
+                    onMouseEnter={e => (e.currentTarget.style.background = `rgba(46,120,239,0.1)`)}
                     onMouseLeave={e => (e.currentTarget.style.background = "rgba(255,255,255,0.04)")}
                   >
                     📞 Book a Call
@@ -1643,7 +1643,7 @@ export default function OraviniLanding() {
       {/* ── REFERRAL PROGRAM ─────────────────────────────────────────────────── */}
       <section style={{ padding: "120px 24px", position: "relative", overflow: "hidden" }}>
         {/* Background */}
-        <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse 80% 60% at 50% 50%, rgba(212,180,97,0.05) 0%, transparent 70%)", pointerEvents: "none" }} />
+        <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse 80% 60% at 50% 50%, rgba(46,120,239,0.05) 0%, transparent 70%)", pointerEvents: "none" }} />
         <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 1, background: `linear-gradient(90deg, transparent, ${GOLD}30, transparent)` }} />
         <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: 1, background: `linear-gradient(90deg, transparent, ${GOLD}20, transparent)` }} />
 
@@ -1730,7 +1730,7 @@ export default function OraviniLanding() {
                   }}
                 >
                   {/* Step number watermark */}
-                  <div style={{ position: "absolute", top: 16, right: 20, fontSize: 48, fontWeight: 900, color: "rgba(212,180,97,0.06)", lineHeight: 1, userSelect: "none" }}>{step}</div>
+                  <div style={{ position: "absolute", top: 16, right: 20, fontSize: 48, fontWeight: 900, color: "rgba(46,120,239,0.06)", lineHeight: 1, userSelect: "none" }}>{step}</div>
                   <div style={{ fontSize: 32, marginBottom: 16 }}>{icon}</div>
                   <h3 style={{ fontSize: 17, fontWeight: 800, color: "#fff", marginBottom: 10, lineHeight: 1.2 }}>{title}</h3>
                   <p style={{ fontSize: 13, color: "rgba(255,255,255,0.42)", lineHeight: 1.7, margin: 0 }}>{desc}</p>
@@ -1807,9 +1807,9 @@ export default function OraviniLanding() {
       </section>
 
       {/* ── FINAL CTA ─────────────────────────────────────────────────────────── */}
-      <section style={{ padding: "120px 24px", textAlign: "center", background: "radial-gradient(ellipse 70% 60% at 50% 50%, rgba(212,180,97,0.06) 0%, transparent 70%)" }}>
+      <section style={{ padding: "120px 24px", textAlign: "center", background: "radial-gradient(ellipse 70% 60% at 50% 50%, rgba(46,120,239,0.06) 0%, transparent 70%)" }}>
         <Anim>
-          <img src={oraviniLogoPath} alt="Oravini" style={{ height: 180, width: 140, objectFit: "cover", objectPosition: "50% 33%", borderRadius: 14, marginBottom: 28, animation: "logoFloat 5s ease-in-out infinite", filter: "drop-shadow(0 0 40px rgba(212,180,97,0.45)) drop-shadow(0 0 80px rgba(212,180,97,0.2))" }} />
+          <img src={oraviniLogoPath} alt="Oravini" style={{ height: 180, width: 140, objectFit: "cover", objectPosition: "50% 33%", borderRadius: 14, marginBottom: 28, animation: "logoFloat 5s ease-in-out infinite", filter: "drop-shadow(0 0 40px rgba(46,120,239,0.45)) drop-shadow(0 0 80px rgba(46,120,239,0.2))" }} />
         </Anim>
         <Anim delay={100}>
           <h2 style={{ fontSize: "clamp(32px, 5.5vw, 64px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.03em", marginBottom: 18 }}>
@@ -1822,14 +1822,14 @@ export default function OraviniLanding() {
           </p>
         </Anim>
         <Anim delay={300}>
-          <button onClick={handleAuditClick} style={{ background: `linear-gradient(135deg, ${GOLD_BRIGHT}, ${GOLD})`, color: "#000", fontWeight: 800, fontSize: 17, border: "none", borderRadius: 14, padding: "18px 48px", cursor: "pointer", boxShadow: `0 0 60px rgba(212,180,97,0.2)` }}>
+          <button onClick={handleAuditClick} style={{ background: `linear-gradient(135deg, ${GOLD_BRIGHT}, ${GOLD})`, color: "#000", fontWeight: 800, fontSize: 17, border: "none", borderRadius: 14, padding: "18px 48px", cursor: "pointer", boxShadow: `0 0 60px rgba(46,120,239,0.2)` }}>
             Get My Free Audit →
           </button>
         </Anim>
       </section>
 
       {/* ── INSTAGRAM FOLLOW ────────────────────────────────────────────────── */}
-      <section style={{ padding: "64px 24px", textAlign: "center", background: "rgba(212,180,97,0.03)", borderTop: "1px solid rgba(212,180,97,0.08)", borderBottom: "1px solid rgba(212,180,97,0.08)" }}>
+      <section style={{ padding: "64px 24px", textAlign: "center", background: "rgba(46,120,239,0.03)", borderTop: "1px solid rgba(46,120,239,0.08)", borderBottom: "1px solid rgba(46,120,239,0.08)" }}>
         <div style={{ maxWidth: 560, margin: "0 auto" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, marginBottom: 16 }}>
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" style={{ flexShrink: 0 }}>
@@ -1869,7 +1869,7 @@ export default function OraviniLanding() {
       </section>
 
       {/* ── MOBILE DEVICE NOTICE ─────────────────────────────────────────────── */}
-      <div className="mobile-device-notice" style={{ display: "none", background: "rgba(212,180,97,0.06)", borderTop: "1px solid rgba(212,180,97,0.12)", padding: "12px 24px", textAlign: "center" }}>
+      <div className="mobile-device-notice" style={{ display: "none", background: "rgba(46,120,239,0.06)", borderTop: "1px solid rgba(46,120,239,0.12)", padding: "12px 24px", textAlign: "center" }}>
         <span style={{ fontSize: 13, color: "rgba(255,255,255,0.4)" }}>💻 This platform is best experienced on a laptop or desktop for full functionality</span>
       </div>
       <style>{`@media(max-width:768px){ .mobile-device-notice{ display:block !important; } }`}</style>

@@ -1,5 +1,5 @@
 import {useLocation} from 'wouter';import {useAuth} from '@/hooks/use-auth';import {Gift} from 'lucide-react';import LegacyPricingCards from '@/components/pricing/LegacyPricingCards';
-const GOLD='#d4b461',GOLD_BRIGHT='#f0c84b',oraviniLogoPath='/oravini-logo.png';
+const GOLD='#2e78ef',GOLD_BRIGHT='#5b9bf5',oraviniLogoPath='/oravini-logo.png';
 export default function LegacyPricingPreview(){const {user}=useAuth();const [,navigate]=useLocation();
   const name = (user as any)?.name?.split(" ")[0] || "there";
 
@@ -53,7 +53,7 @@ export default function LegacyPricingPreview(){const {user}=useAuth();const [,na
         </div>
 
         {/* Notice banner */}
-        <div style={{ width: "100%", maxWidth: 1100, marginBottom: 28, background: "rgba(212,180,97,0.08)", border: `1px solid ${GOLD}44`, borderRadius: 14, padding: "16px 24px", display: "flex", alignItems: "center", gap: 14 }}>
+        <div style={{ width: "100%", maxWidth: 1100, marginBottom: 28, background: "rgba(46,120,239,0.08)", border: `1px solid ${GOLD}44`, borderRadius: 14, padding: "16px 24px", display: "flex", alignItems: "center", gap: 14 }}>
           <div style={{ flexShrink: 0, width: 36, height: 36, borderRadius: 99, background: `${GOLD}22`, display: "flex", alignItems: "center", justifyContent: "center" }}>
             <Gift size={18} color={GOLD} />
           </div>

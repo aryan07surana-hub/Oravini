@@ -114,7 +114,7 @@ const PLATFORMS = [
 // ── Animated Coach Character ────────────────────────────────────────────────
 function CoachCharacter({ mood, thinking }: { mood: Mood; thinking: boolean }) {
   const face = mood === "strong" ? "🔥" : mood === "decent" ? "😏" : mood === "weak" ? "😐" : thinking ? "🤔" : "🤙";
-  const glowColor = mood === "strong" ? "rgba(52,211,153,0.6)" : mood === "decent" ? "rgba(212,180,97,0.6)" : mood === "weak" ? "rgba(248,113,113,0.5)" : "rgba(212,180,97,0.3)";
+  const glowColor = mood === "strong" ? "rgba(52,211,153,0.6)" : mood === "decent" ? "rgba(46,120,239,0.6)" : mood === "weak" ? "rgba(248,113,113,0.5)" : "rgba(46,120,239,0.3)";
   const ringColor = mood === "strong" ? "#34d399" : mood === "decent" ? GOLD : mood === "weak" ? "#f87171" : GOLD;
   return (
     <div className="flex flex-col items-center gap-2 select-none">
@@ -313,7 +313,7 @@ function BrandResultCard({ data }: { data: any }) {
                 <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Username Ideas</p>
                 <div className="flex flex-wrap gap-1.5">
                   {data.usernameIdeas.map((u:string,i:number)=>(
-                    <Badge key={i} style={{fontSize:10,background:"#d4b46122",color:GOLD,borderColor:"#d4b46130"}} className="border">@{u}</Badge>
+                    <Badge key={i} style={{fontSize:10,background:"#2e78ef22",color:GOLD,borderColor:"#2e78ef30"}} className="border">@{u}</Badge>
                   ))}
                 </div>
               </div>
@@ -689,7 +689,7 @@ function CoachBubble({ msg, onFixLine, onApplyFix, onQuickAction, isLast }: { ms
     <div className="flex items-start gap-3">
       <div style={{ width:32,height:32,borderRadius:"50%",background:"#111",border:`1.5px solid ${GOLD}`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:16,flexShrink:0 }}>🤙</div>
       <div className="flex-1 min-w-0 space-y-3">
-        <div style={{ border:`1px solid ${GOLD}33`,background:"rgba(212,180,97,0.04)" }} className="rounded-2xl rounded-tl-sm px-4 py-3 relative">
+        <div style={{ border:`1px solid ${GOLD}33`,background:"rgba(46,120,239,0.04)" }} className="rounded-2xl rounded-tl-sm px-4 py-3 relative">
           <p className="text-sm text-zinc-200 leading-relaxed whitespace-pre-wrap">{msg.content}</p>
           <button onClick={()=>{navigator.clipboard.writeText(msg.content);setCopied(true);setTimeout(()=>setCopied(false),2000)}} className="absolute top-2 right-2 text-zinc-600 hover:text-zinc-400 transition-colors">
             {copied?<Check className="w-3.5 h-3.5 text-green-400"/>:<Copy className="w-3.5 h-3.5"/>}
@@ -740,7 +740,7 @@ function CoachBubble({ msg, onFixLine, onApplyFix, onQuickAction, isLast }: { ms
                 </p>
                 {/* Visual timeline bar */}
                 <div className="relative h-5 rounded-full overflow-hidden bg-zinc-800/50">
-                  <div className="absolute inset-0 rounded-full" style={{ background:"linear-gradient(to right,#34d39944,#d4b46144,#f8717144)" }}/>
+                  <div className="absolute inset-0 rounded-full" style={{ background:"linear-gradient(to right,#34d39944,#2e78ef44,#f8717144)" }}/>
                   {a.dropoffs.map((d: any,i: number)=>{
                     const pct=Math.min((d.second/90)*100,97);
                     const col=d.severity==="high"?"#f87171":d.severity==="medium"?"#fb923c":"#fbbf24";
@@ -809,7 +809,7 @@ function CoachBubble({ msg, onFixLine, onApplyFix, onQuickAction, isLast }: { ms
                 <p className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5">Top patterns</p>
                 <div className="flex flex-wrap gap-1.5">
                   {msg.competitorData.topPatterns.map((p:string,i:number)=>(
-                    <Badge key={i} style={{ fontSize:10,background:"#d4b46122",color:GOLD,borderColor:"#d4b46130" }} className="border">{p}</Badge>
+                    <Badge key={i} style={{ fontSize:10,background:"#2e78ef22",color:GOLD,borderColor:"#2e78ef30" }} className="border">{p}</Badge>
                   ))}
                 </div>
               </div>
@@ -1249,7 +1249,7 @@ export default function AIContentCoach() {
             <Sparkles className="w-5 h-5" style={{ color:GOLD }}/>
             <h1 className="text-lg font-bold text-foreground">AI Content Coach</h1>
           </div>
-          <Badge style={{ background:"#d4b46122",color:GOLD,borderColor:"#d4b46130",fontSize:10 }} className="border">AGENT</Badge>
+          <Badge style={{ background:"#2e78ef22",color:GOLD,borderColor:"#2e78ef30",fontSize:10 }} className="border">AGENT</Badge>
           <div className="flex items-center rounded-full p-0.5" style={{ background:"#eef2f8" }} data-testid="coach-view-toggle">
             <button type="button" onClick={()=>setLabView(false)} className="px-3 py-1 rounded-full text-[12px] font-semibold" style={!labView?{background:"#fff",color:"#2e78ef",boxShadow:"0 1px 3px rgba(16,24,40,.12)"}:{color:"#5b6675"}}>Coach</button>
             <button type="button" onClick={()=>setLabView(true)} className="px-3 py-1 rounded-full text-[12px] font-semibold" style={labView?{background:"#fff",color:"#2e78ef",boxShadow:"0 1px 3px rgba(16,24,40,.12)"}:{color:"#5b6675"}} data-testid="open-growth-lab">Growth Lab</button>
@@ -1484,7 +1484,7 @@ export default function AIContentCoach() {
               {thinking && (
                 <div className="flex items-start gap-3">
                   <div style={{ width:32,height:32,borderRadius:"50%",background:"#111",border:`1.5px solid ${GOLD}`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:16,flexShrink:0 }}>🤙</div>
-                  <div style={{ border:`1px solid ${GOLD}33`,background:"rgba(212,180,97,0.04)" }} className="rounded-2xl rounded-tl-sm">
+                  <div style={{ border:`1px solid ${GOLD}33`,background:"rgba(46,120,239,0.04)" }} className="rounded-2xl rounded-tl-sm">
                     <TypingDots/>
                   </div>
                 </div>
@@ -1499,9 +1499,9 @@ export default function AIContentCoach() {
                 <div className="space-y-2">
                   <label className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider">Your Script / Hook / Idea</label>
                   {hubPrefillTopic && (
-                    <div className="flex items-center justify-between gap-2 rounded-lg border border-[#d4b461]/25 bg-[#d4b461]/8 px-3 py-2">
+                    <div className="flex items-center justify-between gap-2 rounded-lg border border-[#2e78ef]/25 bg-[#2e78ef]/8 px-3 py-2">
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="text-[10px] font-black text-[#d4b461] shrink-0">FROM HUB</span>
+                        <span className="text-[10px] font-black text-[#2e78ef] shrink-0">FROM HUB</span>
                         <span className="text-[11px] text-white/60 truncate">{hubPrefillTopic}</span>
                       </div>
                       <button onClick={() => setHubPrefillTopic(null)} className="shrink-0 text-white/25 hover:text-white/60 text-xs">✕</button>

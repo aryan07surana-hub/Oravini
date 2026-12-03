@@ -6,7 +6,7 @@ import { Zap, ArrowUpRight, ShoppingCart } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { getNextPlan, getPlanLabel, getPlanCredits, getPlanColor } from "@shared/planConfig";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 const UPGRADE_PERKS: Record<string, string[]> = {
   starter: ["150 credits / month", "Full access to all tools", "AI Content Ideas & Coach", "Competitor Analysis", "Carousel Studio", "Content Analyser"],
@@ -42,10 +42,10 @@ export default function UpgradeModal() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="max-w-md border border-zinc-800 bg-zinc-950 text-white p-0 overflow-hidden">
-        <div style={{ background: "linear-gradient(135deg, rgba(212,180,97,0.08) 0%, transparent 60%)", borderBottom: "1px solid rgba(212,180,97,0.15)" }} className="px-6 pt-6 pb-5">
+        <div style={{ background: "linear-gradient(135deg, rgba(46,120,239,0.08) 0%, transparent 60%)", borderBottom: "1px solid rgba(46,120,239,0.15)" }} className="px-6 pt-6 pb-5">
           <DialogHeader>
             <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: "rgba(212,180,97,0.12)", border: "1px solid rgba(212,180,97,0.25)" }}>
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: "rgba(46,120,239,0.12)", border: "1px solid rgba(46,120,239,0.25)" }}>
                 <Zap className="w-5 h-5" style={{ color: GOLD }} />
               </div>
               <div>
@@ -82,7 +82,7 @@ export default function UpgradeModal() {
 
               <Button
                 className="w-full font-semibold text-sm h-10"
-                style={{ background: `linear-gradient(135deg, ${GOLD}, #b8962e)`, color: "#1a1200", border: "none" }}
+                style={{ background: `linear-gradient(135deg, ${GOLD}, #2566d6)`, color: "#1a1200", border: "none" }}
                 onClick={() => { setOpen(false); navigate("/settings/plan"); }}
                 data-testid="upgrade-modal-upgrade-btn"
               >

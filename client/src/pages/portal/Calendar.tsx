@@ -9,7 +9,7 @@ import {
   isSameDay, isToday, addMonths, subMonths, startOfWeek, endOfWeek,
 } from "date-fns";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 const STATUS_COLORS: Record<string, string> = {
   pending: "#f59e0b",

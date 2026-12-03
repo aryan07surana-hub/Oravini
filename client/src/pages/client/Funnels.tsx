@@ -10,22 +10,22 @@ import {
 } from "lucide-react";
 
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 const BG = "#040406";
 const CARD = "#0c0c10";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
 const FUNNEL_TEMPLATES = [
-  { id: "vsl",       name: "VSL Funnel",         desc: "Video sales letter → upsell → downsell → confirmation",       steps: ["Sales Page","OTO Upsell","Downsell","Confirmation"],              color: "#d4b461", icon: "🎬" },
+  { id: "vsl",       name: "VSL Funnel",         desc: "Video sales letter → upsell → downsell → confirmation",       steps: ["Sales Page","OTO Upsell","Downsell","Confirmation"],              color: "#2e78ef", icon: "🎬" },
   { id: "launch",    name: "Product Launch",     desc: "Opt-in → sales → upsell → downsell → thank you",             steps: ["Opt-in","Sales","Upsell","Downsell","Thank You"],                 color: "#a855f7", icon: "🚀" },
   { id: "webinar",   name: "Webinar Funnel",     desc: "Registration → thank you → replay/sales",                     steps: ["Registration","Thank You","Replay"],                              color: "#3b82f6", icon: "📡" },
   { id: "lead",      name: "Lead Magnet",        desc: "Opt-in → thank you / delivery page",                         steps: ["Opt-in","Thank You"],                                             color: "#22c55e", icon: "🧲" },
   { id: "tripwire",  name: "Tripwire Funnel",    desc: "Lead magnet → tripwire → upsell → downsell → confirm",        steps: ["Landing","Tripwire","Upsell","Downsell","Confirm"],               color: "#f97316", icon: "⚡" },
-  { id: "coaching",  name: "Coaching Funnel",    desc: "Application page → video → booking → confirmation",           steps: ["Application","Strategy Video","Book a Call","Confirmation"],      color: "#d4b461", icon: "🎯" },
+  { id: "coaching",  name: "Coaching Funnel",    desc: "Application page → video → booking → confirmation",           steps: ["Application","Strategy Video","Book a Call","Confirmation"],      color: "#2e78ef", icon: "🎯" },
   { id: "challenge", name: "Challenge Funnel",   desc: "Opt-in → Day 1–5 content pages → sales → thank you",         steps: ["Opt-in","Day 1","Day 3","Day 5 Sales","Thank You"],               color: "#ef4444", icon: "🔥" },
   { id: "saas",      name: "SaaS Funnel",        desc: "Free trial → onboarding → upgrade → retention",               steps: ["Free Trial","Onboarding","Upgrade Offer","Success Page"],         color: "#06b6d4", icon: "💻" },
-  { id: "book",      name: "Book Funnel",        desc: "Free + shipping → OTO → downsell → confirmation",             steps: ["Book Offer","OTO","Downsell","Confirmation"],                     color: "#8b5cf6", icon: "📚" },
+  { id: "book",      name: "Book Funnel",        desc: "Free + shipping → OTO → downsell → confirmation",             steps: ["Book Offer","OTO","Downsell","Confirmation"],                     color: "#2e78ef", icon: "📚" },
   { id: "highticket",name: "High-Ticket Funnel", desc: "Application → VSL + testimonials → call booking → thank you", steps: ["Application","Video & Proof","Book Discovery Call","Thank You"], color: "#22c55e", icon: "💎" },
 ];
 

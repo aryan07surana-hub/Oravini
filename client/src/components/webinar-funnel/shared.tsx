@@ -4,7 +4,7 @@ import { Radio } from "lucide-react";
 import { isValidCtaUrl } from "@shared/webinarFunnel";
 import { countdownParts } from "./eventTime";
 
-export const GOLD = "#d4b461";
+export const GOLD = "#2e78ef";
 
 export type PublicWebinar = {
   slug: string;
@@ -162,7 +162,7 @@ export function WebinarLoadError({ onRetry }: { onRetry: () => void }) {
         <h1 className="text-2xl font-semibold text-white mb-2">We couldn't load this webinar</h1>
         <p className="text-sm text-zinc-500 leading-relaxed mb-6">Check your connection and try again. Your registration, if you made one, is safe.</p>
         <button type="button" onClick={onRetry}
-          className="inline-flex items-center justify-center h-10 px-4 rounded-lg text-sm font-semibold bg-white/[0.06] border border-white/[0.12] text-white hover:bg-white/[0.1] outline-none focus-visible:ring-2 focus-visible:ring-[#d4b461]/70">
+          className="inline-flex items-center justify-center h-10 px-4 rounded-lg text-sm font-semibold bg-white/[0.06] border border-white/[0.12] text-white hover:bg-white/[0.1] outline-none focus-visible:ring-2 focus-visible:ring-[#2e78ef]/70">
           Try again
         </button>
       </div>

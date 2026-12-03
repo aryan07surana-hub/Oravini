@@ -21,14 +21,14 @@ import { WebinarStepPanel, draftFromSettings, previewSettings, type WebinarDraft
 import { FunnelWebinarBlock } from "@/components/funnel/FunnelWebinarBlock";
 import { getFunnelWebinarPhase, type FunnelWebinarSettings } from "@shared/funnelWebinar";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 const BG = "#040406";
 const CARD = "#0c0c10";
 const SIDEBAR_BG = "#06060b";
 const PANEL_BORDER = "rgba(255,255,255,0.07)";
 
 const ACCENT_MAP: Record<string, string> = {
-  gold: "#d4b461", purple: "#a855f7", blue: "#3b82f6",
+  gold: "#2e78ef", purple: "#a855f7", blue: "#3b82f6",
   green: "#22c55e", red: "#ef4444", orange: "#f97316", cyan: "#06b6d4",
 };
 
@@ -43,14 +43,14 @@ type ChatMessage = {
 };
 
 const SECTION_META: Record<SectionType, { label: string; icon: any; color: string }> = {
-  hero:        { label: "Hero",         icon: Type,         color: "#d4b461" },
+  hero:        { label: "Hero",         icon: Type,         color: "#2e78ef" },
   video:       { label: "Video",        icon: Video,        color: "#3b82f6" },
   benefits:    { label: "Benefits",     icon: List,         color: "#22c55e" },
   testimonials:{ label: "Testimonials", icon: MessageSquare,color: "#a855f7" },
   cta:         { label: "CTA",          icon: Zap,          color: "#f97316" },
   form:        { label: "Opt-in Form",  icon: User,         color: "#06b6d4" },
   countdown:   { label: "Countdown",    icon: Timer,        color: "#ef4444" },
-  pricing:     { label: "Pricing",      icon: DollarSign,   color: "#d4b461" },
+  pricing:     { label: "Pricing",      icon: DollarSign,   color: "#2e78ef" },
   faq:         { label: "FAQ",          icon: HelpCircle,   color: "#71717a" },
   bio:         { label: "Bio",          icon: Image,        color: "#a855f7" },
   guarantee:          { label: "Guarantee",         icon: Shield,       color: "#22c55e" },
@@ -62,7 +62,7 @@ const SECTION_META: Record<SectionType, { label: string; icon: any; color: strin
   comparison:         { label: "Comparison Table",  icon: List,         color: "#3b82f6" },
   two_step_form:      { label: "2-Step Opt-In",     icon: CornerDownRight, color: "#22c55e" },
   image:              { label: "Image / Banner",    icon: Image,        color: "#71717a" },
-  social_proof_popup: { label: "Social Proof Popup",icon: MessageSquare,color: "#d4b461" },
+  social_proof_popup: { label: "Social Proof Popup",icon: MessageSquare,color: "#2e78ef" },
   sticky_cta:         { label: "Sticky CTA Bar",    icon: Zap,          color: "#f97316" },
   exit_intent:        { label: "Exit Intent Popup", icon: RefreshCw,    color: "#ef4444" },
 };
@@ -753,7 +753,7 @@ const ADD_SECTION_GROUPS = [
 // ── Color Options ─────────────────────────────────────────────────────────────
 
 const COLOR_OPTIONS = [
-  { id:"gold",hex:"#d4b461" },{ id:"purple",hex:"#a855f7" },{ id:"blue",hex:"#3b82f6" },
+  { id:"gold",hex:"#2e78ef" },{ id:"purple",hex:"#a855f7" },{ id:"blue",hex:"#3b82f6" },
   { id:"green",hex:"#22c55e" },{ id:"red",hex:"#ef4444" },{ id:"orange",hex:"#f97316" },
 ];
 

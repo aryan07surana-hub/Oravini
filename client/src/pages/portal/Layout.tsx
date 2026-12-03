@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 const navItems = [
   { href: "/portal/elite-members", label: "Elite Members", icon: Crown },

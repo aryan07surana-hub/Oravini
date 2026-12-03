@@ -8,7 +8,7 @@ import {
   ShieldCheck, Zap,
 } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 const BG = "#040406";
 const CARD = "#0c0c10";
 const SIDEBAR_BG = "#06060b";

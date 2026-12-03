@@ -694,7 +694,7 @@ function AIReportGenerator({ posts, platform }: { posts: any[]; platform: "insta
 
   if (stage === "idle") {
     return (
-      <div className="relative overflow-hidden rounded-[28px] border border-primary/30 bg-[radial-gradient(circle_at_top_left,rgba(46,120,239,0.18),transparent_34%),radial-gradient(circle_at_bottom_right,rgba(99,102,241,0.18),transparent_28%),linear-gradient(145deg,rgba(10,10,14,0.98),rgba(18,18,28,0.92))] p-6 sm:p-7">
+      <div className="relative overflow-hidden rounded-[28px] border border-primary/30 bg-[radial-gradient(circle_at_top_left,rgba(46,120,239,0.18),transparent_34%),radial-gradient(circle_at_bottom_right,rgba(46,120,239,0.18),transparent_28%),linear-gradient(145deg,rgba(10,10,14,0.98),rgba(18,18,28,0.92))] p-6 sm:p-7">
         <div className="absolute inset-0 opacity-[0.08]" style={{ backgroundImage: "linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px)", backgroundSize: "22px 22px" }} />
         <div className="relative flex flex-col items-center gap-5 text-center">
           {errorMsg && (

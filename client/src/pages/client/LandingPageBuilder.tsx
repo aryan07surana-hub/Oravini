@@ -13,14 +13,14 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 const BG = "#040406";
 const CARD = "#0c0c10";
 const SIDEBAR_BG = "#06060b";
 const PANEL_BORDER = "rgba(255,255,255,0.07)";
 
 const ACCENT_MAP: Record<string, string> = {
-  gold: "#d4b461", purple: "#a855f7", blue: "#3b82f6",
+  gold: "#2e78ef", purple: "#a855f7", blue: "#3b82f6",
   green: "#22c55e", red: "#ef4444", orange: "#f97316", cyan: "#06b6d4",
 };
 
@@ -509,7 +509,7 @@ function AIPanel({ template, accent, onGenerate, onClose }: {
 // ── Settings Panel ────────────────────────────────────────────────────────────
 
 const COLOR_OPTIONS = [
-  { id: "gold", hex: "#d4b461" }, { id: "purple", hex: "#a855f7" }, { id: "blue", hex: "#3b82f6" },
+  { id: "gold", hex: "#2e78ef" }, { id: "purple", hex: "#a855f7" }, { id: "blue", hex: "#3b82f6" },
   { id: "green", hex: "#22c55e" }, { id: "red", hex: "#ef4444" }, { id: "orange", hex: "#f97316" },
 ];
 

@@ -4,7 +4,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { type CrmContact, fullName, initials, STATUS_LABEL } from "./types";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 type Action = {
   id: string;

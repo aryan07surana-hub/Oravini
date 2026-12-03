@@ -13,7 +13,7 @@ import { PostWebinarSurvey } from "@/components/webinar/PostWebinarSurvey";
 import { PanelistVideoGrid } from "@/components/webinar/PanelistVideoGrid";
 import { useLiveKitPanelists } from "@/hooks/use-livekit-panelists";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 const ICE_SERVERS = [
   { urls: "stun:stun.l.google.com:19302" },

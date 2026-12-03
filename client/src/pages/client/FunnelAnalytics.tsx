@@ -8,14 +8,14 @@ import {
   Mail, Phone, Clock, ArrowRight, Globe, Edit3,
 } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 const BG = "#040406";
 const CARD = "#0c0c10";
 const SIDEBAR_BG = "#06060b";
 const PANEL_BORDER = "rgba(255,255,255,0.07)";
 
 const STEP_COLORS: Record<string, string> = {
-  landing: "#3b82f6", sales: "#d4b461", upsell: "#22c55e",
+  landing: "#3b82f6", sales: "#2e78ef", upsell: "#22c55e",
   downsell: "#f97316", order_bump: "#ec4899", thank_you: "#a855f7",
   confirmation: "#06b6d4", webinar: "#ec4899",
 };

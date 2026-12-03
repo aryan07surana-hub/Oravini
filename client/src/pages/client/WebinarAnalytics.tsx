@@ -13,7 +13,7 @@ import {
   ResponsiveContainer, ReferenceLine,
 } from "recharts";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 function fmtDuration(secs: number): string {
   if (!secs) return "—";
@@ -555,10 +555,10 @@ export default function WebinarAnalytics() {
               <KpiTile label="Attended" value={attended} sub={`${fmtPct(showRate)} show rate`} color="#34d399" />
               <KpiTile label="Peak concurrent" value={peakViewers} sub={peakMinute != null ? `at minute ${peakMinute}` : undefined} />
               <KpiTile label="Unique viewers" value={uniqueViewerIds} color="#60a5fa" />
-              <KpiTile label="Avg watch" value={fmtDuration(avgWatchTime)} color="#a78bfa" />
+              <KpiTile label="Avg watch" value={fmtDuration(avgWatchTime)} color="#5b9bf5" />
               <KpiTile label="Median watch" value={fmtDuration(medianWatchTime)} color="#c4b5fd" />
               <KpiTile label="Total watch" value={fmtDuration(totalWatchSeconds)} />
-              <KpiTile label="Duration" value={duration ? fmtDuration(duration) : isLive ? "Live now" : "—"} color="#a78bfa" />
+              <KpiTile label="Duration" value={duration ? fmtDuration(duration) : isLive ? "Live now" : "—"} color="#5b9bf5" />
             </div>
           </Panel>
         </section>
@@ -581,7 +581,7 @@ export default function WebinarAnalytics() {
               items={[
                 { label: "Chat", value: chatMessages, icon: MessageSquare, color: "#60a5fa" },
                 { label: "Q&A", value: qaQuestions, icon: HelpCircle, color: "#fbbf24" },
-                { label: "Reactions", value: totalReactions, icon: ThumbsUp, color: "#f472b6" },
+                { label: "Reactions", value: totalReactions, icon: ThumbsUp, color: "#38bdf8" },
                 { label: "Poll votes", value: pollVotes, icon: BarChart2, color: "#fb923c" },
                 { label: "CTA clicks", value: ctaClicks, icon: MousePointerClick, color: "#34d399" },
                 { label: "Watch hours", value: Math.round((totalWatchSeconds / 3600) * 10) / 10, icon: Clock, color: GOLD },

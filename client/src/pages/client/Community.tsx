@@ -13,7 +13,7 @@ import { Heart, MessageCircle, Pin, Trash2, Send, Trophy, HelpCircle, Megaphone,
 import { formatDistanceToNow } from "date-fns";
 
 const CHANNELS = [
-  { id: "announcements", label: "Announcements", icon: Megaphone, color: "text-[#d4b461]",    desc: "Updates from the Oravini team" },
+  { id: "announcements", label: "Announcements", icon: Megaphone, color: "text-[#2e78ef]",    desc: "Updates from the Oravini team" },
   { id: "wins",          label: "Wins",           icon: Trophy,    color: "text-emerald-400",  desc: "Share your wins & milestones" },
   { id: "milestones",    label: "Milestones",     icon: Target,    color: "text-orange-400",   desc: "Track your progress & goals" },
   { id: "qa",            label: "Q&A",            icon: HelpCircle,color: "text-blue-400",     desc: "Forum-style questions & answers" },
@@ -33,7 +33,7 @@ const CHANNEL_GUIDES: Record<string, { title: string; body: string }> = {
 };
 
 const PLAN_BADGE: Record<string, string> = {
-  elite:   "border-[#d4b461]/60 text-[#d4b461]",
+  elite:   "border-[#2e78ef]/60 text-[#2e78ef]",
   pro:     "border-emerald-500/40 text-emerald-400",
   growth:  "border-violet-500/40 text-violet-400",
   starter: "border-blue-500/40 text-blue-400",
@@ -155,7 +155,7 @@ function ReplyList({ post, currentUserId, isAdmin, isQA, onLike, onDelete }: {
             disabled={!replyText.trim() || submitReply.isPending}
             onClick={() => replyText.trim() && submitReply.mutate(replyText)}
             data-testid={`btn-submit-reply-${post.id}`}
-            className="self-end bg-[#d4b461] hover:bg-[#c4a450] text-black"
+            className="self-end bg-[#2e78ef] hover:bg-[#2566d6] text-black"
           >
             <Send className="w-3.5 h-3.5" />
           </Button>
@@ -243,7 +243,7 @@ function PostCard({ post, currentUserId, isAdmin, isQA, onDelete, onLike, onPin 
               </Badge>
             )}
             {post.is_pinned && (
-              <span className="flex items-center gap-1 text-[10px] text-[#d4b461] font-medium">
+              <span className="flex items-center gap-1 text-[10px] text-[#2e78ef] font-medium">
                 <Pin className="w-2.5 h-2.5" /> Pinned
               </span>
             )}
@@ -254,7 +254,7 @@ function PostCard({ post, currentUserId, isAdmin, isQA, onDelete, onLike, onPin 
               <button
                 onClick={() => onPin(post.id)}
                 data-testid={`btn-pin-post-${post.id}`}
-                className={`ml-auto flex items-center gap-1 text-xs opacity-0 group-hover:opacity-100 transition-all ${post.is_pinned ? "text-[#d4b461]" : "text-zinc-700 hover:text-[#d4b461]"}`}
+                className={`ml-auto flex items-center gap-1 text-xs opacity-0 group-hover:opacity-100 transition-all ${post.is_pinned ? "text-[#2e78ef]" : "text-zinc-700 hover:text-[#2e78ef]"}`}
               >
                 <Pin className="w-3 h-3" />
               </button>
@@ -378,8 +378,8 @@ export default function Community() {
             {guide && (
               <div className="mt-3 rounded-lg border border-zinc-800 bg-zinc-900/40 px-4 py-3">
                 <div className="flex items-center gap-2 mb-1">
-                  <Star className="w-3.5 h-3.5 text-[#d4b461]" />
-                  <p className="text-xs font-semibold text-[#d4b461]">{guide.title}</p>
+                  <Star className="w-3.5 h-3.5 text-[#2e78ef]" />
+                  <p className="text-xs font-semibold text-[#2e78ef]">{guide.title}</p>
                 </div>
                 <p className="text-xs text-zinc-400 leading-relaxed">{guide.body}</p>
               </div>
@@ -455,7 +455,7 @@ export default function Community() {
                   disabled={!postText.trim() || createPost.isPending}
                   onClick={() => postText.trim() && createPost.mutate(postText)}
                   data-testid="btn-submit-community-post"
-                  className="bg-[#d4b461] hover:bg-[#c4a450] text-black font-semibold h-10 px-4"
+                  className="bg-[#2e78ef] hover:bg-[#2566d6] text-black font-semibold h-10 px-4"
                 >
                   {createPost.isPending ? "…" : <Send className="w-4 h-4" />}
                 </Button>

@@ -87,10 +87,10 @@ const TOOL_LABELS: Record<string, string> = {
 const ALL_QUICK_TOOLS = [
   { href: "/ai-ideas",              label: "Content Ideas",        desc: "AI-generated hooks & scripts",      icon: Sparkles,       gradient: "from-[#2e78ef]/20 to-[#2e78ef]/5",    iconBg: "bg-[#2e78ef]/15",    iconColor: "#2e78ef",  struggles: ["Coming up with content ideas", "Knowing what content to create"] },
   { href: "/ai-coach",              label: "Content Coach",        desc: "Improve hooks, drafts & CTAs",       icon: MessageCircle,  gradient: "from-emerald-500/20 to-emerald-500/5", iconBg: "bg-emerald-500/15", iconColor: "#34d399", struggles: ["Low engagement on posts", "Knowing what content to create"] },
-  { href: "/video-editor",          label: "Video Editor",         desc: "Edit & enhance your videos",        icon: Clapperboard,   gradient: "from-violet-500/20 to-violet-500/5",  iconBg: "bg-violet-500/15",   iconColor: "#a78bfa",  struggles: ["Editing and production quality"] },
+  { href: "/video-editor",          label: "Video Editor",         desc: "Edit & enhance your videos",        icon: Clapperboard,   gradient: "from-violet-500/20 to-violet-500/5",  iconBg: "bg-violet-500/15",   iconColor: "#5b9bf5",  struggles: ["Editing and production quality"] },
   { href: "/competitor-study",      label: "Competitor Study",     desc: "Deep-dive competitor analysis",     icon: ScanSearch,     gradient: "from-blue-500/20 to-blue-500/5",      iconBg: "bg-blue-500/15",     iconColor: "#60a5fa",  struggles: ["Growing my followers", "Standing out in a crowded niche"] },
-  { href: "/carousel-studio",       label: "Carousel Studio",      desc: "Design scroll-stopping carousels",  icon: ImagePlay,      gradient: "from-pink-500/20 to-pink-500/5",      iconBg: "bg-pink-500/15",     iconColor: "#f472b6",  struggles: ["Low engagement on posts"] },
-  { href: "/dm-automation",         label: "DM Automation",        desc: "Automate & manage your DMs",        icon: MessageCircle,  gradient: "from-indigo-500/20 to-indigo-500/5",  iconBg: "bg-indigo-500/15",   iconColor: "#818cf8",  struggles: ["Growing my followers", "Converting followers to clients"] },
+  { href: "/carousel-studio",       label: "Carousel Studio",      desc: "Design scroll-stopping carousels",  icon: ImagePlay,      gradient: "from-pink-500/20 to-pink-500/5",      iconBg: "bg-pink-500/15",     iconColor: "#38bdf8",  struggles: ["Low engagement on posts"] },
+  { href: "/dm-automation",         label: "DM Automation",        desc: "Automate & manage your DMs",        icon: MessageCircle,  gradient: "from-indigo-500/20 to-indigo-500/5",  iconBg: "bg-indigo-500/15",   iconColor: "#5b9bf5",  struggles: ["Growing my followers", "Converting followers to clients"] },
 ];
 
 function getQuickTools(struggles: string[]) {
@@ -127,7 +127,7 @@ const LESSONS = [
             icon: "❤️", title: "2. Connection (Relatability)", goal: "Make them feel understood",
             desc: "This is what makes people stay.",
             items: ["B-roll storytelling", "Raw talking head videos", "Podcast-style clips", "Voiceover + visuals", "Personal experiences"],
-            color: "#a78bfa",
+            color: "#5b9bf5",
           },
           {
             icon: "🏆", title: "3. Trust (Authority)", goal: "Make them believe you can help them",
@@ -156,7 +156,7 @@ const LESSONS = [
             warning: "⚠️ Problem: High views, low conversion if not structured properly",
           },
           {
-            label: "❤️ Connection Formats", color: "#a78bfa",
+            label: "❤️ Connection Formats", color: "#5b9bf5",
             items: [
               { name: "Raw talking head (unscripted)", note: null },
               { name: "B-roll + storytelling", note: null },
@@ -190,7 +190,7 @@ const LESSONS = [
           { tier: "S-Tier", label: "Best",    color: "#2e78ef", items: ["Parables / storytelling frameworks", '"Gun to the head" bold opinion content'] },
           { tier: "A-Tier", label: "Great",   color: "#34d399", items: ["Myth-busting", "Case studies", "History-style breakdowns", '"Find the mistake" / analysis content'] },
           { tier: "B-Tier", label: "Good",    color: "#60a5fa", items: ["Explanations", "Educational breakdowns"] },
-          { tier: "C-Tier", label: "Average", color: "#a78bfa", items: ["Basic talking head"] },
+          { tier: "C-Tier", label: "Average", color: "#5b9bf5", items: ["Basic talking head"] },
           { tier: "D-Tier", label: "Weak",    color: "#71717a", items: ["Trivia / low-depth content"] },
         ],
       },
@@ -556,7 +556,7 @@ function IncomeGoalCard({ userId }: { userId: string }) {
 const SCORE_RANKS = [
   { min: 0,   label: "Just Starting",  emoji: "🌱", color: "#71717a",  desc: "Every legend starts somewhere. Let's go!" },
   { min: 50,  label: "Rising Creator", emoji: "🚀", color: "#60a5fa",  desc: "You're building real momentum. Keep pushing." },
-  { min: 150, label: "Content Pro",    emoji: "⚡", color: "#a78bfa",  desc: "You're consistent and getting sharper every day." },
+  { min: 150, label: "Content Pro",    emoji: "⚡", color: "#5b9bf5",  desc: "You're consistent and getting sharper every day." },
   { min: 300, label: "Creator Beast",  emoji: "🔥", color: "#2e78ef",  desc: "You operate at a level most creators never reach." },
   { min: 500, label: "Elite Status",   emoji: "👑", color: GOLD,       desc: "You're in the top tier. The platform bends to your will." },
 ];
@@ -624,7 +624,7 @@ function BigThreeToday() {
     localStorage.setItem(BIG3_KEY, JSON.stringify(next));
   };
 
-  const COLORS = ["#2e78ef", "#a78bfa", "#34d399"];
+  const COLORS = ["#2e78ef", "#5b9bf5", "#34d399"];
   const LABELS = ["🥇 Top Priority", "🥈 Second Focus", "🥉 Third Action"];
 
   return (
@@ -731,7 +731,7 @@ function ConnectedPlatforms() {
   };
 
   const platforms = [
-    { id: "instagram", label: "Instagram", icon: Instagram,     color: "#f472b6", connected: meta?.connected && meta?.igUsername ? true : false, username: meta?.igUsername },
+    { id: "instagram", label: "Instagram", icon: Instagram,     color: "#38bdf8", connected: meta?.connected && meta?.igUsername ? true : false, username: meta?.igUsername },
     { id: "youtube",   label: "YouTube",   icon: Youtube,      color: "#f87171", connected: youtube?.connected ?? false, username: youtube?.channelTitle },
     { id: "linkedin",  label: "LinkedIn",  icon: Users,        color: "#0077b5", connected: linkedin?.connected ?? false, username: linkedin?.linkedinName },
     { id: "twitter",   label: "X/Twitter", icon: MessageSquare, color: "#000000", connected: twitter?.connected ?? false, username: twitter?.twitterHandle },
@@ -846,7 +846,7 @@ const CommunityPulse = memo(function CommunityPulse() {
         ) : (
           recent.map((post: any) => {
             const initials = (post.authorName || "?").split(" ").map((n: string) => n[0]).join("").slice(0, 2).toUpperCase();
-            const colors = ["#2e78ef", "#a78bfa", "#34d399", "#f472b6", "#60a5fa"];
+            const colors = ["#2e78ef", "#5b9bf5", "#34d399", "#38bdf8", "#60a5fa"];
             const color = colors[(post.authorName || "").charCodeAt(0) % colors.length];
             return (
               <Link key={post.id} href="/community">
@@ -918,14 +918,14 @@ function CityClockCard({ city, timezone, flag, color }: { city: string; timezone
    CREATOR TIPS
 ───────────────────────────────────────────── */
 const CREATOR_TIPS = [
-  { icon: Rocket,    color: "#f472b6", bg: "rgba(244,114,182,0.12)", tip: "Post within the first 2 hours of peak time. Timing is 30% of your reach." },
+  { icon: Rocket,    color: "#38bdf8", bg: "rgba(244,114,182,0.12)", tip: "Post within the first 2 hours of peak time. Timing is 30% of your reach." },
   { icon: Hash,      color: "#60a5fa", bg: "rgba(96,165,250,0.12)",  tip: "Use 5–8 niche hashtags rather than 30 generic ones. Quality beats quantity." },
-  { icon: Brain,     color: "#a78bfa", bg: "rgba(167,139,250,0.12)", tip: "Hook your viewers in the first 3 seconds — that's when 60% decide to keep watching." },
+  { icon: Brain,     color: "#5b9bf5", bg: "rgba(167,139,250,0.12)", tip: "Hook your viewers in the first 3 seconds — that's when 60% decide to keep watching." },
   { icon: Megaphone, color: "#34d399", bg: "rgba(52,211,153,0.12)",  tip: "Reply to every comment in your first hour. The algorithm rewards early engagement." },
   { icon: Star,      color: GOLD,      bg: "rgba(46,120,239,0.12)",  tip: "Batch create content on one day. Posting consistently beats posting perfectly." },
   { icon: TrendingUp,color: "#2e78ef", bg: "rgba(46,120,239,0.12)",  tip: "Repurpose your top-performing content to 3 other platforms — don't leave reach on the table." },
   { icon: Coffee,    color: "#f87171", bg: "rgba(248,113,113,0.12)", tip: "Study one competitor's top 5 posts every week. Learn what works before reinventing the wheel." },
-  { icon: MonitorPlay,color:"#c084fc", bg: "rgba(192,132,252,0.12)", tip: "Video thumbnails with a face get 38% more clicks. Show up visually." },
+  { icon: MonitorPlay,color:"#7db4ff", bg: "rgba(192,132,252,0.12)", tip: "Video thumbnails with a face get 38% more clicks. Show up visually." },
 ];
 
 /* ─────────────────────────────────────────────
@@ -962,16 +962,16 @@ const STRUGGLE_TIPS: Record<string, { tip: string; icon: any; color: string; bg:
   "Low engagement on posts":           { tip: "Reply to every comment within the first hour. Early engagement signals push your content to a wider audience.",                  icon: Megaphone,    color: "#60a5fa",  bg: "rgba(96,165,250,0.12)"   },
   "Coming up with content ideas":      { tip: "Look at your top 3 performing posts. Find the common angle — that's your winning formula. Remix it, don't reinvent.",           icon: Lightbulb,    color: GOLD,       bg: "rgba(46,120,239,0.12)"   },
   "Monetising my audience":            { tip: "Your first offer should solve one specific problem. Start under $97 — low friction, high learning, and real revenue proof.",     icon: DollarSign,   color: "#34d399",  bg: "rgba(52,211,153,0.12)"   },
-  "Staying consistent":                { tip: "Batch create on one day per week, post from a queue. Showing up consistently always beats posting perfectly.",                   icon: Clock,        color: "#a78bfa",  bg: "rgba(167,139,250,0.12)"  },
+  "Staying consistent":                { tip: "Batch create on one day per week, post from a queue. Showing up consistently always beats posting perfectly.",                   icon: Clock,        color: "#5b9bf5",  bg: "rgba(167,139,250,0.12)"  },
   "Understanding analytics":           { tip: "Track 3 metrics only: views, saves, and profile visits. These 3 tell you if your content is actually working.",                 icon: BarChart2,    color: "#60a5fa",  bg: "rgba(96,165,250,0.12)"   },
   "Managing time efficiently":         { tip: "Block 2–3 hour creation windows, not 20-minute gaps. Deep work creates better content — treat it like a non-negotiable meeting.",icon: Clock,        color: "#2e78ef",  bg: "rgba(46,120,239,0.12)"   },
   "Standing out in a crowded niche":   { tip: "Your unique angle isn't your niche — it's your point of view on it. Develop a consistent take that only you would say.",        icon: Star,         color: GOLD,       bg: "rgba(46,120,239,0.12)"   },
   "Converting followers to customers": { tip: "Add one clear CTA to every post: 'Comment X', 'Link in bio', or 'DM me'. Most creators forget this and leave money behind.",   icon: Target,       color: "#34d399",  bg: "rgba(52,211,153,0.12)"   },
-  "Getting views / reach":             { tip: "Hook your viewer in the first 1.5 seconds. Make them think 'I need to see where this goes' before they scroll away.",            icon: Rocket,       color: "#f472b6",  bg: "rgba(244,114,182,0.12)"  },
-  "Building confidence on camera":     { tip: "Record 10 bad videos and throw them away. Confidence on camera is a skill — the only way through is volume.",                   icon: Brain,        color: "#a78bfa",  bg: "rgba(167,139,250,0.12)"  },
+  "Getting views / reach":             { tip: "Hook your viewer in the first 1.5 seconds. Make them think 'I need to see where this goes' before they scroll away.",            icon: Rocket,       color: "#38bdf8",  bg: "rgba(244,114,182,0.12)"  },
+  "Building confidence on camera":     { tip: "Record 10 bad videos and throw them away. Confidence on camera is a skill — the only way through is volume.",                   icon: Brain,        color: "#5b9bf5",  bg: "rgba(167,139,250,0.12)"  },
   "Editing and production quality":    { tip: "Clean audio matters more than a great camera. A $15 clip-on mic upgrades your content more than any lens or lighting rig.",     icon: Mic2,         color: "#60a5fa",  bg: "rgba(96,165,250,0.12)"   },
   "Dealing with algorithm changes":    { tip: "The algorithm rewards consistency and early engagement, not luck. Track your data daily and respond to what it shows you.",      icon: TrendingUp,   color: "#34d399",  bg: "rgba(52,211,153,0.12)"   },
-  "Building a personal brand identity":{ tip: "Pick 3 content pillars and stick to them for 90 days. Consistency of topic trains your audience to expect — and seek — your content.", icon: Palette, color: "#a78bfa", bg: "rgba(167,139,250,0.12)" },
+  "Building a personal brand identity":{ tip: "Pick 3 content pillars and stick to them for 90 days. Consistency of topic trains your audience to expect — and seek — your content.", icon: Palette, color: "#5b9bf5", bg: "rgba(167,139,250,0.12)" },
   "Knowing what content to create":    { tip: "Steal the format, not the content. Take your competitor's best-performing video structure and apply your unique perspective.",   icon: Lightbulb,    color: GOLD,       bg: "rgba(46,120,239,0.12)"   },
   "Building brand partnerships":       { tip: "Brands don't care about your follower count — they care about engagement and niche fit. A 5K engaged audience beats 50K passive.", icon: UserCheck, color: "#34d399", bg: "rgba(52,211,153,0.12)" },
 };
@@ -1176,7 +1176,7 @@ function GrowthMilestones({ streak, monthActions }: { streak: number; monthActio
 ───────────────────────────────────────────── */
 export const TIER_DISPLAY: Record<string, { name: string; color: string }> = {
   free:    { name: "Tier 1 · Free",    color: "#71717a" },
-  starter: { name: "Tier 2 · Starter", color: "#818cf8" },
+  starter: { name: "Tier 2 · Starter", color: "#5b9bf5" },
   growth:  { name: "Tier 3 · Growth",  color: "#2e78ef" },
   pro:     { name: "Tier 4 · Pro",     color: "#34d399" },
   elite:   { name: "Tier 5 · Elite",   color: "#2e78ef" },
@@ -1188,7 +1188,7 @@ const NEXT_TIER_INFO: Record<string, {
 }> = {
   free: {
     nextName: "Tier 2 · Starter", nextPrice: "$29/mo",
-    color: "#818cf8", bg: "rgba(99,102,241,0.07)", border: "rgba(99,102,241,0.2)",
+    color: "#5b9bf5", bg: "rgba(46,120,239,0.07)", border: "rgba(46,120,239,0.2)",
     perks: [
       { icon: Zap,       title: "30× more usage",          desc: "Move from 5 daily credits to 150 monthly — finally enough room to actually build." },
       { icon: ScanSearch,title: "Faster iteration",         desc: "Test more hooks, captions and ideas every week without hitting a daily wall." },
@@ -1372,7 +1372,7 @@ function NextTierBenefits({ plan }: { plan: string }) {
             <div className="relative grid grid-cols-2 sm:grid-cols-4">
               {[
                 { label: "Next Action",     value: "Content batch review",  isText: true,  color: "rgba(255,255,255,0.75)" },
-                { label: "Pending Tasks",   value: 3,                       isText: false, color: "#a78bfa" },
+                { label: "Pending Tasks",   value: 3,                       isText: false, color: "#5b9bf5" },
                 { label: "Awaiting Review", value: 2,                       isText: false, color: "#60a5fa" },
                 { label: "Blockers",        value: 0,                       isText: false, color: "#34d399" },
               ].map(({ label, value, isText, color }, i) => (
@@ -1524,7 +1524,7 @@ const ReferralWidget = memo(function ReferralWidget({ stats }: { stats: any }) {
   }
 
   const statItems = [
-    { icon: MousePointerClick, label: "Clicks",        value: stats?.clicks  ?? "—", color: "#a78bfa" },
+    { icon: MousePointerClick, label: "Clicks",        value: stats?.clicks  ?? "—", color: "#5b9bf5" },
     { icon: UserCheck,         label: "Signups",       value: stats?.signups ?? "—", color: GOLD },
     { icon: Zap,               label: "Credits Earned",value: stats?.signups ? (stats.signups * 25) + (stats?.conversions ? stats.conversions * 100 : 0) : "—", color: "#34d399" },
   ];
@@ -1744,8 +1744,8 @@ const SinceJoiningOravani = memo(function SinceJoiningOravani({
     { label: "Days on Platform",  value: daysSince.toLocaleString(),            icon: Calendar,     color: GOLD,      bg: "rgba(46,120,239,0.1)" },
     { label: "Views Generated",   value: totalViews.toLocaleString(),            icon: Eye,          color: "#60a5fa", bg: "rgba(96,165,250,0.1)" },
     { label: "Followers Gained",  value: totalFollowers > 0 ? `+${totalFollowers.toLocaleString()}` : "—", icon: Users, color: "#34d399", bg: "rgba(52,211,153,0.1)" },
-    { label: "Posts Tracked",     value: totalPosts.toLocaleString(),            icon: FileText,     color: "#a78bfa", bg: "rgba(167,139,250,0.1)" },
-    { label: "Tool Actions",      value: totalActions.toLocaleString(),          icon: Sparkles,     color: "#f472b6", bg: "rgba(244,114,182,0.1)" },
+    { label: "Posts Tracked",     value: totalPosts.toLocaleString(),            icon: FileText,     color: "#5b9bf5", bg: "rgba(167,139,250,0.1)" },
+    { label: "Tool Actions",      value: totalActions.toLocaleString(),          icon: Sparkles,     color: "#38bdf8", bg: "rgba(244,114,182,0.1)" },
     { label: "Tasks Completed",   value: completedTasks.toLocaleString(),        icon: CheckCircle2, color: "#2e78ef", bg: "rgba(46,120,239,0.1)" },
   ];
 
@@ -1876,13 +1876,13 @@ function TierHeroBanner({
 
           <div className="lg:w-56 shrink-0">
             <Link href="/settings/plan">
-              <div className="h-full rounded-2xl p-5 cursor-pointer hover:opacity-90 transition-opacity flex flex-col justify-between" style={{ background: "linear-gradient(135deg, rgba(129,140,248,0.12) 0%, rgba(99,102,241,0.05) 100%)", border: "1px solid rgba(129,140,248,0.25)" }}>
+              <div className="h-full rounded-2xl p-5 cursor-pointer hover:opacity-90 transition-opacity flex flex-col justify-between" style={{ background: "linear-gradient(135deg, rgba(129,140,248,0.12) 0%, rgba(46,120,239,0.05) 100%)", border: "1px solid rgba(129,140,248,0.25)" }}>
                 <div>
-                  <p className="text-[9px] font-bold uppercase tracking-[0.18em] mb-2" style={{ color: "#818cf8" }}>Unlock more</p>
+                  <p className="text-[9px] font-bold uppercase tracking-[0.18em] mb-2" style={{ color: "#5b9bf5" }}>Unlock more</p>
                   <p className="text-base font-black text-white mb-1.5">Upgrade to Starter</p>
                   <p className="text-xs text-zinc-500 leading-relaxed">30× more credits, advanced tools, and real creative output.</p>
                 </div>
-                <div className="flex items-center gap-1.5 mt-4 text-xs font-bold" style={{ color: "#818cf8" }}>
+                <div className="flex items-center gap-1.5 mt-4 text-xs font-bold" style={{ color: "#5b9bf5" }}>
                   <Zap className="w-3.5 h-3.5" /> From $29/mo →
                 </div>
               </div>
@@ -1900,13 +1900,13 @@ function TierHeroBanner({
     const weekProgress    = Math.min(100, Math.round((thisWeekActions / weekTarget) * 100));
 
     return (
-      <div className="relative overflow-hidden rounded-3xl p-6" style={{ background: "linear-gradient(135deg, rgba(129,140,248,0.1) 0%, rgba(99,102,241,0.03) 100%)", border: "1px solid rgba(129,140,248,0.25)" }}>
-        <div className="absolute top-0 right-0 w-72 h-72 rounded-full blur-3xl pointer-events-none" style={{ background: "#818cf8", opacity: 0.07, transform: "translate(35%, -35%)" }} />
+      <div className="relative overflow-hidden rounded-3xl p-6" style={{ background: "linear-gradient(135deg, rgba(129,140,248,0.1) 0%, rgba(46,120,239,0.03) 100%)", border: "1px solid rgba(129,140,248,0.25)" }}>
+        <div className="absolute top-0 right-0 w-72 h-72 rounded-full blur-3xl pointer-events-none" style={{ background: "#5b9bf5", opacity: 0.07, transform: "translate(35%, -35%)" }} />
         <div className="flex flex-col lg:flex-row gap-6">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-3">
-              <span className="text-[9px] font-bold uppercase tracking-[0.2em]" style={{ color: "#818cf8" }}>Building Momentum</span>
-              <span className="text-[9px] px-2 py-0.5 rounded-full font-bold" style={{ background: "rgba(129,140,248,0.15)", color: "#818cf8", border: "1px solid rgba(129,140,248,0.25)" }}>Tier 2 · Starter</span>
+              <span className="text-[9px] font-bold uppercase tracking-[0.2em]" style={{ color: "#5b9bf5" }}>Building Momentum</span>
+              <span className="text-[9px] px-2 py-0.5 rounded-full font-bold" style={{ background: "rgba(129,140,248,0.15)", color: "#5b9bf5", border: "1px solid rgba(129,140,248,0.25)" }}>Tier 2 · Starter</span>
             </div>
             <h2 className="text-2xl font-black text-white leading-tight mb-1.5">You're in. Now let's get consistent.</h2>
             <p className="text-sm text-zinc-400 mb-5 leading-relaxed">Most creators quit in week 3. You won't — here's your weekly momentum score.</p>
@@ -1914,10 +1914,10 @@ function TierHeroBanner({
             <div className="mb-5">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-semibold text-zinc-400">Weekly activity target</span>
-                <span className="text-xs font-bold" style={{ color: "#818cf8" }}>{thisWeekActions} / {weekTarget} actions</span>
+                <span className="text-xs font-bold" style={{ color: "#5b9bf5" }}>{thisWeekActions} / {weekTarget} actions</span>
               </div>
               <div className="h-2.5 rounded-full bg-zinc-800 overflow-hidden">
-                <div className="h-full rounded-full transition-all duration-700" style={{ width: `${weekProgress}%`, background: "linear-gradient(90deg, #818cf8, #a78bfa)" }} />
+                <div className="h-full rounded-full transition-all duration-700" style={{ width: `${weekProgress}%`, background: "linear-gradient(90deg, #5b9bf5, #5b9bf5)" }} />
               </div>
               {weekProgress >= 100 && (
                 <p className="text-[10px] text-emerald-400 mt-1.5 font-semibold">✅ Weekly target smashed — you're building a real habit.</p>
@@ -1927,7 +1927,7 @@ function TierHeroBanner({
             <div className="grid grid-cols-3 gap-2">
               {[
                 { label: "Day Streak",  value: streak === 0 ? "—" : `${streak}d`, color: "#2e78ef" },
-                { label: "This Month",  value: monthActions,                        color: "#818cf8" },
+                { label: "This Month",  value: monthActions,                        color: "#5b9bf5" },
                 { label: "Lifetime",    value: lifetimeTotalActions,                color: "#34d399" },
               ].map(({ label, value, color }) => (
                 <div key={label} className="rounded-xl p-3 text-center" style={{ background: `${color}0d`, border: `1px solid ${color}20` }}>
@@ -1979,7 +1979,7 @@ function TierHeroBanner({
             <div className="grid grid-cols-3 gap-3 mb-4">
               {[
                 { label: "Content Posts", value: avgEngagement, color: "#34d399" },
-                { label: "Monthly Actions", value: avgViralScore, color: "#a78bfa" },
+                { label: "Monthly Actions", value: avgViralScore, color: "#5b9bf5" },
                 { label: "Current Streak", value: trendLabel, color: trendColor },
               ].map(({ label, value, color }) => (
                 <div key={label} className="rounded-xl p-3.5 text-center" style={{ background: `${color}0d`, border: `1px solid ${color}22` }}>
@@ -2037,7 +2037,7 @@ function TierHeroBanner({
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
           {[
-            { label: "Posts Tracked",    value: contentPostCount,                       icon: FileText,  color: "#a78bfa" },
+            { label: "Posts Tracked",    value: contentPostCount,                       icon: FileText,  color: "#5b9bf5" },
             { label: "Day Streak",       value: streak === 0 ? "—" : `${streak}d`,      icon: Flame,     color: "#2e78ef" },
             { label: "Monthly Actions",  value: monthActions,                            icon: BarChart2, color: "#34d399" },
             { label: "Lifetime Actions", value: lifetimeTotalActions,                    icon: Zap,       color: GOLD      },
@@ -2109,7 +2109,7 @@ function TierHeroBanner({
         <div className="relative grid grid-cols-2 sm:grid-cols-4">
           {[
             { label: "Next Action",     value: nextAction,   isText: true,  color: "rgba(255,255,255,0.75)" },
-            { label: "Pending Tasks",   value: pendingCount, isText: false, color: "#a78bfa" },
+            { label: "Pending Tasks",   value: pendingCount, isText: false, color: "#5b9bf5" },
             { label: "Awaiting Review", value: approvals,    isText: false, color: "#60a5fa" },
             { label: "Blockers",        value: blockers,     isText: false, color: blockers > 0 ? "#f87171" : "#34d399" },
           ].map(({ label, value, isText, color }, i) => (
@@ -2569,7 +2569,7 @@ export default function ClientDashboard() {
                 label="Tools Used Today"
                 value={todayTools}
                 sub={todayTools === 0 ? "None yet — start creating" : `tool${todayTools !== 1 ? "s" : ""} launched`}
-                accentColor="#a78bfa"
+                accentColor="#5b9bf5"
                 gradient="linear-gradient(135deg, rgba(167,139,250,0.1) 0%, rgba(167,139,250,0.03) 100%)"
               />
               <ActivityTile
@@ -2664,9 +2664,9 @@ export default function ClientDashboard() {
               </div>
               <div className="grid grid-cols-2 lg:grid-cols-4 divide-y divide-zinc-800/60 lg:divide-y-0 lg:divide-x">
                 {[
-                  { label: "Total Posts",  value: (contentPosts || []).length,                                                                      icon: FileText,   color: "#a78bfa" },
+                  { label: "Total Posts",  value: (contentPosts || []).length,                                                                      icon: FileText,   color: "#5b9bf5" },
                   { label: "Total Views",  value: totalContentViews.toLocaleString(),                                                               icon: Eye,        color: "#60a5fa" },
-                  { label: "Instagram",    value: (contentPosts || []).filter((p: any) => p.platform === "instagram").length,                       icon: Instagram,  color: "#f472b6" },
+                  { label: "Instagram",    value: (contentPosts || []).filter((p: any) => p.platform === "instagram").length,                       icon: Instagram,  color: "#38bdf8" },
                   { label: "YouTube",      value: (contentPosts || []).filter((p: any) => p.platform === "youtube").length,                         icon: Youtube,    color: "#f87171" },
                 ].map(({ label, value, icon: Icon, color }) => (
                   <div key={label} className="flex flex-col items-center justify-center py-5 gap-2">

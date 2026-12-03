@@ -12,7 +12,7 @@ const BG = "#040406";
 const CARD = "#0c0c10";
 
 const ACCENT_MAP: Record<string, string> = {
-  gold: "#d4b461", purple: "#a855f7", blue: "#3b82f6",
+  gold: "#2e78ef", purple: "#a855f7", blue: "#3b82f6",
   green: "#22c55e", red: "#ef4444", orange: "#f97316", cyan: "#06b6d4",
 };
 
@@ -554,7 +554,7 @@ function ThemedWebinarStep({ funnelSlug, step, onLead }: { funnelSlug: string; s
   const visible = phase === "registration" ? sections : sections.filter((s: any) => !REGISTRATION_ONLY_SECTIONS.has(s.type));
   return (
     <div style={{ background: step.theme?.palette?.bg || BG }}>
-      <FunnelWebinarBlock settings={settings} phase={phase} funnelSlug={funnelSlug} stepSlug={step.slug} accent={step.theme?.palette?.primary || "#d4b461"} />
+      <FunnelWebinarBlock settings={settings} phase={phase} funnelSlug={funnelSlug} stepSlug={step.slug} accent={step.theme?.palette?.primary || "#2e78ef"} />
       <ThemedPage theme={step.theme} sections={visible} onLead={onLead} />
     </div>
   );
@@ -585,7 +585,7 @@ export default function PublicFunnelStep({ notFound, funnelSlugOverride, stepSlu
 
   if (isLoading) return (
     <div className="flex items-center justify-center min-h-screen" style={{ background: BG }}>
-      <Loader2 className="w-8 h-8 animate-spin" style={{ color: "#d4b461" }} />
+      <Loader2 className="w-8 h-8 animate-spin" style={{ color: "#2e78ef" }} />
     </div>
   );
 
@@ -614,7 +614,7 @@ export default function PublicFunnelStep({ notFound, funnelSlugOverride, stepSlu
     if (step.type === "webinar" && step.webinar) return <ThemedWebinarStep funnelSlug={funnelSlug} step={step} onLead={onLead} />;
     return <ThemedPage theme={step.theme} sections={Array.isArray(step.sections) ? step.sections : []} onLead={onLead} />;
   }
-  const accent = ACCENT_MAP[step.color_scheme || "gold"] || "#d4b461";
+  const accent = ACCENT_MAP[step.color_scheme || "gold"] || "#2e78ef";
   const sections: any[] = Array.isArray(step.sections) ? step.sections : [];
   const isOffer = ["upsell", "downsell", "sales"].includes(step.type);
 

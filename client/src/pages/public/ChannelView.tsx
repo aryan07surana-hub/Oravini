@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Play, Mail, Check } from "lucide-react";
 import { OraviniBadge } from "@/components/video-marketing/OraviniBadge";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 export default function ChannelView() {
   const params = useParams<{ slug: string }>();

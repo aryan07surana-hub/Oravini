@@ -1,6 +1,6 @@
 import { Loader2 } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 export function LoadingSpinner({ size = "md", color = GOLD }: { size?: "sm" | "md" | "lg"; color?: string }) {
   const sizes = { sm: "w-4 h-4", md: "w-6 h-6", lg: "w-8 h-8" };

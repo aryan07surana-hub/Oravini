@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Users, MousePointerClick, UserCheck, TrendingUp, Gift } from "lucide-react";
 import { useState, useEffect } from "react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 function useCountUp(target: number, duration = 900) {
   const [val, setVal] = useState(0);
@@ -73,7 +73,7 @@ function StatCard({ icon: Icon, label, value, color, delay = 0 }: {
 }
 
 const RANK_STYLES: Record<number, { bg: string; color: string; label: string }> = {
-  0: { bg: "rgba(212,180,97,0.18)", color: "#d4b461", label: "🥇" },
+  0: { bg: "rgba(46,120,239,0.18)", color: "#2e78ef", label: "🥇" },
   1: { bg: "rgba(148,163,184,0.15)", color: "#94a3b8", label: "🥈" },
   2: { bg: "rgba(180,120,70,0.15)",  color: "#b47846", label: "🥉" },
 };
@@ -118,7 +118,7 @@ export default function AdminReferrals() {
 
         {/* Overview stats */}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 14 }}>
-          <StatCard icon={Users}             label="Active Referrers" value={stats.length}     color="#a78bfa" delay={80}  />
+          <StatCard icon={Users}             label="Active Referrers" value={stats.length}     color="#5b9bf5" delay={80}  />
           <StatCard icon={MousePointerClick} label="Total Clicks"     value={totalClicks}      color="#60a5fa" delay={140} />
           <StatCard icon={UserCheck}         label="Signups"          value={totalSignups}     color={GOLD}    delay={200} />
           <StatCard icon={TrendingUp}        label="Conversions"      value={totalConversions} color="#34d399" delay={260} />

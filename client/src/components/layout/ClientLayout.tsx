@@ -143,7 +143,7 @@ function SidebarReferralWidget() {
             minWidth: 0,
           }}>
             <span style={{
-              fontFamily: "monospace", fontSize: 10, color: code ? "#c4b37a" : "#52525b",
+              fontFamily: "monospace", fontSize: 10, color: code ? "#2566d6" : "#52525b",
               letterSpacing: "0.08em", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
             }}>
               {code || "loading…"}
@@ -258,7 +258,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
             <div className="flex items-center gap-2.5">
               <OraviniMark size={30} />
               <div>
-                <p className="text-xs font-black tracking-[0.2em] uppercase leading-none" style={{ color: "#101828", letterSpacing: "0.15em" }}>ORAVINI</p>
+                <p className="text-xs font-black tracking-[0.2em] uppercase leading-none" style={{ color: "#0b1e4b", letterSpacing: "0.15em" }}>ORAVINI</p>
                 <p className="text-[9px] text-muted-foreground mt-0.5 tracking-wider uppercase leading-none">Creator Growth Platform</p>
               </div>
             </div>
@@ -301,7 +301,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
                     data-testid={`nav-${label.toLowerCase().replace(/\s+/g, "-")}`}
                     onClick={() => setMobileOpen(false)}
                     className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 group ${active
-                        ? "bg-primary text-primary-foreground"
+                        ? "bg-sidebar-accent text-sidebar-accent-foreground font-semibold"
                         : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                       }`}
                   >
@@ -309,7 +309,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
                     <span className="flex-1">{label}</span>
                     {badge > 0 && (
                       <Badge className="text-[10px] h-5 min-w-5 px-1.5 border-0"
-                        style={active ? { background: "rgba(0,0,0,0.22)", color: "#ffffff" } : { background: "rgba(46,120,239,0.2)", color: GOLD }}>
+                        style={active ? { background: "rgba(255,255,255,0.9)", color: "#1d5fd1" } : { background: "rgba(46,120,239,0.2)", color: GOLD }}>
                         {badge}
                       </Badge>
                     )}
@@ -326,7 +326,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
                 data-testid="nav-tools"
                 onClick={() => setMobileOpen(false)}
                 className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 group ${toolsActive
-                    ? "bg-primary text-primary-foreground"
+                    ? "bg-sidebar-accent text-sidebar-accent-foreground font-semibold"
                     : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                   }`}
               >
@@ -341,7 +341,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
                 data-testid="nav-payments"
                 onClick={() => setMobileOpen(false)}
                 className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 group ${paymentsActive
-                    ? "bg-primary text-primary-foreground"
+                    ? "bg-sidebar-accent text-sidebar-accent-foreground font-semibold"
                     : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                   }`}
               >
@@ -365,7 +365,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
                     data-testid={`nav-${label.toLowerCase().replace(/\s+/g, "-")}`}
                     onClick={() => setMobileOpen(false)}
                     className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 group ${active
-                        ? "bg-primary text-primary-foreground"
+                        ? "bg-sidebar-accent text-sidebar-accent-foreground font-semibold"
                         : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                       }`}
                   >
@@ -433,7 +433,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
               <Menu className="w-5 h-5" />
             </button>
             <OraviniMark size={26} />
-            <span className="text-xs font-black tracking-[0.18em] uppercase" style={{ color: "#101828" }}>ORAVINI</span>
+            <span className="text-xs font-black tracking-[0.18em] uppercase" style={{ color: "#0b1e4b" }}>ORAVINI</span>
           </header>
 
           {!isAdmin && <LowCreditsBanner />}

@@ -2,7 +2,7 @@ import { useLocation } from "wouter";
 import ClientLayout from "@/components/layout/ClientLayout";
 import { ClipboardList, ChevronRight, Radio } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 const TOOLS = [
   {
@@ -54,11 +54,11 @@ function SquareTile({
     <button
       onClick={onClick}
       data-testid={testId}
-      className="group relative flex flex-col items-center justify-center gap-5 rounded-2xl border border-zinc-700 bg-zinc-900/60 cursor-pointer active:scale-95 transition-all duration-200 outline-none p-8 aspect-square text-center hover:border-primary/60 hover:bg-zinc-900 hover:shadow-[0_0_32px_rgba(212,180,97,0.14)]"
+      className="group relative flex flex-col items-center justify-center gap-5 rounded-2xl border border-zinc-700 bg-zinc-900/60 cursor-pointer active:scale-95 transition-all duration-200 outline-none p-8 aspect-square text-center hover:border-primary/60 hover:bg-zinc-900 hover:shadow-[0_0_32px_rgba(46,120,239,0.14)]"
     >
       <div
         className="w-16 h-16 rounded-2xl flex items-center justify-center transition-colors"
-        style={{ background: "rgba(212,180,97,0.1)" }}
+        style={{ background: "rgba(46,120,239,0.1)" }}
       >
         <Icon className="w-8 h-8" style={{ color: GOLD }} />
       </div>

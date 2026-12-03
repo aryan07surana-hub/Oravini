@@ -459,7 +459,7 @@ export default function BrandKitBuilder({ embedded = false }: { embedded?: boole
               <Input
                 value={form.existingBrandColors}
                 onChange={e => setF("existingBrandColors", e.target.value)}
-                placeholder="e.g. #1A1A2E (dark navy), #d4b461 (gold), #FFFFFF — or describe: deep blue, white, gold"
+                placeholder="e.g. #1A1A2E (dark navy), #2e78ef (gold), #FFFFFF — or describe: deep blue, white, gold"
                 className="bg-zinc-950 border-zinc-700 text-white placeholder:text-zinc-600 text-sm h-9"
                 data-testid="input-existing-colors"
               />

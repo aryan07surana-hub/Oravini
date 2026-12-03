@@ -52,7 +52,7 @@ const TIMEZONES = [
   { value: "UTC", label: "UTC" },
 ];
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 const bookingSchema = z.object({
   clientName: z.string().min(1, "Name required"),

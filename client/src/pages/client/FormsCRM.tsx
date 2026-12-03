@@ -9,13 +9,13 @@ import {
   FileText, Calendar, SlidersHorizontal, ChevronDown,
 } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 const TYPE_COLORS: Record<string, string> = {
-  form: "#818cf8",
+  form: "#5b9bf5",
   quiz: "#34d399",
   survey: GOLD,
-  event: "#f472b6",
+  event: "#38bdf8",
 };
 
 function Avatar({ name, size = 10 }: { name: string; size?: number }) {
@@ -119,7 +119,7 @@ export default function FormsCRM() {
         <div className="grid grid-cols-3 gap-4 mb-8">
           {[
             { label: "Total Contacts", value: contacts.length, icon: Users, color: GOLD },
-            { label: "With Email", value: totalWithEmail, icon: Mail, color: "#818cf8" },
+            { label: "With Email", value: totalWithEmail, icon: Mail, color: "#5b9bf5" },
             { label: "With Phone", value: totalWithPhone, icon: Phone, color: "#34d399" },
           ].map(({ label, value, icon: Icon, color }) => (
             <div key={label} className="rounded-2xl p-5" style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.07)" }}>

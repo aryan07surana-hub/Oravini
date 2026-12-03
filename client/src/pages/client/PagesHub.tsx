@@ -8,7 +8,7 @@ import { Layers, LayoutTemplate, Globe, ChevronRight, Edit3, CheckCircle2, XCirc
 import TemplateGallery from "@/components/pages/TemplateGallery";
 import { useToast } from "@/hooks/use-toast";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 const BG = "#040406";
 const CARD = "#0c0c10";
 
@@ -116,10 +116,10 @@ function DomainsPanel() {
 type Entry = { id: string; kind: "funnel" | "ai_page" | "landing" | "webinar"; name: string; sub: string; live: boolean; href: string; alt?: { label: string; href: string }; created: string };
 
 const KIND_META: Record<Entry["kind"], { label: string; color: string; icon: any }> = {
-  funnel:  { label: "Funnel",        color: "#d4b461", icon: Layers },
-  ai_page: { label: "AI page",       color: "#a78bfa", icon: Sparkles },
+  funnel:  { label: "Funnel",        color: "#2e78ef", icon: Layers },
+  ai_page: { label: "AI page",       color: "#5b9bf5", icon: Sparkles },
   landing: { label: "Landing page",  color: "#60a5fa", icon: LayoutTemplate },
-  webinar: { label: "Webinar page",  color: "#f472b6", icon: Radio },
+  webinar: { label: "Webinar page",  color: "#38bdf8", icon: Radio },
 };
 
 function AllPagesPanel({ onTab }: { onTab: (t: Tab) => void }) {
@@ -157,10 +157,10 @@ function AllPagesPanel({ onTab }: { onTab: (t: Tab) => void }) {
       {/* Create */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 mb-8">
         {[
-          { icon: Wand2, label: "Generate with AI", desc: "Describe it — AI designs the page", color: "#a78bfa", onClick: () => nav("/pages/new"), testId: "hub-generate" },
+          { icon: Wand2, label: "Generate with AI", desc: "Describe it — AI designs the page", color: "#5b9bf5", onClick: () => nav("/pages/new"), testId: "hub-generate" },
           { icon: LayoutTemplate, label: "From a template", desc: "14 ready-made designs", color: "#60a5fa", onClick: () => setGallery(true), testId: "hub-template" },
           { icon: Layers, label: "New funnel", desc: "Multi-step: opt-in → offer → thank you", color: GOLD, onClick: () => onTab("funnels"), testId: "hub-funnel" },
-          { icon: Radio, label: "New webinar", desc: "Registration + live + replay", color: "#f472b6", onClick: () => nav("/tools/webinars/new"), testId: "hub-webinar" },
+          { icon: Radio, label: "New webinar", desc: "Registration + live + replay", color: "#38bdf8", onClick: () => nav("/tools/webinars/new"), testId: "hub-webinar" },
         ].map(c => (
           <button key={c.label} data-testid={c.testId} onClick={c.onClick} className="text-left p-4 rounded-2xl transition-all hover:-translate-y-0.5" style={{ background: CARD, border: `1px solid ${c.color}30` }}>
             <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-3" style={{ background: `${c.color}18` }}><c.icon className="w-4 h-4" style={{ color: c.color }} /></div>
@@ -194,7 +194,7 @@ function AllPagesPanel({ onTab }: { onTab: (t: Tab) => void }) {
                   </div>
                   <span className="text-[10px] font-black px-2 py-0.5 rounded-full" style={{ background: `${m.color}14`, color: m.color }}>{m.label}</span>
                   <span className="flex items-center gap-1 text-[10px] font-bold w-16" style={{ color: e.live ? "#34d399" : "#71717a" }}>{e.live ? <CheckCircle2 className="w-3 h-3" /> : <XCircle className="w-3 h-3" />}{e.live ? "Live" : "Draft"}</span>
-                  {e.alt && <button onClick={ev => { ev.stopPropagation(); nav(e.alt!.href); }} className="text-[11px] font-bold px-2 py-1 rounded-md hover:bg-white/10" style={{ color: "#a78bfa" }}>{e.alt.label}</button>}
+                  {e.alt && <button onClick={ev => { ev.stopPropagation(); nav(e.alt!.href); }} className="text-[11px] font-bold px-2 py-1 rounded-md hover:bg-white/10" style={{ color: "#5b9bf5" }}>{e.alt.label}</button>}
                   <ChevronRight className="w-4 h-4 text-zinc-600" />
                 </div>
               );

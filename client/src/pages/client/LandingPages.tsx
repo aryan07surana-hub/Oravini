@@ -12,24 +12,24 @@ import {
   Search, ChevronRight, BarChart2,
 } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 const BG = "#040406";
 const CARD = "#0c0c10";
 
 const ACCENT_MAP: Record<string, string> = {
-  gold: "#d4b461", purple: "#a855f7", blue: "#3b82f6",
+  gold: "#2e78ef", purple: "#a855f7", blue: "#3b82f6",
   green: "#22c55e", red: "#ef4444", orange: "#f97316", cyan: "#06b6d4",
 };
 
 const SECTION_DISPLAY: Record<string, { label: string; color: string }> = {
-  hero:         { label: "Hero",         color: "#d4b461" },
+  hero:         { label: "Hero",         color: "#2e78ef" },
   video:        { label: "Video",        color: "#a855f7" },
   benefits:     { label: "Benefits",     color: "#3b82f6" },
   testimonials: { label: "Reviews",      color: "#22c55e" },
   cta:          { label: "CTA",          color: "#f97316" },
   form:         { label: "Opt-in Form",  color: "#06b6d4" },
   countdown:    { label: "Countdown",    color: "#ef4444" },
-  pricing:      { label: "Pricing",      color: "#8b5cf6" },
+  pricing:      { label: "Pricing",      color: "#2e78ef" },
   faq:          { label: "FAQ",          color: "#64748b" },
   bio:          { label: "Bio",          color: "#ec4899" },
   divider:      { label: "Divider",      color: "#374151" },
@@ -45,25 +45,25 @@ const CATEGORIES = [
 ];
 
 const TEMPLATE_META: Record<string, { label: string; icon: any; desc: string; color: string }> = {
-  vsl:         { label: "Video Sales Letter",        icon: MonitorPlay,   desc: "Hero + VSL video + benefits + CTA",            color: "#d4b461" },
+  vsl:         { label: "Video Sales Letter",        icon: MonitorPlay,   desc: "Hero + VSL video + benefits + CTA",            color: "#2e78ef" },
   webinar:     { label: "Webinar Registration",      icon: Megaphone,     desc: "Hero + countdown + form",                      color: "#3b82f6" },
   launch:      { label: "Product Launch",            icon: Zap,           desc: "Hero + video + pricing + testimonials",         color: "#a855f7" },
   lead_magnet: { label: "Lead Magnet",               icon: Gift,          desc: "Hero + benefits + opt-in form",                 color: "#22c55e" },
   waitlist:    { label: "Waitlist",                  icon: Timer,         desc: "Coming soon + countdown + form",               color: "#f97316" },
   link_bio:    { label: "Link in Bio",               icon: Link2,         desc: "Bio + links + social proof",                   color: "#06b6d4" },
-  coaching:    { label: "Coaching Sales Page",       icon: Target,        desc: "Application-based high-ticket coaching offer",  color: "#d4b461" },
+  coaching:    { label: "Coaching Sales Page",       icon: Target,        desc: "Application-based high-ticket coaching offer",  color: "#2e78ef" },
   challenge:   { label: "5-Day Challenge",           icon: Flame,         desc: "Free challenge opt-in with countdown",          color: "#ef4444" },
   saas_trial:  { label: "SaaS Free Trial",           icon: FlaskConical,  desc: "Product hero + features + social proof",        color: "#06b6d4" },
   affiliate:   { label: "Affiliate Review Page",     icon: Star,          desc: "Honest review + demo + strong CTA",             color: "#f97316" },
-  podcast:     { label: "Podcast Opt-in",            icon: Headphones,    desc: "Show intro + episode opt-in + subscribe",       color: "#8b5cf6" },
+  podcast:     { label: "Podcast Opt-in",            icon: Headphones,    desc: "Show intro + episode opt-in + subscribe",       color: "#2e78ef" },
   course:      { label: "Online Course Sales",       icon: GraduationCap, desc: "Curriculum + testimonials + pricing",           color: "#a855f7" },
   upsell:      { label: "Upsell / OTO Page",         icon: ShoppingCart,  desc: "One-time offer with urgency timer",             color: "#ef4444" },
   thankyou:    { label: "Thank You Page",            icon: Heart,         desc: "Confirmation + next steps + upsell",            color: "#22c55e" },
-  book:        { label: "Book Funnel",               icon: BookOpen,      desc: "Free + shipping book offer",                    color: "#d4b461" },
+  book:        { label: "Book Funnel",               icon: BookOpen,      desc: "Free + shipping book offer",                    color: "#2e78ef" },
   quiz:        { label: "Quiz Opt-in",               icon: HelpCircle,    desc: "Quiz hook + email capture for results",         color: "#3b82f6" },
   tripwire:    { label: "Tripwire Offer",            icon: Zap,           desc: "Low-ticket irresistible offer page",            color: "#f97316" },
   community:   { label: "Community Invite",          icon: Users,         desc: "Membership + benefits + testimonials",          color: "#22c55e" },
-  masterclass: { label: "Masterclass Registration",  icon: Award,         desc: "Free class registration + urgency",             color: "#d4b461" },
+  masterclass: { label: "Masterclass Registration",  icon: Award,         desc: "Free class registration + urgency",             color: "#2e78ef" },
   case_study:  { label: "Case Study",                icon: BarChart2,     desc: "Client story + strategy + CTA",                 color: "#06b6d4" },
 };
 
@@ -73,7 +73,7 @@ const TEMPLATES_LIST = [
     label: "Video Sales Letter",
     desc: "Sell your offer with a compelling video + benefits",
     icon: MonitorPlay,
-    color: "#d4b461",
+    color: "#2e78ef",
     category: "sell",
     tags: ["Coaches", "Course Creators", "Service Providers"],
     guidance: "Best for coaches, course creators, and service providers with a proven video pitch. Add your VSL link in the Video section, swap out placeholder benefits with your real ones, and customize the CTA to match your offer. Works great when paired with a Facebook or YouTube ad.",
@@ -168,7 +168,7 @@ const TEMPLATES_LIST = [
     label: "Coaching Sales Page",
     desc: "High-ticket coaching application page",
     icon: Target,
-    color: "#d4b461",
+    color: "#2e78ef",
     category: "service",
     tags: ["High Ticket", "Application-Based", "Service Providers"],
     guidance: "Built specifically for high-ticket coaching applications. Use the bio section to establish authority, let testimonials show results (not just praise), and make the pricing section reference 'investment' rather than 'cost' to reframe the conversation. The FAQ handles common objections.",
@@ -236,7 +236,7 @@ const TEMPLATES_LIST = [
     label: "Podcast Opt-in",
     desc: "Podcast show page with email capture",
     icon: Headphones,
-    color: "#8b5cf6",
+    color: "#2e78ef",
     category: "content",
     tags: ["Podcasters", "Audio Content", "Audience Growth"],
     guidance: "Great for podcast show pages and episode opt-ins. Put your most episode-converting hook in the hero, use the benefits section to list what makes your show unique (not generic), and offer a specific 'starter episode' download to capture emails from casual visitors.",
@@ -305,7 +305,7 @@ const TEMPLATES_LIST = [
     label: "Book Funnel",
     desc: "Free + shipping book offer page",
     icon: BookOpen,
-    color: "#d4b461",
+    color: "#2e78ef",
     category: "sell",
     tags: ["Authors", "Physical + Digital", "List Building"],
     guidance: "The classic 'free + shipping' funnel works best for authors with a physical book. Lead with the transformation the book delivers (not the book title), show the real content highlights in benefits, and price shipping at cost ($7.95 for US is standard). This template converts well to a digital download variant too.",
@@ -372,7 +372,7 @@ const TEMPLATES_LIST = [
     label: "Masterclass Registration",
     desc: "Free masterclass with urgency and countdown",
     icon: Award,
-    color: "#d4b461",
+    color: "#2e78ef",
     category: "events",
     tags: ["Events", "Authority Building", "Lead Gen"],
     guidance: "A masterclass is essentially a webinar with more perceived value. Set the countdown to 48–72 hours out for best conversions, write your instructor bio to highlight credibility around the specific masterclass topic (not general expertise), and use past attendee quotes that reference specific wins from the session.",
@@ -431,7 +431,7 @@ function TemplatePickerModal({ onClose, onCreate }: { onClose: () => void; onCre
   };
 
   const colors = [
-    { id: "gold",   hex: "#d4b461", name: "Gold" },
+    { id: "gold",   hex: "#2e78ef", name: "Gold" },
     { id: "purple", hex: "#a855f7", name: "Purple" },
     { id: "blue",   hex: "#3b82f6", name: "Blue" },
     { id: "green",  hex: "#22c55e", name: "Green" },

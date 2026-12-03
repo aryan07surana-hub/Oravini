@@ -12,7 +12,7 @@ import { ShareDomainModal } from "@/components/pages/ShareDomainPanel";
 import { useToast } from "@/hooks/use-toast";
 import type { PageSection, PageTheme } from "@shared/pageEngine";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 const BG = "#040406";
 const SIDEBAR = "#06060b";
 const BORDER = "rgba(255,255,255,0.07)";

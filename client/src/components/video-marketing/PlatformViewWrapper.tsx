@@ -4,7 +4,7 @@ import { AlertCircle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ApiHealthBanner } from "./ApiHealthBanner";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 // Lazy load the main component to prevent blocking
 const PlatformView = lazy(() => import("./PlatformView"));

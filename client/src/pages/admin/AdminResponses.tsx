@@ -20,24 +20,24 @@ import {
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 const PLAN_COLORS: Record<string, string> = {
   free:    "border-zinc-600 text-zinc-400",
   starter: "border-blue-500/40 text-blue-400",
   growth:  "border-violet-500/40 text-violet-400",
   pro:     "border-emerald-500/40 text-emerald-400",
-  elite:   `border-[#d4b461]/60 text-[#d4b461]`,
+  elite:   `border-[#2e78ef]/60 text-[#2e78ef]`,
 };
 
-const PIE_COLORS = [GOLD, "#60a5fa", "#4ade80", "#f87171", "#a78bfa", "#fb923c", "#34d399", "#f472b6", "#38bdf8", "#facc15"];
+const PIE_COLORS = [GOLD, "#60a5fa", "#4ade80", "#f87171", "#5b9bf5", "#fb923c", "#34d399", "#38bdf8", "#38bdf8", "#facc15"];
 
 function CustomTooltip({ active, payload, label }: any) {
   if (!active || !payload?.length) return null;
   return (
     <div className="bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-xs shadow-xl">
       <p className="text-zinc-300 font-semibold mb-0.5">{label}</p>
-      <p className="text-[#d4b461]">{payload[0].value} response{payload[0].value !== 1 ? "s" : ""}</p>
+      <p className="text-[#2e78ef]">{payload[0].value} response{payload[0].value !== 1 ? "s" : ""}</p>
     </div>
   );
 }
@@ -278,17 +278,17 @@ export default function AdminResponses() {
 
   const chartDefs = [
     { icon: Lightbulb,  title: "Creator Awareness Level",    color: "text-amber-400",   obj: awarenessCounts,   barColor: "#f59e0b" },
-    { icon: Layers,     title: "Top Fields / Niches",        color: "text-[#d4b461]",   obj: fieldCounts,       barColor: GOLD },
+    { icon: Layers,     title: "Top Fields / Niches",        color: "text-[#2e78ef]",   obj: fieldCounts,       barColor: GOLD },
     { icon: TrendingUp, title: "Biggest Struggles",          color: "text-red-400",     obj: struggleCounts,    barColor: "#ef4444" },
     { icon: Video,      title: "Content Types Created",      color: "text-sky-400",     obj: contentTypeCounts, barColor: "#38bdf8" },
-    { icon: Star,       title: "What Best Describes Them",   color: "text-violet-400",  obj: descriptorCounts,  barColor: "#a78bfa" },
+    { icon: Star,       title: "What Best Describes Them",   color: "text-violet-400",  obj: descriptorCounts,  barColor: "#5b9bf5" },
     { icon: RadioIcon,  title: "Follower Count Ranges",      color: "text-emerald-400", obj: followerCounts,    barColor: "#22c55e" },
-    { icon: DollarSign, title: "Current Revenue",            color: "text-purple-400",  obj: revenueCounts,     barColor: "#c084fc" },
+    { icon: DollarSign, title: "Current Revenue",            color: "text-purple-400",  obj: revenueCounts,     barColor: "#7db4ff" },
     { icon: Target,     title: "Primary Goals",              color: "text-green-400",   obj: goalCounts,           barColor: "#4ade80" },
     { icon: Banknote,   title: "Monetization Models",        color: "text-orange-400",  obj: monetizationCounts,   barColor: "#fb923c" },
     { icon: Clock,      title: "Weekly Time Available",      color: "text-cyan-400",    obj: weeklyTimeCounts,     barColor: "#22d3ee" },
     { icon: MapPin,     title: "Active Platforms",           color: "text-blue-400",    obj: platformCounts,       barColor: "#60a5fa" },
-    { icon: Megaphone,  title: "How They Heard About Us",    color: "text-pink-400",    obj: heardCounts,          barColor: "#f472b6" },
+    { icon: Megaphone,  title: "How They Heard About Us",    color: "text-pink-400",    obj: heardCounts,          barColor: "#38bdf8" },
   ];
 
   return (
@@ -300,7 +300,7 @@ export default function AdminResponses() {
           <div>
             <h1 className="text-3xl font-bold text-white">Onboarding Responses</h1>
             <p className="text-base text-zinc-400 mt-1">
-              Survey answers from clients — <span className="text-[#d4b461] font-semibold">{total}</span> total response{total !== 1 ? "s" : ""}
+              Survey answers from clients — <span className="text-[#2e78ef] font-semibold">{total}</span> total response{total !== 1 ? "s" : ""}
             </p>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
@@ -317,14 +317,14 @@ export default function AdminResponses() {
                 <div className="flex items-center gap-1 bg-zinc-900 border border-zinc-700 rounded-lg p-1">
                   <button
                     onClick={() => setChartType("bar")}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${chartType === "bar" ? "bg-[#d4b461] text-black" : "text-zinc-400 hover:text-white"}`}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${chartType === "bar" ? "bg-[#2e78ef] text-black" : "text-zinc-400 hover:text-white"}`}
                     data-testid="btn-chart-bar"
                   >
                     <BarChart2 className="w-3.5 h-3.5" /> Bar
                   </button>
                   <button
                     onClick={() => setChartType("pie")}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${chartType === "pie" ? "bg-[#d4b461] text-black" : "text-zinc-400 hover:text-white"}`}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${chartType === "pie" ? "bg-[#2e78ef] text-black" : "text-zinc-400 hover:text-white"}`}
                     data-testid="btn-chart-pie"
                   >
                     <div className="w-3.5 h-3.5 rounded-full border-2 border-current" /> Pie
@@ -358,10 +358,10 @@ export default function AdminResponses() {
             <Card className="border border-zinc-800 bg-zinc-900/50">
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-1">
-                  <Flame className="w-4 h-4 text-[#d4b461]" />
+                  <Flame className="w-4 h-4 text-[#2e78ef]" />
                   <p className="text-xs text-zinc-500 font-medium">Hot Leads</p>
                 </div>
-                <p className="text-2xl font-bold text-[#d4b461]">{eliteCounts.yes}</p>
+                <p className="text-2xl font-bold text-[#2e78ef]">{eliteCounts.yes}</p>
               </CardContent>
             </Card>
             <Card className="border border-zinc-800 bg-zinc-900/50">
@@ -397,9 +397,9 @@ export default function AdminResponses() {
           <Card
             className="border-0 overflow-hidden relative"
             style={{
-              background: "linear-gradient(135deg, rgba(212,180,97,0.12) 0%, rgba(212,180,97,0.04) 50%, rgba(0,0,0,0.4) 100%)",
-              border: "1px solid rgba(212,180,97,0.4)",
-              boxShadow: "0 0 60px rgba(212,180,97,0.15)",
+              background: "linear-gradient(135deg, rgba(46,120,239,0.12) 0%, rgba(46,120,239,0.04) 50%, rgba(0,0,0,0.4) 100%)",
+              border: "1px solid rgba(46,120,239,0.4)",
+              boxShadow: "0 0 60px rgba(46,120,239,0.15)",
             }}
             data-testid="card-elite-interest"
           >
@@ -431,7 +431,7 @@ export default function AdminResponses() {
                 {/* YES — most prominent */}
                 <div className="rounded-2xl p-5 relative overflow-hidden"
                   style={{
-                    background: "linear-gradient(135deg, rgba(212,180,97,0.18), rgba(212,180,97,0.06))",
+                    background: "linear-gradient(135deg, rgba(46,120,239,0.18), rgba(46,120,239,0.06))",
                     border: `2px solid ${GOLD}`,
                     boxShadow: `0 0 28px ${GOLD}30`,
                   }}>
@@ -547,12 +547,12 @@ export default function AdminResponses() {
               <Card className="border border-card-border">
                 <CardContent className="p-5">
                   <div className="flex items-center gap-2 mb-4">
-                    <Users className="w-4 h-4 text-[#d4b461]" />
+                    <Users className="w-4 h-4 text-[#2e78ef]" />
                     <p className="text-sm font-semibold text-white">Audience Summary</p>
                   </div>
                   <div className="space-y-3">
                     {[
-                      { label: "Most common niche",       value: top(fieldCounts, 1)[0]?.[0],       color: "text-[#d4b461]" },
+                      { label: "Most common niche",       value: top(fieldCounts, 1)[0]?.[0],       color: "text-[#2e78ef]" },
                       { label: "Top struggle",            value: top(struggleCounts, 1)[0]?.[0],     color: "text-red-400" },
                       { label: "Most common role",        value: top(descriptorCounts, 1)[0]?.[0],   color: "text-violet-400" },
                       { label: "Main content type",       value: top(contentTypeCounts, 1)[0]?.[0],  color: "text-sky-400" },
@@ -795,7 +795,7 @@ export default function AdminResponses() {
                               color="#60a5fa"
                             />
                             <STagField label="Monetization Models" items={s.monetization_models} color="#fb923c" />
-                            <STagField label="How They Heard About Us" items={s.heard_about} color="#f472b6" />
+                            <STagField label="How They Heard About Us" items={s.heard_about} color="#38bdf8" />
                             {(s.instagram_link || s.youtube_link) && (
                               <div className="flex flex-col gap-1.5">
                                 {s.instagram_link && (

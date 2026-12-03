@@ -4,7 +4,7 @@ import { useLocation } from "wouter";
 import PlatformViewWrapper from "@/components/video-marketing/PlatformViewWrapper";
 import TierGate, { hasVideoMarketingAccess } from "@/components/video-marketing/TierGate";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 /** `section` opens the studio on a given area; /video-hosting renders this with section="video-hosting". */
 export default function VideoMarketing({ section }: { section?: "webinars" | "video-hosting" } = {}) {

@@ -24,7 +24,7 @@ import {
   isSameDay, isToday, isBefore, startOfDay, parseISO,
 } from "date-fns";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const DAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const DURATIONS = [15, 20, 30, 45, 60, 90];

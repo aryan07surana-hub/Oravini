@@ -28,7 +28,7 @@ import { StreamDestinationsPanel } from "@/components/webinar/StreamDestinations
 import { PanelistVideoGrid } from "@/components/webinar/PanelistVideoGrid";
 import { useLiveKitPanelists } from "@/hooks/use-livekit-panelists";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 const QUALITY_PRESETS = {
   "720p":  { width: 1280,  height: 720,  frameRate: 30, label: "720p HD",       badge: "HD"  },

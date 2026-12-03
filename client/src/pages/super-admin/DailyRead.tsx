@@ -17,10 +17,10 @@ import {
 
 import MyWhyCard from "./MyWhyCard";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 const BOOK_COLORS = [
-  "#d4b461", "#3b82f6", "#22c55e", "#a855f7",
+  "#2e78ef", "#3b82f6", "#22c55e", "#a855f7",
   "#f97316", "#ef4444", "#06b6d4", "#ec4899",
 ];
 
@@ -45,9 +45,9 @@ function bookInitials(title: string) {
 }
 
 const COMPULSORY_COLORS: Record<string, string> = {
-  comp_four_things:    "#d4b461",
+  comp_four_things:    "#2e78ef",
   comp_paradigm_1:     "#3b82f6",
-  comp_paradigm_2:     "#8b5cf6",
+  comp_paradigm_2:     "#2e78ef",
   comp_truths_selling: "#a855f7",
   comp_important_1:    "#22c55e",
   comp_important_2:    "#10b981",
@@ -55,7 +55,7 @@ const COMPULSORY_COLORS: Record<string, string> = {
   comp_affirmations_2: "#ec4899",
   comp_affirmations_3: "#06b6d4",
   comp_affirmations_4: "#6366f1",
-  comp_affirmations_5: "#d4b461",
+  comp_affirmations_5: "#2e78ef",
 };
 
 function renderCompulsoryText(text: string, accent: string) {

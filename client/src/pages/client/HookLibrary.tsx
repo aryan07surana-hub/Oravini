@@ -12,9 +12,9 @@ import {
 } from "lucide-react";
 
 /* ── Tokens ────────────────────────────────────────────────────── */
-const GOLD        = "#d4b461";
-const GOLD_BG     = "rgba(212,180,97,0.08)";
-const GOLD_BORDER = "rgba(212,180,97,0.22)";
+const GOLD        = "#2e78ef";
+const GOLD_BG     = "rgba(46,120,239,0.08)";
+const GOLD_BORDER = "rgba(46,120,239,0.22)";
 const CARD        = "rgba(16,16,26,0.92)";
 const BORDER      = "rgba(255,255,255,0.06)";
 const BORDER_MED  = "rgba(255,255,255,0.10)";
@@ -23,7 +23,7 @@ const SURFACE     = "rgba(10,10,18,0.98)";
 /* ── Hook categories ───────────────────────────────────────────── */
 const CATEGORIES = [
   { id: "all",           label: "All",           icon: BookOpen,      color: "#94a3b8" },
-  { id: "curiosity",     label: "Curiosity Gap", icon: HelpCircle,    color: "#a78bfa" },
+  { id: "curiosity",     label: "Curiosity Gap", icon: HelpCircle,    color: "#5b9bf5" },
   { id: "controversy",   label: "Hot Take",      icon: Flame,         color: "#fb923c" },
   { id: "number",        label: "Number / List", icon: TrendingUp,    color: "#4ade80" },
   { id: "story",         label: "Story Drop",    icon: BookOpen,      color: "#60a5fa" },
@@ -223,7 +223,7 @@ function CustomizePanel({ hook, onClose }: { hook: HookTemplate; onClose: () => 
 
       <div className="flex-1 overflow-y-auto p-5 flex flex-col gap-4">
         {/* Original */}
-        <div className="rounded-xl p-3" style={{ background: "rgba(212,180,97,0.06)", border: `1px solid ${GOLD_BORDER}` }}>
+        <div className="rounded-xl p-3" style={{ background: "rgba(46,120,239,0.06)", border: `1px solid ${GOLD_BORDER}` }}>
           <p className="text-[9px] font-bold uppercase tracking-widest text-zinc-500 mb-1">Template</p>
           <p className="text-xs font-mono text-zinc-200 leading-relaxed">{hook.template}</p>
         </div>

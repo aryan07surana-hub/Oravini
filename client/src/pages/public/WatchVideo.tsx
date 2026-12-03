@@ -12,7 +12,7 @@ import {
 } from "@/components/video-marketing/InteractiveOverlays";
 import { OraviniBadge, type WatermarkPosition } from "@/components/video-marketing/OraviniBadge";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 function getEmbedUrl(url: string): string {
   const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&?/\s]+)/);

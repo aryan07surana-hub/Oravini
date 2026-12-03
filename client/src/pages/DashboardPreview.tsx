@@ -95,11 +95,11 @@ function DashboardView({ nav, lockAction }: { nav: (p: string) => void; lockActi
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16, flexWrap: "wrap", marginBottom: 20 }}>
         <div>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-            <span style={{ fontSize: 9, fontWeight: 800, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(16,24,40,0.75)" }}>Mission Briefing</span>
+            <span style={{ fontSize: 9, fontWeight: 800, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(11,30,75,0.65)" }}>Mission Briefing</span>
             <span style={{ fontSize: 9, fontWeight: 800, padding: "2px 8px", borderRadius: 999, background: `${GOLD}18`, color: GOLD, border: `1px solid ${GOLD}30` }}>Pro</span>
           </div>
-          <h1 style={{ fontSize: "clamp(20px,2.5vw,28px)", fontWeight: 900, color: "#101828", margin: "0 0 5px", letterSpacing: "-0.025em" }}>Your Mission Control</h1>
-          <p style={{ fontSize: 13, color: "rgba(16,24,40,0.70)", margin: 0 }}>Current phase: <span style={{ color: "rgba(16,24,40,0.95)", fontWeight: 600 }}>Contract & Onboarding</span></p>
+          <h1 style={{ fontSize: "clamp(20px,2.5vw,28px)", fontWeight: 900, color: "#0b1e4b", margin: "0 0 5px", letterSpacing: "-0.025em" }}>Good afternoon, Aryan</h1>
+          <p style={{ fontSize: 13, color: "rgba(11,30,75,0.62)", margin: 0 }}>Here's what's happening with your brand today.</p>
         </div>
         <LockBtn label="Book a Call" lockAction={lockAction} icon={CalendarPlus}
           style={{ padding: "10px 20px", borderRadius: 12, fontSize: 13, background: `${GOLD}15`, color: GOLD, border: `1px solid ${GOLD}35` }} />
@@ -119,7 +119,7 @@ function DashboardView({ nav, lockAction }: { nav: (p: string) => void; lockActi
         <div style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr 1fr 1fr" }}>
           {[
             { label: "Next Action", value: "Submit your onboarding answers and upload your core assets.", isText: true, color: "rgba(16,24,40,0.90)" },
-            { label: "Pending Tasks", value: "0", isText: false, color: "#a78bfa" },
+            { label: "Pending Tasks", value: "0", isText: false, color: "#5b9bf5" },
             { label: "Awaiting Review", value: "9", isText: false, color: "#60a5fa" },
             { label: "Blockers", value: "0", isText: false, color: "#34d399" },
           ].map(({ label, value, isText, color }, i) => (
@@ -133,16 +133,29 @@ function DashboardView({ nav, lockAction }: { nav: (p: string) => void; lockActi
         </div>
       </div>
 
+      {/* Let AI grow your brand */}
+      <div style={{ borderRadius: 16, background: "linear-gradient(135deg,#13295e 0%,#0b1e4b 55%,#1d3a7a 100%)", boxShadow: "0 20px 40px -18px rgba(11,30,75,0.55)", padding: "18px 22px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, marginBottom: 16, position: "relative", overflow: "hidden" }}>
+        <div style={{ position: "absolute", top: -70, right: -40, width: 220, height: 220, borderRadius: "50%", background: "radial-gradient(closest-side, rgba(111,168,247,0.35), transparent)", pointerEvents: "none" }} />
+        <div style={{ display: "flex", alignItems: "center", gap: 14, position: "relative" }}>
+          <div style={{ width: 38, height: 38, borderRadius: 10, background: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.18)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Sparkles style={{ width: 17, height: 17, color: "#9ec5fe" }} /></div>
+          <div>
+            <p style={{ fontSize: 14.5, fontWeight: 800, color: "#fff", margin: "0 0 2px", letterSpacing: "-0.01em" }}>Let AI grow your brand for you.</p>
+            <p style={{ fontSize: 11.5, color: "rgba(191,215,252,0.85)", margin: 0 }}>Your AI coach plans the next move from your real numbers.</p>
+          </div>
+        </div>
+        <LockBtn label="Explore AI Tools" lockAction={lockAction} style={{ background: "rgba(255,255,255,0.96)", color: "#0b1e4b", border: "none", whiteSpace: "nowrap", position: "relative" }} />
+      </div>
+
       {/* Guided tour card */}
-      <div style={{ borderRadius: 14, background: "linear-gradient(135deg,rgba(99,102,241,0.18) 0%,rgba(99,102,241,0.06) 100%)", border: "1px solid rgba(99,102,241,0.25)", padding: "16px 20px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, marginBottom: 16 }}>
+      <div style={{ borderRadius: 14, background: "linear-gradient(135deg,rgba(46,120,239,0.18) 0%,rgba(46,120,239,0.06) 100%)", border: "1px solid rgba(46,120,239,0.25)", padding: "16px 20px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, marginBottom: 16 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <div style={{ width: 38, height: 38, borderRadius: 10, background: "rgba(99,102,241,0.25)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, flexShrink: 0 }}>🗺️</div>
+          <div style={{ width: 38, height: 38, borderRadius: 10, background: "rgba(46,120,239,0.25)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, flexShrink: 0 }}>🗺️</div>
           <div>
             <p style={{ fontSize: 13, fontWeight: 800, color: "#101828", margin: "0 0 2px" }}>New here? Take the guided tour</p>
             <p style={{ fontSize: 11.5, color: "rgba(16,24,40,0.70)", margin: 0 }}>Your AI guide walks you through every tool in 3 minutes.</p>
           </div>
         </div>
-        <LockBtn label="Take a Tour" lockAction={lockAction} style={{ background: "rgba(99,102,241,0.2)", color: "#a5b4fc", border: "1px solid rgba(99,102,241,0.3)", whiteSpace: "nowrap" }} />
+        <LockBtn label="Take a Tour" lockAction={lockAction} style={{ background: "rgba(46,120,239,0.2)", color: "#93c5fd", border: "1px solid rgba(46,120,239,0.3)", whiteSpace: "nowrap" }} />
       </div>
 
       {/* Income Goal + Daily Quote */}
@@ -231,8 +244,8 @@ function DocumentsView({ nav, lockAction }: { nav: (p: string) => void; lockActi
     { name: "Brand Strategy Guide",        updated: "2 days ago",  icon: "📋", color: GOLD },
     { name: "Content SOP v3",              updated: "5 days ago",  icon: "📝", color: "#60a5fa" },
     { name: "Client Onboarding Checklist", updated: "1 week ago",  icon: "✅", color: "#34d399" },
-    { name: "Launch Plan Q3",              updated: "2 weeks ago", icon: "", color: "#a78bfa" },
-    { name: "ICP Document",                updated: "3 weeks ago", icon: "", color: "#f472b6" },
+    { name: "Launch Plan Q3",              updated: "2 weeks ago", icon: "", color: "#5b9bf5" },
+    { name: "ICP Document",                updated: "3 weeks ago", icon: "", color: "#38bdf8" },
   ];
   return (
     <>
@@ -267,7 +280,7 @@ function TrackingView({ nav, lockAction }: { nav: (p: string) => void; lockActio
           { label: "Total Followers", value: "48.2K", sub: "+3.1K this month", color: GOLD, icon: Users },
           { label: "Total Views",     value: "2.4M",  sub: "+18% MoM",         color: "#34d399", icon: Eye },
           { label: "Engagement",      value: "6.8%",  sub: "3× platform avg",  color: "#60a5fa", icon: Activity },
-          { label: "Link Clicks",     value: "4,812", sub: "last 30 days",     color: "#a78bfa", icon: ArrowRight },
+          { label: "Link Clicks",     value: "4,812", sub: "last 30 days",     color: "#5b9bf5", icon: ArrowRight },
         ].map(s => <StatCard key={s.label} {...s} />)}
       </div>
       <div style={{ background: "rgba(46,120,239,0.028)", border: "1px solid rgba(16,24,40,0.07)", borderRadius: 16, padding: "18px", marginBottom: 16 }}>
@@ -280,7 +293,7 @@ function TrackingView({ nav, lockAction }: { nav: (p: string) => void; lockActio
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12 }}>
         {[
-          { p: "Instagram", i: "📸", f: "31.4K", g: "+8.2%",  c: "#f472b6" },
+          { p: "Instagram", i: "📸", f: "31.4K", g: "+8.2%",  c: "#38bdf8" },
           { p: "YouTube",   i: "🎬", f: "12.1K", g: "+12.4%", c: "#f87171" },
           { p: "LinkedIn",  i: "💼", f: "4.7K",  g: "+5.1%",  c: "#60a5fa" },
         ].map(({ p, i, f, g, c }) => (
@@ -372,7 +385,7 @@ function ContentIdeasView({ nav, lockAction }: { nav: (p: string) => void; lockA
 /* Design Studio */
 function DesignStudioView({ nav, lockAction }: { nav: (p: string) => void; lockAction: () => void }) {
   const templates = [
-    { name: "Carousel Template",    type: "Carousel · 10 slides", color: "#f472b6", emoji: "🎨" },
+    { name: "Carousel Template",    type: "Carousel · 10 slides", color: "#38bdf8", emoji: "🎨" },
     { name: "Quote Graphic",        type: "Static · 1080×1080",  color: GOLD,      emoji: "" },
     { name: "Story Template",       type: "Story · 1080×1920",   color: "#60a5fa", emoji: "📱" },
     { name: "YouTube Thumbnail",    type: "Thumbnail · 1280×720", color: "#f87171", emoji: "🎬" },
@@ -417,7 +430,7 @@ function ContentAnalyserView({ nav, lockAction }: { nav: (p: string) => void; lo
           { label: "Posts Analysed", value: "47",   sub: "this month",       color: GOLD      },
           { label: "Top Hook Score", value: "9.6",  sub: "your best post",   color: "#34d399" },
           { label: "Avg Engagement", value: "6.4%", sub: "3× platform avg",  color: "#60a5fa" },
-          { label: "Viral Posts",    value: "3",    sub: "9.0+ score",       color: "#f472b6" },
+          { label: "Viral Posts",    value: "3",    sub: "9.0+ score",       color: "#38bdf8" },
         ].map(s => <StatCard key={s.label} {...s} />)}
       </div>
       {posts.map(p => (
@@ -454,7 +467,7 @@ function VideoEditorView({ nav, lockAction }: { nav: (p: string) => void; lockAc
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
         {[
-          { emoji: "✂️", label: "Auto-cut filler words",  desc: "Removes ums, ahs and silence",         color: "#f472b6" },
+          { emoji: "✂️", label: "Auto-cut filler words",  desc: "Removes ums, ahs and silence",         color: "#38bdf8" },
           { emoji: "💬", label: "Auto-captions",          desc: "Accurate captions in 30+ languages",   color: "#60a5fa" },
           { emoji: "", label: "Hook detector",          desc: "Finds your strongest 3-second hook",   color: GOLD },
           { emoji: "🎞️", label: "B-roll suggestions",    desc: "AI suggests b-roll at key moments",    color: "#34d399" },
@@ -512,13 +525,13 @@ function VideoMarketingView({ nav, lockAction }: { nav: (p: string) => void; loc
               { label: "Total Webinars",  value: "12",     sub: "3 this month",     color: "#60a5fa", icon: Video    },
               { label: "Registrations",   value: "2,847",  sub: "+34% vs last mo",  color: "#34d399", icon: Users    },
               { label: "Avg Watch Time",  value: "68%",    sub: "above industry",   color: GOLD,      icon: Eye      },
-              { label: "Revenue",         value: "$28.4K", sub: "from video funnel",color: "#f472b6", icon: DollarSign },
+              { label: "Revenue",         value: "$28.4K", sub: "from video funnel",color: "#38bdf8", icon: DollarSign },
             ].map(s => <StatCard key={s.label} {...s} />)}
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 18 }}>
             {[
               { icon: "📺", label: "Webinar Studio",  desc: "Host live & automated webinars",    tab: "studio",   color: "#60a5fa" },
-              { icon: "🎬", label: "Video Hosting",   desc: "Host & embed videos anywhere",      tab: "hosting",  color: "#a78bfa" },
+              { icon: "🎬", label: "Video Hosting",   desc: "Host & embed videos anywhere",      tab: "hosting",  color: "#5b9bf5" },
               { icon: "📄", label: "VSL Pages",       desc: "High-converting sales letter pages",tab: "vsl",      color: GOLD      },
               { icon: "📊", label: "Analytics",       desc: "Drop-off, conversions & revenue",   tab: "analytics",color: "#34d399" },
             ].map(c => (
@@ -587,8 +600,8 @@ function VideoMarketingView({ nav, lockAction }: { nav: (p: string) => void; loc
                     { n: "Sarah K.", m: "This is gold", c: GOLD },
                     { n: "Marcus T.", m: "How do I get the slides?", c: "#60a5fa" },
                     { n: "Priya S.", m: "Already booked my call!", c: "#34d399" },
-                    { n: "Jake R.", m: "Mind blown 🤯", c: "#a78bfa" },
-                    { n: "Aisha M.", m: "Best webinar I've attended", c: "#f472b6" },
+                    { n: "Jake R.", m: "Mind blown 🤯", c: "#5b9bf5" },
+                    { n: "Aisha M.", m: "Best webinar I've attended", c: "#38bdf8" },
                   ].map(({ n, m, c }) => (
                     <div key={n}>
                       <span style={{ fontSize: 10, fontWeight: 700, color: c }}>{n}: </span>
@@ -607,7 +620,7 @@ function VideoMarketingView({ nav, lockAction }: { nav: (p: string) => void; loc
                 { label: "Attendees", value: "247", color: "#34d399" },
                 { label: "Registrants", value: "312", color: "#60a5fa" },
                 { label: "Q&A Queue", value: "18", color: GOLD },
-                { label: "Duration", value: "42:18", color: "#a78bfa" },
+                { label: "Duration", value: "42:18", color: "#5b9bf5" },
               ].map(({ label, value, color }, i) => (
                 <div key={label} style={{ padding: "12px 16px", borderLeft: i > 0 ? "1px solid rgba(16,24,40,0.07)" : "none", textAlign: "center" }}>
                   <p style={{ fontSize: 18, fontWeight: 900, color, margin: "0 0 2px", lineHeight: 1 }}>{value}</p>
@@ -665,7 +678,7 @@ function VideoMarketingView({ nav, lockAction }: { nav: (p: string) => void; loc
         <>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 12, marginBottom: 20 }}>
             {[
-              { label: "Hosted Videos", value: "34",    sub: "across all campaigns", color: "#a78bfa" },
+              { label: "Hosted Videos", value: "34",    sub: "across all campaigns", color: "#5b9bf5" },
               { label: "Total Views",   value: "84.2K", sub: "+12% this week",       color: "#34d399" },
               { label: "Storage Used",  value: "18.4 GB",sub: "of 100 GB",           color: GOLD      },
             ].map(s => <StatCard key={s.label} {...s} />)}
@@ -678,11 +691,11 @@ function VideoMarketingView({ nav, lockAction }: { nav: (p: string) => void; loc
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
             {[
-              { title: "Sales Call Recording",        dur: "28m 14s", views: "4,821", thumb: "#a78bfa", privacy: "Private" },
+              { title: "Sales Call Recording",        dur: "28m 14s", views: "4,821", thumb: "#5b9bf5", privacy: "Private" },
               { title: "Masterclass Replay",          dur: "1h 12m",  views: "12,440",thumb: "#60a5fa", privacy: "Unlisted" },
               { title: "VSL — 6-Figure Brand",        dur: "14m 38s", views: "8,912", thumb: GOLD,      privacy: "Public" },
               { title: "Onboarding Welcome Video",    dur: "3m 42s",  views: "1,247", thumb: "#34d399", privacy: "Private" },
-              { title: "Free Training Day 1",         dur: "47m 22s", views: "6,331", thumb: "#f472b6", privacy: "Unlisted" },
+              { title: "Free Training Day 1",         dur: "47m 22s", views: "6,331", thumb: "#38bdf8", privacy: "Unlisted" },
               { title: "Brand Kit Walkthrough",       dur: "11m 8s",  views: "2,198", thumb: "#fb923c", privacy: "Public" },
             ].map(v => (
               <div key={v.title} style={{ background: "rgba(46,120,239,0.035)", border: "1px solid rgba(16,24,40,0.07)", borderRadius: 13, overflow: "hidden" }}>
@@ -759,7 +772,7 @@ function VideoMarketingView({ nav, lockAction }: { nav: (p: string) => void; loc
               { label: "Total Registrants", value: "2,847", sub: "+34% MoM",         color: "#60a5fa" },
               { label: "Show-Up Rate",      value: "54%",   sub: "industry avg: 38%",color: "#34d399" },
               { label: "Avg Watch Time",    value: "68%",   sub: "of full runtime",   color: GOLD      },
-              { label: "Total Revenue",     value: "$28.4K",sub: "from video funnel", color: "#f472b6" },
+              { label: "Total Revenue",     value: "$28.4K",sub: "from video funnel", color: "#38bdf8" },
             ].map(s => <StatCard key={s.label} {...s} />)}
           </div>
           {/* Attendance chart */}
@@ -782,9 +795,9 @@ function VideoMarketingView({ nav, lockAction }: { nav: (p: string) => void; loc
             <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "rgba(16,24,40,0.65)", margin: "0 0 16px" }}>Conversion Funnel</p>
             {[
               { stage: "Registered",    n: 2847, pct: 100, color: "#60a5fa" },
-              { stage: "Showed Up",     n: 1537, pct: 54,  color: "#a78bfa" },
+              { stage: "Showed Up",     n: 1537, pct: 54,  color: "#5b9bf5" },
               { stage: "Stayed 30+ min",n: 1074, pct: 38,  color: GOLD      },
-              { stage: "Clicked CTA",   n: 412,  pct: 14,  color: "#f472b6" },
+              { stage: "Clicked CTA",   n: 412,  pct: 14,  color: "#38bdf8" },
               { stage: "Purchased",     n: 87,   pct: 3.1, color: "#34d399" },
             ].map(({ stage, n, pct, color }) => (
               <div key={stage} style={{ marginBottom: 10 }}>
@@ -832,12 +845,12 @@ function FunnelsView({ nav, lockAction }: { nav: (p: string) => void; lockAction
             { label:"Active Funnels", value:"4",     sub:"2 live, 2 drafts",  color:GOLD      },
             { label:"Total Leads",    value:"1,247", sub:"last 30 days",      color:"#34d399" },
             { label:"Conversions",    value:"8.4%",  sub:"above 3% avg",      color:"#60a5fa" },
-            { label:"Revenue",        value:"$8.9K", sub:"funnel-attributed", color:"#f472b6" },
+            { label:"Revenue",        value:"$8.9K", sub:"funnel-attributed", color:"#38bdf8" },
           ].map(s=><StatCard key={s.label} {...s}/>)}
         </div>
         {[
           { name:"Free Masterclass → 1:1 Call",      steps:4, leads:487, conv:"9.2%",  status:"Live",  color:GOLD     },
-          { name:"Lead Magnet → Email Sequence",      steps:3, leads:392, conv:"7.8%",  status:"Live",  color:"#a78bfa"},
+          { name:"Lead Magnet → Email Sequence",      steps:3, leads:392, conv:"7.8%",  status:"Live",  color:"#5b9bf5"},
           { name:"VSL → Discovery Call",              steps:5, leads:228, conv:"11.4%", status:"Live",  color:"#34d399"},
           { name:"Free Training → Group Programme",   steps:4, leads:140, conv:"6.1%",  status:"Draft", color:"#60a5fa"},
         ].map(f=>(
@@ -878,7 +891,7 @@ function FunnelsView({ nav, lockAction }: { nav: (p: string) => void; lockAction
             { name:"6-Figure Brand Landing Page", visitors:"8,421", conv:"12.4%", color:GOLD      },
             { name:"Free Masterclass Sign-Up",    visitors:"5,102", conv:"9.1%",  color:"#60a5fa" },
             { name:"Discovery Call Booking",      visitors:"3,841", conv:"14.2%", color:"#34d399" },
-            { name:"Group Programme Sales Page",  visitors:"2,190", conv:"6.8%",  color:"#a78bfa" },
+            { name:"Group Programme Sales Page",  visitors:"2,190", conv:"6.8%",  color:"#5b9bf5" },
           ].map(p=>(
             <div key={p.name} style={{ background:"rgba(16,24,40,0.23)", border:"1px solid rgba(16,24,40,0.27)", borderRadius:14, overflow:"hidden" }}>
               <div onClick={lockAction} style={{ height:80, background:`linear-gradient(135deg,${p.color}20,${p.color}06)`, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer" }}>
@@ -961,15 +974,15 @@ function CRMView({ nav, lockAction }: { nav: (p: string) => void; lockAction: ()
     { name:"Marcus T.", stage:"Discovery Call",  value:"$4,200", score:92, platform:"IG", color:"#34d399" },
     { name:"Priya S.",  stage:"Proposal Sent",   value:"$6,800", score:87, platform:"LI", color:GOLD     },
     { name:"Jake R.",   stage:"Negotiation",      value:"$3,500", score:74, platform:"IG", color:"#60a5fa"},
-    { name:"Aisha M.",  stage:"New Lead",         value:"$2,100", score:61, platform:"TW", color:"#a78bfa"},
-    { name:"Tom H.",    stage:"Closed Won 🎉",    value:"$5,000", score:100,platform:"IG", color:"#f472b6"},
+    { name:"Aisha M.",  stage:"New Lead",         value:"$2,100", score:61, platform:"TW", color:"#5b9bf5"},
+    { name:"Tom H.",    stage:"Closed Won 🎉",    value:"$5,000", score:100,platform:"IG", color:"#38bdf8"},
     { name:"Chen L.",   stage:"Discovery Call",  value:"$3,800", score:81, platform:"LI", color:"#34d399"},
   ];
   const stages = [
     { name:"New Lead",       count:42, value:"$88K", color:"#60a5fa" },
-    { name:"Discovery Call", count:18, value:"$47K", color:"#a78bfa" },
+    { name:"Discovery Call", count:18, value:"$47K", color:"#5b9bf5" },
     { name:"Proposal Sent",  count: 9, value:"$38K", color:GOLD      },
-    { name:"Negotiation",    count: 5, value:"$24K", color:"#f472b6" },
+    { name:"Negotiation",    count: 5, value:"$24K", color:"#38bdf8" },
     { name:"Closed Won",     count:11, value:"$31K", color:"#34d399" },
   ];
   return (
@@ -994,7 +1007,7 @@ function CRMView({ nav, lockAction }: { nav: (p: string) => void; lockAction: ()
             { label:"Total Leads",    value:"147",  sub:"active pipeline",   color:GOLD,      icon:Users },
             { label:"Pipeline Value", value:"$228K",sub:"potential revenue", color:"#34d399", icon:DollarSign },
             { label:"Calls Booked",   value:"24",   sub:"this month",        color:"#60a5fa", icon:Phone },
-            { label:"Closed Won",     value:"11",   sub:"$31K won",          color:"#f472b6", icon:CheckCircle2 },
+            { label:"Closed Won",     value:"11",   sub:"$31K won",          color:"#38bdf8", icon:CheckCircle2 },
           ].map(s=><StatCard key={s.label} {...s}/>)}
         </div>
         {/* Kanban-style stages */}
@@ -1052,7 +1065,7 @@ function CRMView({ nav, lockAction }: { nav: (p: string) => void; lockAction: ()
             { label:"Open Deals",     value:"33",   sub:"$199K total value",  color:GOLD      },
             { label:"Closed This Mo", value:"$31K", sub:"11 deals",           color:"#34d399" },
             { label:"Win Rate",       value:"42%",  sub:"above avg",          color:"#60a5fa" },
-            { label:"Avg Deal Size",  value:"$2.8K",sub:"per closed deal",    color:"#f472b6" },
+            { label:"Avg Deal Size",  value:"$2.8K",sub:"per closed deal",    color:"#38bdf8" },
           ].map(s=><StatCard key={s.label} {...s}/>)}
         </div>
         {[
@@ -1088,9 +1101,9 @@ function ProjectTrackerView({ nav, lockAction }: { nav: (p: string) => void; loc
   const tasks = [
     { task: "Upload onboarding assets",    project: "Onboarding",     status: "In Progress", color: GOLD,      due: "Today" },
     { task: "Record launch webinar",       project: "Launch Plan",    status: "To Do",       color: "#60a5fa", due: "Jul 18" },
-    { task: "Finalise email sequence",     project: "Email Funnel",   status: "In Review",   color: "#a78bfa", due: "Jul 15" },
+    { task: "Finalise email sequence",     project: "Email Funnel",   status: "In Review",   color: "#5b9bf5", due: "Jul 15" },
     { task: "Competitor analysis report",  project: "Growth Intel",   status: "Done",        color: "#34d399", due: "Jul 10" },
-    { task: "Design brand kit",            project: "Branding",       status: "To Do",       color: "#f472b6", due: "Jul 20" },
+    { task: "Design brand kit",            project: "Branding",       status: "To Do",       color: "#38bdf8", due: "Jul 20" },
   ];
   return (
     <>
@@ -1102,7 +1115,7 @@ function ProjectTrackerView({ nav, lockAction }: { nav: (p: string) => void; loc
         {[
           { label: "To Do",       value: "8",  color: "#60a5fa" },
           { label: "In Progress", value: "3",  color: GOLD      },
-          { label: "In Review",   value: "2",  color: "#a78bfa" },
+          { label: "In Review",   value: "2",  color: "#5b9bf5" },
           { label: "Done",        value: "14", color: "#34d399" },
         ].map(s => <StatCard key={s.label} {...s} />)}
       </div>
@@ -1127,10 +1140,10 @@ function CommunityView({ nav, lockAction }: { nav: (p: string) => void; lockActi
   const tabs = [{id:"feed",label:" Feed"},{id:"members",label:"👥 Members"},{id:"events",label:"📅 Events"}] as const;
   const posts = [
     { name:"Alex M.",   time:"2m ago",  body:"Just hit 50K followers using AI Ideas + Competitor Study The system actually works.", likes:47, replies:12, c:GOLD      },
-    { name:"Sarah K.",  time:"18m ago", body:"Webinar funnel went live — 340 registrations in the first hour. Email sequence converting at 11%.", likes:38, replies:8, c:"#a78bfa" },
+    { name:"Sarah K.",  time:"18m ago", body:"Webinar funnel went live — 340 registrations in the first hour. Email sequence converting at 11%.", likes:38, replies:8, c:"#5b9bf5" },
     { name:"Raj P.",    time:"1h ago",  body:"Brand Kit Builder changed everything for my pitch decks. Closed a $8K brand deal using it 💪", likes:62, replies:19, c:"#34d399" },
     { name:"Chen L.",   time:"3h ago",  body:"The Competitor Study tool found a content angle my competitors are completely sleeping on 👀", likes:29, replies:7, c:"#60a5fa" },
-    { name:"Priya S.",  time:"5h ago",  body:"VSL page converting at 14.2%. Highest I've ever seen. Oravini actually delivers.", likes:51, replies:14, c:"#f472b6" },
+    { name:"Priya S.",  time:"5h ago",  body:"VSL page converting at 14.2%. Highest I've ever seen. Oravini actually delivers.", likes:51, replies:14, c:"#38bdf8" },
   ];
   return (
     <>
@@ -1174,10 +1187,10 @@ function CommunityView({ nav, lockAction }: { nav: (p: string) => void; lockActi
         </div>
         {[
           { n:"Alex M.",   role:"Pro",  score:847, joined:"Jan 2026", c:GOLD      },
-          { n:"Sarah K.",  role:"Pro",  score:712, joined:"Feb 2026", c:"#a78bfa" },
+          { n:"Sarah K.",  role:"Pro",  score:712, joined:"Feb 2026", c:"#5b9bf5" },
           { n:"Raj P.",    role:"Tier 4 · Pro",    score:581, joined:"Mar 2026", c:"#34d399" },
           { n:"Chen L.",   role:"Pro",  score:634, joined:"Dec 2025", c:"#60a5fa" },
-          { n:"Priya S.",  role:"Pro",  score:798, joined:"Nov 2025", c:"#f472b6" },
+          { n:"Priya S.",  role:"Pro",  score:798, joined:"Nov 2025", c:"#38bdf8" },
           { n:"Marcus T.", role:"Tier 3 · Growth", score:342, joined:"Apr 2026", c:"#fb923c" },
         ].map(m=>(
           <div key={m.n} style={{ display:"flex", alignItems:"center", gap:12, padding:"12px 18px", borderRadius:13, border:"1px solid rgba(16,24,40,0.27)", background:"rgba(16,24,40,0.23)", marginBottom:8 }}>
@@ -1198,7 +1211,7 @@ function CommunityView({ nav, lockAction }: { nav: (p: string) => void; lockActi
         {[
           { name:"Elite Monthly Masterclass",    date:"Jul 21 · 7PM GMT", host:"Oravini HQ",   spots:"247 registered", status:"upcoming", c:"#60a5fa" },
           { name:"Hot Seat: Funnel Reviews",     date:"Jul 25 · 6PM GMT", host:"Community",    spots:"Open",            status:"upcoming", c:GOLD      },
-          { name:"Q2 Creator Awards Ceremony",   date:"Jul 31 · 8PM GMT", host:"Oravini Team", spots:"All members",     status:"upcoming", c:"#a78bfa" },
+          { name:"Q2 Creator Awards Ceremony",   date:"Jul 31 · 8PM GMT", host:"Oravini Team", spots:"All members",     status:"upcoming", c:"#5b9bf5" },
           { name:"Build Your First VSL — Live",  date:"Jul 14 · 7PM GMT", host:"Oravini HQ",   spots:"535 attended",    status:"past",     c:"#34d399" },
         ].map(e=>(
           <div key={e.name} style={{ background:"rgba(16,24,40,0.23)", border:`1px solid ${e.c}22`, borderRadius:14, padding:"16px 18px", marginBottom:12, display:"flex", alignItems:"center", gap:14 }}>
@@ -1225,9 +1238,9 @@ function OraviniRecorderView({ nav, lockAction }: { nav: (p: string) => void; lo
   const recordings = [
     { title: "Sales Call — Marcus T.",        dur: "28m 14s", size: "1.2 GB", date: "Jul 13", type: "Screen + Cam", color: GOLD },
     { title: "Webinar Run-Through",           dur: "1h 4m",   size: "2.8 GB", date: "Jul 11", type: "Screen",      color: "#60a5fa" },
-    { title: "Brand Video Draft 3",           dur: "4m 22s",  size: "340 MB", date: "Jul 10", type: "Webcam",      color: "#a78bfa" },
+    { title: "Brand Video Draft 3",           dur: "4m 22s",  size: "340 MB", date: "Jul 10", type: "Webcam",      color: "#5b9bf5" },
     { title: "Tutorial: Funnel Walkthrough",  dur: "18m 47s", size: "780 MB", date: "Jul 8",  type: "Screen + Cam", color: "#34d399" },
-    { title: "Onboarding Welcome Clip",       dur: "3m 8s",   size: "120 MB", date: "Jul 5",  type: "Webcam",      color: "#f472b6" },
+    { title: "Onboarding Welcome Clip",       dur: "3m 8s",   size: "120 MB", date: "Jul 5",  type: "Webcam",      color: "#38bdf8" },
   ];
   return (
     <>
@@ -1280,8 +1293,8 @@ function OraviniRecorderView({ nav, lockAction }: { nav: (p: string) => void; lo
 function ClipFinderView({ nav, lockAction }: { nav: (p: string) => void; lockAction: () => void }) {
   const [tab, setTab] = useState<"finder"|"library">("finder");
   const clips = [
-    { title: "Hook: Stop posting content", views: "2.1M", eng: "9.4%", dur: "0:08", source: "TikTok", color: "#f472b6" },
-    { title: "Transition: Viral B-roll cut",views: "1.8M", eng: "8.9%", dur: "0:05", source: "IG Reels",color: "#a78bfa" },
+    { title: "Hook: Stop posting content", views: "2.1M", eng: "9.4%", dur: "0:08", source: "TikTok", color: "#38bdf8" },
+    { title: "Transition: Viral B-roll cut",views: "1.8M", eng: "8.9%", dur: "0:05", source: "IG Reels",color: "#5b9bf5" },
     { title: "CTA: Book a call close",      views: "947K", eng: "11.2%",dur: "0:12", source: "YouTube",color: "#60a5fa" },
     { title: "Opener: POV storytelling",    views: "3.4M", eng: "7.8%", dur: "0:06", source: "TikTok", color: GOLD },
     { title: "Mid-video hook re-engage",    views: "1.2M", eng: "9.1%", dur: "0:09", source: "IG Reels",color: "#34d399" },
@@ -1333,7 +1346,7 @@ function ClipFinderView({ nav, lockAction }: { nav: (p: string) => void; lockAct
         </div>
         {[
           { cat: "🎣 Hooks",        count: 18, color: GOLD      },
-          { cat: "🔄 Transitions",  count: 12, color: "#a78bfa" },
+          { cat: "🔄 Transitions",  count: 12, color: "#5b9bf5" },
           { cat: "📢 CTAs",         count: 9,  color: "#34d399" },
           { cat: "🎬 B-Roll",       count: 8,  color: "#60a5fa" },
         ].map(c => (

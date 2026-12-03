@@ -12,7 +12,7 @@ export default function ProtectedRoute({ component: Component, adminOnly }: Prot
     if (isLoading) {
         return (
             <div className="flex items-center justify-center min-h-screen bg-[#0a0910]">
-                <div className="w-6 h-6 rounded-full border-2 animate-spin" style={{ borderColor: "#d4b461", borderTopColor: "transparent" }} />
+                <div className="w-6 h-6 rounded-full border-2 animate-spin" style={{ borderColor: "#2e78ef", borderTopColor: "transparent" }} />
             </div>
         );
     }

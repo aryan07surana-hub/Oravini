@@ -20,8 +20,8 @@ import {
   Trophy, Target, Activity, Zap, RefreshCw, BookOpen,
 } from "lucide-react";
 
-const GOLD = "#d4b461";
-const GOLD_BRIGHT = "#f0c84b";
+const GOLD = "#2e78ef";
+const GOLD_BRIGHT = "#5b9bf5";
 
 type Recording = {
   id: string;
@@ -577,7 +577,7 @@ function AIStudioModal({ recording, onClose }: { recording: Recording; onClose: 
               </div>
               {aiSummary ? (
                 <div className="space-y-3">
-                  <div className="p-4 rounded-xl" style={{ background: "rgba(212,180,97,0.05)", border: `1px solid ${GOLD}22` }}>
+                  <div className="p-4 rounded-xl" style={{ background: "rgba(46,120,239,0.05)", border: `1px solid ${GOLD}22` }}>
                     <div className="text-[10px] uppercase tracking-wider mb-1" style={{ color: GOLD }}>Suggested Title</div>
                     <div className="text-base font-semibold text-white">{aiSummary.title}</div>
                   </div>
@@ -973,7 +973,7 @@ function SequenceBuilderModal({ recordings, onClose }: { recordings: Recording[]
                 <div className="space-y-2">
                   {savedSequences.map((seq) => (
                     <div key={seq.id} className="flex items-center gap-2 p-2 rounded-lg"
-                      style={{ background: "rgba(212,180,97,0.03)", border: `1px solid ${GOLD}22` }}>
+                      style={{ background: "rgba(46,120,239,0.03)", border: `1px solid ${GOLD}22` }}>
                       <Layers className="w-4 h-4" style={{ color: GOLD }} />
                       <div className="flex-1 min-w-0">
                         <div className="text-xs font-semibold text-white truncate">{seq.name}</div>
@@ -1031,7 +1031,7 @@ function SequenceBuilderModal({ recordings, onClose }: { recordings: Recording[]
               ) : (
                 selected.map((clip, idx) => (
                   <div key={clip.id} className="flex items-center gap-2 p-2 rounded-lg group"
-                    style={{ background: "rgba(212,180,97,0.04)", border: `1px solid ${GOLD}33` }}>
+                    style={{ background: "rgba(46,120,239,0.04)", border: `1px solid ${GOLD}33` }}>
                     <GripVertical className="w-3.5 h-3.5" style={{ color: "rgba(255,255,255,0.2)" }} />
                     <span className="text-[10px] font-mono" style={{ color: GOLD }}>{idx + 1}</span>
                     <span className="text-xs flex-1 truncate text-white/80">{clip.title}</span>
@@ -1707,9 +1707,9 @@ export default function ScreenRecorder() {
             const cy = smoothCursor.y;
             const glowRadius = Math.max(40, outputHeight / 27); // scales with res
             const grad = compCtx.createRadialGradient(cx, cy, 0, cx, cy, glowRadius);
-            grad.addColorStop(0, "rgba(212,180,97,0.55)");
-            grad.addColorStop(0.6, "rgba(212,180,97,0.15)");
-            grad.addColorStop(1, "rgba(212,180,97,0)");
+            grad.addColorStop(0, "rgba(46,120,239,0.55)");
+            grad.addColorStop(0.6, "rgba(46,120,239,0.15)");
+            grad.addColorStop(1, "rgba(46,120,239,0)");
             compCtx.fillStyle = grad;
             compCtx.beginPath();
             compCtx.arc(cx, cy, glowRadius, 0, Math.PI * 2);
@@ -1722,7 +1722,7 @@ export default function ScreenRecorder() {
               const t = age / 800;
               const eased = 1 - Math.pow(1 - t, 3); // easeOutCubic
               const radius = (Math.max(20, outputHeight / 54)) + eased * (Math.max(60, outputHeight / 18));
-              compCtx.strokeStyle = `rgba(212,180,97,${1 - t})`;
+              compCtx.strokeStyle = `rgba(46,120,239,${1 - t})`;
               compCtx.lineWidth = Math.max(2, outputHeight / 540);
               compCtx.beginPath();
               compCtx.arc(click.x * sx, click.y * sy, radius, 0, Math.PI * 2);
@@ -1805,8 +1805,8 @@ export default function ScreenRecorder() {
           // Outer gold ring with subtle gradient
           const ringWidth = Math.max(3, bubbleSize * 0.025);
           const ringGrad = compCtx.createLinearGradient(bx, by, bx + bubbleSize, by + bubbleSize);
-          ringGrad.addColorStop(0, "#f0c84b");
-          ringGrad.addColorStop(1, "#d4b461");
+          ringGrad.addColorStop(0, "#5b9bf5");
+          ringGrad.addColorStop(1, "#2e78ef");
           compCtx.strokeStyle = ringGrad;
           compCtx.lineWidth = ringWidth;
           if (camShapeRef.current === "circle") {
@@ -2789,7 +2789,7 @@ export default function ScreenRecorder() {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {savedSequences.map((seq) => (
                     <div key={seq.id} className="rounded-xl p-5 transition-all hover:scale-[1.01]"
-                      style={{ background: "rgba(212,180,97,0.04)", border: `1px solid ${GOLD}33` }}>
+                      style={{ background: "rgba(46,120,239,0.04)", border: `1px solid ${GOLD}33` }}>
                       <div className="flex items-center gap-2 mb-3">
                         <Layers className="w-4 h-4" style={{ color: GOLD }} />
                         <span className="text-[10px] uppercase tracking-wider" style={{ color: GOLD }}>Sequence</span>

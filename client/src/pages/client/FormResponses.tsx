@@ -13,7 +13,7 @@ import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from "recharts";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 function flagEmoji(code: string) {
   if (!code || code.length !== 2) return "🌍";
@@ -209,7 +209,7 @@ function AnalyticsTab({ analytics }: { analytics: any }) {
             <p className="text-xs text-zinc-600 mt-0.5">Last 14 days</p>
           </div>
           <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full" style={{ background: "#818cf8" }} /><span className="text-xs text-zinc-500">Views</span></div>
+            <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full" style={{ background: "#5b9bf5" }} /><span className="text-xs text-zinc-500">Views</span></div>
             <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full" style={{ background: GOLD }} /><span className="text-xs text-zinc-500">Responses</span></div>
           </div>
         </div>
@@ -220,8 +220,8 @@ function AnalyticsTab({ analytics }: { analytics: any }) {
             <AreaChart data={chartData} margin={{ top: 4, right: 0, left: -20, bottom: 0 }}>
               <defs>
                 <linearGradient id="colorViews" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#818cf8" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="#818cf8" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#5b9bf5" stopOpacity={0.3} />
+                  <stop offset="95%" stopColor="#5b9bf5" stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id="colorSubs" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor={GOLD} stopOpacity={0.35} />
@@ -232,7 +232,7 @@ function AnalyticsTab({ analytics }: { analytics: any }) {
               <XAxis dataKey="date" tick={{ fill: "#52525b", fontSize: 11 }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fill: "#52525b", fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
               <Tooltip content={<CustomTooltip />} />
-              <Area type="monotone" dataKey="views" name="Views" stroke="#818cf8" strokeWidth={2} fill="url(#colorViews)" dot={false} />
+              <Area type="monotone" dataKey="views" name="Views" stroke="#5b9bf5" strokeWidth={2} fill="url(#colorViews)" dot={false} />
               <Area type="monotone" dataKey="submissions" name="Responses" stroke={GOLD} strokeWidth={2} fill="url(#colorSubs)" dot={false} />
             </AreaChart>
           </ResponsiveContainer>
@@ -324,7 +324,7 @@ function AnalyticsTab({ analytics }: { analytics: any }) {
               <div className="space-y-3">
                 {[
                   { key: "mobile", label: "Mobile", icon: Smartphone, color: "#34d399" },
-                  { key: "desktop", label: "Desktop", icon: Monitor, color: "#818cf8" },
+                  { key: "desktop", label: "Desktop", icon: Monitor, color: "#5b9bf5" },
                   { key: "tablet", label: "Tablet", icon: Monitor, color: GOLD },
                 ].map(({ key, label, icon: Icon, color }) => {
                   const count = (devices as any)[key] || 0;
@@ -494,7 +494,7 @@ export default function FormResponses() {
 
         {/* Stats */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
-          <StatCard label="Views" value={analytics?.views ?? 0} icon={Eye} color="#818cf8" sub="Form opens" />
+          <StatCard label="Views" value={analytics?.views ?? 0} icon={Eye} color="#5b9bf5" sub="Form opens" />
           <StatCard label="Responses" value={analytics?.submissions ?? 0} icon={Users} color={GOLD} sub="Completed" />
           <StatCard
             label="Conversion"
@@ -503,7 +503,7 @@ export default function FormResponses() {
             color="#34d399"
             sub="Views → responses"
           />
-          <StatCard label="Emails" value={analytics?.emailCaptures ?? 0} icon={Mail} color="#f472b6" sub="Collected" />
+          <StatCard label="Emails" value={analytics?.emailCaptures ?? 0} icon={Mail} color="#38bdf8" sub="Collected" />
         </div>
 
         {/* Tab bar + export */}

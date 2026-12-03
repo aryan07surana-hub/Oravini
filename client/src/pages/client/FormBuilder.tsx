@@ -10,7 +10,7 @@ import {
   List, User, HelpCircle, Smartphone, Monitor, LayoutTemplate, GitBranch,
 } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 const Q_TYPES = [
   { value: "text", label: "Short Text", icon: Type, desc: "One-line answer" },
@@ -179,7 +179,7 @@ function LogicBuilder({
       ) : (
         <div className="space-y-3">
           {q.logic.map((cond, ci) => (
-            <div key={cond._id} className="rounded-xl p-3 space-y-2" style={{ background: "rgba(99,102,241,0.06)", border: "1px solid rgba(99,102,241,0.15)" }}>
+            <div key={cond._id} className="rounded-xl p-3 space-y-2" style={{ background: "rgba(46,120,239,0.06)", border: "1px solid rgba(46,120,239,0.15)" }}>
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-[11px] font-bold text-indigo-400 uppercase">If answer</span>
                 {sel(cond.operator, v => updateCond(ci, { operator: v }), operators)}
@@ -242,7 +242,7 @@ function LogicBuilder({
         <button
           onClick={addCondition}
           className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition-all hover:scale-[1.02]"
-          style={{ background: "rgba(99,102,241,0.1)", border: "1px solid rgba(99,102,241,0.25)", color: "#818cf8" }}
+          style={{ background: "rgba(46,120,239,0.1)", border: "1px solid rgba(46,120,239,0.25)", color: "#5b9bf5" }}
         >
           <Plus className="w-3 h-3" /> Add Condition
         </button>
@@ -297,7 +297,7 @@ function LogicBuilder({
 function TypePickerModal({ current, onSelect, onClose }: { current: string; onSelect: (t: string) => void; onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(0,0,0,0.7)", backdropFilter: "blur(8px)" }} onClick={onClose}>
-      <div className="w-full max-w-sm rounded-2xl p-5" style={{ background: "#0e0e10", border: "1px solid rgba(212,180,97,0.2)" }} onClick={e => e.stopPropagation()}>
+      <div className="w-full max-w-sm rounded-2xl p-5" style={{ background: "#0e0e10", border: "1px solid rgba(46,120,239,0.2)" }} onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-4">
           <p className="text-sm font-black text-white">Choose Question Type</p>
           <button onClick={onClose} className="text-zinc-600 hover:text-zinc-400"><X className="w-4 h-4" /></button>
@@ -366,9 +366,9 @@ function QuestionEditor({ q, idx, total, allQuestions, onChange, onDelete, onMov
               title="Logic & Routing"
               className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all hover:scale-[1.02]"
               style={{
-                background: hasLogic ? "rgba(99,102,241,0.15)" : "rgba(255,255,255,0.04)",
-                border: hasLogic ? "1px solid rgba(99,102,241,0.35)" : "1px solid rgba(255,255,255,0.08)",
-                color: hasLogic ? "#818cf8" : "rgba(255,255,255,0.4)",
+                background: hasLogic ? "rgba(46,120,239,0.15)" : "rgba(255,255,255,0.04)",
+                border: hasLogic ? "1px solid rgba(46,120,239,0.35)" : "1px solid rgba(255,255,255,0.08)",
+                color: hasLogic ? "#5b9bf5" : "rgba(255,255,255,0.4)",
               }}
             >
               <GitBranch className="w-3 h-3" />
@@ -453,7 +453,7 @@ function QuestionEditor({ q, idx, total, allQuestions, onChange, onDelete, onMov
 
         {/* Logic builder (collapsible) */}
         {showLogic && (
-          <div style={{ borderTop: "1px solid rgba(99,102,241,0.15)" }}>
+          <div style={{ borderTop: "1px solid rgba(46,120,239,0.15)" }}>
             <LogicBuilder
               q={q}
               allQuestions={allQuestions}
@@ -847,7 +847,7 @@ export default function FormBuilder() {
 
         {/* AI tab */}
         {tab === "ai" && (
-          <div className="rounded-2xl p-7" style={{ background: "rgba(212,180,97,0.04)", border: "1px solid rgba(212,180,97,0.15)" }}>
+          <div className="rounded-2xl p-7" style={{ background: "rgba(46,120,239,0.04)", border: "1px solid rgba(46,120,239,0.15)" }}>
             <div className="flex items-center gap-3 mb-5">
               <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: `${GOLD}18`, border: `1px solid ${GOLD}30` }}>
                 <Zap className="w-4 h-4" style={{ color: GOLD }} />

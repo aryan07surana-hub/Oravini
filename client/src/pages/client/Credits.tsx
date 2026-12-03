@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { useLocation } from "wouter";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 const PLAN_LABELS: Record<string, string> = {
   free: "Tier 1 — Free",
@@ -30,9 +30,9 @@ const PLAN_MONTHLY: Record<string, number> = {
 const TOOL_COSTS = [
   {
     category: "Content Creation",
-    color: "#d4b461",
-    bg: "rgba(212,180,97,0.08)",
-    border: "rgba(212,180,97,0.2)",
+    color: "#2e78ef",
+    bg: "rgba(46,120,239,0.08)",
+    border: "rgba(46,120,239,0.2)",
     tools: [
       { icon: Sparkles,     name: "AI Content Ideas",        cost: 5,  desc: "Generates 6-12 viral content ideas for your niche" },
       { icon: Wand2,        name: "Full Script Generator",   cost: 5,  desc: "Writes a complete video script from an idea" },
@@ -61,7 +61,7 @@ const TOOL_COSTS = [
   },
   {
     category: "Brand & Strategy",
-    color: "#a78bfa",
+    color: "#5b9bf5",
     bg: "rgba(167,139,250,0.08)",
     border: "rgba(167,139,250,0.2)",
     tools: [
@@ -90,7 +90,7 @@ const TOOL_COSTS = [
   },
   {
     category: "Video & Clips",
-    color: "#f472b6",
+    color: "#38bdf8",
     bg: "rgba(244,114,182,0.08)",
     border: "rgba(244,114,182,0.2)",
     tools: [
@@ -180,7 +180,7 @@ export default function Credits() {
           <p className="text-4xl font-bold text-white">{total}</p>
           <p className="text-zinc-500 text-sm mt-1">credits remaining</p>
         </div>
-        <div className="rounded-2xl p-5 border bg-zinc-900/60" style={{ borderColor: "rgba(212,180,97,0.3)" }}>
+        <div className="rounded-2xl p-5 border bg-zinc-900/60" style={{ borderColor: "rgba(46,120,239,0.3)" }}>
           <p className="text-zinc-400 text-xs uppercase tracking-wider mb-1">Monthly Credits</p>
           <p className="text-4xl font-bold" style={{ color: GOLD }}>{data?.balance.monthlyCredits ?? 0}</p>
           <p className="text-zinc-500 text-sm mt-1">of {planAllowance === 99999 ? "∞" : planAllowance} {periodLabel}</p>
@@ -199,7 +199,7 @@ export default function Credits() {
       </div>
 
       {/* How credits work */}
-      <div className="rounded-2xl border p-6 space-y-4" style={{ background: "rgba(212,180,97,0.04)", borderColor: "rgba(212,180,97,0.2)" }}>
+      <div className="rounded-2xl border p-6 space-y-4" style={{ background: "rgba(46,120,239,0.04)", borderColor: "rgba(46,120,239,0.2)" }}>
         <div className="flex items-center gap-2 mb-2">
           <Info className="w-4 h-4" style={{ color: GOLD }} />
           <h2 className="text-base font-bold text-white">How Credits Work</h2>
@@ -231,7 +231,7 @@ export default function Credits() {
           </div>
           {[
             { plan: "Free",    price: "$0",    credits: 20,    uses: "4-5",   best: "Trying it out",       color: "#71717a", current: plan === "free" },
-            { plan: "Starter", price: "$29/mo", credits: 100,  uses: "15-20", best: "Consistent creators", color: "#818cf8", current: plan === "starter" },
+            { plan: "Starter", price: "$29/mo", credits: 100,  uses: "15-20", best: "Consistent creators", color: "#5b9bf5", current: plan === "starter" },
             { plan: "Growth",  price: "$59/mo", credits: 250,  uses: "35-50", best: "Daily creators",      color: GOLD,      current: plan === "growth" },
             { plan: "Pro",     price: "$79/mo", credits: 500,  uses: "70-100",best: "Heavy users",         color: "#34d399", current: plan === "pro" },
             { plan: "Elite",   price: "Custom", credits: 99999, uses: "∞",    best: "Done-with-you",       color: GOLD,      current: plan === "elite" },
@@ -328,7 +328,7 @@ export default function Credits() {
 
       {/* Upgrade CTA */}
       {plan !== "pro" && plan !== "elite" && (
-        <div className="rounded-2xl p-5 flex items-center justify-between flex-wrap gap-4" style={{ background: "rgba(212,180,97,0.07)", border: "1px solid rgba(212,180,97,0.25)" }}>
+        <div className="rounded-2xl p-5 flex items-center justify-between flex-wrap gap-4" style={{ background: "rgba(46,120,239,0.07)", border: "1px solid rgba(46,120,239,0.25)" }}>
           <div>
             <p className="text-white font-bold">Need more credits?</p>
             <p className="text-zinc-400 text-sm mt-0.5">
