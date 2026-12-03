@@ -58,6 +58,8 @@ import InstagramUnified from "@/pages/client/InstagramUnified";
 import Terms from "@/pages/Terms";
 import Onboarding from "@/pages/Onboarding";
 import VerifyPhone from "@/pages/VerifyPhone";
+import AddPhone from "@/pages/AddPhone";
+import BookCall from "@/pages/BookCall";
 import PublicForm from "@/pages/PublicForm";
 import PublicBooking from "@/pages/PublicBooking";
 import CancelBooking from "@/pages/CancelBooking";
@@ -286,6 +288,7 @@ function Guard({ component: Component, adminOnly = false, ...props }: any) {
   if (user.email === "oravini@gmail.com") return <Redirect to="/super-admin/overview" />;
   if (adminOnly && (user as any).role !== "admin") return <Redirect to="/dashboard" />;
   if ((user as any).role !== "admin" && !(user as any).surveyCompleted) return <Redirect to="/onboarding" />;
+  if ((user as any).role !== "admin" && !(user as any).phone) return <Redirect to="/add-phone" />;
   if ((user as any).role !== "admin" && !user.planConfirmed) return <Redirect to="/select-plan" />;
   return <Component {...props} />;
 }
@@ -309,6 +312,7 @@ function HomeRedirect() {
   if (user.email === "oravini@gmail.com") return <Redirect to="/super-admin/overview" />;
   if ((user as any).role === "admin") return <Redirect to="/admin" />;
   if (!(user as any).surveyCompleted) return <Redirect to="/onboarding" />;
+  if (!(user as any).phone) return <Redirect to="/add-phone" />;
   if (!user.planConfirmed) return <Redirect to="/select-plan" />;
   return <Redirect to="/dashboard" />;
 }
@@ -409,6 +413,8 @@ function AppRoutes() {
       <Route path="/select-plan" component={SelectPlan} />
       <Route path="/verify-phone" component={VerifyPhone} />
       <Route path="/onboarding" component={Onboarding} />
+      <Route path="/add-phone" component={AddPhone} />
+      <Route path="/book-a-call" component={BookCall} />
       {/* /f/:slug is shared by forms (forms.slug) and funnel roots (funnels.slug) — two
           separate tables. Forms keep priority so every existing form link renders exactly
           as before; only when the forms API 404s do we fall through to the funnel's first

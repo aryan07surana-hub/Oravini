@@ -18,6 +18,9 @@ import { registerAuditRoutes } from "./auditFlow/routes";
 import { registerWorkWithUsRoutes } from "./workWithUs/workWithUs";
 import { normalizePhone } from "./auditFlow/content";
 import { resolveOnboardingContact } from "./onboardingContact";
+import { resolvePhoneUpdate } from "./userPhone";
+import { notifyTeamOfApplication, parseRecipients } from "./workWithUs/teamAlert";
+import { sendPlatformMail } from "./mailer";
 import { captureLeadToCrmInBackground, pickUtm, webinarContactSource } from "./crmLeadCapture";
 import { registerContentDnaRoutes } from "./contentDnaRoutes";
 import { resolveIgMindmap } from "../shared/igMindmap";
@@ -1101,6 +1104,15 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
 
   app.post("/api/auth/logout", (req, res) => {
     req.logout(() => res.json({ message: "Logged out" }));
+  });
+
+  // Phone for accounts that have none (Google/Facebook signup, older accounts). Needed so the team can reach every user.
+  app.post("/api/user/phone", requireAuth, async (req, res) => {
+    const r = resolvePhoneUpdate(req.body);
+    if (!r.ok) return res.status(400).json({ message: r.message });
+    await storage.updateUser((req.user as any).id, { phone: r.phone } as any);
+    const fresh = await storage.getUser((req.user as any).id);
+    res.json(fresh ? { ...fresh, password: undefined } : { ok: true });
   });
 
   app.get("/api/auth/me", requireAuth, async (req, res) => {
@@ -8388,7 +8400,12 @@ Return JSON:
   // Work with us: application form (every Work with us button leads here), admin list + status.
   await registerWorkWithUsRoutes(app, {
     query: (text, values) => pool.query(text, values),
-    onApplication: (a) => { syncToOraviniCRM({ email: a.email, name: a.name, phone: a.phone, source: "work_with_us", platform: "Instagram" } as any); },
+    onApplication: (a) => {
+      syncToOraviniCRM({ email: a.email, name: a.name, phone: a.phone, source: "work_with_us", platform: "Instagram" } as any);
+      // Internal alert only (team inbox set by WORK_WITH_US_ALERT_EMAILS). Nothing is sent to the applicant.
+      const base = (process.env.PUBLIC_APP_URL || process.env.APP_URL || "").replace(/\/$/, "");
+      void notifyTeamOfApplication({ ...a, source: a.origin }, { recipients: parseRecipients(process.env.WORK_WITH_US_ALERT_EMAILS), send: sendPlatformMail, adminUrl: base ? `${base}/admin/work-with-us` : undefined, log: (m) => console.log(m) });
+    },
   });
 
   // POST /api/leads/audit — public: full audit funnel submission with Instagram analysis

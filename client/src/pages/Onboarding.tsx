@@ -505,7 +505,9 @@ export default function Onboarding() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
       queryClient.invalidateQueries({ queryKey: ["/api/user/onboarding-status"] });
-      navigate("/select-plan");
+      // Once per browser: offer the booking call before plan selection.
+      let seen = false; try { seen = localStorage.getItem("oravini_book_call_seen") === "1"; localStorage.setItem("oravini_book_call_seen", "1"); } catch {}
+      navigate(seen ? "/select-plan" : "/book-a-call?next=/select-plan");
     },
     onError: (e: any) => {
       toast({ title: "Something went wrong", description: e?.message || "Please try again.", variant: "destructive" });

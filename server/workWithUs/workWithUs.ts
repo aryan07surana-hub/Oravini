@@ -9,7 +9,7 @@ import type { Express, Request, Response, NextFunction } from "express";
 import { normalizeEmail, normalizePhone, validEmail } from "../auditFlow/content";
 
 type Query = (text: string, values?: any[]) => Promise<{ rows: any[]; rowCount: number | null }>;
-type Deps = { query: Query; onApplication?: (a: { name: string; email: string; phone: string; source: string }) => void; now?: () => number };
+type Deps = { query: Query; onApplication?: (a: { name: string; email: string; phone: string; source: string; goal?: string; stage?: string; revenue?: string; budget?: string; timeline?: string; links?: string; origin?: string }) => void; now?: () => number };
 
 export const WWU_STAGES = ["Just starting", "Posting, little traction", "Growing steadily", "Already earning from my audience"] as const;
 export const WWU_REVENUE = ["Nothing yet", "Under $500/mo", "$500-$2,000/mo", "$2,000-$10,000/mo", "$10,000+/mo"] as const;
@@ -57,7 +57,7 @@ export async function registerWorkWithUsRoutes(app: Express, deps: Deps) {
       const uid = req.isAuthenticated?.() ? String((req.user as any)?.id || "") || null : null;
       const r = await query(`INSERT INTO work_with_us_applications(user_id,name,email,phone,goal,stage,revenue,budget,timeline,tried,links,source) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id`,
         [uid, a.name, a.email, a.phone, a.goal, a.stage, a.revenue, a.budget, a.timeline, a.tried, a.links, a.source]);
-      try { deps.onApplication?.({ name: a.name, email: a.email, phone: a.phone, source: "work_with_us" }); } catch {}
+      try { deps.onApplication?.({ name: a.name, email: a.email, phone: a.phone, source: "work_with_us", goal: a.goal, stage: a.stage, revenue: a.revenue, budget: a.budget, timeline: a.timeline, links: a.links, origin: a.source }); } catch {}
       return res.json({ ok: true, id: r.rows[0]?.id });
     } catch (e: any) { console.error("[work-with-us] submit failed:", e?.message); return res.status(500).json({ message: "Something went wrong. Please try again." }); }
   });

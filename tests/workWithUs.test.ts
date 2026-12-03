@@ -31,7 +31,7 @@ test("validation: name, email, phone and goal are required; choices are whitelis
 test("apply -> saved with source and status new -> visible in admin, searchable by phone, filterable", async () => {
   const t = await setup();
   const r = await t.call("POST", "/api/work-with-us", app1()); assert.equal(r.status, 200); assert.ok(r.json.id);
-  assert.equal(t.synced.length, 1); assert.equal(t.synced[0].source, "work_with_us");
+  assert.equal(t.synced.length, 1); assert.equal(t.synced[0].source, "work_with_us"); assert.equal(t.synced[0].origin, "audit_report"); assert.match(t.synced[0].goal, /10K followers/);
   assert.equal((await t.call("POST", "/api/work-with-us", app1({ phone: "1" }))).status, 400);
   const row = (await t.query(`SELECT * FROM work_with_us_applications`)).rows[0]; assert.equal(row.status, "new"); assert.equal(row.source, "audit_report"); assert.equal(row.user_id, null);
   assert.equal((await t.call("GET", "/api/admin/work-with-us")).status, 403);
