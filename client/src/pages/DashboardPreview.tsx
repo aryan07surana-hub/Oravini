@@ -255,8 +255,8 @@ function DocumentsView({ nav, lockAction }: { nav: (p: string) => void; lockActi
       </div>
       {docs.map(d => (
         <div key={d.name} onClick={lockAction} style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 18px", borderRadius: 13, border: "1px solid rgba(16,24,40,0.07)", background: "rgba(46,120,239,0.035)", marginBottom: 10, cursor: "pointer" }}
-          onMouseEnter={e => (e.currentTarget.style.background = "rgba(16,24,40,0.24)")}
-          onMouseLeave={e => (e.currentTarget.style.background = "rgba(16,24,40,0.23)")}>
+          onMouseEnter={e => (e.currentTarget.style.background = "#f0f5fc")}
+          onMouseLeave={e => (e.currentTarget.style.background = "#ffffff")}>
           <span style={{ fontSize: 22 }}>{d.icon}</span>
           <div style={{ flex: 1 }}>
             <p style={{ fontSize: 13.5, fontWeight: 700, color: "#101828", margin: "0 0 2px" }}>{d.name}</p>
@@ -833,7 +833,7 @@ function FunnelsView({ nav, lockAction }: { nav: (p: string) => void; lockAction
         </div>
         <LockBtn label="+ New" lockAction={lockAction} />
       </div>
-      <div style={{ display:"flex", gap:6, marginBottom:24, borderBottom:"1px solid rgba(16,24,40,0.27)", paddingBottom:0 }}>
+      <div style={{ display:"flex", gap:6, marginBottom:24, borderBottom:"1px solid rgba(11,30,75,0.09)", paddingBottom:0 }}>
         {tabs.map(t=>(
           <button key={t.id} onClick={()=>setTab(t.id)} style={{ padding:"9px 16px", fontSize:12, fontWeight:tab===t.id?700:500, color:tab===t.id?GOLD:"rgba(16,24,40,0.60)", background:"none", border:"none", borderBottom:`2px solid ${tab===t.id?GOLD:"transparent"}`, cursor:"pointer", marginBottom:-1 }}>{t.label}</button>
         ))}
@@ -854,7 +854,7 @@ function FunnelsView({ nav, lockAction }: { nav: (p: string) => void; lockAction
           { name:"VSL → Discovery Call",              steps:5, leads:228, conv:"11.4%", status:"Live",  color:"#34d399"},
           { name:"Free Training → Group Programme",   steps:4, leads:140, conv:"6.1%",  status:"Draft", color:"#60a5fa"},
         ].map(f=>(
-          <div key={f.name} style={{ background:"rgba(16,24,40,0.23)", border:"1px solid rgba(16,24,40,0.27)", borderRadius:14, padding:"16px 18px", marginBottom:10 }}>
+          <div key={f.name} style={{ background:"#ffffff", border:"1px solid rgba(11,30,75,0.09)", borderRadius:14, padding:"16px 18px", marginBottom:10 }}>
             <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:10 }}>
               <div>
                 <p style={{ fontSize:13, fontWeight:700, color:"#101828", margin:"0 0 3px" }}>{f.name}</p>
@@ -893,7 +893,7 @@ function FunnelsView({ nav, lockAction }: { nav: (p: string) => void; lockAction
             { name:"Discovery Call Booking",      visitors:"3,841", conv:"14.2%", color:"#34d399" },
             { name:"Group Programme Sales Page",  visitors:"2,190", conv:"6.8%",  color:"#5b9bf5" },
           ].map(p=>(
-            <div key={p.name} style={{ background:"rgba(16,24,40,0.23)", border:"1px solid rgba(16,24,40,0.27)", borderRadius:14, overflow:"hidden" }}>
+            <div key={p.name} style={{ background:"#ffffff", border:"1px solid rgba(11,30,75,0.09)", borderRadius:14, overflow:"hidden" }}>
               <div onClick={lockAction} style={{ height:80, background:`linear-gradient(135deg,${p.color}20,${p.color}06)`, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer" }}>
                 <span style={{ fontSize:9.5, color:p.color, fontWeight:700, letterSpacing:"0.12em", textTransform:"uppercase" }}>Preview Page</span>
               </div>
@@ -915,7 +915,7 @@ function FunnelsView({ nav, lockAction }: { nav: (p: string) => void; lockAction
           { name:"Masterclass Registration",   responses:892, conv:"71%", color:"#60a5fa" },
           { name:"Audience Research Survey",   responses:184, conv:"28%", color:"#34d399" },
         ].map(f=>(
-          <div key={f.name} style={{ background:"rgba(16,24,40,0.23)", border:"1px solid rgba(16,24,40,0.27)", borderRadius:14, padding:"16px 18px", marginBottom:12, display:"flex", alignItems:"center", gap:14 }}>
+          <div key={f.name} style={{ background:"#ffffff", border:"1px solid rgba(11,30,75,0.09)", borderRadius:14, padding:"16px 18px", marginBottom:12, display:"flex", alignItems:"center", gap:14 }}>
             <div style={{ flex:1 }}>
               <p style={{ fontSize:13, fontWeight:700, color:"#101828", margin:"0 0 3px" }}>{f.name}</p>
               <p style={{ fontSize:11, color:"rgba(16,24,40,0.55)", margin:0 }}>{f.responses} responses</p>
@@ -995,7 +995,7 @@ function CRMView({ nav, lockAction }: { nav: (p: string) => void; lockAction: ()
         </div>
         <LockBtn label="+ Add Contact" lockAction={lockAction} />
       </div>
-      <div style={{ display:"flex", gap:6, marginBottom:24, borderBottom:"1px solid rgba(16,24,40,0.27)" }}>
+      <div style={{ display:"flex", gap:6, marginBottom:24, borderBottom:"1px solid rgba(11,30,75,0.09)" }}>
         {tabs.map(t=>(
           <button key={t.id} onClick={()=>setTab(t.id)} style={{ padding:"9px 16px", fontSize:12, fontWeight:tab===t.id?700:500, color:tab===t.id?GOLD:"rgba(16,24,40,0.60)", background:"none", border:"none", borderBottom:`2px solid ${tab===t.id?GOLD:"transparent"}`, cursor:"pointer", marginBottom:-1 }}>{t.label}</button>
         ))}
@@ -1022,7 +1022,7 @@ function CRMView({ nav, lockAction }: { nav: (p: string) => void; lockAction: ()
           ))}
         </div>
         {contacts.slice(0,4).map(c=>(
-          <div key={c.name} style={{ display:"flex", alignItems:"center", gap:12, padding:"12px 18px", borderRadius:13, border:"1px solid rgba(16,24,40,0.27)", background:"rgba(16,24,40,0.23)", marginBottom:8 }}>
+          <div key={c.name} style={{ display:"flex", alignItems:"center", gap:12, padding:"12px 18px", borderRadius:13, border:"1px solid rgba(11,30,75,0.09)", background:"#ffffff", marginBottom:8 }}>
             <div style={{ width:34, height:34, borderRadius:"50%", background:`${c.color}20`, border:`1px solid ${c.color}30`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:12, fontWeight:800, color:c.color, flexShrink:0 }}>{c.name[0]}</div>
             <div style={{ flex:1 }}>
               <p style={{ fontSize:13, fontWeight:700, color:"#101828", margin:"0 0 2px" }}>{c.name}</p>
@@ -1038,14 +1038,14 @@ function CRMView({ nav, lockAction }: { nav: (p: string) => void; lockAction: ()
 
       {tab==="contacts" && <>
         <div style={{ marginBottom:14, display:"flex", gap:8 }}>
-          <div style={{ flex:1, background:"rgba(16,24,40,0.24)", border:"1px solid rgba(16,24,40,0.29)", borderRadius:9, padding:"9px 14px", display:"flex", alignItems:"center", gap:8 }}>
+          <div style={{ flex:1, background:"#f0f5fc", border:"1px solid rgba(11,30,75,0.12)", borderRadius:9, padding:"9px 14px", display:"flex", alignItems:"center", gap:8 }}>
             <Search style={{ width:13, height:13, color:"rgba(16,24,40,0.50)" }} />
             <span style={{ fontSize:12, color:"rgba(16,24,40,0.40)" }}>Search contacts...</span>
           </div>
           <LockBtn label="Import" lockAction={lockAction} style={{ padding:"9px 16px" }} />
         </div>
         {contacts.map(c=>(
-          <div key={c.name} style={{ display:"flex", alignItems:"center", gap:12, padding:"13px 18px", borderRadius:13, border:"1px solid rgba(16,24,40,0.27)", background:"rgba(16,24,40,0.23)", marginBottom:8 }}>
+          <div key={c.name} style={{ display:"flex", alignItems:"center", gap:12, padding:"13px 18px", borderRadius:13, border:"1px solid rgba(11,30,75,0.09)", background:"#ffffff", marginBottom:8 }}>
             <div style={{ width:38, height:38, borderRadius:"50%", background:`${c.color}20`, border:`1px solid ${c.color}30`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:14, fontWeight:800, color:c.color, flexShrink:0 }}>{c.name[0]}</div>
             <div style={{ flex:1 }}>
               <p style={{ fontSize:13, fontWeight:700, color:"#101828", margin:"0 0 2px" }}>{c.name}</p>
@@ -1073,7 +1073,7 @@ function CRMView({ nav, lockAction }: { nav: (p: string) => void; lockAction: ()
           { name:"Jake R.",   title:"1:1 Coaching Programme",    value:"$3,500", stage:"Negotiation",days:7,color:"#60a5fa"},
           { name:"Marcus T.", title:"Content System Setup",      value:"$4,200", stage:"Call Booked",days:1,color:"#34d399"},
         ].map(d=>(
-          <div key={d.name} style={{ background:"rgba(16,24,40,0.23)", border:`1px solid ${d.color}22`, borderRadius:14, padding:"16px 18px", marginBottom:12 }}>
+          <div key={d.name} style={{ background:"#ffffff", border:`1px solid ${d.color}22`, borderRadius:14, padding:"16px 18px", marginBottom:12 }}>
             <div style={{ display:"flex", justifyContent:"space-between", marginBottom:8 }}>
               <div>
                 <p style={{ fontSize:13, fontWeight:800, color:"#101828", margin:"0 0 2px" }}>{d.title}</p>
@@ -1155,7 +1155,7 @@ function CommunityView({ nav, lockAction }: { nav: (p: string) => void; lockActi
         </div>
         <LockBtn label="+ Post" lockAction={lockAction} />
       </div>
-      <div style={{ display:"flex", gap:6, marginBottom:24, borderBottom:"1px solid rgba(16,24,40,0.27)" }}>
+      <div style={{ display:"flex", gap:6, marginBottom:24, borderBottom:"1px solid rgba(11,30,75,0.09)" }}>
         {tabs.map(t=>(
           <button key={t.id} onClick={()=>setTab(t.id)} style={{ padding:"9px 16px", fontSize:12, fontWeight:tab===t.id?700:500, color:tab===t.id?GOLD:"rgba(16,24,40,0.60)", background:"none", border:"none", borderBottom:`2px solid ${tab===t.id?GOLD:"transparent"}`, cursor:"pointer", marginBottom:-1 }}>{t.label}</button>
         ))}
@@ -1163,7 +1163,7 @@ function CommunityView({ nav, lockAction }: { nav: (p: string) => void; lockActi
 
       {tab==="feed" && <>
         {posts.map(p=>(
-          <div key={p.name} style={{ background:"rgba(16,24,40,0.23)", border:"1px solid rgba(16,24,40,0.27)", borderRadius:14, padding:"16px 18px", marginBottom:12 }}>
+          <div key={p.name} style={{ background:"#ffffff", border:"1px solid rgba(11,30,75,0.09)", borderRadius:14, padding:"16px 18px", marginBottom:12 }}>
             <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:10 }}>
               <div style={{ width:34, height:34, borderRadius:"50%", background:`${p.c}20`, border:`1px solid ${p.c}30`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:13, fontWeight:800, color:p.c, flexShrink:0 }}>{p.name[0]}</div>
               <div>
@@ -1193,7 +1193,7 @@ function CommunityView({ nav, lockAction }: { nav: (p: string) => void; lockActi
           { n:"Priya S.",  role:"Pro",  score:798, joined:"Nov 2025", c:"#38bdf8" },
           { n:"Marcus T.", role:"Tier 3 · Growth", score:342, joined:"Apr 2026", c:"#fb923c" },
         ].map(m=>(
-          <div key={m.n} style={{ display:"flex", alignItems:"center", gap:12, padding:"12px 18px", borderRadius:13, border:"1px solid rgba(16,24,40,0.27)", background:"rgba(16,24,40,0.23)", marginBottom:8 }}>
+          <div key={m.n} style={{ display:"flex", alignItems:"center", gap:12, padding:"12px 18px", borderRadius:13, border:"1px solid rgba(11,30,75,0.09)", background:"#ffffff", marginBottom:8 }}>
             <div style={{ width:36, height:36, borderRadius:"50%", background:`${m.c}20`, border:`1px solid ${m.c}30`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:14, fontWeight:800, color:m.c, flexShrink:0 }}>{m.n[0]}</div>
             <div style={{ flex:1 }}>
               <p style={{ fontSize:13, fontWeight:700, color:"#101828", margin:"0 0 2px" }}>{m.n}</p>
@@ -1214,7 +1214,7 @@ function CommunityView({ nav, lockAction }: { nav: (p: string) => void; lockActi
           { name:"Q2 Creator Awards Ceremony",   date:"Jul 31 · 8PM GMT", host:"Oravini Team", spots:"All members",     status:"upcoming", c:"#5b9bf5" },
           { name:"Build Your First VSL — Live",  date:"Jul 14 · 7PM GMT", host:"Oravini HQ",   spots:"535 attended",    status:"past",     c:"#34d399" },
         ].map(e=>(
-          <div key={e.name} style={{ background:"rgba(16,24,40,0.23)", border:`1px solid ${e.c}22`, borderRadius:14, padding:"16px 18px", marginBottom:12, display:"flex", alignItems:"center", gap:14 }}>
+          <div key={e.name} style={{ background:"#ffffff", border:`1px solid ${e.c}22`, borderRadius:14, padding:"16px 18px", marginBottom:12, display:"flex", alignItems:"center", gap:14 }}>
             <div style={{ width:42, height:42, borderRadius:12, background:`${e.c}15`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:20, flexShrink:0 }}>
               {e.status==="upcoming"?"📅":"🎬"}
             </div>
@@ -1224,7 +1224,7 @@ function CommunityView({ nav, lockAction }: { nav: (p: string) => void; lockActi
             </div>
             {e.status==="upcoming"
               ? <LockBtn label="RSVP" lockAction={lockAction} style={{ background:`${e.c}15`, color:e.c, border:`1px solid ${e.c}28` }} />
-              : <span style={{ fontSize:9.5, padding:"3px 10px", borderRadius:999, background:"rgba(16,24,40,0.26)", color:"rgba(16,24,40,0.60)", fontWeight:700 }}>Ended</span>}
+              : <span style={{ fontSize:9.5, padding:"3px 10px", borderRadius:999, background:"rgba(11,30,75,0.06)", color:"rgba(16,24,40,0.60)", fontWeight:700 }}>Ended</span>}
           </div>
         ))}
       </>}
@@ -1254,7 +1254,7 @@ function OraviniRecorderView({ nav, lockAction }: { nav: (p: string) => void; lo
             { label: "Webcam", icon: "📷", active: true },
             { label: "Mic",    icon: "🎙️", active: true },
           ].map(({ label, icon, active }) => (
-            <div key={label} onClick={lockAction} style={{ background: active ? `${GOLD}15` : "rgba(16,24,40,0.24)", border: `1px solid ${active ? `${GOLD}30` : "rgba(16,24,40,0.29)"}`, borderRadius: 14, padding: "14px 20px", cursor: "pointer", textAlign: "center", minWidth: 90 }}>
+            <div key={label} onClick={lockAction} style={{ background: active ? `${GOLD}15` : "#f0f5fc", border: `1px solid ${active ? `${GOLD}30` : "rgba(11,30,75,0.12)"}`, borderRadius: 14, padding: "14px 20px", cursor: "pointer", textAlign: "center", minWidth: 90 }}>
               <p style={{ fontSize: 24, margin: "0 0 6px" }}>{icon}</p>
               <p style={{ fontSize: 11, fontWeight: 700, color: active ? GOLD : "rgba(16,24,40,0.70)", margin: 0 }}>{label}</p>
               <div style={{ width: 8, height: 8, borderRadius: "50%", background: active ? GOLD : "rgba(46,120,239,0.120)", margin: "6px auto 0", boxShadow: active ? `0 0 6px ${GOLD}` : "none" }} />
@@ -1449,9 +1449,11 @@ function IntroScreen({ onEnter }: { onEnter: () => void }) {
 /* ── Main export ───────────────────────────────────────────── */
 export default function DashboardPreview() {
   const [, nav] = useLocation();
-  const [showIntro, setShowIntro] = useState(true);
-  const [dashVisible, setDashVisible] = useState(false);
-  const [activeSection, setActiveSection] = useState("Dashboard");
+  // ?skipintro=1&section=CRM deep-links a view (used for visual testing)
+  const qs = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : new URLSearchParams();
+  const [showIntro, setShowIntro] = useState(() => !qs.has("skipintro") && !qs.has("section"));
+  const [dashVisible, setDashVisible] = useState(() => qs.has("skipintro") || qs.has("section"));
+  const [activeSection, setActiveSection] = useState(() => qs.get("section") || "Dashboard");
   const [toast, setToast] = useState(false);
 
   const lockAction = () => {
@@ -1520,7 +1522,7 @@ export default function DashboardPreview() {
                   <button key={label}
                     onClick={() => setActiveSection(label)}
                     style={{ width: "100%", display: "flex", alignItems: "center", gap: 9, padding: "8px 10px", borderRadius: 9, background: active ? `${GOLD}14` : "none", border: `1px solid ${active ? `${GOLD}28` : "transparent"}`, color: active ? GOLD : "rgba(16,24,40,0.80)", fontSize: 12.5, fontWeight: active ? 700 : 400, cursor: "pointer", transition: "all 0.1s", marginBottom: 1, textAlign: "left" }}
-                    onMouseEnter={e => { if (!active) { e.currentTarget.style.background = "rgba(16,24,40,0.24)"; e.currentTarget.style.color = "rgba(16,24,40,0.90)"; }}}
+                    onMouseEnter={e => { if (!active) { e.currentTarget.style.background = "#f0f5fc"; e.currentTarget.style.color = "rgba(16,24,40,0.90)"; }}}
                     onMouseLeave={e => { if (!active) { e.currentTarget.style.background = "none"; e.currentTarget.style.color = "rgba(16,24,40,0.70)"; }}}>
                     <Icon style={{ width: 14, height: 14, flexShrink: 0 }} />
                     <span>{label}</span>

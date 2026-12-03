@@ -439,7 +439,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
           {!isAdmin && <LowCreditsBanner />}
           <main
             className="flex-1 overflow-auto overflow-x-hidden"
-            style={!isAdmin ? { userSelect: "none" } : undefined}
+            style={!isAdmin ? { userSelect: "none", background: "#f7f9fd" } : { background: "#f7f9fd" }}
           >
             {children}
           </main>
