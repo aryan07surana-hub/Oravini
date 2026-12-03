@@ -28,9 +28,9 @@ export default function WorkWithUs() {
   const src = new URLSearchParams(typeof window !== "undefined" ? window.location.search : "").get("src") || "";
   const source = SOURCES.includes(src) ? src : "direct";
   const { data: me } = useQuery<any>({ queryKey: ["/api/auth/me"], retry: false, staleTime: 60_000 });
-  const [f, setF] = useState({ name: "", email: "", phone: "", goal: "", stage: "", revenue: "", budget: "", timeline: "", tried: "", links: "" });
+  const [f, setF] = useState<{ name?: string; email?: string; phone?: string; goal: string; stage: string; revenue: string; budget: string; timeline: string; tried: string; links: string }>({ goal: "", stage: "", revenue: "", budget: "", timeline: "", tried: "", links: "" });
   const [err, setErr] = useState(""); const [busy, setBusy] = useState(false); const [done, setDone] = useState(false);
-  const val = (k: keyof typeof f) => f[k] || (k === "name" ? me?.name : k === "email" ? me?.email : k === "phone" ? me?.phone : "") || "";
+  const val = (k: "name" | "email" | "phone") => f[k] ?? me?.[k] ?? "";
   const set = (k: keyof typeof f) => (e: any) => setF({ ...f, [k]: e.target.value });
 
   async function submit(e: React.FormEvent) {

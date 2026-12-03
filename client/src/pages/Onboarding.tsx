@@ -456,13 +456,13 @@ export default function Onboarding() {
   const [youtubeLink, setYoutubeLink]         = useState("");
   const [heardAbout, setHeardAbout]           = useState<string[]>([]);
   const [otherHeard, setOtherHeard]           = useState("");
-  const [contactName, setContactName]         = useState("");
-  const [contactPhone, setContactPhone]       = useState("");
+  const [contactName, setContactName]         = useState<string | null>(null);
+  const [contactPhone, setContactPhone]       = useState<string | null>(null);
 
   const [, navigate] = useLocation();
   const { toast } = useToast();
-  const effName = (contactName || (user as any)?.name || "").trim();
-  const effPhone = (contactPhone || (user as any)?.phone || "").trim();
+  const effName = (contactName ?? (user as any)?.name ?? "").trim();
+  const effPhone = (contactPhone ?? (user as any)?.phone ?? "").trim();
 
   // ── useMutation MUST be declared before any early returns (Rules of Hooks) ──
   const saveMut = useMutation({
@@ -813,11 +813,11 @@ export default function Onboarding() {
         )}
         {step === 14 && (
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }} data-testid="onboarding-contact">
-            <input data-testid="onb-name" placeholder="Your name" value={contactName || (user as any)?.name || ""} onChange={e => setContactName(e.target.value)}
+            <input data-testid="onb-name" placeholder="Your name" value={contactName ?? (user as any)?.name ?? ""} onChange={e => setContactName(e.target.value)}
               style={{ width: "100%", padding: "13px 16px", borderRadius: 10, border: "1px solid rgba(16,24,40,0.12)", fontSize: 15 }} />
             <input data-testid="onb-email" value={(user as any)?.email || ""} readOnly
               style={{ width: "100%", padding: "13px 16px", borderRadius: 10, border: "1px solid rgba(16,24,40,0.08)", fontSize: 15, background: "rgba(16,24,40,0.04)", color: "rgba(16,24,40,0.6)" }} />
-            <input data-testid="onb-phone" type="tel" placeholder="Phone with country code, e.g. +1 415 555 0100" value={contactPhone || ((user as any)?.phone || "")} onChange={e => setContactPhone(e.target.value)}
+            <input data-testid="onb-phone" type="tel" placeholder="Phone with country code, e.g. +1 415 555 0100" value={contactPhone ?? ((user as any)?.phone ?? "")} onChange={e => setContactPhone(e.target.value)}
               style={{ width: "100%", padding: "13px 16px", borderRadius: 10, border: "1px solid rgba(16,24,40,0.12)", fontSize: 15 }} />
             <WorkWithUsCta source="onboarding" />
           </div>
