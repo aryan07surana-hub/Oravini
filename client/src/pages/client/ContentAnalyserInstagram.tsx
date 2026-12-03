@@ -390,7 +390,13 @@ export default function ContentAnalyserInstagram() {
               )}
             </div>
 
-            <div style={{ marginTop: 16, display: "flex", justifyContent: "flex-end" }}>
+            <div style={{ marginTop: 16, display: "flex", justifyContent: "flex-end", gap: 10 }}>
+              {import.meta.env.VITE_REEL_SCRIPTS_ENABLED === "true" && (
+                <button onClick={() => { try { sessionStorage.setItem("oravini.reelScripts.analysis", JSON.stringify(result)); } catch {} navigate("/reel-scripts"); }} data-testid="btn-to-reel-scripts"
+                  style={{ padding: "10px 20px", background: "#2e78ef", color: "#fff", border: "none", borderRadius: 10, cursor: "pointer", fontWeight: 600 }}>
+                  Turn into reel scripts + weekly plan
+                </button>
+              )}
               <button onClick={() => exportIgAnalysisPDF(result)} data-testid="btn-export-pdf-ig"
                 style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 20px", background: "rgba(46,120,239,0.08)", border: `1px solid ${GOLD}25`, borderRadius: 10, cursor: "pointer", fontSize: 13, fontWeight: 700, color: GOLD }}>
                 Export Full Analysis as PDF (with mind map)

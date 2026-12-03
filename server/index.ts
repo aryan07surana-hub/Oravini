@@ -36,6 +36,8 @@ import { startCronJobs } from "./cron";
 import { startWebinarEmailScheduler } from "./jobs/webinar-email-scheduler";
 import { startWebinarFunnelReminderJob } from "./webinarFunnelEmail";
 import { startWebinarFunnelFollowupJob } from "./webinarFunnelFollowup";
+import { registerReelScriptRoutes } from "./reelScripts/routes";
+import { aiChatJson } from "./aiService";
 import { startSchedulingCronJobs } from "./schedulingCron";
 import { startRtmpServer } from "./rtmp";
 import { applySecurityMiddleware, getSecureSessionConfig, checkAccountLockout, recordFailedLogin, clearFailedLogins } from "./security";
@@ -1516,6 +1518,17 @@ async function runMigrations() {
   registerOAuthRoutes(app);
   await registerInstagramUnifiedRoutes(app, { query: (text, values) => pool.query(text, values) });
   await registerInstagramPublishingRoutes(app, { query: (text, values) => pool.query(text, values) });
+  // Analyser -> reel scripts -> weekly plan: inert unless REEL_SCRIPTS_ENABLED=true.
+  await registerReelScriptRoutes(app, {
+    query: (text, values) => pool.query(text, values),
+    ai: (system, user, maxTokens) => aiChatJson(system, user, { maxTokens, temperature: 0.7, feature: "reel-scripts" }),
+    charge: async (u, amount, type, desc) => {
+      if (u.role === "admin") return { ok: true };
+      const r = await storage.deductCredits(u.id, amount, type, desc, u.plan || "free");
+      return { ok: r.success, message: r.message };
+    },
+    refund: async (u, amount, type, desc) => { if (u.role !== "admin") await storage.refundCredits(u.id, amount, type, desc, u.plan || "free"); },
+  });
   registerDmOnboardingRoutes(app);
   registerMetaAdsRoutes(app);
   registerMetaAdsManagerRoutes(app);

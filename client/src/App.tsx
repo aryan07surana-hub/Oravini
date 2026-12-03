@@ -157,6 +157,7 @@ import AIContentPlanner from "@/pages/client/AIContentPlanner";
 import ContentAnalyser from "@/pages/client/ContentAnalyser";
 import ContentAnalyserYouTube from "@/pages/client/ContentAnalyserYouTube";
 import ContentAnalyserInstagram from "@/pages/client/ContentAnalyserInstagram";
+import ReelScripts from "@/pages/client/ReelScripts";
 import SendDM from "@/pages/client/SendDM";
 import ToolsHub from "@/pages/client/ToolsHub";
 import FormsHub from "@/pages/client/FormsHub";
@@ -443,6 +444,7 @@ function AppRoutes() {
       <Route path="/ai-content-planner">{() => <Guard component={V_AIContentPlanner} />}</Route>
       <Route path="/ai-coach">{() => <Guard component={AIContentCoach} />}</Route>
       <Route path="/content-analyser/youtube">{() => <Guard component={V_ContentAnalyserYouTube} />}</Route>
+      <Route path="/reel-scripts">{() => <Guard component={ReelScripts} />}</Route>
       <Route path="/content-analyser/instagram">{() => <Guard component={V_ContentAnalyserInstagram} />}</Route>
       <Route path="/content-analyser">{() => <Guard component={V_ContentAnalyser} />}</Route>
       <Route path="/tracking/content/instagram/scheduler">{() => <Guard component={V_InstagramScheduler} />}</Route>
