@@ -1,3 +1,4 @@
+import { useCalmLight } from "@/hooks/use-calm-light";
 import { useState } from "react";
 import { useParams } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -9,6 +10,7 @@ import { Calendar, Clock, CheckCircle2, XCircle } from "lucide-react";
 const GOLD = "#2e78ef";
 
 export default function CancelBooking() {
+  useCalmLight();
   const params = useParams<{ bookingId: string }>();
   const bookingId = params.bookingId;
   const [reason, setReason] = useState("");
