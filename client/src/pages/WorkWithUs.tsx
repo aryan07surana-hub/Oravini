@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { OraviniMark } from "@/components/OraviniLogo";
@@ -29,9 +29,19 @@ export default function WorkWithUs() {
   const source = SOURCES.includes(src) ? src : "direct";
   const { data: me } = useQuery<any>({ queryKey: ["/api/auth/me"], retry: false, staleTime: 60_000 });
   const [f, setF] = useState<{ name?: string; email?: string; phone?: string; goal: string; stage: string; revenue: string; budget: string; timeline: string; tried: string; links: string }>({ goal: "", stage: "", revenue: "", budget: "", timeline: "", tried: "", links: "" });
+  const [secs, setSecs] = useState(4);
   const [err, setErr] = useState(""); const [busy, setBusy] = useState(false); const [done, setDone] = useState(false);
   const val = (k: "name" | "email" | "phone") => f[k] ?? me?.[k] ?? "";
   const set = (k: keyof typeof f) => (e: any) => setF({ ...f, [k]: e.target.value });
+
+  const bookUrl = `${CALENDLY}?${new URLSearchParams({ name: val("name"), email: val("email") }).toString()}`;
+  // After a submitted application, take them straight to the booking page.
+  useEffect(() => {
+    if (!done) return;
+    if (secs <= 0) { window.location.assign(bookUrl); return; }
+    const t = setTimeout(() => setSecs(secs - 1), 1000);
+    return () => clearTimeout(t);
+  }, [done, secs]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setErr(""); setBusy(true);
@@ -55,8 +65,8 @@ export default function WorkWithUs() {
           <div className="rounded-2xl border border-border bg-card p-8 text-center space-y-4" data-testid="wwu-done">
             <CheckCircle2 className="mx-auto text-green-600" size={44} />
             <h1 className="text-2xl font-bold">Application received</h1>
-            <p className="text-sm text-muted-foreground">Thank you. Our team will read it and reach out on the email and phone number you gave. Want to move faster? Book a call now.</p>
-            <a href={CALENDLY} target="_blank" rel="noopener noreferrer" data-testid="wwu-book"><span className="inline-block rounded-lg font-semibold px-6 py-3 cursor-pointer" style={{ background: "#2e78ef", color: "#ffffff" }}>Book a call</span></a>
+            <p className="text-sm text-muted-foreground">Thank you. Our team will read it and reach out on the email and phone number you gave. Taking you to our booking page to pick a time{secs > 0 ? ` in ${secs}...` : "..."}</p>
+            <a href={bookUrl} data-testid="wwu-book"><span className="inline-block rounded-lg font-semibold px-6 py-3 cursor-pointer" style={{ background: "#2e78ef", color: "#ffffff" }}>Pick a time now</span></a>
           </div>
         ) : (
           <>
