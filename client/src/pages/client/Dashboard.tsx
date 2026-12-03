@@ -1,3 +1,4 @@
+import WorkWithUsCta from "@/components/workWithUs/WorkWithUsCta";
 import ClientLayout from "@/components/layout/ClientLayout";
 import OnboardingModal from "@/components/OnboardingModal";
 import { useAuth } from "@/hooks/use-auth";
@@ -2430,6 +2431,7 @@ export default function ClientDashboard() {
           {showMoreInsights && (<>
 
           {/* ── VIDEO MARKETING ADD-ON UPGRADE BANNER ── */}
+          <WorkWithUsCta source="dashboard" />
           {!vmBannerDismissed && (
             (user as any)?.plan === "pro" || (user as any)?.plan === "growth"
           ) && (

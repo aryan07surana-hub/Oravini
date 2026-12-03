@@ -68,7 +68,7 @@ export default function LegacyPricingCards(){
               High-ticket, done-with-you. Unlimited credits and work directly with the Oravini team. Custom upfront, book a call. Existing Elite accounts keep their current access.
             </p>
           </div>
-          <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}><button disabled style={{ background: `linear-gradient(135deg, ${GOLD_BRIGHT}, ${GOLD})`, color: "#000", fontWeight: 800, fontSize: 15, border: "none", borderRadius: 12, padding: "14px 32px", cursor: "not-allowed", opacity:0.7 }}>Book a call</button></div>
+          <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}><a href="/work-with-us?src=pricing" style={{ background: `linear-gradient(135deg, ${GOLD_BRIGHT}, ${GOLD})`, color: "#000", fontWeight: 800, fontSize: 15, border: "none", borderRadius: 12, padding: "14px 32px", textDecoration: "none" }}>Work with us</a></div>
         </div>
 
 <p style={{color:"rgba(255,255,255,0.35)",fontSize:11,lineHeight:1.7}}>AI tools consume app credits per action. Free credits reset monthly without rollover. Paid allowances are monthly within the chosen calendar-month term, not a full term's credits upfront. Webinar email and SMS sending are not included. Proposed storage is occupied space; streaming is delivered data per month. No live subscription or account changes.</p></>;

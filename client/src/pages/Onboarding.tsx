@@ -1,3 +1,4 @@
+import WorkWithUsCta from "@/components/workWithUs/WorkWithUsCta";
 import { useState, useRef, useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useLocation, Redirect } from "wouter";
@@ -460,6 +461,8 @@ export default function Onboarding() {
 
   const [, navigate] = useLocation();
   const { toast } = useToast();
+  const effName = (contactName || (user as any)?.name || "").trim();
+  const effPhone = (contactPhone || (user as any)?.phone || "").trim();
 
   // ── useMutation MUST be declared before any early returns (Rules of Hooks) ──
   const saveMut = useMutation({
@@ -495,8 +498,8 @@ export default function Onboarding() {
         weeklyTime,
         instagramLink: instagramLink.trim() || null,
         youtubeLink: youtubeLink.trim() || null,
-        contactName: (contactName || (user as any)?.name || "").trim(),
-        contactPhone: contactPhone.trim(),
+        contactName: effName,
+        contactPhone: effPhone,
       });
     },
     onSuccess: () => {
@@ -535,7 +538,7 @@ export default function Onboarding() {
       case 11: return platforms.length > 0;
       case 12: return true; // socialLink is optional
       case 13: return heardAbout.length > 0 && !(heardAbout.includes("Other") && !otherHeard.trim());
-      case 14: return (contactName || (user as any)?.name || "").trim().length > 1 && contactPhone.replace(/\D/g, "").length >= 7;
+      case 14: return effName.length > 1 && effPhone.replace(/\D/g, "").length >= 7;
       default: return false;
     }
   };
@@ -816,6 +819,7 @@ export default function Onboarding() {
               style={{ width: "100%", padding: "13px 16px", borderRadius: 10, border: "1px solid rgba(16,24,40,0.08)", fontSize: 15, background: "rgba(16,24,40,0.04)", color: "rgba(16,24,40,0.6)" }} />
             <input data-testid="onb-phone" type="tel" placeholder="Phone with country code, e.g. +1 415 555 0100" value={contactPhone || ((user as any)?.phone || "")} onChange={e => setContactPhone(e.target.value)}
               style={{ width: "100%", padding: "13px 16px", borderRadius: 10, border: "1px solid rgba(16,24,40,0.12)", fontSize: 15 }} />
+            <WorkWithUsCta source="onboarding" />
           </div>
         )}
       </div>

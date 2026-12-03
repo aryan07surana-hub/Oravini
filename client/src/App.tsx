@@ -224,6 +224,8 @@ import AdminContentTracker from "@/pages/admin/AdminContentTracker";
 import AdminToolHeatmap from "@/pages/admin/AdminToolHeatmap";
 import AdminAuditLeads from "@/pages/admin/AdminAuditLeads";
 import AuditReport from "@/pages/client/AuditReport";
+import AdminWorkWithUs from "@/pages/admin/AdminWorkWithUs";
+import WorkWithUs from "@/pages/WorkWithUs";
 import AdminMetaAdsManager from "@/pages/admin/AdminMetaAdsManager";
 import ProjectTracker from "@/pages/admin/ProjectTracker";
 import AdminFeedback from "@/pages/admin/AdminFeedback";
@@ -394,6 +396,7 @@ function AppRoutes() {
       <Route path="/blog" component={BlogIndexPage} />
       <Route path="/blog/:slug">{(params) => <BlogPostPage slug={params.slug} />}</Route>
       <Route path="/apply" component={Apply} />
+      <Route path="/work-with-us" component={WorkWithUs} />
       <Route path="/audit" component={Audit} />
       <Route path="/select-plan" component={SelectPlan} />
       <Route path="/verify-phone" component={VerifyPhone} />
@@ -564,6 +567,7 @@ function AppRoutes() {
       <Route path="/admin/daily-tracker">{() => <Guard component={AdminDailyTracker} adminOnly />}</Route>
       <Route path="/admin/content-tracker">{() => <Guard component={AdminContentTracker} adminOnly />}</Route>
       <Route path="/admin/audit-leads">{() => <Guard component={AdminAuditLeads} adminOnly />}</Route>
+      <Route path="/admin/work-with-us">{() => <Guard component={AdminWorkWithUs} adminOnly />}</Route>
       <Route path="/audit/report">{() => <Guard component={AuditReport} />}</Route>
       <Route path="/admin/tool-heatmap">{() => <Guard component={AdminToolHeatmap} adminOnly />}</Route>
       <Route path="/admin/project-tracker">{() => <Guard component={ProjectTracker} adminOnly />}</Route>

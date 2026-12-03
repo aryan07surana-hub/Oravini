@@ -1,3 +1,4 @@
+import WorkWithUsCta from "@/components/workWithUs/WorkWithUsCta";
 import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
 
@@ -909,6 +910,8 @@ export default function Audit() {
                 {(report.lockedSections || []).map((x: string) => <li key={x}>{x}</li>)}
               </ul>
             </div>
+
+            <WorkWithUsCta source="audit_teaser" />
 
             <div style={{ textAlign: "center", padding: "0 20px" }}>
               <p style={{ fontSize: 12, color: "rgba(16,24,40,0.2)" }}>Create a free account with the same email ({contact.email}) to see your full report.</p>

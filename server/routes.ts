@@ -15,7 +15,9 @@ import fs from "fs";
 import { sql, eq, desc, asc, and, inArray } from "drizzle-orm";
 import { storage, pool, db } from "./storage";
 import { registerAuditRoutes } from "./auditFlow/routes";
+import { registerWorkWithUsRoutes } from "./workWithUs/workWithUs";
 import { normalizePhone } from "./auditFlow/content";
+import { resolveOnboardingContact } from "./onboardingContact";
 import { captureLeadToCrmInBackground, pickUtm, webinarContactSource } from "./crmLeadCapture";
 import { registerContentDnaRoutes } from "./contentDnaRoutes";
 import { resolveIgMindmap } from "../shared/igMindmap";
@@ -1658,9 +1660,9 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       const weeklyTime = body.weeklyTime ?? existing?.weekly_time ?? null;
       const eliteInterest = body.answers?.eliteInterest ?? existing?.answers?.eliteInterest;
       // Contact details (new final onboarding step). Phone is validated; name is trimmed. Saved on the user so admin sees it everywhere.
-      const contactPhone = body.contactPhone ? normalizePhone(body.contactPhone) : null;
-      if (body.contactPhone && !contactPhone) return res.status(400).json({ message: "Enter a valid phone number with country code" });
-      const contactName = typeof body.contactName === "string" ? body.contactName.trim().slice(0, 100) : "";
+      const contact = resolveOnboardingContact(body, (req.user as any)?.phone);
+      if (!contact.ok) return res.status(400).json({ message: contact.message });
+      const contactPhone = contact.phone, contactName = contact.name;
 
       if (!experience || !monthlyRevenue || !primaryGoal) {
         return res.status(400).json({ message: "All survey questions must be answered." });
@@ -8381,6 +8383,12 @@ Return JSON:
     query: (text, values) => pool.query(text, values),
     ai: (system, user, maxTokens) => _aiChatJson(system, user, { maxTokens, temperature: 0.6, feature: "audit" }),
     onLead: (l) => { syncToOraviniCRM({ email: l.email, name: l.name, phone: l.phone, source: "audit", platform: "Instagram", niche: l.niche, auditScore: l.score }); },
+  });
+
+  // Work with us: application form (every Work with us button leads here), admin list + status.
+  await registerWorkWithUsRoutes(app, {
+    query: (text, values) => pool.query(text, values),
+    onApplication: (a) => { syncToOraviniCRM({ email: a.email, name: a.name, phone: a.phone, source: "work_with_us", platform: "Instagram" } as any); },
   });
 
   // POST /api/leads/audit — public: full audit funnel submission with Instagram analysis
