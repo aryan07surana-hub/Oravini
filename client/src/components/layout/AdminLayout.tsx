@@ -21,6 +21,7 @@ const mainNavItems = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/clients", label: "Elite Members", icon: Users },
   { href: "/admin/email-marketing", label: "Email Marketing", icon: Mail },
+  { href: "/admin/audit-leads", label: "Audit Leads", icon: ClipboardList },
   { href: "/admin/responses", label: "Survey Responses", icon: ClipboardList },
   { href: "/admin/feedback", label: "Feedback", icon: Star },
   { href: "/admin/referrals", label: "Referrals", icon: Gift },

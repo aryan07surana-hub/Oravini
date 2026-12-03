@@ -14,6 +14,8 @@ import path from "path";
 import fs from "fs";
 import { sql, eq, desc, asc, and, inArray } from "drizzle-orm";
 import { storage, pool, db } from "./storage";
+import { registerAuditRoutes } from "./auditFlow/routes";
+import { normalizePhone } from "./auditFlow/content";
 import { captureLeadToCrmInBackground, pickUtm, webinarContactSource } from "./crmLeadCapture";
 import { registerContentDnaRoutes } from "./contentDnaRoutes";
 import { resolveIgMindmap } from "../shared/igMindmap";
@@ -799,6 +801,8 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     try {
       const { name, email, password, referralCode } = req.body;
       if (!name || !email || !password) return res.status(400).json({ message: "Name, email and password are required" });
+      const phone = normalizePhone(req.body?.phone);
+      if (!phone) return res.status(400).json({ message: "A valid phone number with country code is required" });
       
       // ─── Password Strength Validation ─────────────────────────────────────
       const { validatePasswordStrength } = await import("./security");
@@ -831,8 +835,8 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
         console.warn("[security] Breach check failed, continuing:", breachErr);
       }
       const hashed = await hashPassword(password);
-      const user = await storage.createUser({ name, email, password: hashed, role: "client", planConfirmed: false, phoneVerified: true, surveyCompleted: false } as any);
-      syncToOraviniCRM({ email: user.email, name: user.name, source: "self_register", plan: user.plan, tierLabel: "Tier 1 (Free)", event: "new_signup" });
+      const user = await storage.createUser({ name, email, phone, password: hashed, role: "client", planConfirmed: false, phoneVerified: true, surveyCompleted: false } as any);
+      syncToOraviniCRM({ email: user.email, name: user.name, phone, source: "self_register", plan: user.plan, tierLabel: "Tier 1 (Free)", event: "new_signup" });
       // Auto-enroll in "join" sequences
       storage.getEmailSequences().then(seqs => {
         seqs.filter(s => s.trigger === "join" && s.active).forEach(s => storage.enrollUserInSequence(user.id, s.id).catch(() => { }));
@@ -8365,6 +8369,13 @@ Return JSON:
     } catch (err: any) {
       return res.status(500).json({ message: err.message });
     }
+  });
+
+  // Audit funnel v2 (answers + contact -> teaser; full report after account creation; admin list).
+  await registerAuditRoutes(app, {
+    query: (text, values) => pool.query(text, values),
+    ai: (system, user, maxTokens) => _aiChatJson(system, user, { maxTokens, temperature: 0.6, feature: "audit" }),
+    onLead: (l) => { syncToOraviniCRM({ email: l.email, name: l.name, phone: l.phone, source: "audit", platform: "Instagram", niche: l.niche, auditScore: l.score }); },
   });
 
   // POST /api/leads/audit — public: full audit funnel submission with Instagram analysis

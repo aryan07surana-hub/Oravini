@@ -222,6 +222,8 @@ import AdminVideoMarketing from "@/pages/admin/AdminVideoMarketing";
 import AdminDailyTracker from "@/pages/admin/AdminDailyTracker";
 import AdminContentTracker from "@/pages/admin/AdminContentTracker";
 import AdminToolHeatmap from "@/pages/admin/AdminToolHeatmap";
+import AdminAuditLeads from "@/pages/admin/AdminAuditLeads";
+import AuditReport from "@/pages/client/AuditReport";
 import AdminMetaAdsManager from "@/pages/admin/AdminMetaAdsManager";
 import ProjectTracker from "@/pages/admin/ProjectTracker";
 import AdminFeedback from "@/pages/admin/AdminFeedback";
@@ -561,6 +563,8 @@ function AppRoutes() {
       <Route path="/admin/community">{() => <Guard component={AdminCommunity} adminOnly />}</Route>
       <Route path="/admin/daily-tracker">{() => <Guard component={AdminDailyTracker} adminOnly />}</Route>
       <Route path="/admin/content-tracker">{() => <Guard component={AdminContentTracker} adminOnly />}</Route>
+      <Route path="/admin/audit-leads">{() => <Guard component={AdminAuditLeads} adminOnly />}</Route>
+      <Route path="/audit/report">{() => <Guard component={AuditReport} />}</Route>
       <Route path="/admin/tool-heatmap">{() => <Guard component={AdminToolHeatmap} adminOnly />}</Route>
       <Route path="/admin/project-tracker">{() => <Guard component={ProjectTracker} adminOnly />}</Route>
       <Route path="/admin/feedback">{() => <Guard component={AdminFeedback} adminOnly />}</Route>
