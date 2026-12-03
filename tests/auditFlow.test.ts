@@ -91,3 +91,14 @@ test("rate limit per IP", async () => {
   const t = await setup(); for (let i = 0; i < SUBMIT_LIMIT; i++) assert.equal((await t.call("POST", "/api/audit/submit", sub())).status, 200);
   assert.equal((await t.call("POST", "/api/audit/submit", sub())).status, 429); t.tick(3600_001); assert.equal((await t.call("POST", "/api/audit/submit", sub())).status, 200); await t.close();
 });
+
+test("plain-language summary is parsed, capped, and optional; odd hyphens are normalised", () => {
+  const g: any = good(); g.plainSummary = ["You are early.", "Posting is the gap.", "Start with your bio.", "x", "extra"]; g.headline = "Grow\u2011fast";
+  const r = parseReport(JSON.stringify(g)); assert.equal(r.plainSummary.length, 4); assert.equal(r.headline, "Grow-fast");
+  assert.deepEqual(parseReport(JSON.stringify(good())).plainSummary, []);
+  assert.ok(templateReport((parseSubmission(sub()) as any).answers, null).plainSummary.length >= 3);
+});
+test("prompt asks for plain words and forbids invented facts about other accounts", () => {
+  const p = reportPrompts((parseSubmission(sub()) as any).answers, null);
+  assert.match(p.system, /plain everyday words/); assert.match(p.system, /NO data about the competitor/); assert.match(p.system, /plainSummary/);
+});

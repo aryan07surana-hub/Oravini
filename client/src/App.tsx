@@ -290,6 +290,14 @@ function Guard({ component: Component, adminOnly = false, ...props }: any) {
   return <Component {...props} />;
 }
 
+/** Login only (no onboarding/plan gate): the audit report is promised right after signup. */
+function AuthOnly({ component: Component }: any) {
+  const { user, isLoading } = useAuth();
+  if (isLoading) return <div className="flex items-center justify-center min-h-screen bg-white"><div className="w-6 h-6 rounded-full border-2 animate-spin" style={{ borderColor: "#2e78ef", borderTopColor: "transparent" }} /></div>;
+  if (!user) return <Redirect to="/login?redirect=/audit/report" />;
+  return <Component />;
+}
+
 function HomeRedirect() {
   const { user, isLoading } = useAuth();
   if (isLoading) return (
@@ -568,7 +576,7 @@ function AppRoutes() {
       <Route path="/admin/content-tracker">{() => <Guard component={AdminContentTracker} adminOnly />}</Route>
       <Route path="/admin/audit-leads">{() => <Guard component={AdminAuditLeads} adminOnly />}</Route>
       <Route path="/admin/work-with-us">{() => <Guard component={AdminWorkWithUs} adminOnly />}</Route>
-      <Route path="/audit/report">{() => <Guard component={AuditReport} />}</Route>
+      <Route path="/audit/report">{() => <AuthOnly component={AuditReport} />}</Route>
       <Route path="/admin/tool-heatmap">{() => <Guard component={AdminToolHeatmap} adminOnly />}</Route>
       <Route path="/admin/project-tracker">{() => <Guard component={ProjectTracker} adminOnly />}</Route>
       <Route path="/admin/feedback">{() => <Guard component={AdminFeedback} adminOnly />}</Route>
