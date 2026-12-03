@@ -7,9 +7,15 @@ import type { Express, Request, Response, NextFunction } from "express";
 import { randomUUID } from "crypto";
 import { capsForPlan, planSlots, SUPPORTED_PLATFORMS, validateClips, type ClipInput, type Platform } from "./plan";
 import type { PlatformPublisher } from "./publishers";
+import type { Word } from "./render";
 import { clipsUsedThisMonth, ensureClipPipelineSchema, type Query } from "./store";
 
-type Deps = { query: Query; publishers: PlatformPublisher[]; getPlanId: (userId: string) => Promise<string | null>; env?: NodeJS.ProcessEnv; now?: () => Date };
+/** Source video the user owns (an AI Video Studio project). Returns null when it is not theirs. */
+export type SourceVideo = { filePath: string; words: Word[] };
+type Deps = { query: Query; publishers: PlatformPublisher[];
+  getSource?: (userId: string, editId: number) => Promise<SourceVideo | null>;
+  /** Renders one clip and returns a publicly fetchable URL. Injected so tests never run ffmpeg. */
+  renderClip?: (o: { src: SourceVideo; start: number; end: number; itemId: string }) => Promise<{ url: string; captions: boolean }>; getPlanId: (userId: string) => Promise<string | null>; env?: NodeJS.ProcessEnv; now?: () => Date };
 
 export const clipPipelineEnabled = (env: NodeJS.ProcessEnv = process.env) => env.CLIP_PIPELINE_ENABLED === "true";
 
@@ -18,6 +24,8 @@ export async function registerClipPipelineRoutes(app: Express, deps: Deps) {
   if (!clipPipelineEnabled(env)) return;
   const { query } = deps, now = deps.now || (() => new Date());
   await ensureClipPipelineSchema(query);
+  // A restart can leave items stuck in 'rendering'; return them to draft so they can be rendered again.
+  await query(`UPDATE clip_batch_items SET status='draft', error='render interrupted by a restart' WHERE status='rendering'`, []);
   const byPlatform = new Map(deps.publishers.map(p => [p.platform, p]));
   const auth = (req: Request, res: Response, next: NextFunction) => req.isAuthenticated?.() ? next() : res.status(401).json({ error: "login_required" });
   const uid = (req: Request) => String((req.user as any).id);
@@ -29,10 +37,12 @@ export async function registerClipPipelineRoutes(app: Express, deps: Deps) {
       const err = validateClips(clips, caps, await clipsUsedThisMonth(query, uid(req), now()));
       if (err) return res.status(400).json({ error: err });
       const id = randomUUID();
-      await query(`INSERT INTO clip_batches(id,user_id,source_label) VALUES($1,$2,$3)`, [id, uid(req), String(req.body?.sourceLabel || "").slice(0, 200)]);
+      const editId = req.body?.sourceEditId == null ? null : Number(req.body.sourceEditId);
+      if (editId !== null && (!Number.isInteger(editId) || !deps.getSource || !(await deps.getSource(uid(req), editId)))) return res.status(400).json({ error: "source_not_found" });
+      await query(`INSERT INTO clip_batches(id,user_id,source_label,source_edit_id) VALUES($1,$2,$3,$4)`, [id, uid(req), String(req.body?.sourceLabel || "").slice(0, 200), editId]);
       for (const [i, c] of clips.entries()) {
-        await query(`INSERT INTO clip_batch_items(id,batch_id,user_id,position,title,start_seconds,end_seconds,clip_url,hook,platform) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,'youtube')`,
-          [randomUUID(), id, uid(req), i, c.title.trim().slice(0, 200), c.startSeconds, c.endSeconds, c.clipUrl || null, c.hook?.slice(0, 200) || null]);
+        await query(`INSERT INTO clip_batch_items(id,batch_id,user_id,position,title,start_seconds,end_seconds,clip_url,hook,caption,platform) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'youtube')`,
+          [randomUUID(), id, uid(req), i, c.title.trim().slice(0, 200), c.startSeconds, c.endSeconds, c.clipUrl || null, c.hook?.slice(0, 200) || null, c.caption?.slice(0, 4800) || null]);
       }
       res.status(201).json({ id });
     } catch { res.status(500).json({ error: "clip_pipeline_unavailable" }); }
@@ -42,6 +52,27 @@ export async function registerClipPipelineRoutes(app: Express, deps: Deps) {
     const b = (await query(`SELECT * FROM clip_batches WHERE id=$1 AND user_id=$2`, [req.params.id, uid(req)])).rows[0];
     if (!b) return res.status(404).json({ error: "not_found" });
     res.json({ batch: b, items: (await query(`SELECT * FROM clip_batch_items WHERE batch_id=$1 ORDER BY position, platform`, [b.id])).rows });
+  });
+
+  /**
+   * Render every item that has no clip yet. Items are claimed (draft -> rendering) in one UPDATE so a double
+   * click can't render twice; the work runs in the background, one clip at a time, and the UI polls the batch.
+   */
+  app.post("/api/clip-pipeline/batches/:id/render", auth, async (req, res) => {
+    const b = (await query(`SELECT * FROM clip_batches WHERE id=$1 AND user_id=$2 AND status='draft'`, [req.params.id, uid(req)])).rows[0];
+    if (!b) return res.status(404).json({ error: "not_found" });
+    const src = b.source_edit_id != null && deps.getSource ? await deps.getSource(uid(req), b.source_edit_id) : null;
+    if (!src || !deps.renderClip) return res.status(400).json({ error: "no_source_video" });
+    const claimed = (await query(`UPDATE clip_batch_items SET status='rendering', error=NULL WHERE batch_id=$1 AND clip_url IS NULL AND status='draft' RETURNING *`, [b.id])).rows;
+    res.status(202).json({ rendering: claimed.length });
+    for (const it of claimed.sort((a, c) => a.position - c.position)) {
+      try {
+        const r = await deps.renderClip!({ src, start: Number(it.start_seconds), end: Number(it.end_seconds), itemId: it.id });
+        await query(`UPDATE clip_batch_items SET status='draft', clip_url=$2, captions=$3, error=NULL WHERE id=$1`, [it.id, r.url, r.captions]);
+      } catch (e: any) {
+        await query(`UPDATE clip_batch_items SET status='draft', error=$2 WHERE id=$1`, [it.id, String(e?.message || e).slice(0, 300)]);
+      }
+    }
   });
 
   // Edit a draft item (hook/caption/platform/clip url). Approved batches are immutable.
@@ -63,6 +94,10 @@ export async function registerClipPipelineRoutes(app: Express, deps: Deps) {
     const claim = await query(`UPDATE clip_batches SET status='approving' WHERE id=$1 AND user_id=$2 AND status='draft' RETURNING id`, [req.params.id, uid(req)]);
     if (!claim.rows.length) return res.status(409).json({ error: "already_approved_or_missing" });
     const items = (await query(`SELECT * FROM clip_batch_items WHERE batch_id=$1 ORDER BY position`, [req.params.id])).rows;
+    if (items.some(i => i.status === 'rendering')) {
+      await query(`UPDATE clip_batches SET status='draft' WHERE id=$1`, [req.params.id]);
+      return res.status(409).json({ error: 'still_rendering' });
+    }
     const missing = items.filter(i => !i.clip_url);
     if (missing.length) {
       await query(`UPDATE clip_batches SET status='draft' WHERE id=$1`, [req.params.id]);

@@ -38,6 +38,10 @@ import { startWebinarFunnelReminderJob } from "./webinarFunnelEmail";
 import { startWebinarFunnelFollowupJob } from "./webinarFunnelFollowup";
 import { registerClipPipelineRoutes } from "./clipPipeline/routes";
 import { youtubePublisher } from "./clipPipeline/publishers";
+import path from "path";
+import { renderClip } from "./clipPipeline/render";
+import { FFMPEG_PATH } from "./ffmpegPath";
+import { appBaseUrl } from "./webinarFunnelEmail";
 import { startCloserDryRunJob } from "./webinarCloser/dryRun";
 import { startSchedulingCronJobs } from "./schedulingCron";
 import { startRtmpServer } from "./rtmp";
@@ -1522,6 +1526,15 @@ async function runMigrations() {
   // Clip-to-everywhere: inert unless CLIP_PIPELINE_ENABLED=true.
   await registerClipPipelineRoutes(app, {
     query: (text, values) => pool.query(text, values),
+    getSource: async (userId, editId) => {
+      const v = await storage.getVideoEdit(editId, userId); // scoped to the owner
+      return v ? { filePath: v.filePath, words: ((v.transcript as any)?.words || []) as any[] } : null;
+    },
+    renderClip: async ({ src, start, end, itemId }) => {
+      const out = path.join(process.cwd(), "uploads", "clips", `${itemId}.mp4`);
+      const r = await renderClip({ ffmpeg: FFMPEG_PATH, src: src.filePath, outPath: out, start, end, words: src.words });
+      return { url: `${appBaseUrl()}/uploads/clips/${itemId}.mp4`, captions: r.captions };
+    },
     publishers: [youtubePublisher({ createScheduledYoutubePost: (row) => storage.createScheduledYoutubePost(row) })],
     getPlanId: async (userId) => { // active billing v2 entitlement; any failure = no plan (fail closed)
       try { return (await pool.query(`SELECT plan_id FROM billing_entitlements_v2 WHERE user_id=$1 AND status='active' AND ends_at > NOW()`, [userId])).rows[0]?.plan_id ?? null; } catch { return null; }

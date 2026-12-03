@@ -14,6 +14,8 @@ export function ensureClipPipelineSchema(query: Query) {
       hook TEXT, caption TEXT, platform TEXT NOT NULL DEFAULT 'youtube',
       scheduled_at TIMESTAMPTZ, status TEXT NOT NULL DEFAULT 'draft', publisher_ref TEXT, error TEXT,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), UNIQUE(batch_id, position, platform));
+    ALTER TABLE clip_batches ADD COLUMN IF NOT EXISTS source_edit_id INTEGER;
+    ALTER TABLE clip_batch_items ADD COLUMN IF NOT EXISTS captions BOOLEAN;
     CREATE INDEX IF NOT EXISTS clip_batch_items_user ON clip_batch_items(user_id, created_at);
   `).then(() => undefined, (e) => { readyBy.delete(query); throw e; });
   readyBy.set(query, ready);

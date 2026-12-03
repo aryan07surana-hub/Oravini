@@ -18,7 +18,7 @@ export function capsForPlan(planId: string | null | undefined): PlanCaps {
   return CAPS[String(planId || "free")] ?? CAPS.free;
 }
 
-export type ClipInput = { title: string; startSeconds: number; endSeconds: number; clipUrl?: string; hook?: string };
+export type ClipInput = { title: string; startSeconds: number; endSeconds: number; clipUrl?: string; hook?: string; caption?: string };
 
 export function validateClips(clips: ClipInput[], caps: PlanCaps, usedThisMonth: number): string | null {
   if (!Array.isArray(clips) || clips.length === 0) return "at least one clip is required";

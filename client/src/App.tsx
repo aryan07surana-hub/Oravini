@@ -181,6 +181,7 @@ import EmbedPlayer from "@/pages/public/EmbedPlayer";
 import PublicLandingPage from "@/pages/public/PublicLandingPage";
 import ChannelView from "@/pages/public/ChannelView";
 import ClipFinder from "@/pages/client/ClipFinder";
+import ClipAutopost from "@/pages/client/ClipAutopost";
 import Community from "@/pages/client/Community";
 import ClientVideoMarketing from "@/pages/client/VideoMarketing";
 import VideoMarketingAddon from "@/pages/client/VideoMarketingAddon";
@@ -484,6 +485,7 @@ function AppRoutes() {
       <Route path="/webinar-studio/:id/analytics">{(p) => <Guard component={V_WebinarAnalytics} id={p.id} />}</Route>
       <Route path="/webinar-studio/:id">{(p) => <Guard component={V_WebinarStudio} id={p.id} />}</Route>
       <Route path="/clip-finder">{() => <Guard component={ClipFinder} />}</Route>
+      <Route path="/clip-autopost">{() => <Guard component={ClipAutopost} />}</Route>
       <Route path="/ig-tracker">{() => { window.location.replace("/tracking/content/instagram"); return null; }}</Route>
       <Route path="/ig-growth-tracker">{() => <Guard component={IgGrowthTracker} />}</Route>
       <Route path="/sessions">{() => <Guard component={Sessions} />}</Route>
