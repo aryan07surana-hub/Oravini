@@ -315,6 +315,12 @@ const STEPS = [
     otherPrompt: "Where else did you hear about us?",
     otherPlaceholder: "Tell us how you found Oravini…",
   },
+  {
+    key: "contact",
+    title: "How can we reach you?",
+    sub: "Your name and phone number so our team can support you. We never share them.",
+    multi: false, hasOther: false,
+  },
 ];
 
 // ── Chip (multi-select) ───────────────────────────────────────────────────────
@@ -449,6 +455,8 @@ export default function Onboarding() {
   const [youtubeLink, setYoutubeLink]         = useState("");
   const [heardAbout, setHeardAbout]           = useState<string[]>([]);
   const [otherHeard, setOtherHeard]           = useState("");
+  const [contactName, setContactName]         = useState("");
+  const [contactPhone, setContactPhone]       = useState("");
 
   const [, navigate] = useLocation();
   const { toast } = useToast();
@@ -487,6 +495,8 @@ export default function Onboarding() {
         weeklyTime,
         instagramLink: instagramLink.trim() || null,
         youtubeLink: youtubeLink.trim() || null,
+        contactName: (contactName || (user as any)?.name || "").trim(),
+        contactPhone: contactPhone.trim(),
       });
     },
     onSuccess: () => {
@@ -525,6 +535,7 @@ export default function Onboarding() {
       case 11: return platforms.length > 0;
       case 12: return true; // socialLink is optional
       case 13: return heardAbout.length > 0 && !(heardAbout.includes("Other") && !otherHeard.trim());
+      case 14: return (contactName || (user as any)?.name || "").trim().length > 1 && contactPhone.replace(/\D/g, "").length >= 7;
       default: return false;
     }
   };
@@ -538,6 +549,7 @@ export default function Onboarding() {
       return "Please fill in the text box above to continue";
     if (step === 13 && heardAbout.includes("Other") && !otherHeard.trim())
       return "Please fill in the text box above to continue";
+    if (step === 14) return "Enter your name and a phone number with country code";
     const s = STEPS[step];
     return s.multi ? "Select at least one option to continue" : "Choose an option to continue";
   };
@@ -794,6 +806,16 @@ export default function Onboarding() {
               <OtherBox prompt={current.otherPrompt!} placeholder={current.otherPlaceholder!}
                 value={otherHeard} onChange={setOtherHeard} />
             )}
+          </div>
+        )}
+        {step === 14 && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }} data-testid="onboarding-contact">
+            <input data-testid="onb-name" placeholder="Your name" value={contactName || (user as any)?.name || ""} onChange={e => setContactName(e.target.value)}
+              style={{ width: "100%", padding: "13px 16px", borderRadius: 10, border: "1px solid rgba(16,24,40,0.12)", fontSize: 15 }} />
+            <input data-testid="onb-email" value={(user as any)?.email || ""} readOnly
+              style={{ width: "100%", padding: "13px 16px", borderRadius: 10, border: "1px solid rgba(16,24,40,0.08)", fontSize: 15, background: "rgba(16,24,40,0.04)", color: "rgba(16,24,40,0.6)" }} />
+            <input data-testid="onb-phone" type="tel" placeholder="Phone with country code, e.g. +1 415 555 0100" value={contactPhone || ((user as any)?.phone || "")} onChange={e => setContactPhone(e.target.value)}
+              style={{ width: "100%", padding: "13px 16px", borderRadius: 10, border: "1px solid rgba(16,24,40,0.12)", fontSize: 15 }} />
           </div>
         )}
       </div>

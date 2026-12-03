@@ -1514,7 +1514,7 @@ class DatabaseStorage implements IStorage {
 
   async getAllOnboardingSurveys(): Promise<any[]> {
     const result = await pool.query(
-      `SELECT os.*, u.name as user_name, u.email as user_email, u.plan as user_plan, u.created_at as user_created_at
+      `SELECT os.*, u.name as user_name, u.email as user_email, u.phone as user_phone, u.plan as user_plan, u.created_at as user_created_at
        FROM onboarding_surveys os
        LEFT JOIN users u ON u.id = os.user_id
        ORDER BY os.completed_at DESC`

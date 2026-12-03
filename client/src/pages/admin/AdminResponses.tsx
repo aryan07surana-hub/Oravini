@@ -131,6 +131,7 @@ export default function AdminResponses() {
     (!search ||
     s.user_name?.toLowerCase().includes(search.toLowerCase()) ||
     s.user_email?.toLowerCase().includes(search.toLowerCase()) ||
+    s.user_phone?.includes(search) ||
     s.field?.toLowerCase().includes(search.toLowerCase()) ||
     s.descriptor?.toLowerCase().includes(search.toLowerCase())) &&
     (!filterPlan || s.user_plan === filterPlan) &&
@@ -151,10 +152,11 @@ export default function AdminResponses() {
 
   const exportData = () => {
     const csv = [
-      ["Name", "Email", "Plan", "Field", "Elite Interest", "Follower Count", "Revenue", "Weekly Time", "Monetization Models", "Submitted"].join(","),
+      ["Name", "Email", "Phone", "Plan", "Field", "Elite Interest", "Follower Count", "Revenue", "Weekly Time", "Monetization Models", "Submitted"].join(","),
       ...filtered.map(s => [
         s.user_name || "",
         s.user_email || "",
+        s.user_phone || "",
         s.user_plan || "",
         s.field || "",
         s.answers?.eliteInterest || "",
@@ -712,7 +714,7 @@ export default function AdminResponses() {
                               </span>
                             )}
                           </div>
-                          <p className="text-xs text-zinc-500 truncate">{s.user_email}</p>
+                          <p className="text-xs text-zinc-500 truncate">{s.user_email}{s.user_phone ? ` · ${s.user_phone}` : ""}</p>
                         </div>
                         <div className="hidden sm:flex flex-col items-end gap-1 shrink-0">
                           {s.field && <span className="text-xs text-zinc-400 truncate max-w-[160px]">{s.field}</span>}

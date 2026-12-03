@@ -1657,6 +1657,10 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       const monetizationModels = body.monetizationModels ?? existing?.monetization_models ?? null;
       const weeklyTime = body.weeklyTime ?? existing?.weekly_time ?? null;
       const eliteInterest = body.answers?.eliteInterest ?? existing?.answers?.eliteInterest;
+      // Contact details (new final onboarding step). Phone is validated; name is trimmed. Saved on the user so admin sees it everywhere.
+      const contactPhone = body.contactPhone ? normalizePhone(body.contactPhone) : null;
+      if (body.contactPhone && !contactPhone) return res.status(400).json({ message: "Enter a valid phone number with country code" });
+      const contactName = typeof body.contactName === "string" ? body.contactName.trim().slice(0, 100) : "";
 
       if (!experience || !monthlyRevenue || !primaryGoal) {
         return res.status(400).json({ message: "All survey questions must be answered." });
@@ -1674,9 +1678,10 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
           primaryGoal, platform, platforms, heardAbout, instagramLink, youtubeLink,
           monetizationModels, weeklyTime,
           eliteInterest,
+          contactName: contactName || undefined, contactPhone: contactPhone || undefined,
         },
       });
-      await storage.updateUser(userId, { surveyCompleted: true } as any);
+      await storage.updateUser(userId, { surveyCompleted: true, ...(contactPhone ? { phone: contactPhone } : {}), ...(contactName.length > 1 ? { name: contactName } : {}) } as any);
       const updated = await storage.getUser(userId);
       // Merge survey fields onto the session user so /api/auth/me returns them immediately
       if (req.user) Object.assign(req.user as any, {
