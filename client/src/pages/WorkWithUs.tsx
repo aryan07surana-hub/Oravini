@@ -18,7 +18,7 @@ function Choice({ value, setValue, options, testid }: { value: string; setValue:
     <div className="flex flex-wrap gap-2" data-testid={testid}>
       {options.map(o => (
         <button type="button" key={o} onClick={() => setValue(value === o ? "" : o)} aria-pressed={value === o}
-          className={`rounded-full border px-3 py-2 text-sm ${value === o ? "bg-primary text-primary-foreground border-primary" : "border-border bg-background"}`}>{o}</button>
+          className={`rounded-full border px-3 py-2 text-sm ${value === o ? "text-white border-primary" : "border-border bg-background"}`} style={value === o ? { background: "#2e78ef", color: "#ffffff" } : undefined}>{o}</button>
       ))}
     </div>
   );
@@ -56,7 +56,7 @@ export default function WorkWithUs() {
             <CheckCircle2 className="mx-auto text-green-600" size={44} />
             <h1 className="text-2xl font-bold">Application received</h1>
             <p className="text-sm text-muted-foreground">Thank you. Our team will read it and reach out on the email and phone number you gave. Want to move faster? Book a call now.</p>
-            <a href={CALENDLY} target="_blank" rel="noopener noreferrer" data-testid="wwu-book"><span className="inline-block rounded-lg bg-primary text-primary-foreground font-semibold px-6 py-3 cursor-pointer">Book a call</span></a>
+            <a href={CALENDLY} target="_blank" rel="noopener noreferrer" data-testid="wwu-book"><span className="inline-block rounded-lg font-semibold px-6 py-3 cursor-pointer" style={{ background: "#2e78ef", color: "#ffffff" }}>Book a call</span></a>
           </div>
         ) : (
           <>
@@ -84,7 +84,7 @@ export default function WorkWithUs() {
               <div><label className={label} htmlFor="wwu-tried">What have you tried so far?</label><textarea id="wwu-tried" data-testid="wwu-tried" rows={2} className={field} value={f.tried} onChange={set("tried")} /></div>
               <div><label className={label} htmlFor="wwu-links">Your Instagram, YouTube or website</label><input id="wwu-links" data-testid="wwu-links" className={field} value={f.links} onChange={set("links")} placeholder="@yourhandle or a link" /></div>
               {err && <p className="text-sm text-red-600" role="alert" data-testid="wwu-error">{err}</p>}
-              <button type="submit" disabled={busy} data-testid="wwu-submit" className="w-full rounded-lg bg-primary text-primary-foreground font-semibold py-3 disabled:opacity-60">
+              <button type="submit" disabled={busy} data-testid="wwu-submit" className="w-full rounded-lg font-semibold py-3 disabled:opacity-60" style={{ background: "#2e78ef", color: "#ffffff" }}>
                 {busy ? <Loader2 className="animate-spin inline" size={16} /> : "Send my application"}
               </button>
               <p className="text-xs text-muted-foreground">We use your details only to contact you about working together.</p>

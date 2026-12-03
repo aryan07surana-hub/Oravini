@@ -21,7 +21,7 @@ export default function WorkWithUsCta({ source, compact = false }: { source: Wwu
         <p className="text-sm text-muted-foreground mt-1">{WWU_TEXT.body}</p>
       </div>
       <Link href={href}>
-        <span className="inline-block rounded-lg bg-primary text-primary-foreground font-semibold text-sm px-5 py-3 cursor-pointer text-center" data-testid={`wwu-link-${source}`}>{WWU_TEXT.button}</span>
+        <span className="inline-block rounded-lg font-semibold text-sm px-5 py-3 cursor-pointer text-center" style={{ background: "#2e78ef", color: "#ffffff" }} data-testid={`wwu-link-${source}`}>{WWU_TEXT.button}</span>
       </Link>
     </div>
   );

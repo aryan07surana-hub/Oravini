@@ -23,8 +23,8 @@ export default function AdminWorkWithUs() {
           <p className="text-sm text-muted-foreground">People who applied to work with the team, from the audit, onboarding, dashboard and pricing.</p></div>
         <div className="flex flex-wrap gap-2 items-center">
           <Input placeholder="Search name, email or phone" value={q} onChange={e => setQ(e.target.value)} className="max-w-sm" />
-          <button className={`rounded-full border px-3 py-1 text-sm ${status === "" ? "bg-primary text-primary-foreground" : ""}`} onClick={() => setStatus("")}>All</button>
-          {STATUSES.map(([k, l]) => <button key={k} onClick={() => setStatus(k)} data-testid={`wwu-filter-${k}`} className={`rounded-full border px-3 py-1 text-sm ${status === k ? "bg-primary text-primary-foreground" : ""}`}>{l} ({data?.counts?.[k] || 0})</button>)}
+          <button className={`rounded-full border px-3 py-1 text-sm ${status === "" ? "bg-primary text-white" : ""}`} onClick={() => setStatus("")}>All</button>
+          {STATUSES.map(([k, l]) => <button key={k} onClick={() => setStatus(k)} data-testid={`wwu-filter-${k}`} className={`rounded-full border px-3 py-1 text-sm ${status === k ? "bg-primary text-white" : ""}`}>{l} ({data?.counts?.[k] || 0})</button>)}
         </div>
         <div className="rounded-xl border border-border overflow-hidden">
           <table className="w-full text-sm">
