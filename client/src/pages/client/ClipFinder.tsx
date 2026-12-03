@@ -11,6 +11,9 @@ import {
   Film, Upload, ChevronRight, Mic, Download, Loader2,
 } from "lucide-react";
 
+/** Build-time switch (VITE_CLIP_PIPELINE_ENABLED=true), paired with the server's CLIP_PIPELINE_ENABLED. Off = button hidden. */
+const AUTOPOST_ENABLED = import.meta.env.VITE_CLIP_PIPELINE_ENABLED === "true";
+
 type Clip = {
   id: number;
   title: string;
@@ -483,7 +486,7 @@ export default function ClipFinder() {
                     )}
                   </div>
                 </div>
-                {result.isUpload && result.editorProjectId && (
+                {AUTOPOST_ENABLED && result.isUpload && result.editorProjectId && (
                   <Button size="sm" variant="outline" disabled={autopostBusy} onClick={() => startAutopost(result)} data-testid="button-autopost">
                     {autopostBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" /> : <Youtube className="w-3.5 h-3.5 mr-1.5" />} Auto-post clips
                   </Button>
