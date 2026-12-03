@@ -15,12 +15,11 @@ export default function AddPhone() {
   async function save(e: React.FormEvent) {
     e.preventDefault(); setErr(""); setBusy(true);
     try {
-      const r = await apiRequest("POST", "/api/user/phone", { phone });
-      const j = await r.json().catch(() => ({}));
+      const j = await apiRequest("POST", "/api/user/phone", { phone });
       if (j && j.id) queryClient.setQueryData(["/api/auth/me"], j);
       await queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
       navigate("/");
-    } catch (e: any) { setErr(String(e?.message || "").replace(/^\d+:\s*/, "").replace(/^\{.*"message":"([^"]+)".*$/, "$1") || "Enter a valid phone number with country code"); }
+    } catch (e: any) { setErr(e?.message || "Enter a valid phone number with country code"); }
     finally { setBusy(false); }
   }
   return (
