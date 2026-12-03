@@ -43,16 +43,16 @@ export function AiRefineButton({ text, onAccept, context, minLength = 8, classNa
 
   if (refined) return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
-      <div className="rounded-xl border px-3 py-2 text-sm" style={{ background: "rgba(212,180,97,0.06)", borderColor: "rgba(212,180,97,0.3)" }}>
+      <div className="rounded-xl border px-3 py-2 text-sm" style={{ background: "rgba(46,120,239,0.06)", borderColor: "rgba(46,120,239,0.3)" }}>
         <div className="flex items-center gap-1.5 mb-1">
-          <Sparkles className="w-3 h-3" style={{ color: "#d4b461" }} />
-          <span className="text-[10px] font-semibold" style={{ color: "#d4b461" }}>AI Refined</span>
+          <Sparkles className="w-3 h-3" style={{ color: "#2e78ef" }} />
+          <span className="text-[10px] font-semibold" style={{ color: "#2e78ef" }}>AI Refined</span>
         </div>
         <p className="text-xs text-white leading-relaxed">{refined}</p>
         <div className="flex items-center gap-2 mt-2">
           <button onClick={accept} data-testid="button-accept-refined"
             className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-black transition-all"
-            style={{ background: "#d4b461" }}>
+            style={{ background: "#2e78ef" }}>
             <Check className="w-3 h-3" /> Use this
           </button>
           <button onClick={dismiss} data-testid="button-dismiss-refined"
@@ -73,7 +73,7 @@ export function AiRefineButton({ text, onAccept, context, minLength = 8, classNa
   return (
     <button onClick={refine} disabled={loading} data-testid="button-refine-ai"
       className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-all disabled:opacity-50 ${className}`}
-      style={{ borderColor: "rgba(212,180,97,0.25)", color: loading ? "#d4b461" : "rgba(212,180,97,0.75)", background: "rgba(212,180,97,0.06)" }}>
+      style={{ borderColor: "rgba(46,120,239,0.25)", color: loading ? "#2e78ef" : "rgba(46,120,239,0.75)", background: "rgba(46,120,239,0.06)" }}>
       {loading ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />}
       {loading ? "Refining…" : "✨ Refine with AI"}
     </button>

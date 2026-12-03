@@ -9,10 +9,10 @@ import {
   MessageSquare, Copy, Check, Crown, Users,
 } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 const ROLE_LABELS: Record<string, { label: string; color: string; icon: any }> = {
-  host: { label: "Host", color: "#d4b461", icon: Crown },
+  host: { label: "Host", color: "#2e78ef", icon: Crown },
   co_host: { label: "Co-Host", color: "#34d399", icon: ShieldCheck },
   panelist: { label: "Panelist", color: "#60a5fa", icon: Shield },
   attendee: { label: "Attendee", color: "#a1a1aa", icon: Users },

@@ -56,8 +56,8 @@ const CTA_OPTIONS = [
 ];
 const TYPE_OPTIONS = ["Guide / eBook", "Checklist", "Cheat Sheet", "Template", "Mini Planner", "Swipe File"];
 const COLOR_PRESETS = [
-  { label: "Gold", value: "#d4b461" }, { label: "Blue", value: "#2563eb" },
-  { label: "Emerald", value: "#10b981" }, { label: "Purple", value: "#7c3aed" },
+  { label: "Gold", value: "#2e78ef" }, { label: "Blue", value: "#2563eb" },
+  { label: "Emerald", value: "#10b981" }, { label: "Purple", value: "#2566d6" },
   { label: "Rose", value: "#f43f5e" }, { label: "Orange", value: "#f97316" },
 ];
 const THEMES: Record<string, { name: string; bg: string; text: string; sub: string }> = {
@@ -79,7 +79,7 @@ const INSPIRATIONS = [
   { id: "checklist", label: "Launch Checklist", desc: "Step-by-step product launch guide", category: "Business", type: "Checklist", niche: "Business", topic: "Product launch checklist for entrepreneurs", color: "#6366f1", emoji: "✅" },
   { id: "money", label: "Beginner's Money Guide", desc: "Investing & saving simplified", category: "Finance", type: "Guide / eBook", niche: "Finance", topic: "Beginner's guide to investing and saving money", color: "#f59e0b", emoji: "💰" },
   { id: "content", label: "Content Swipe File", desc: "100 proven content ideas", category: "Marketing", type: "Swipe File", niche: "Marketing", topic: "100 proven content ideas for social media growth", color: "#ec4899", emoji: "📱" },
-  { id: "brand", label: "Brand Strategy Template", desc: "Build your personal brand", category: "Personal Brand", type: "Template", niche: "Personal Brand", topic: "Personal brand strategy template and workbook", color: "#8b5cf6", emoji: "🎯" },
+  { id: "brand", label: "Brand Strategy Template", desc: "Build your personal brand", category: "Personal Brand", type: "Template", niche: "Personal Brand", topic: "Personal brand strategy template and workbook", color: "#2e78ef", emoji: "🎯" },
   { id: "sales", label: "Sales Scripts Pack", desc: "Closing scripts that convert", category: "Sales", type: "Swipe File", niche: "Business", topic: "10 high-converting sales scripts for coaches", color: "#f97316", emoji: "💬" },
   { id: "calendar", label: "30-Day Content Calendar", desc: "Grow to 10k on Instagram", category: "Social Media", type: "Template", niche: "Social Media", topic: "30-day content calendar for Instagram growth", color: "#14b8a6", emoji: "📅" },
   { id: "email", label: "Email Welcome Sequence", desc: "Convert subscribers to buyers", category: "Email Marketing", type: "Guide / eBook", niche: "Marketing", topic: "5-email welcome sequence that converts subscribers to buyers", color: "#ef4444", emoji: "📧" },
@@ -324,7 +324,7 @@ export default function LeadMagnetGenerator() {
     niche: "", type: "Guide / eBook", topic: "", audience: "",
     goal: "", goalCustom: "", ctaType: "book-call", calendlyUrl: "",
     referenceUrls: [""], instagramUrl: "",
-    pageCount: 8, themeColor: "#d4b461", theme: "minimal",
+    pageCount: 8, themeColor: "#2e78ef", theme: "minimal",
     fontFamily: "inter", fontSize: 1,
   });
   const setF = (k: keyof LMForm, v: any) => setForm(f => ({ ...f, [k]: v }));

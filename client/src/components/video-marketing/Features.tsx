@@ -4,7 +4,7 @@ import {
     MonitorPlay, Video, Globe, BarChart3, Users, Film, Mail, Shield, Rocket,
 } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 export default function Features() {
     const features = [
@@ -28,13 +28,13 @@ export default function Features() {
         },
         {
             icon: BarChart3,
-            color: "#a78bfa",
+            color: "#5b9bf5",
             title: "Advanced Analytics",
             desc: "Watch time, engagement heat-maps, and funnel conversion tracking.",
         },
         {
             icon: Users,
-            color: "#f472b6",
+            color: "#38bdf8",
             title: "Contacts CRM",
             desc: "Auto-capture leads from webinars; tag, segment & export.",
         },

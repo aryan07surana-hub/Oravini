@@ -13,9 +13,9 @@ import {
 } from "lucide-react";
 
 /* ── Tokens ────────────────────────────────────────────────────── */
-const GOLD        = "#d4b461";
-const GOLD_BG     = "rgba(212,180,97,0.08)";
-const GOLD_BORDER = "rgba(212,180,97,0.22)";
+const GOLD        = "#2e78ef";
+const GOLD_BG     = "rgba(46,120,239,0.08)";
+const GOLD_BORDER = "rgba(46,120,239,0.22)";
 const CARD        = "rgba(16,16,26,0.92)";
 const BORDER      = "rgba(255,255,255,0.06)";
 const BORDER_MED  = "rgba(255,255,255,0.10)";

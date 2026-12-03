@@ -65,26 +65,26 @@ interface InspirationItem {
 
 const PLATFORM_INSPIRATIONS: Record<StoryPlatform, InspirationItem[]> = {
   instagram: [
-    { id: "mindset", emoji: "🧠", label: "7-Day Mindset Reset", desc: "Daily value sequence for personal development", niche: "Personal Development", goal: "value", topic: "7-day mindset reset challenge for entrepreneurs", targetAudience: "Entrepreneurs and coaches feeling burnt out", ctaType: "follow", slidesCount: 7, style: "minimal", color: "#7c3aed" },
+    { id: "mindset", emoji: "🧠", label: "7-Day Mindset Reset", desc: "Daily value sequence for personal development", niche: "Personal Development", goal: "value", topic: "7-day mindset reset challenge for entrepreneurs", targetAudience: "Entrepreneurs and coaches feeling burnt out", ctaType: "follow", slidesCount: 7, style: "minimal", color: "#2566d6" },
     { id: "story", emoji: "✨", label: "My Origin Story", desc: "Storytelling to build deep connection", niche: "Personal Brand", goal: "audience", topic: "How I went from struggling creator to full-time income", targetAudience: "Aspiring content creators", ctaType: "follow", slidesCount: 8, style: "aesthetic", color: "#ec4899" },
     { id: "mistakes", emoji: "🚫", label: "3 Costly Mistakes", desc: "Educational problem-aware sequence", niche: "Business", goal: "engagement", topic: "3 mistakes that are killing your Instagram growth", targetAudience: "Small business owners on Instagram", ctaType: "dm", slidesCount: 6, style: "bold", color: "#dc2626" },
     { id: "launch", emoji: "🚀", label: "Product Launch Story", desc: "Behind-the-scenes sales sequence", niche: "E-commerce", goal: "sell", topic: "Behind the scenes of launching my new digital product", targetAudience: "Online shoppers interested in the niche", ctaType: "buy", slidesCount: 9, style: "modern", color: "#2563eb" },
-    { id: "results", emoji: "📈", label: "Client Results Proof", desc: "Proof-based credibility sequence", niche: "Coaching", goal: "sell", topic: "Real results my clients achieved in 30 days", targetAudience: "People looking for a coach or mentor", ctaType: "book-call", slidesCount: 7, style: "luxury", color: "#d4b461" },
+    { id: "results", emoji: "📈", label: "Client Results Proof", desc: "Proof-based credibility sequence", niche: "Coaching", goal: "sell", topic: "Real results my clients achieved in 30 days", targetAudience: "People looking for a coach or mentor", ctaType: "book-call", slidesCount: 7, style: "luxury", color: "#2e78ef" },
     { id: "challenge", emoji: "🎯", label: "Free Challenge Invite", desc: "Community building CTA sequence", niche: "Marketing", goal: "traffic", topic: "Join my free 5-day content challenge to grow your audience", targetAudience: "Content creators wanting to grow", ctaType: "link", slidesCount: 5, style: "casual", color: "#10b981" },
   ],
   youtube: [
     { id: "yt-hook", emoji: "🎬", label: "Viral Shorts Hook", desc: "Pattern-interrupt opening for Shorts", niche: "Social Media", goal: "audience", topic: "3 Instagram hacks that got me 100K followers in 30 days", targetAudience: "Creators wanting to grow on social media", ctaType: "follow", slidesCount: 6, style: "bold", color: "#dc2626" },
     { id: "yt-tutorial", emoji: "📚", label: "60-Second Tutorial", desc: "Quick how-to Shorts sequence", niche: "Marketing", goal: "value", topic: "How to write a viral hook in under 60 seconds", targetAudience: "Content creators and marketers", ctaType: "follow", slidesCount: 5, style: "modern", color: "#2563eb" },
-    { id: "yt-story", emoji: "🎭", label: "Storytime Short", desc: "Engaging personal story for Shorts", niche: "Personal Brand", goal: "engagement", topic: "The day I almost quit YouTube — and what changed everything", targetAudience: "Aspiring YouTubers feeling stuck", ctaType: "follow", slidesCount: 7, style: "aesthetic", color: "#7c3aed" },
-    { id: "yt-listicle", emoji: "📋", label: "Top 5 Listicle", desc: "Fast-paced value-packed list", niche: "Finance", goal: "value", topic: "5 money habits that made me rich before 30", targetAudience: "Young professionals wanting financial freedom", ctaType: "follow", slidesCount: 7, style: "luxury", color: "#d4b461" },
+    { id: "yt-story", emoji: "🎭", label: "Storytime Short", desc: "Engaging personal story for Shorts", niche: "Personal Brand", goal: "engagement", topic: "The day I almost quit YouTube — and what changed everything", targetAudience: "Aspiring YouTubers feeling stuck", ctaType: "follow", slidesCount: 7, style: "aesthetic", color: "#2566d6" },
+    { id: "yt-listicle", emoji: "📋", label: "Top 5 Listicle", desc: "Fast-paced value-packed list", niche: "Finance", goal: "value", topic: "5 money habits that made me rich before 30", targetAudience: "Young professionals wanting financial freedom", ctaType: "follow", slidesCount: 7, style: "luxury", color: "#2e78ef" },
     { id: "yt-myth", emoji: "💥", label: "Myth Buster", desc: "Controversial take that gets comments", niche: "Fitness", goal: "engagement", topic: "Everything you know about protein is wrong — here's the truth", targetAudience: "Gym-goers and fitness enthusiasts", ctaType: "follow", slidesCount: 5, style: "bold", color: "#dc2626" },
     { id: "yt-product", emoji: "🛍️", label: "Product Review Short", desc: "Quick review that drives sales", niche: "E-commerce", goal: "sell", topic: "I tested this viral product for 30 days — honest review", targetAudience: "Online shoppers looking for honest reviews", ctaType: "link", slidesCount: 6, style: "casual", color: "#10b981" },
   ],
   linkedin: [
     { id: "li-framework", emoji: "🧩", label: "Framework Breakdown", desc: "Teach a system in carousel slides", niche: "Business", goal: "value", topic: "The 4-step framework I use to close $10K clients", targetAudience: "B2B consultants and agency owners", ctaType: "follow", slidesCount: 8, style: "minimal", color: "#2563eb" },
-    { id: "li-story", emoji: "📖", label: "Career Story Arc", desc: "Personal journey that builds authority", niche: "Personal Brand", goal: "audience", topic: "From fired to founding a 7-figure company in 18 months", targetAudience: "Professionals considering entrepreneurship", ctaType: "follow", slidesCount: 9, style: "modern", color: "#7c3aed" },
+    { id: "li-story", emoji: "📖", label: "Career Story Arc", desc: "Personal journey that builds authority", niche: "Personal Brand", goal: "audience", topic: "From fired to founding a 7-figure company in 18 months", targetAudience: "Professionals considering entrepreneurship", ctaType: "follow", slidesCount: 9, style: "modern", color: "#2566d6" },
     { id: "li-data", emoji: "📊", label: "Data-Driven Insights", desc: "Stats and takeaways carousel", niche: "Marketing", goal: "value", topic: "I analyzed 500 LinkedIn posts — here's what actually works", targetAudience: "Marketers and content creators on LinkedIn", ctaType: "follow", slidesCount: 7, style: "bold", color: "#dc2626" },
-    { id: "li-mistakes", emoji: "⚠️", label: "Lessons Learned", desc: "Mistakes that teach your audience", niche: "SaaS", goal: "engagement", topic: "5 expensive mistakes I made scaling my SaaS to $1M ARR", targetAudience: "SaaS founders and startup operators", ctaType: "dm", slidesCount: 7, style: "luxury", color: "#d4b461" },
+    { id: "li-mistakes", emoji: "⚠️", label: "Lessons Learned", desc: "Mistakes that teach your audience", niche: "SaaS", goal: "engagement", topic: "5 expensive mistakes I made scaling my SaaS to $1M ARR", targetAudience: "SaaS founders and startup operators", ctaType: "dm", slidesCount: 7, style: "luxury", color: "#2e78ef" },
     { id: "li-howto", emoji: "🔧", label: "Step-by-Step Guide", desc: "Actionable how-to carousel", niche: "Coaching", goal: "value", topic: "How to land your first 5 coaching clients without ads", targetAudience: "New coaches and consultants", ctaType: "link", slidesCount: 8, style: "aesthetic", color: "#ec4899" },
     { id: "li-opinion", emoji: "🔥", label: "Hot Take Carousel", desc: "Controversial opinion that sparks debate", niche: "Finance", goal: "engagement", topic: "Why most financial advice on LinkedIn is dangerously wrong", targetAudience: "Finance professionals and investors", ctaType: "follow", slidesCount: 6, style: "bold", color: "#dc2626" },
   ],
@@ -151,19 +151,19 @@ const DEPTH_OPTIONS = [
 ];
 // Inspirations are now platform-specific via PLATFORM_INSPIRATIONS
 const SLIDE_TYPE_COLORS: Record<string, { bg: string; text: string }> = {
-  Hook:       { bg: "#7c3aed", text: "#fff" },
+  Hook:       { bg: "#2566d6", text: "#fff" },
   Problem:    { bg: "#dc2626", text: "#fff" },
   Value:      { bg: "#16a34a", text: "#fff" },
   Proof:      { bg: "#2563eb", text: "#fff" },
   Engagement: { bg: "#d97706", text: "#fff" },
-  CTA:        { bg: "#d4b461", text: "#000" },
+  CTA:        { bg: "#2e78ef", text: "#000" },
 };
 const STYLE_THEMES: Record<string, { bg: string; text: string; accent: string; sub: string }> = {
-  minimal:   { bg: "#f8f9fa", text: "#111111", accent: "#d4b461", sub: "#666666" },
+  minimal:   { bg: "#f8f9fa", text: "#111111", accent: "#2e78ef", sub: "#666666" },
   bold:      { bg: "#000000", text: "#ffffff", accent: "#ff3366", sub: "#aaaaaa" },
   aesthetic: { bg: "#faf5ee", text: "#2c2017", accent: "#c9a96e", sub: "#8a7a6a" },
   modern:    { bg: "#0f172a", text: "#f8fafc", accent: "#38bdf8", sub: "#94a3b8" },
-  luxury:    { bg: "#0c0c0c", text: "#d4b461", accent: "#d4b461", sub: "#888888" },
+  luxury:    { bg: "#0c0c0c", text: "#2e78ef", accent: "#2e78ef", sub: "#888888" },
   casual:    { bg: "#f0f9ff", text: "#1e3a5f", accent: "#06b6d4", sub: "#64748b" },
 };
 
@@ -403,7 +403,7 @@ function PhotoUploadStep({ slides, photos, onPhotoChange, onComplete, onBack }: 
           <div className="flex-1 bg-zinc-800 rounded-full h-2 overflow-hidden">
             <div
               className="h-full rounded-full transition-all duration-500"
-              style={{ width: `${(uploadedCount / slides.length) * 100}%`, background: allUploaded ? "#22c55e" : "#d4b461" }}
+              style={{ width: `${(uploadedCount / slides.length) * 100}%`, background: allUploaded ? "#22c55e" : "#2e78ef" }}
             />
           </div>
           <span className="text-xs font-semibold text-zinc-400 flex-shrink-0">
@@ -769,7 +769,7 @@ export default function InstagramStoryGenerator() {
                         isActive ? cfg.activeColor : `border-zinc-800 bg-zinc-900 ${cfg.borderColor}`
                       }`}
                     >
-                      {isActive && <div className="absolute top-2 right-2 w-2 h-2 rounded-full bg-current" style={{ color: key === "instagram" ? "#f472b6" : key === "youtube" ? "#f87171" : "#60a5fa" }} />}
+                      {isActive && <div className="absolute top-2 right-2 w-2 h-2 rounded-full bg-current" style={{ color: key === "instagram" ? "#38bdf8" : key === "youtube" ? "#f87171" : "#60a5fa" }} />}
                       <Icon className={`w-6 h-6 ${cfg.color}`} />
                       <span className={`text-xs font-semibold ${isActive ? cfg.color : "text-zinc-300"}`}>{cfg.label}</span>
                     </button>
@@ -901,7 +901,7 @@ export default function InstagramStoryGenerator() {
                   {STYLE_OPTIONS.map(s => (
                     <button key={s.id} onClick={() => setF("style", s.id)}
                       className={`flex flex-col items-center gap-1 p-2.5 rounded-xl border text-center transition-all ${form.style === s.id ? "border-primary bg-primary/10" : "border-zinc-700 bg-zinc-900 hover:border-zinc-600"}`}>
-                      <div className="w-6 h-4 rounded" style={{ background: STYLE_THEMES[s.id]?.bg || "#fff", border: `2px solid ${STYLE_THEMES[s.id]?.accent || "#d4b461"}` }} />
+                      <div className="w-6 h-4 rounded" style={{ background: STYLE_THEMES[s.id]?.bg || "#fff", border: `2px solid ${STYLE_THEMES[s.id]?.accent || "#2e78ef"}` }} />
                       <span className={`text-[10px] font-semibold ${form.style === s.id ? "text-primary" : "text-zinc-400"}`}>{s.label}</span>
                       <span className="text-[9px] text-zinc-600">{s.desc}</span>
                     </button>

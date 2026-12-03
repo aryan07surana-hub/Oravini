@@ -8,7 +8,7 @@ import {
 } from "./types";
 import { useToast } from "@/hooks/use-toast";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 function daysSince(iso: string): number {
   return Math.floor((Date.now() - new Date(iso).getTime()) / (1000 * 60 * 60 * 24));
@@ -159,7 +159,7 @@ export function PipelinesTab({ onOpenContact }: { onOpenContact: (id: string) =>
         </div>
         <div style={{ display: "flex", gap: 12 }}>
           <Stat label="Total pipeline" value={formatMoney(totalValue)} accent={GOLD} />
-          <Stat label="Weighted forecast" value={formatMoney(weightedValue)} accent="#a78bfa" />
+          <Stat label="Weighted forecast" value={formatMoney(weightedValue)} accent="#5b9bf5" />
           <Stat label="Open deals" value={String(opps.length)} accent="#22c55e" />
         </div>
       </div>
@@ -215,7 +215,7 @@ export function PipelinesTab({ onOpenContact }: { onOpenContact: (id: string) =>
                       onDragStart={e => e.dataTransfer.setData("text/plain", o.id)}
                       onClick={() => { setSelectedId(o.id); if (c) onOpenContact(c.id); }}
                       style={{
-                        background: isSelected ? "rgba(212,180,97,0.08)" : "rgba(0,0,0,0.4)",
+                        background: isSelected ? "rgba(46,120,239,0.08)" : "rgba(0,0,0,0.4)",
                         border: `1px solid ${isSelected ? GOLD + "88" : veryRotting ? "rgba(239,68,68,0.4)" : rotting ? "rgba(245,158,11,0.4)" : "rgba(255,255,255,0.06)"}`,
                         borderRadius: 10, padding: "10px 12px", cursor: "grab",
                         transition: "transform 0.15s, border-color 0.15s",
@@ -234,7 +234,7 @@ export function PipelinesTab({ onOpenContact }: { onOpenContact: (id: string) =>
                       </div>
                       {c && (
                         <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, color: "rgba(255,255,255,0.5)", marginBottom: 6 }}>
-                          <div style={{ width: 18, height: 18, borderRadius: 6, background: `linear-gradient(135deg, ${GOLD}, #b8962e)`, color: "#000", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9, fontWeight: 800, flexShrink: 0 }}>
+                          <div style={{ width: 18, height: 18, borderRadius: 6, background: `linear-gradient(135deg, ${GOLD}, #2566d6)`, color: "#000", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9, fontWeight: 800, flexShrink: 0 }}>
                             {initials(c)}
                           </div>
                           <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{fullName(c)}</span>
@@ -360,7 +360,7 @@ function CreateOpportunityModal({ pipelineId, stageId, contacts, onClose }: {
             onClick={() => title.trim() && createMut.mutate()}
             disabled={!title.trim() || createMut.isPending}
             style={{
-              background: title.trim() ? `linear-gradient(135deg, ${GOLD}, #b8962e)` : "rgba(255,255,255,0.04)",
+              background: title.trim() ? `linear-gradient(135deg, ${GOLD}, #2566d6)` : "rgba(255,255,255,0.04)",
               color: title.trim() ? "#000" : "rgba(255,255,255,0.3)",
               border: "none", borderRadius: 10, padding: "12px 18px", fontWeight: 800, fontSize: 14,
               cursor: title.trim() ? "pointer" : "not-allowed", marginTop: 4,

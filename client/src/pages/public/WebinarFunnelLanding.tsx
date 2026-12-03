@@ -10,7 +10,7 @@ import { formatInZone, HOST_TIME_ZONE, viewerLocalStart, viewerTimeZone } from "
 import { btn, focusRing } from "@/components/webinar-funnel/ui";
 import { getUtmParams } from "@/lib/utm";
 
-const fieldCls = `w-full h-11 px-3.5 rounded-lg text-sm text-white placeholder:text-zinc-600 bg-white/[0.03] border transition-colors focus:border-[#d4b461]/70 ${focusRing}`;
+const fieldCls = `w-full h-11 px-3.5 rounded-lg text-sm text-white placeholder:text-zinc-600 bg-white/[0.03] border transition-colors focus:border-[#2e78ef]/70 ${focusRing}`;
 
 function VslPlayer({ src }: { src: string }) {
   const ref = useRef<HTMLVideoElement>(null);
@@ -26,7 +26,7 @@ function VslPlayer({ src }: { src: string }) {
       {!unmuted && (
         <button type="button" onClick={start} data-testid="vsl-unmute" aria-label="Watch with sound from the start"
           className="absolute inset-0 flex flex-col items-center justify-end pb-6 bg-gradient-to-t from-black/70 via-transparent to-transparent">
-          <span className="inline-flex items-center gap-2 rounded-full bg-[#d4b461] text-black text-sm font-semibold px-5 py-3 shadow-lg animate-pulse">
+          <span className="inline-flex items-center gap-2 rounded-full bg-[#2e78ef] text-black text-sm font-semibold px-5 py-3 shadow-lg animate-pulse">
             <PlayCircle className="w-5 h-5" /> Tap to watch with sound
           </span>
         </button>
@@ -121,7 +121,7 @@ export default function WebinarFunnelLanding() {
           <p className="inline-flex items-center gap-2 text-xs font-medium text-zinc-400 mb-4">
             {started && canRegister
               ? <span className="w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse" aria-hidden />
-              : <span className="w-1.5 h-1.5 rounded-full bg-[#d4b461]" aria-hidden />}
+              : <span className="w-1.5 h-1.5 rounded-full bg-[#2e78ef]" aria-hidden />}
             {eyebrow}
           </p>
           <h1 className="text-[28px] leading-[1.15] sm:text-4xl sm:leading-[1.1] font-semibold text-white tracking-tight break-words" data-testid="webinar-title">{webinar.title}</h1>
@@ -129,7 +129,7 @@ export default function WebinarFunnelLanding() {
           <dl className="mt-6 grid gap-4 sm:grid-cols-2">
             <div className="flex items-start gap-3" data-testid="webinar-datetime">
               <dt className="sr-only">Date and time</dt>
-              <span className="w-9 h-9 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center flex-shrink-0"><CalendarClock className="w-4 h-4 text-[#d4b461]" /></span>
+              <span className="w-9 h-9 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center flex-shrink-0"><CalendarClock className="w-4 h-4 text-[#2e78ef]" /></span>
               <dd className="min-w-0">
                 <span className="block text-sm font-medium text-white">{ist ? ist.date : formatIST(webinar.scheduledAt)}</span>
                 <span className="block text-sm text-zinc-400">{ist ? `${ist.time} IST` : ""}{webinar.durationMinutes ? ` · ${webinar.durationMinutes} min` : ""}</span>
@@ -143,7 +143,7 @@ export default function WebinarFunnelLanding() {
             {webinar.hostName && (
               <div className="flex items-start gap-3" data-testid="webinar-host">
                 <dt className="sr-only">Host</dt>
-                <span className="w-9 h-9 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center flex-shrink-0"><Mic className="w-4 h-4 text-[#d4b461]" /></span>
+                <span className="w-9 h-9 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center flex-shrink-0"><Mic className="w-4 h-4 text-[#2e78ef]" /></span>
                 <dd className="min-w-0">
                   <span className="block text-xs text-zinc-500">Hosted by</span>
                   <span className="block text-sm font-medium text-white break-words">{webinar.hostName}</span>
@@ -189,7 +189,7 @@ export default function WebinarFunnelLanding() {
           <div className="min-w-0 rounded-xl border border-white/[0.1] bg-[#111115] p-5 sm:p-6 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.8)]">
             {registered && ended ? (
               <div className="text-center py-2" data-testid="webinar-ended-replay">
-                <PlayCircle className="w-9 h-9 mx-auto mb-3 text-[#d4b461]" />
+                <PlayCircle className="w-9 h-9 mx-auto mb-3 text-[#2e78ef]" />
                 <p className="text-lg font-semibold text-white mb-1">This webinar has ended - watch the replay</p>
                 <p className="text-sm text-zinc-500 mb-5">The recording is on the webinar page.</p>
                 <Link href={liveHref} data-testid="link-replay-page" className={`${btn("primary", "lg")} w-full`}>
@@ -241,12 +241,12 @@ export default function WebinarFunnelLanding() {
                 {hasTiers && (
                   <div className="grid gap-2" role="radiogroup" aria-label="Choose your access" data-testid="tier-picker">
                     <button type="button" role="radio" aria-checked={tier === "general"} onClick={() => setTier("general")}
-                      className={`text-left rounded-lg border p-3 ${tier === "general" ? "border-[#d4b461]/70 bg-[#d4b461]/[0.06]" : "border-white/[0.1]"}`}>
+                      className={`text-left rounded-lg border p-3 ${tier === "general" ? "border-[#2e78ef]/70 bg-[#2e78ef]/[0.06]" : "border-white/[0.1]"}`}>
                       <span className="block text-sm font-semibold text-white">General Access · Free</span>
                       <span className="block text-xs text-zinc-400 mt-0.5">Live webinar, general community, reminders, calendar event.</span>
                     </button>
                     <button type="button" role="radio" aria-checked={tier === "vip"} onClick={() => setTier("vip")}
-                      className={`text-left rounded-lg border p-3 ${tier === "vip" ? "border-[#d4b461]/70 bg-[#d4b461]/[0.06]" : "border-white/[0.1]"}`}>
+                      className={`text-left rounded-lg border p-3 ${tier === "vip" ? "border-[#2e78ef]/70 bg-[#2e78ef]/[0.06]" : "border-white/[0.1]"}`}>
                       <span className="block text-sm font-semibold text-white">VIP Access · {webinar.vipPrice || "Paid"}</span>
                       <span className="block text-xs text-zinc-400 mt-0.5">Everything in General plus the VIP group and priority updates. You pay on the next step.</span>
                     </button>

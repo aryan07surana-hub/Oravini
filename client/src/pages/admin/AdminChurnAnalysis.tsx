@@ -21,14 +21,14 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 const PLAN_COLORS: Record<string, string> = {
   free: "#71717a",
-  starter: "#818cf8",
-  growth: "#d4b461",
+  starter: "#5b9bf5",
+  growth: "#2e78ef",
   pro: "#34d399",
-  elite: "#d4b461",
+  elite: "#2e78ef",
 };
 
 const RATING_STARS: Record<string, number> = {
@@ -116,7 +116,7 @@ export default function AdminChurnAnalysis() {
   const wouldReturnYes = rows.filter(r => r.would_return === "Yes, definitely").length;
   const wouldReturnPct = total > 0 ? Math.round((wouldReturnYes / total) * 100) : 0;
 
-  const SECTION_COLORS = ["#f87171", "#a78bfa", "#60a5fa", "#34d399", "#fb923c"];
+  const SECTION_COLORS = ["#f87171", "#5b9bf5", "#60a5fa", "#34d399", "#fb923c"];
 
   return (
     <AdminLayout>
@@ -174,7 +174,7 @@ export default function AdminChurnAnalysis() {
           <StatCard icon={Trash2}    label="Total Deletions" value={total}            sub="all time"                        color="#f87171" />
           <StatCard icon={Star}      label="Avg Rating"      value={avgRating}         sub="out of 5"                        color={GOLD}    />
           <StatCard icon={RotateCcw} label="Would Return"    value={`${wouldReturnPct}%`} sub={`${wouldReturnYes} users`}   color="#34d399" />
-          <StatCard icon={Users}     label="Most Common"     value={Object.entries(reasonTally).sort((a,b)=>b[1]-a[1])[0]?.[0]?.split(" ").slice(0,2).join(" ") || "—"} sub="top reason" color="#a78bfa" />
+          <StatCard icon={Users}     label="Most Common"     value={Object.entries(reasonTally).sort((a,b)=>b[1]-a[1])[0]?.[0]?.split(" ").slice(0,2).join(" ") || "—"} sub="top reason" color="#5b9bf5" />
         </div>
 
         {/* Breakdown Cards */}
@@ -239,7 +239,7 @@ export default function AdminChurnAnalysis() {
                 </div>
                 <div className="space-y-3">
                   {Object.entries(featureTally).sort((a, b) => b[1] - a[1]).map(([k, v], i) => (
-                    <BreakdownBar key={k} label={k} count={v} total={total} color={["#a78bfa", GOLD, "#34d399", "#60a5fa", "#f472b6", "#71717a"][i % 6]} />
+                    <BreakdownBar key={k} label={k} count={v} total={total} color={["#5b9bf5", GOLD, "#34d399", "#60a5fa", "#38bdf8", "#71717a"][i % 6]} />
                   ))}
                 </div>
               </div>

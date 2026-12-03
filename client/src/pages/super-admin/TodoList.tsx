@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CheckSquare, Plus, Trash2, ChevronLeft, ChevronRight, Flame, X, RotateCcw } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 const TABS_KEY   = "super_admin_main_tabs_v1";
 const TASKS_KEY  = "super_admin_todos_v2";
 const HABITS_KEY = "super_admin_habits_v1";

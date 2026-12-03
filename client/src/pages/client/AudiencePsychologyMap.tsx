@@ -101,7 +101,7 @@ const INSPIRATIONS = [
 ];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-function PillList({ items, color = "#d4b461" }: { items: string[]; color?: string }) {
+function PillList({ items, color = "#2e78ef" }: { items: string[]; color?: string }) {
   return (
     <div className="flex flex-wrap gap-2 mt-2">
       {(items || []).map((item, i) => (
@@ -280,8 +280,8 @@ export default function AudiencePsychologyMap() {
             >
               <ChevronLeft className="w-3.5 h-3.5" />AI Design Hub
             </button>
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "rgba(212,180,97,0.12)", border: "1px solid rgba(212,180,97,0.2)" }}>
-              <Brain className="w-4 h-4" style={{ color: "#d4b461" }} />
+            <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "rgba(46,120,239,0.12)", border: "1px solid rgba(46,120,239,0.2)" }}>
+              <Brain className="w-4 h-4" style={{ color: "#2e78ef" }} />
             </div>
             <div>
               <h1 className="text-xl font-bold text-white">Audience Psychology Map</h1>
@@ -301,7 +301,7 @@ export default function AudiencePsychologyMap() {
                       key={ins.label}
                       onClick={() => applyInspiration(ins)}
                       className="px-3 py-1.5 rounded-lg text-xs font-medium border transition-all"
-                      style={{ borderColor: "rgba(212,180,97,0.25)", color: "#d4b461", background: "rgba(212,180,97,0.06)" }}
+                      style={{ borderColor: "rgba(46,120,239,0.25)", color: "#2e78ef", background: "rgba(46,120,239,0.06)" }}
                       data-testid={`inspiration-${ins.label.toLowerCase().replace(/ /g, "-")}`}
                     >
                       {ins.label}
@@ -322,7 +322,7 @@ export default function AudiencePsychologyMap() {
                 {/* Business description */}
                 <div>
                   <label className="text-xs text-muted-foreground mb-1.5 block font-medium">
-                    Business description <span style={{ color: "#d4b461" }}>*</span>
+                    Business description <span style={{ color: "#2e78ef" }}>*</span>
                   </label>
                   <textarea
                     value={form.businessDescription}
@@ -331,7 +331,7 @@ export default function AudiencePsychologyMap() {
                     rows={4}
                     className="w-full rounded-xl px-4 py-3 text-sm text-white placeholder:text-zinc-600 outline-none resize-none transition-colors"
                     style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)" }}
-                    onFocus={e => (e.target.style.borderColor = "rgba(212,180,97,0.5)")}
+                    onFocus={e => (e.target.style.borderColor = "rgba(46,120,239,0.5)")}
                     onBlur={e => (e.target.style.borderColor = "rgba(255,255,255,0.1)")}
                     data-testid="input-business-description"
                   />
@@ -355,7 +355,7 @@ export default function AudiencePsychologyMap() {
                     rows={3}
                     className="w-full rounded-xl px-4 py-3 text-sm text-white placeholder:text-zinc-600 outline-none resize-none transition-colors"
                     style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)" }}
-                    onFocus={e => (e.target.style.borderColor = "rgba(212,180,97,0.5)")}
+                    onFocus={e => (e.target.style.borderColor = "rgba(46,120,239,0.5)")}
                     onBlur={e => (e.target.style.borderColor = "rgba(255,255,255,0.1)")}
                     data-testid="input-audience-description"
                   />
@@ -379,7 +379,7 @@ export default function AudiencePsychologyMap() {
                     rows={3}
                     className="w-full rounded-xl px-4 py-3 text-sm text-white placeholder:text-zinc-600 outline-none resize-none transition-colors"
                     style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)" }}
-                    onFocus={e => (e.target.style.borderColor = "rgba(212,180,97,0.5)")}
+                    onFocus={e => (e.target.style.borderColor = "rgba(46,120,239,0.5)")}
                     onBlur={e => (e.target.style.borderColor = "rgba(255,255,255,0.1)")}
                     data-testid="input-icp-summary"
                   />
@@ -391,7 +391,7 @@ export default function AudiencePsychologyMap() {
                 onClick={handleGenerate}
                 disabled={!form.businessDescription.trim()}
                 className="w-full h-12 font-bold text-base gap-3 text-black"
-                style={{ background: "#d4b461" }}
+                style={{ background: "#2e78ef" }}
                 data-testid="btn-generate-apm"
               >
                 <Wand2 className="w-5 h-5" />Generate Psychology Map
@@ -560,7 +560,7 @@ export default function AudiencePsychologyMap() {
                   { label: "Identity Shift Needed", val: result.psychologyMap.identityShiftNeeded, highlight: true },
                 ].map(row => (
                   <div key={row.label} className={row.highlight ? "bg-primary/8 border border-primary/20 rounded-xl p-3" : ""}>
-                    <div className="text-[9px] font-bold uppercase tracking-wide mb-1" style={{ color: row.highlight ? "#d4b461" : "#52525b" }}>{row.label}</div>
+                    <div className="text-[9px] font-bold uppercase tracking-wide mb-1" style={{ color: row.highlight ? "#2e78ef" : "#52525b" }}>{row.label}</div>
                     <p className="text-xs text-zinc-200 leading-relaxed">{row.val}</p>
                   </div>
                 ))}
@@ -604,7 +604,7 @@ export default function AudiencePsychologyMap() {
                 </div>
                 <div>
                   <div className="text-[9px] font-bold text-zinc-600 uppercase tracking-wide mb-2">False Assumptions They Hold</div>
-                  <PillList items={result.psychologyMap.falseAssumptions || []} color="#a78bfa" />
+                  <PillList items={result.psychologyMap.falseAssumptions || []} color="#5b9bf5" />
                 </div>
               </div>
               <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5">
@@ -628,7 +628,7 @@ export default function AudiencePsychologyMap() {
                   </div>
                   <div>
                     <div className="text-[9px] font-bold text-zinc-600 uppercase tracking-wide mb-2">Emotional Keywords</div>
-                    <PillList items={result.psychologyMap.emotionalKeywords || []} color="#d4b461" />
+                    <PillList items={result.psychologyMap.emotionalKeywords || []} color="#2e78ef" />
                   </div>
                 </div>
               </div>
@@ -750,7 +750,7 @@ export default function AudiencePsychologyMap() {
                         <PolarGrid stroke="rgba(255,255,255,0.07)" />
                         <PolarAngleAxis dataKey="subject" tick={{ fill: "#71717a", fontSize: 10 }} />
                         <PolarRadiusAxis angle={30} domain={[0, 10]} tick={{ fill: "#52525b", fontSize: 9 }} />
-                        <Radar name="Score" dataKey="value" stroke="#d4b461" fill="#d4b461" fillOpacity={0.18} strokeWidth={2} />
+                        <Radar name="Score" dataKey="value" stroke="#2e78ef" fill="#2e78ef" fillOpacity={0.18} strokeWidth={2} />
                         <Tooltip
                           contentStyle={{ background: "#18181b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, fontSize: 11 }}
                           labelStyle={{ color: "#e4e4e7", fontWeight: 700 }}
@@ -766,10 +766,10 @@ export default function AudiencePsychologyMap() {
                       { key: "buyerReadiness", label: "Buyer Readiness", desc: "How ready they are to buy right now", color: "#34d399" },
                       { key: "emotionalIntensity", label: "Emotional Intensity", desc: "How emotionally charged their pain is", color: "#f87171" },
                       { key: "resistanceLevel", label: "Resistance Level", desc: "How much internal resistance exists", color: "#fb923c" },
-                      { key: "identityGapSize", label: "Identity Gap", desc: "Distance between current and desired self", color: "#a78bfa" },
+                      { key: "identityGapSize", label: "Identity Gap", desc: "Distance between current and desired self", color: "#5b9bf5" },
                       { key: "messagingResonance", label: "Messaging Resonance", desc: "How much the right message will land", color: "#60a5fa" },
-                      { key: "purchaseUrgency", label: "Purchase Urgency", desc: "How urgently they need a solution", color: "#d4b461" },
-                      { key: "trustRequired", label: "Trust Required", desc: "Amount of trust needed before they buy", color: "#f472b6" },
+                      { key: "purchaseUrgency", label: "Purchase Urgency", desc: "How urgently they need a solution", color: "#2e78ef" },
+                      { key: "trustRequired", label: "Trust Required", desc: "Amount of trust needed before they buy", color: "#38bdf8" },
                     ].map(s => {
                       const val = result.scores?.[s.key as keyof typeof result.scores] as number | undefined;
                       const pct = typeof val === "number" ? val / 10 : 0;

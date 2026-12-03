@@ -13,7 +13,7 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 const STORAGE_KEY = import.meta.env.VITE_DAILY_TRACKER_STORAGE_KEY ?? "admin_daily_tracker_v1";
 const BUSINESS_STORAGE_KEY = "admin_business_tracker_v1";
 const CONTENT_CALENDAR_KEY = "admin_content_calendar_v1";

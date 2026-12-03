@@ -3,7 +3,7 @@ import { useAuth, useLogout } from "@/hooks/use-auth";
 import { LayoutDashboard, Users, FolderOpen, CheckSquare, BookOpenCheck, LogOut, Menu, X, ChevronRight, Sparkles, BarChart3 } from "lucide-react";
 import { useState } from "react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 const navItems = [
   { href: "/super-admin/overview", label: "Overview", icon: LayoutDashboard },

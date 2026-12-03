@@ -607,7 +607,7 @@ export default function ContentTracking() {
             <a
               href="/select-plan"
               className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-sm"
-              style={{ background: "#d4b461", color: "#000" }}
+              style={{ background: "#2e78ef", color: "#000" }}
             >
               Upgrade to Elite
             </a>

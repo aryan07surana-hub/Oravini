@@ -18,7 +18,7 @@ import {
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 const GOLD_BRIGHT = "#e8cc6e";
 
 // ── Shared helpers ────────────────────────────────────────────────────────────
@@ -273,7 +273,7 @@ export function ChaptersTab() {
 
 const TYPE_META = {
   annotation: { bg: "#3b82f6", bgAlpha: "#3b82f615", border: "#3b82f630", text: "#60a5fa", label: "Annotation Link", icon: Link2, emoji: "🔗" },
-  turnstile: { bg: "#a78bfa", bgAlpha: "#a78bfa15", border: "#a78bfa30", text: "#a78bfa", label: "Turnstile Gate", icon: Lock, emoji: "🔒" },
+  turnstile: { bg: "#5b9bf5", bgAlpha: "#5b9bf515", border: "#5b9bf530", text: "#5b9bf5", label: "Turnstile Gate", icon: Lock, emoji: "🔒" },
   cta: { bg: "#22c55e", bgAlpha: "#22c55e15", border: "#22c55e30", text: "#22c55e", label: "Call to Action", icon: Target, emoji: "🎯" },
 } as const;
 
@@ -595,7 +595,7 @@ export function ABTestingTab() {
                   <div className="grid grid-cols-2 gap-4">
                     {[
                       { label: "A", vid: vidA, plays: test.playsA || 0, conv: convPctA, color: "#3b82f6", isWinner: winner === "A" },
-                      { label: "B", vid: vidB, plays: test.playsB || 0, conv: convPctB, color: "#a78bfa", isWinner: winner === "B" },
+                      { label: "B", vid: vidB, plays: test.playsB || 0, conv: convPctB, color: "#5b9bf5", isWinner: winner === "B" },
                     ].map(v => (
                       <div key={v.label} className="rounded-xl p-4 relative" style={{ background: `${v.color}08`, border: `1px solid ${v.color}20` }}>
                         {v.isWinner && totalPlays > 10 && <div className="absolute -top-2 -right-2 w-5 h-5 rounded-full flex items-center justify-center text-[8px] font-black" style={{ background: "#22c55e" }}>👑</div>}
@@ -611,7 +611,7 @@ export function ABTestingTab() {
                   <div className="mt-4">
                     <div className="flex h-2.5 rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.04)" }}>
                       <div className="h-full" style={{ width: `${pctA}%`, background: "linear-gradient(90deg, #3b82f6, #60a5fa)" }} />
-                      <div className="h-full" style={{ width: `${100 - pctA}%`, background: "linear-gradient(90deg, #8b5cf6, #a78bfa)" }} />
+                      <div className="h-full" style={{ width: `${100 - pctA}%`, background: "linear-gradient(90deg, #2e78ef, #5b9bf5)" }} />
                     </div>
                     <div className="flex justify-between mt-1">
                       <span className="text-[9px] font-bold text-blue-400">{pctA}%</span>
@@ -661,7 +661,7 @@ export function ABTestingTab() {
               <Label className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-2 block">Traffic Split</Label>
               <div className="flex items-center gap-3">
                 <span className="text-xs font-black text-blue-400 w-8">{form.splitRatio}%</span>
-                <input type="range" min={10} max={90} value={form.splitRatio} onChange={e => setForm({ ...form, splitRatio: Number(e.target.value) })} className="flex-1 accent-[#d4b461] h-1.5" />
+                <input type="range" min={10} max={90} value={form.splitRatio} onChange={e => setForm({ ...form, splitRatio: Number(e.target.value) })} className="flex-1 accent-[#2e78ef] h-1.5" />
                 <span className="text-xs font-black text-purple-400 w-8">{100 - form.splitRatio}%</span>
               </div>
             </div>
@@ -917,7 +917,7 @@ export function ViewerHeatmapsTab() {
                   </div>
                   <div className="flex gap-2">
                     <StatMini label="Watched" value={`${selectedSession?.completionPct || 0}%`} color="#22c55e" />
-                    <StatMini label="Seconds" value={selectedSession?.watchedSeconds || 0} color="#a78bfa" />
+                    <StatMini label="Seconds" value={selectedSession?.watchedSeconds || 0} color="#5b9bf5" />
                   </div>
                 </div>
                 <div>

@@ -7,7 +7,7 @@ import {
   type FunnelWebinarSettings, type FunnelWebinarStatus,
 } from "@shared/funnelWebinar";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 const PANEL_BORDER = "rgba(255,255,255,0.07)";
 const inputCls = "w-full px-3 py-2 rounded-lg text-xs text-white placeholder:text-zinc-600 outline-none";
 const inputStyle = { background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)", colorScheme: "dark" as const };
@@ -41,7 +41,7 @@ export function previewSettings(saved: FunnelWebinarSettings, d: WebinarDraft): 
 const STATUS_OPTS: { id: FunnelWebinarStatus; label: string; color: string; hint: string }[] = [
   { id: "scheduled", label: "Scheduled", color: "#34d399", hint: "Registration + countdown, goes live automatically at the start time." },
   { id: "live", label: "Live", color: "#f87171", hint: "Stream + offer CTA, right now." },
-  { id: "ended", label: "Ended", color: "#a78bfa", hint: "Replay (if enabled) + offer CTA. Registration closed." },
+  { id: "ended", label: "Ended", color: "#5b9bf5", hint: "Replay (if enabled) + offer CTA. Registration closed." },
 ];
 
 const PHASE_TEXT = {
@@ -195,7 +195,7 @@ export function WebinarStepPanel({ funnelId, stepId, stepName, saved, draft, set
             <span className="block text-xs font-bold text-white">Replay available</span>
             <span className="block text-[10px] text-zinc-600">After you mark it ended, visitors can watch the recording.</span>
           </span>
-          <input data-testid="webinar-replay" type="checkbox" checked={draft.replayAvailable} onChange={e => set({ replayAvailable: e.target.checked })} className="w-4 h-4 accent-[#d4b461]" />
+          <input data-testid="webinar-replay" type="checkbox" checked={draft.replayAvailable} onChange={e => set({ replayAvailable: e.target.checked })} className="w-4 h-4 accent-[#2e78ef]" />
         </label>
         <div className="rounded-xl p-3 space-y-2" style={{ background: "rgba(255,255,255,0.02)", border: `1px solid ${PANEL_BORDER}` }}>
           <Label>Offer CTA (live + replay)</Label>

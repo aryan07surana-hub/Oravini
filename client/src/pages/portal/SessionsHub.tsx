@@ -19,7 +19,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Video, Mic, BookOpen, Crown, Plus, Pencil, Trash2, Clock, Eye, EyeOff } from "lucide-react";
 import { format } from "date-fns";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 const TYPE_ICONS: Record<string, any> = {
   recording: Video,

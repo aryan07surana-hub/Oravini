@@ -77,7 +77,7 @@ function ScoreRing({ score }: { score: number }) {
   const r = 20;
   const circ = 2 * Math.PI * r;
   const offset = circ - (score / 100) * circ;
-  const color = score >= 85 ? "#22c55e" : score >= 70 ? "#d4b461" : "#f97316";
+  const color = score >= 85 ? "#22c55e" : score >= 70 ? "#2e78ef" : "#f97316";
   return (
     <div className="relative w-14 h-14 flex-shrink-0">
       <svg width="56" height="56" className="-rotate-90">

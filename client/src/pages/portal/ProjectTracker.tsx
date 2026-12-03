@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { FolderKanban, CheckCircle2, Circle, AlertCircle, Clock, ChevronDown, ChevronUp, User, Target, TrendingUp } from "lucide-react";
 import { getProjectCompletion, getCurrentPhase, getProjectTrackerSummary } from "@shared/projectTracker";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 const HEALTH_STYLES: Record<string, { label: string; color: string; bg: string }> = {
   on_track: { label: "On Track", color: "#22c55e", bg: "rgba(34,197,94,0.12)" },

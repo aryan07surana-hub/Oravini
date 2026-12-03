@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Trash2, Radio, ToggleLeft, ToggleRight, Tv2 } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 const PLATFORM_PRESETS: Record<string, { label: string; color: string; rtmpUrl: string }> = {
   youtube: { label: "YouTube Live", color: "#ff0000", rtmpUrl: "rtmp://a.rtmp.youtube.com/live2" },

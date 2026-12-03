@@ -11,7 +11,7 @@ import {
   Film, Play, Link2, Check, BarChart2, Trash2, Globe, Lock, Clock, Eye, Search, Download, Calendar, Loader2,
 } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 type Recording = {
   id: string;

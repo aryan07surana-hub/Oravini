@@ -13,7 +13,7 @@ import {
   STATUS_COLORS, STATUS_LABEL, ACTIVITY_ICON, fullName, initials, formatMoney, timeAgo,
 } from "./types";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 type Detail = {
   contact: CrmContact;
@@ -95,7 +95,7 @@ export function ContactDrawer({ contactId, onClose }: { contactId: string; onClo
         {/* Header */}
         <div style={{ padding: "20px 24px", borderBottom: "1px solid rgba(255,255,255,0.06)", display: "flex", alignItems: "center", gap: 16 }}>
           {merged && (
-            <div style={{ width: 52, height: 52, borderRadius: 14, background: `linear-gradient(135deg, ${GOLD}, #b8962e)`, color: "#000", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 900, fontSize: 18, flexShrink: 0 }}>
+            <div style={{ width: 52, height: 52, borderRadius: 14, background: `linear-gradient(135deg, ${GOLD}, #2566d6)`, color: "#000", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 900, fontSize: 18, flexShrink: 0 }}>
               {initials(merged)}
             </div>
           )}
@@ -117,14 +117,14 @@ export function ContactDrawer({ contactId, onClose }: { contactId: string; onClo
             <button
               onClick={() => setAiSuggestOpen(true)}
               title="AI: suggest the next best action"
-              style={{ background: "rgba(167,139,250,0.1)", border: "1px solid rgba(167,139,250,0.3)", color: "#a78bfa", borderRadius: 8, padding: "8px 10px", cursor: "pointer", display: "flex", alignItems: "center", gap: 4 }}
+              style={{ background: "rgba(167,139,250,0.1)", border: "1px solid rgba(167,139,250,0.3)", color: "#5b9bf5", borderRadius: 8, padding: "8px 10px", cursor: "pointer", display: "flex", alignItems: "center", gap: 4 }}
             >
               <Lightbulb className="w-3.5 h-3.5" /> Suggest
             </button>
             <button
               onClick={() => setAiEmailOpen(true)}
               title="AI: draft an email"
-              style={{ background: "rgba(167,139,250,0.1)", border: "1px solid rgba(167,139,250,0.3)", color: "#a78bfa", borderRadius: 8, padding: "8px 10px", cursor: "pointer", display: "flex", alignItems: "center", gap: 4 }}
+              style={{ background: "rgba(167,139,250,0.1)", border: "1px solid rgba(167,139,250,0.3)", color: "#5b9bf5", borderRadius: 8, padding: "8px 10px", cursor: "pointer", display: "flex", alignItems: "center", gap: 4 }}
             >
               <Wand2 className="w-3.5 h-3.5" /> Draft
             </button>
@@ -132,7 +132,7 @@ export function ContactDrawer({ contactId, onClose }: { contactId: string; onClo
               <button
                 onClick={() => saveMut.mutate()}
                 disabled={saveMut.isPending}
-                style={{ background: `linear-gradient(135deg, ${GOLD}, #b8962e)`, color: "#000", border: "none", borderRadius: 8, padding: "8px 14px", fontSize: 12, fontWeight: 800, cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }}
+                style={{ background: `linear-gradient(135deg, ${GOLD}, #2566d6)`, color: "#000", border: "none", borderRadius: 8, padding: "8px 14px", fontSize: 12, fontWeight: 800, cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }}
               >
                 <Save className="w-3.5 h-3.5" /> Save
               </button>
@@ -218,7 +218,7 @@ export function ContactDrawer({ contactId, onClose }: { contactId: string; onClo
                 onClick={() => noteText.trim() && noteMut.mutate()}
                 disabled={!noteText.trim() || noteMut.isPending}
                 style={{
-                  background: noteText.trim() ? `linear-gradient(135deg, ${GOLD}, #b8962e)` : "rgba(255,255,255,0.04)",
+                  background: noteText.trim() ? `linear-gradient(135deg, ${GOLD}, #2566d6)` : "rgba(255,255,255,0.04)",
                   color: noteText.trim() ? "#000" : "rgba(255,255,255,0.3)",
                   border: "none", borderRadius: 8, padding: "0 14px", fontWeight: 800, fontSize: 13,
                   cursor: noteText.trim() ? "pointer" : "not-allowed",
@@ -364,7 +364,7 @@ function TimelineTab({ activities }: { activities: CrmActivity[] }) {
         <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
           {filtered.map((a, i) => (
             <div key={a.id} style={{ display: "flex", gap: 14, padding: "14px 0", borderBottom: i < filtered.length - 1 ? "1px solid rgba(255,255,255,0.04)" : "none" }}>
-              <div style={{ width: 32, height: 32, borderRadius: 10, background: "rgba(212,180,97,0.08)", border: `1px solid ${GOLD}33`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, flexShrink: 0 }}>
+              <div style={{ width: 32, height: 32, borderRadius: 10, background: "rgba(46,120,239,0.08)", border: `1px solid ${GOLD}33`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, flexShrink: 0 }}>
                 {ACTIVITY_ICON[a.type]}
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>

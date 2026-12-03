@@ -38,7 +38,7 @@ import {
   ViewerHeatmapsTab, VideoEditorTab,
 } from "@/components/video-marketing/HostingFeatures";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 // ── Utility ─────────────────────────────────────────────────────────────────
 
@@ -122,7 +122,7 @@ function StagePill({ stage }: { stage: string }) {
     registered: { color: "#fbbf24", bg: "#fbbf2418", label: "Registered" },
     attended: { color: "#34d399", bg: "#34d39918", label: "Attended" },
     converted: { color: GOLD, bg: `${GOLD}18`, label: "Converted" },
-    webinar: { color: "#a78bfa", bg: "#a78bfa18", label: "Webinar" },
+    webinar: { color: "#5b9bf5", bg: "#5b9bf518", label: "Webinar" },
   };
   const s = map[stage] || { color: "#71717a", bg: "#71717a18", label: stage };
   return (
@@ -677,7 +677,7 @@ function WebinarsTab() {
                 id="isPublic"
                 checked={form.isPublic}
                 onChange={(e) => setForm({ ...form, isPublic: e.target.checked })}
-                className="accent-[#d4b461]"
+                className="accent-[#2e78ef]"
               />
               <label htmlFor="isPublic" className="text-sm text-zinc-300">
                 Show on public webinar calendar
@@ -802,7 +802,7 @@ function VideosTab({ typeFilter }: { typeFilter?: string } = {}) {
         <StatCard icon={Video} label="Total Videos" value={displayed.length} />
         <StatCard icon={Eye} label="Total Views" value={totalViews} color="#60a5fa" />
         <StatCard icon={Globe} label="Public" value={displayed.filter((v: any) => v.isPublic).length} color="#34d399" />
-        <StatCard icon={Film} label="Categories" value={new Set(displayed.map((v: any) => v.category)).size} color="#a78bfa" />
+        <StatCard icon={Film} label="Categories" value={new Set(displayed.map((v: any) => v.category)).size} color="#5b9bf5" />
       </div>
 
       <div className="flex items-center justify-between">
@@ -1015,7 +1015,7 @@ function VideosTab({ typeFilter }: { typeFilter?: string } = {}) {
                 id="videoPublic"
                 checked={form.isPublic}
                 onChange={(e) => setForm({ ...form, isPublic: e.target.checked })}
-                className="accent-[#d4b461]"
+                className="accent-[#2e78ef]"
               />
               <label htmlFor="videoPublic" className="text-sm text-zinc-300">Make video publicly accessible</label>
             </div>
@@ -1066,7 +1066,7 @@ function LandingPagesTab() {
     presenterName: "",
     presenterTitle: "",
     ctaText: "Register Now",
-    accentColor: "#d4b461",
+    accentColor: "#2e78ef",
     bodyContent: "",
   });
 
@@ -1913,7 +1913,7 @@ function RecordingsTab() {
                 id="recPublic"
                 checked={form.isPublic}
                 onChange={(e) => setForm({ ...form, isPublic: e.target.checked })}
-                className="accent-[#d4b461]"
+                className="accent-[#2e78ef]"
               />
               <label htmlFor="recPublic" className="text-sm text-zinc-300">Make recording publicly shareable</label>
             </div>
@@ -2052,7 +2052,7 @@ function AnalyticsTab() {
 
       {/* Second stats row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard icon={Eye} label="Landing Page Views" value={totalPageViews} color="#a78bfa" />
+        <StatCard icon={Eye} label="Landing Page Views" value={totalPageViews} color="#5b9bf5" />
         <StatCard icon={UserX} label="No-Shows" value={noShows} color="#f87171" />
         <StatCard icon={Check} label="Completed" value={completedWebinars.length} color="#34d399" />
         <StatCard icon={Mic} label="Recordings" value={(recordings as any[]).length} color="#60a5fa" />
@@ -2103,7 +2103,7 @@ function AnalyticsTab() {
                 { label: "Attended", value: perWebinarStats.attended, color: "#34d399" },
                 { label: "No-Shows", value: perWebinarStats.noShow, color: "#f87171" },
                 { label: "Peak Concurrent", value: perWebinarStats.peak, color: GOLD },
-                { label: "Avg Time Spent", value: `${perWebinarStats.avgTime}m`, color: "#a78bfa" },
+                { label: "Avg Time Spent", value: `${perWebinarStats.avgTime}m`, color: "#5b9bf5" },
               ].map(s => (
                 <div key={s.label} className="p-3 rounded-xl text-center" style={{ background: `${s.color}0d`, border: `1px solid ${s.color}22` }}>
                   <p className="text-xl font-black text-white">{s.value}</p>
@@ -2224,7 +2224,7 @@ function AnalyticsTab() {
                   { label: "Registered", value: perWebinarStats.regs, color: "#60a5fa" },
                   { label: "Showed Up (attended)", value: perWebinarStats.attended, color: "#34d399" },
                   { label: "Stayed 50%+ of session", value: Math.round(perWebinarStats.attended * (0.55 + perWebinarStats.seed * 0.03)), color: GOLD },
-                  { label: "Stayed till the end", value: Math.round(perWebinarStats.attended * (0.25 + perWebinarStats.seed * 0.02)), color: "#a78bfa" },
+                  { label: "Stayed till the end", value: Math.round(perWebinarStats.attended * (0.25 + perWebinarStats.seed * 0.02)), color: "#5b9bf5" },
                 ].map(s => (
                   <div key={s.label}>
                     <div className="flex items-center justify-between mb-1">
@@ -2285,7 +2285,7 @@ function AnalyticsTab() {
               {[
                 { label: "Upcoming Webinars", value: allWebinars.filter((w: any) => w.status !== "completed").length, icon: MonitorPlay, color: "#60a5fa" },
                 { label: "Completed Webinars", value: completedWebinars.length, icon: Check, color: "#34d399" },
-                { label: "Videos in Library", value: (videos as any[]).length, icon: Video, color: "#a78bfa" },
+                { label: "Videos in Library", value: (videos as any[]).length, icon: Video, color: "#5b9bf5" },
                 { label: "Landing Pages", value: (pages as any[]).length, icon: LayoutTemplate, color: GOLD },
                 { label: "Recordings", value: (recordings as any[]).length, icon: Mic, color: "#f87171" },
                 { label: "Published Pages", value: (pages as any[]).filter((p: any) => p.published).length, icon: Globe, color: "#34d399" },
@@ -2382,7 +2382,7 @@ function EngagementHeatmap({ videoId, duration }: { videoId: string; duration: n
     <div className="space-y-2">
       <div className="flex items-center gap-3 text-[10px] text-zinc-500">
         <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm" style={{ background: GOLD }} /> Views</span>
-        <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm" style={{ background: "#a78bfa" }} /> Replays</span>
+        <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm" style={{ background: "#5b9bf5" }} /> Replays</span>
         <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm" style={{ background: "#ef4444" }} /> Drop-offs</span>
       </div>
       <div className="flex items-end gap-px h-20 rounded-xl px-2 py-2" style={{ background: "rgba(8,8,12,0.9)", border: `1px solid ${GOLD}08` }}>
@@ -2393,7 +2393,7 @@ function EngagementHeatmap({ videoId, duration }: { videoId: string; duration: n
           return (
             <div key={i} className="flex-1 rounded-t-sm relative group" style={{
               height: `${Math.max(4, viewPct * 100)}%`,
-              background: hasDropoff ? "linear-gradient(180deg, #ef444480, #ef444420)" : hasReplay ? "linear-gradient(180deg, #a78bfa99, #a78bfa22)" : `linear-gradient(180deg, ${GOLD}cc, ${GOLD}33)`,
+              background: hasDropoff ? "linear-gradient(180deg, #ef444480, #ef444420)" : hasReplay ? "linear-gradient(180deg, #5b9bf599, #5b9bf522)" : `linear-gradient(180deg, ${GOLD}cc, ${GOLD}33)`,
             }} title={`${i}s: ${seg.viewCount} views, ${seg.replayCount || 0} replays, ${seg.dropOffCount || 0} drop-offs`} />
           );
         })}
@@ -2530,7 +2530,7 @@ function VideoAnalyticsTab() {
         <StatCard icon={Eye} label="Total Views" value={totalViews} />
         <StatCard icon={Video} label="Total Videos" value={allVideos.length} color="#60a5fa" />
         <StatCard icon={TrendingUp} label="Avg Completion" value={ov.avgCompletion ? `${ov.avgCompletion}%` : "—"} color="#34d399" />
-        <StatCard icon={Zap} label="VSLs" value={vslVideos.length} color="#a78bfa" />
+        <StatCard icon={Zap} label="VSLs" value={vslVideos.length} color="#5b9bf5" />
         <StatCard icon={Target} label="Top Video" value={topVideo?.views || 0} color="#f59e0b" sub={topVideo?.title?.slice(0, 16) || "—"} />
       </div>
 
@@ -2553,7 +2553,7 @@ function VideoAnalyticsTab() {
                       <span className="text-xs font-bold text-white">{pct}%</span>
                     </div>
                     <div className="h-1.5 rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.05)" }}>
-                      <div className="h-full rounded-full" style={{ width: `${pct}%`, background: device === "desktop" ? GOLD : device === "mobile" ? "#60a5fa" : "#a78bfa" }} />
+                      <div className="h-full rounded-full" style={{ width: `${pct}%`, background: device === "desktop" ? GOLD : device === "mobile" ? "#60a5fa" : "#5b9bf5" }} />
                     </div>
                   </div>
                 );
@@ -2571,7 +2571,7 @@ function VideoAnalyticsTab() {
               {Object.entries(browserBreakdown).sort((a: any, b: any) => b[1] - a[1]).map(([browser, count]: any) => {
                 const total = Object.values(browserBreakdown).reduce((s: number, c: any) => s + c, 0) as number;
                 const pct = total > 0 ? Math.round((count / total) * 100) : 0;
-                const colors: Record<string, string> = { Chrome: "#34d399", Safari: "#60a5fa", Firefox: "#f59e0b", Edge: "#a78bfa" };
+                const colors: Record<string, string> = { Chrome: "#34d399", Safari: "#60a5fa", Firefox: "#f59e0b", Edge: "#5b9bf5" };
                 return (
                   <div key={browser}>
                     <div className="flex justify-between mb-1">
@@ -2660,7 +2660,7 @@ function VideoAnalyticsTab() {
                 { label: "Total Views", value: selectedVideo.views || 0, color: GOLD },
                 { label: "Viewer Sessions", value: sessionList.length, color: "#60a5fa" },
                 { label: "Avg Completion", value: avgCompletionPct != null ? `${avgCompletionPct}%` : "—", color: "#34d399" },
-                { label: "CTA Clicks", value: ctaClickCount, color: "#a78bfa" },
+                { label: "CTA Clicks", value: ctaClickCount, color: "#5b9bf5" },
               ].map(s => (
                 <div key={s.label} className="p-3 rounded-xl text-center" style={{ background: `${s.color}0d`, border: `1px solid ${s.color}22` }}>
                   <p className="text-xl font-black text-white">{s.value}</p>
@@ -2717,7 +2717,7 @@ function VideoAnalyticsTab() {
                   <tr key={v.id} onClick={() => setSelectedId(v.id)} style={{ borderBottom: `1px solid ${GOLD}08`, cursor: "pointer" }} className="hover:bg-white/[0.02] transition-colors">
                     <td className="px-4 py-3 text-white font-medium max-w-48 truncate">{v.title}</td>
                     <td className="px-4 py-3">
-                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded" style={{ background: v.videoType === "vsl" ? "#a78bfa20" : `${GOLD}15`, color: v.videoType === "vsl" ? "#a78bfa" : GOLD }}>
+                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded" style={{ background: v.videoType === "vsl" ? "#5b9bf520" : `${GOLD}15`, color: v.videoType === "vsl" ? "#5b9bf5" : GOLD }}>
                         {v.videoType === "vsl" ? "VSL" : v.videoType === "webinar" ? "Webinar" : "Standard"}
                       </span>
                     </td>
@@ -2895,7 +2895,7 @@ function SettingsTab() {
           {publicWebinars.length === 0 ? (
             <div
               className="flex items-center gap-2 p-3 rounded-lg text-xs text-zinc-500"
-              style={{ background: "rgba(212,180,97,0.06)", border: "1px solid rgba(212,180,97,0.15)" }}
+              style={{ background: "rgba(46,120,239,0.06)", border: "1px solid rgba(46,120,239,0.15)" }}
             >
               <AlertCircle className="w-4 h-4 flex-shrink-0" style={{ color: `${GOLD}80` }} />
               No public webinars yet. Create a webinar and check "Show on public calendar".
@@ -3131,7 +3131,7 @@ function SettingsTab() {
             Webinars marked as "public" appear in the public webinar calendar. Toggle this when creating a webinar.
           </p>
           {publicWebinars.length === 0 ? (
-            <div className="flex items-center gap-2 p-3 rounded-lg text-xs text-zinc-500" style={{ background: "rgba(212,180,97,0.06)", border: "1px solid rgba(212,180,97,0.15)" }}>
+            <div className="flex items-center gap-2 p-3 rounded-lg text-xs text-zinc-500" style={{ background: "rgba(46,120,239,0.06)", border: "1px solid rgba(46,120,239,0.15)" }}>
               <AlertCircle className="w-4 h-4 flex-shrink-0" style={{ color: `${GOLD}80` }} />
               No public webinars yet. Create a webinar and check "Show on public calendar".
             </div>
@@ -3493,7 +3493,7 @@ function VSLStudioTab() {
                   </Button>
                 </div>
                 {showCtaForm && (
-                  <div className="rounded-xl p-4 space-y-3" style={{ background: "rgba(212,180,97,0.06)", border: `1px solid ${GOLD}25` }}>
+                  <div className="rounded-xl p-4 space-y-3" style={{ background: "rgba(46,120,239,0.06)", border: `1px solid ${GOLD}25` }}>
                     <div className="grid grid-cols-3 gap-2">
                       {["button","banner","urgency"].map(t => (
                         <button key={t} onClick={() => setCtaForm(f => ({ ...f, type: t }))} className="py-2 rounded-lg text-xs font-bold transition-all capitalize" style={{ background: ctaForm.type === t ? `${GOLD}22` : "rgba(255,255,255,0.04)", color: ctaForm.type === t ? GOLD : "#71717a", border: `1px solid ${ctaForm.type === t ? GOLD+"44" : "transparent"}` }}>
@@ -3563,7 +3563,7 @@ function VSLStudioTab() {
                   </Button>
                 </div>
                 {showChapterForm && (
-                  <div className="rounded-xl p-4 space-y-3" style={{ background: "rgba(212,180,97,0.06)", border: `1px solid ${GOLD}25` }}>
+                  <div className="rounded-xl p-4 space-y-3" style={{ background: "rgba(46,120,239,0.06)", border: `1px solid ${GOLD}25` }}>
                     <input placeholder="Chapter title (e.g. 'The Core Problem')" value={chapterForm.title} onChange={e => setChapterForm(f => ({ ...f, title: e.target.value }))} className="w-full bg-zinc-800 border border-zinc-700 text-white text-sm rounded-lg px-3 py-2 placeholder:text-zinc-600" />
                     <div className="grid grid-cols-2 gap-2">
                       <div>
@@ -3689,11 +3689,11 @@ function VideoCollectionsTab() {
       </div>
 
       {showCreate && (
-        <div className="rounded-2xl p-5 space-y-3" style={{ background: "rgba(212,180,97,0.05)", border: `1px solid ${GOLD}25` }}>
+        <div className="rounded-2xl p-5 space-y-3" style={{ background: "rgba(46,120,239,0.05)", border: `1px solid ${GOLD}25` }}>
           <input placeholder="Collection title (e.g. 'Sales Mastery Course')" value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} className="w-full bg-zinc-800 border border-zinc-700 text-white text-sm rounded-xl px-4 py-3 placeholder:text-zinc-600" />
           <input placeholder="Description (optional)" value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} className="w-full bg-zinc-800 border border-zinc-700 text-white text-sm rounded-xl px-4 py-3 placeholder:text-zinc-600" />
           <div className="flex items-center gap-3">
-            <input type="checkbox" id="col-public" checked={form.isPublic} onChange={e => setForm(f => ({ ...f, isPublic: e.target.checked }))} className="w-4 h-4 accent-[#d4b461]" />
+            <input type="checkbox" id="col-public" checked={form.isPublic} onChange={e => setForm(f => ({ ...f, isPublic: e.target.checked }))} className="w-4 h-4 accent-[#2e78ef]" />
             <label htmlFor="col-public" className="text-xs text-zinc-400">Make collection public (shareable link)</label>
           </div>
           <Button size="sm" onClick={() => createMut.mutate(form)} disabled={!form.title || createMut.isPending} style={{ background: GOLD, color: "#000" }} className="font-semibold">
@@ -3854,7 +3854,7 @@ function VideoViewerCRMTab() {
             {[
               { label: "Unique Viewers", value: isDemo ? 12 : totalViewers, icon: Users, color: GOLD },
               { label: "Avg Completion", value: `${isDemo ? 58 : avgCompletion}%`, icon: TrendingUp, color: "#34d399" },
-              { label: "CTA Clicks", value: isDemo ? 4 : ctaClicks, icon: MousePointer, color: "#a78bfa" },
+              { label: "CTA Clicks", value: isDemo ? 4 : ctaClicks, icon: MousePointer, color: "#5b9bf5" },
               { label: "CTA Click Rate", value: `${isDemo ? 33 : ctaRate}%`, icon: Target, color: "#f87171" },
             ].map(s => (
               <div key={s.label} className="p-4 rounded-2xl" style={{ background: "#0c0c10", border: `1px solid ${GOLD}14` }}>
@@ -4101,8 +4101,8 @@ function PlayerSettingsTab() {
                 <div>
                   <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1.5">Brand Color</p>
                   <div className="flex items-center gap-3">
-                    <input type="color" defaultValue={merged.brandColor || "#d4b461"} onBlur={e => save("brandColor", e.target.value)} className="w-10 h-10 rounded-lg border border-zinc-700 cursor-pointer bg-transparent" />
-                    <input placeholder="#d4b461" defaultValue={merged.brandColor || "#d4b461"} onBlur={e => save("brandColor", e.target.value)} className="flex-1 bg-zinc-800 border border-zinc-700 text-white text-sm rounded-lg px-3 py-2" />
+                    <input type="color" defaultValue={merged.brandColor || "#2e78ef"} onBlur={e => save("brandColor", e.target.value)} className="w-10 h-10 rounded-lg border border-zinc-700 cursor-pointer bg-transparent" />
+                    <input placeholder="#2e78ef" defaultValue={merged.brandColor || "#2e78ef"} onBlur={e => save("brandColor", e.target.value)} className="flex-1 bg-zinc-800 border border-zinc-700 text-white text-sm rounded-lg px-3 py-2" />
                     <div className="w-8 h-8 rounded-lg" style={{ background: merged.brandColor || GOLD }} />
                   </div>
                   <p className="text-[10px] text-zinc-600 mt-1">Applied to play button, progress bar, speed badge, and CTA buttons</p>
@@ -4411,7 +4411,7 @@ export default function PlatformView({ initialSection = "webinars",embedded=fals
                 onClick={() => switchSection(s)}
                 className="flex-1 py-1.5 rounded-md text-[10px] font-bold transition-all"
                 style={{
-                  background: section === s ? `linear-gradient(135deg, ${GOLD}, #b8962e)` : "transparent",
+                  background: section === s ? `linear-gradient(135deg, ${GOLD}, #2566d6)` : "transparent",
                   color: section === s ? "#000" : "rgba(255,255,255,0.4)",
                   border: "none", cursor: "pointer",
                 }}

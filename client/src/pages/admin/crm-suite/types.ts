@@ -111,7 +111,7 @@ export type CrmTag = {
 
 export const STATUS_COLORS: Record<CrmContact["status"], string> = {
   lead: "#60a5fa",
-  prospect: "#a78bfa",
+  prospect: "#5b9bf5",
   customer: "#22c55e",
   inactive: "#71717a",
 };

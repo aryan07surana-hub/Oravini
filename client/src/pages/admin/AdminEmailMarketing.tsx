@@ -13,7 +13,7 @@ import {
   ChevronDown, ChevronRight, PlayCircle, PauseCircle, Eye, Clock, Users, RefreshCw, Megaphone
 } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 const TRIGGER_LABELS: Record<string, { label: string; color: string; desc: string }> = {
   join:    { label: "On Join",    color: "border-blue-500/40 text-blue-400",    desc: "Sent when a new member registers" },
@@ -216,7 +216,7 @@ export default function AdminEmailMarketing() {
                       key={seq.id}
                       data-testid={`seq-card-${seq.id}`}
                       onClick={() => setSelectedSeqId(isSelected ? null : seq.id)}
-                      className={`p-3 rounded-lg border cursor-pointer transition-all ${isSelected ? "border-[#d4b461]/40 bg-[#d4b461]/5" : "border-zinc-800 hover:border-zinc-700 bg-zinc-900/50"}`}
+                      className={`p-3 rounded-lg border cursor-pointer transition-all ${isSelected ? "border-[#2e78ef]/40 bg-[#2e78ef]/5" : "border-zinc-800 hover:border-zinc-700 bg-zinc-900/50"}`}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex-1 min-w-0">
@@ -487,7 +487,7 @@ export default function AdminEmailMarketing() {
 function NewSequenceForm({ onSave, onClose, isPending }: { onSave: (d: any) => void; onClose: () => void; isPending: boolean }) {
   const [form, setForm] = useState({ name: "", description: "", trigger: "join" });
   return (
-    <div className="p-3 rounded-lg border border-[#d4b461]/30 bg-[#d4b461]/5 space-y-2 mb-2">
+    <div className="p-3 rounded-lg border border-[#2e78ef]/30 bg-[#2e78ef]/5 space-y-2 mb-2">
       <Input placeholder="Sequence name" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} className="bg-zinc-800/60 border-zinc-700 text-sm h-8" data-testid="input-seq-name" />
       <Input placeholder="Description (optional)" value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} className="bg-zinc-800/60 border-zinc-700 text-sm h-8" data-testid="input-seq-desc" />
       <select value={form.trigger} onChange={e => setForm(f => ({ ...f, trigger: e.target.value }))} className="w-full h-8 px-2 rounded-md text-sm bg-zinc-800/60 border border-zinc-700 text-white outline-none" data-testid="select-seq-trigger">
@@ -508,7 +508,7 @@ function NewSequenceForm({ onSave, onClose, isPending }: { onSave: (d: any) => v
 function EmailEditor({ initial, onSave, onClose, isPending }: { initial: any; onSave: (d: any) => void; onClose: () => void; isPending: boolean }) {
   const [form, setForm] = useState({ subject: initial.subject || "", bodyHtml: initial.bodyHtml || "", delayDays: initial.delayDays ?? 0, sortOrder: initial.sortOrder ?? 0 });
   return (
-    <div className="p-3 rounded-lg border border-[#d4b461]/30 bg-[#d4b461]/5 space-y-2">
+    <div className="p-3 rounded-lg border border-[#2e78ef]/30 bg-[#2e78ef]/5 space-y-2">
       <Input placeholder="Subject line — e.g. Welcome to Oravini 👋" value={form.subject} onChange={e => setForm(f => ({ ...f, subject: e.target.value }))} className="bg-zinc-900 border-zinc-700 text-sm h-8 font-medium" data-testid="input-email-subject" />
       <div className="flex gap-2">
         <div className="flex-1">

@@ -12,7 +12,7 @@ import {
   AlignLeft, MessageSquare, Download, FileText
 } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 function extractVideoId(url: string): string | null {
   const m = url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
@@ -143,7 +143,7 @@ function exportPDF(result: any) {
   .meta-pill { font-family: Arial, sans-serif; font-size: 12px; color: rgba(255,255,255,0.48); }
   .divider { border: none; border-top: 1px solid rgba(255,255,255,0.1); margin: 30px 0; }
   .summary-preview { font-family: Arial, sans-serif; font-size: 13.5px; color: rgba(255,255,255,0.62); line-height: 1.72; max-width: 700px; }
-  .badge { display: inline-block; font-family: Arial, sans-serif; font-size: 10.5px; font-weight: 700; background: rgba(212,180,97,0.12); border: 1px solid rgba(212,180,97,0.35); color: ${GOLD}; border-radius: 4px; padding: 3px 10px; }
+  .badge { display: inline-block; font-family: Arial, sans-serif; font-size: 10.5px; font-weight: 700; background: rgba(46,120,239,0.12); border: 1px solid rgba(46,120,239,0.35); color: ${GOLD}; border-radius: 4px; padding: 3px 10px; }
   .gen-date { font-family: Arial, sans-serif; font-size: 10px; color: rgba(255,255,255,0.25); margin-top: 36px; }
   .body { padding: 44px 60px; }
   h2 { font-size: 19px; font-weight: 700; color: #1a1a2e; margin: 44px 0 18px; padding-bottom: 11px; border-bottom: 2px solid #ede8d8; display: flex; align-items: center; gap: 10px; font-family: Arial, sans-serif; }
@@ -154,7 +154,7 @@ function exportPDF(result: any) {
   .kt > span:last-child { font-size: 13.5px; line-height: 1.68; color: #2a2a3e; padding-top: 4px; }
   .seg { margin-bottom: 24px; padding: 18px 22px; border-left: 4px solid ${GOLD}; background: #fafaf5; border-radius: 0 10px 10px 0; page-break-inside: avoid; }
   .seg-header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
-  .ts { font-family: "Courier New", monospace; font-size: 11.5px; font-weight: 800; color: ${GOLD}; background: rgba(212,180,97,0.1); border: 1px solid rgba(212,180,97,0.28); border-radius: 5px; padding: 2px 10px; white-space: nowrap; }
+  .ts { font-family: "Courier New", monospace; font-size: 11.5px; font-weight: 800; color: ${GOLD}; background: rgba(46,120,239,0.1); border: 1px solid rgba(46,120,239,0.28); border-radius: 5px; padding: 2px 10px; white-space: nowrap; }
   .seg-title { font-size: 16.5px; font-weight: 700; color: #1a1a2e; font-family: Arial, sans-serif; }
   .bullets { padding-left: 20px; }
   .bullet-item { font-size: 13.5px; line-height: 1.72; color: #2a2a3e; margin-bottom: 8px; }
@@ -410,8 +410,8 @@ export default function ContentAnalyserYouTube() {
                     }
                     {/* PDF Export */}
                     <button onClick={() => exportPDF(result)} data-testid="btn-export-pdf"
-                      style={{ display: "flex", alignItems: "center", gap: 6, padding: "5px 13px", background: "rgba(212,180,97,0.1)", border: `1px solid ${GOLD}30`, borderRadius: 20, cursor: "pointer", fontSize: 10.5, fontWeight: 700, color: GOLD, fontFamily: "inherit", transition: "all 0.15s", marginLeft: "auto" }}
-                      onMouseEnter={e => { e.currentTarget.style.background = `${GOLD}20`; }} onMouseLeave={e => { e.currentTarget.style.background = "rgba(212,180,97,0.1)"; }}>
+                      style={{ display: "flex", alignItems: "center", gap: 6, padding: "5px 13px", background: "rgba(46,120,239,0.1)", border: `1px solid ${GOLD}30`, borderRadius: 20, cursor: "pointer", fontSize: 10.5, fontWeight: 700, color: GOLD, fontFamily: "inherit", transition: "all 0.15s", marginLeft: "auto" }}
+                      onMouseEnter={e => { e.currentTarget.style.background = `${GOLD}20`; }} onMouseLeave={e => { e.currentTarget.style.background = "rgba(46,120,239,0.1)"; }}>
                       <Download style={{ width: 11, height: 11 }} /> Export PDF
                     </button>
                   </div>
@@ -567,8 +567,8 @@ export default function ContentAnalyserYouTube() {
             {/* Bottom export bar */}
             <div style={{ marginTop: 16, display: "flex", justifyContent: "flex-end" }}>
               <button onClick={() => exportPDF(result)} data-testid="btn-export-pdf-bottom"
-                style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 20px", background: "rgba(212,180,97,0.08)", border: `1px solid ${GOLD}25`, borderRadius: 10, cursor: "pointer", fontSize: 13, fontWeight: 700, color: GOLD, fontFamily: "inherit", transition: "all 0.15s" }}
-                onMouseEnter={e => { e.currentTarget.style.background = `${GOLD}18`; }} onMouseLeave={e => { e.currentTarget.style.background = "rgba(212,180,97,0.08)"; }}>
+                style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 20px", background: "rgba(46,120,239,0.08)", border: `1px solid ${GOLD}25`, borderRadius: 10, cursor: "pointer", fontSize: 13, fontWeight: 700, color: GOLD, fontFamily: "inherit", transition: "all 0.15s" }}
+                onMouseEnter={e => { e.currentTarget.style.background = `${GOLD}18`; }} onMouseLeave={e => { e.currentTarget.style.background = "rgba(46,120,239,0.08)"; }}>
                 <FileText style={{ width: 14, height: 14 }} /> Export Full Analysis as PDF
               </button>
             </div>

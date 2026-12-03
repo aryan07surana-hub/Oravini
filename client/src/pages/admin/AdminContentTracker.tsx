@@ -6,7 +6,7 @@ import {
 import { ChevronLeft, ChevronRight, CheckCircle2, Circle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 const STORAGE_KEY = "admin_content_tracker_v2";
 
 const PLATFORMS = [

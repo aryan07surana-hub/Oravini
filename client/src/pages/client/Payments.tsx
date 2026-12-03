@@ -5,7 +5,7 @@ import { AlertTriangle, ArrowDownRight, ArrowUpRight, CreditCard, Loader2, Table
 import ClientLayout from "@/components/layout/ClientLayout";
 import PaymentConnections, { PROVIDER_META, REVENUE_KEY, type PaymentConnection, type ProviderId } from "@/components/payments/PaymentConnections";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 interface RevenueItem { id: string; amount: number; currency: string; date: string; status: string; source: ProviderId }
 interface ProcessorData {
@@ -204,7 +204,7 @@ export default function Payments() {
     <ClientLayout>
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-5">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "rgba(212,180,97,0.12)", border: "1px solid rgba(212,180,97,0.2)" }}>
+          <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "rgba(46,120,239,0.12)", border: "1px solid rgba(46,120,239,0.2)" }}>
             <CreditCard className="w-4 h-4" style={{ color: GOLD }} />
           </div>
           <div>

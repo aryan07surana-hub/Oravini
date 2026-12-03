@@ -80,8 +80,8 @@ export function HostLiveRoom({ webinar }: { webinar: WebinarFunnelFull }) {
         <section className="rounded-xl flex flex-col h-[560px] overflow-hidden border border-white/[0.08] bg-[#111115]" aria-labelledby="host-chat-heading">
           <header className="flex items-center justify-between px-4 py-3 border-b border-white/[0.06]">
             <h3 id="host-chat-heading" className="text-[13px] font-semibold text-white flex items-center gap-1.5"><MessageCircle className="w-3.5 h-3.5 text-zinc-400" aria-hidden /> Live chat</h3>
-            <label className={`flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-300 cursor-pointer rounded px-1 focus-within:ring-2 focus-within:ring-[#d4b461]/70`}>
-              <input type="checkbox" checked={showHidden} onChange={e => setShowHidden(e.target.checked)} className="accent-[#d4b461]" /> Show removed
+            <label className={`flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-300 cursor-pointer rounded px-1 focus-within:ring-2 focus-within:ring-[#2e78ef]/70`}>
+              <input type="checkbox" checked={showHidden} onChange={e => setShowHidden(e.target.checked)} className="accent-[#2e78ef]" /> Show removed
             </label>
           </header>
           <div ref={chatRef} className="flex-1 min-h-0 overflow-y-auto p-1.5 space-y-0.5">
@@ -92,7 +92,7 @@ export function HostLiveRoom({ webinar }: { webinar: WebinarFunnelFull }) {
           <form className="p-2.5 border-t border-white/[0.06] flex gap-2" onSubmit={e => { e.preventDefault(); if (draft.trim()) post.mutate(draft.trim()); }}>
             <input value={draft} onChange={e => setDraft(e.target.value)} maxLength={1000} placeholder={`Message everyone as ${webinar.hostName || "Host"}…`} data-testid="input-host-chat"
               aria-label="Message all viewers"
-              className={`flex-1 h-10 px-3 rounded-lg text-[13px] text-white placeholder:text-zinc-600 bg-white/[0.04] border border-white/10 focus:border-[#d4b461]/60 ${focusRing}`} />
+              className={`flex-1 h-10 px-3 rounded-lg text-[13px] text-white placeholder:text-zinc-600 bg-white/[0.04] border border-white/10 focus:border-[#2e78ef]/60 ${focusRing}`} />
             <button type="submit" disabled={!draft.trim() || post.isPending} className={`h-10 w-10 rounded-lg flex items-center justify-center disabled:opacity-30 ${focusRing}`} style={{ background: GOLD, color: "#14110a" }} aria-label="Send message to all viewers" data-testid="btn-host-send">
               {post.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <SendHorizontal className="w-4 h-4" />}
             </button>
@@ -138,14 +138,14 @@ export function WebinarAnalyticsPanel({ webinar }: { webinar: WebinarFunnelFull 
   return (
     <div className="space-y-5" data-testid="webinar-analytics">
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <Stat icon={Users} label="Registrants" value={data.registrants} tone="#f472b6" testid="stat-registrants" />
+        <Stat icon={Users} label="Registrants" value={data.registrants} tone="#38bdf8" testid="stat-registrants" />
         <Stat icon={UserCheck} label="Attended live" value={data.liveAttendees} sub={`${data.registeredAttendees} registrants · ${Math.max(0, data.attendees - data.registeredAttendees)} anonymous`} tone="#34d399" testid="stat-attendees" />
         <Stat icon={Radio} label="Show rate" value={showRate} sub={`${data.registeredAttendees} of ${data.registrants} registrants watched`} testid="stat-show-rate" />
-        <Stat icon={Clock} label="Avg watch time" value={fmtDuration(data.avgWatchSeconds)} sub={`${fmtDuration(data.totalWatchSeconds)} watched in total`} tone="#818cf8" testid="stat-avg-watch" />
+        <Stat icon={Clock} label="Avg watch time" value={fmtDuration(data.avgWatchSeconds)} sub={`${fmtDuration(data.totalWatchSeconds)} watched in total`} tone="#5b9bf5" testid="stat-avg-watch" />
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <Stat icon={Eye} label="Watching now" value={data.viewersNow} tone="#f87171" testid="stat-viewers-now" />
-        <Stat icon={Eye} label="Replay viewers" value={data.replayViewers} tone="#a78bfa" />
+        <Stat icon={Eye} label="Replay viewers" value={data.replayViewers} tone="#5b9bf5" />
         <Stat icon={MousePointerClick} label="CTA clicks" value={data.cta.clicks} sub={`${data.cta.uniqueClickers} unique · ${pct(data.cta.uniqueClickers, data.attendees)}% of viewers`} testid="stat-cta" />
         <Stat icon={HelpCircle} label="Questions" value={data.chat.questions} sub={`${data.chat.answered} answered · ${data.chat.messages} chat messages`} tone="#38bdf8" />
       </div>

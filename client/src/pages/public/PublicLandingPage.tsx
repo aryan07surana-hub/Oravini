@@ -9,12 +9,12 @@ import { format } from "date-fns";
 import ThemedPage from "@/components/pages/ThemedPage";
 import { getUtmParams } from "@/lib/utm";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 const BG = "#040406";
 const CARD = "#0c0c10";
 
 const ACCENT_MAP: Record<string, string> = {
-  gold: "#d4b461",
+  gold: "#2e78ef",
   purple: "#a855f7",
   blue: "#3b82f6",
   green: "#22c55e",

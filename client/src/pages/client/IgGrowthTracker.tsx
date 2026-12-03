@@ -389,7 +389,7 @@ function HashtagScout() {
     }
   }
 
-  const CHART_COLORS = [GOLD, "#e879a0", "#60a5fa", "#34d399", "#a78bfa", "#fb923c"];
+  const CHART_COLORS = [GOLD, "#e879a0", "#60a5fa", "#34d399", "#5b9bf5", "#fb923c"];
   const topPostsByLikes = result?.posts?.slice().sort((a: any, b: any) => b.likes - a.likes).slice(0, 8) || [];
 
   return (

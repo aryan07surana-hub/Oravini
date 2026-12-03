@@ -14,14 +14,14 @@ import {
 } from "recharts";
 
 const PLAN_COLORS: Record<string, string> = {
-  free: "#71717a", starter: "#60a5fa", growth: "#a78bfa", pro: "#34d399", elite: "#d4b461",
+  free: "#71717a", starter: "#60a5fa", growth: "#5b9bf5", pro: "#34d399", elite: "#2e78ef",
 };
 
 const PLAN_LABELS: Record<string, string> = {
   free: "Free", starter: "Starter ($29)", growth: "Growth ($59)", pro: "Pro ($79)", elite: "Elite ($149)",
 };
 
-const CHART_COLORS = ["#d4b461", "#60a5fa", "#a78bfa", "#34d399", "#f472b6", "#fb923c"];
+const CHART_COLORS = ["#2e78ef", "#60a5fa", "#5b9bf5", "#34d399", "#38bdf8", "#fb923c"];
 
 function KpiCard({ label, value, icon: Icon, sub, color }: any) {
   return (
@@ -188,14 +188,14 @@ export default function AdminAnalytics() {
                   <AreaChart data={monthlySignups} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
                     <defs>
                       <linearGradient id="signupGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#d4b461" stopOpacity={0.3} />
-                        <stop offset="100%" stopColor="#d4b461" stopOpacity={0} />
+                        <stop offset="0%" stopColor="#2e78ef" stopOpacity={0.3} />
+                        <stop offset="100%" stopColor="#2e78ef" stopOpacity={0} />
                       </linearGradient>
                     </defs>
                     <XAxis dataKey="month" tick={{ fontSize: 10, fill: "#71717a" }} tickLine={false} axisLine={false} />
                     <YAxis tick={{ fontSize: 10, fill: "#71717a" }} tickLine={false} axisLine={false} allowDecimals={false} />
-                    <Tooltip contentStyle={{ background: "#18181b", border: "1px solid #27272a", borderRadius: 8, fontSize: 12 }} labelStyle={{ color: "#d4b461" }} />
-                    <Area type="monotone" dataKey="signups" stroke="#d4b461" fill="url(#signupGradient)" strokeWidth={2} />
+                    <Tooltip contentStyle={{ background: "#18181b", border: "1px solid #27272a", borderRadius: 8, fontSize: 12 }} labelStyle={{ color: "#2e78ef" }} />
+                    <Area type="monotone" dataKey="signups" stroke="#2e78ef" fill="url(#signupGradient)" strokeWidth={2} />
                   </AreaChart>
                 </ResponsiveContainer>
               )}
@@ -297,7 +297,7 @@ export default function AdminAnalytics() {
                     <XAxis type="number" tick={{ fontSize: 10, fill: "#71717a" }} tickLine={false} axisLine={false} allowDecimals={false} />
                     <YAxis type="category" dataKey="tool" tick={{ fontSize: 10, fill: "#71717a" }} tickLine={false} axisLine={false} width={80} />
                     <Tooltip contentStyle={{ background: "#18181b", border: "1px solid #27272a", borderRadius: 8, fontSize: 12 }} />
-                    <Bar dataKey="sessions" fill="#d4b461" radius={[0, 6, 6, 0]} />
+                    <Bar dataKey="sessions" fill="#2e78ef" radius={[0, 6, 6, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               )}
@@ -348,7 +348,7 @@ export default function AdminAnalytics() {
                       <XAxis dataKey="funnel_stage" tick={{ fontSize: 10, fill: "#71717a" }} tickLine={false} axisLine={false} />
                       <YAxis tick={{ fontSize: 10, fill: "#71717a" }} tickLine={false} axisLine={false} allowDecimals={false} />
                       <Tooltip contentStyle={{ background: "#18181b", border: "1px solid #27272a", borderRadius: 8, fontSize: 12 }} />
-                      <Bar dataKey="posts" radius={[6, 6, 0, 0]} fill="#a78bfa" />
+                      <Bar dataKey="posts" radius={[6, 6, 0, 0]} fill="#5b9bf5" />
                     </BarChart>
                   </ResponsiveContainer>
                 </CardContent>

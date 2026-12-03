@@ -70,9 +70,9 @@ const PLATFORM_OPTIONS = [
 const GOAL_OPTIONS = [
   { id: "grow", label: "Grow Audience", desc: "Reach & follower growth", icon: TrendingUp, color: "#34d399" },
   { id: "leads", label: "Generate Leads", desc: "DMs, email signups, calls", icon: Target, color: "#60a5fa" },
-  { id: "authority", label: "Build Authority", desc: "Establish expert status", icon: Star, color: "#a78bfa" },
-  { id: "sales", label: "Drive Sales", desc: "Revenue & conversions", icon: Zap, color: "#d4b461" },
-  { id: "community", label: "Build Community", desc: "Engagement & belonging", icon: Users, color: "#f472b6" },
+  { id: "authority", label: "Build Authority", desc: "Establish expert status", icon: Star, color: "#5b9bf5" },
+  { id: "sales", label: "Drive Sales", desc: "Revenue & conversions", icon: Zap, color: "#2e78ef" },
+  { id: "community", label: "Build Community", desc: "Engagement & belonging", icon: Users, color: "#38bdf8" },
 ];
 
 const FREQUENCY_OPTIONS = [
@@ -100,9 +100,9 @@ const VOICE_OPTIONS = [
 
 const ROLE_CONFIG: Record<string, { color: string; bg: string; icon: any; label: string }> = {
   Virality:   { color: "#f97316", bg: "rgba(249,115,22,0.12)", icon: Flame, label: "Virality" },
-  Authority:  { color: "#a78bfa", bg: "rgba(167,139,250,0.12)", icon: Star, label: "Authority" },
+  Authority:  { color: "#5b9bf5", bg: "rgba(167,139,250,0.12)", icon: Star, label: "Authority" },
   Engagement: { color: "#60a5fa", bg: "rgba(96,165,250,0.12)", icon: MessageSquare, label: "Engagement" },
-  Conversion: { color: "#d4b461", bg: "rgba(212,180,97,0.12)", icon: Zap, label: "Conversion" },
+  Conversion: { color: "#2e78ef", bg: "rgba(46,120,239,0.12)", icon: Zap, label: "Conversion" },
   Value:      { color: "#34d399", bg: "rgba(52,211,153,0.12)", icon: Lightbulb, label: "Value" },
 };
 
@@ -521,8 +521,8 @@ export default function AIContentPlanner() {
             >
               <ChevronLeft className="w-3.5 h-3.5" />AI Design Hub
             </button>
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "rgba(212,180,97,0.12)", border: "1px solid rgba(212,180,97,0.2)" }}>
-              <CalendarDays className="w-4 h-4" style={{ color: "#d4b461" }} />
+            <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "rgba(46,120,239,0.12)", border: "1px solid rgba(46,120,239,0.2)" }}>
+              <CalendarDays className="w-4 h-4" style={{ color: "#2e78ef" }} />
             </div>
             <div>
               <h1 className="text-xl font-bold text-white">AI Content Planner</h1>
@@ -591,7 +591,7 @@ export default function AIContentPlanner() {
                         data-testid={`goal-${g.id}`}
                         className={`flex flex-col gap-2 p-3 rounded-xl border text-left transition-all ${form.goal === g.id ? "border-primary/60 bg-primary/8" : "border-zinc-800 bg-zinc-900/50 hover:border-zinc-600"}`}
                       >
-                        <Icon className="w-4 h-4" style={{ color: form.goal === g.id ? "#d4b461" : g.color }} />
+                        <Icon className="w-4 h-4" style={{ color: form.goal === g.id ? "#2e78ef" : g.color }} />
                         <div>
                           <div className={`text-xs font-bold ${form.goal === g.id ? "text-primary" : "text-zinc-200"}`}>{g.label}</div>
                           <div className="text-[10px] text-zinc-500">{g.desc}</div>
@@ -708,7 +708,7 @@ export default function AIContentPlanner() {
                 onClick={handleGenerate}
                 disabled={!form.niche.trim() || form.platforms.length === 0}
                 className="w-full h-12 font-bold text-base gap-3 text-black"
-                style={{ background: "#d4b461" }}
+                style={{ background: "#2e78ef" }}
                 data-testid="btn-generate-plan"
               >
                 <CalendarDays className="w-5 h-5" />Generate My Weekly Content Plan
@@ -789,9 +789,9 @@ export default function AIContentPlanner() {
               {result.contentMix && (
                 <>
                   {result.contentMix.virality > 0 && <MixItem label="Virality" value={result.contentMix.virality} color="#f97316" />}
-                  {result.contentMix.authority > 0 && <MixItem label="Authority" value={result.contentMix.authority} color="#a78bfa" />}
+                  {result.contentMix.authority > 0 && <MixItem label="Authority" value={result.contentMix.authority} color="#5b9bf5" />}
                   {result.contentMix.engagement > 0 && <MixItem label="Engagement" value={result.contentMix.engagement} color="#60a5fa" />}
-                  {result.contentMix.conversion > 0 && <MixItem label="Conversion" value={result.contentMix.conversion} color="#d4b461" />}
+                  {result.contentMix.conversion > 0 && <MixItem label="Conversion" value={result.contentMix.conversion} color="#2e78ef" />}
                   {result.contentMix.value > 0 && <MixItem label="Value" value={result.contentMix.value} color="#34d399" />}
                 </>
               )}

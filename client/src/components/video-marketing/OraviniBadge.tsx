@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ExternalLink } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 const GOLD_BRIGHT = "#e8cc6e";
 
 export type WatermarkPosition = "bottom-right" | "bottom-left" | "top-right" | "top-left";

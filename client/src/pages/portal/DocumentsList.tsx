@@ -13,7 +13,7 @@ import {
   Search, X, ExternalLink, Folder, Folders, Upload, Paperclip, Pencil, Check,
 } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 const LS_KEY = "portal_documents_v2";
 
 type DocType = "link" | "text" | "file";
@@ -53,7 +53,7 @@ function saveFiles(files: DocFile[]) {
 }
 
 const FILE_COLORS = [
-  "#d4b461", "#3b82f6", "#22c55e", "#a855f7",
+  "#2e78ef", "#3b82f6", "#22c55e", "#a855f7",
   "#f97316", "#ef4444", "#06b6d4", "#ec4899",
 ];
 

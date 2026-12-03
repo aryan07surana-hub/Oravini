@@ -14,7 +14,7 @@ const PLAN_COLORS: Record<string, string> = {
   starter: "bg-blue-500/20 text-blue-400 border border-blue-500/30",
   growth:  "bg-violet-500/20 text-violet-400 border border-violet-500/30",
   pro:     "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30",
-  elite:   "bg-[#d4b461]/20 text-[#d4b461] border border-[#d4b461]/40",
+  elite:   "bg-[#2e78ef]/20 text-[#2e78ef] border border-[#2e78ef]/40",
 };
 
 const PLAN_LABEL: Record<string, string> = {
@@ -73,7 +73,7 @@ export default function AdminCredits() {
           <Card className="bg-zinc-900 border-zinc-800">
             <CardContent className="pt-5">
               <div className="flex items-center gap-2 mb-1">
-                <Zap className="w-4 h-4 text-[#d4b461]" />
+                <Zap className="w-4 h-4 text-[#2e78ef]" />
                 <p className="text-zinc-400 text-xs uppercase tracking-wider">Monthly Credits Active</p>
               </div>
               <p className="text-3xl font-bold text-white">{totalMonthly}</p>
@@ -94,14 +94,14 @@ export default function AdminCredits() {
         <Card className="bg-zinc-900 border-zinc-800">
           <CardHeader className="pb-3">
             <CardTitle className="text-base text-white flex items-center gap-2">
-              <Plus className="w-4 h-4 text-[#d4b461]" />
+              <Plus className="w-4 h-4 text-[#2e78ef]" />
               Grant Bonus Credits
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex flex-col sm:flex-row gap-3">
               <select
-                className="flex-1 bg-zinc-800 border border-zinc-700 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[#d4b461]"
+                className="flex-1 bg-zinc-800 border border-zinc-700 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[#2e78ef]"
                 value={grantForm.userId}
                 onChange={e => setGrantForm(f => ({ ...f, userId: e.target.value }))}
                 data-testid="select-grant-user"
@@ -132,7 +132,7 @@ export default function AdminCredits() {
               <Button
                 onClick={handleGrant}
                 disabled={grantMutation.isPending}
-                className="bg-[#d4b461] hover:bg-[#c4a451] text-black font-semibold"
+                className="bg-[#2e78ef] hover:bg-[#c4a451] text-black font-semibold"
                 data-testid="button-grant-credits"
               >
                 {grantMutation.isPending ? "Granting..." : "Grant Credits"}

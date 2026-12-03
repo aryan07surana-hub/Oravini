@@ -79,7 +79,7 @@ interface ICPResult {
 
 const PRICE_OPTIONS = [
   { id: "low", label: "Low-ticket", sub: "< $50 / mo", color: "#22c55e" },
-  { id: "mid", label: "Mid-tier", sub: "$50–$200 / mo", color: "#d4b461" },
+  { id: "mid", label: "Mid-tier", sub: "$50–$200 / mo", color: "#2e78ef" },
   { id: "premium", label: "Premium", sub: "$200–$1k / mo", color: "#a855f7" },
   { id: "high-ticket", label: "High-ticket", sub: "$1k+ / engagement", color: "#f97316" },
 ];
@@ -272,8 +272,8 @@ export default function ICPBuilder() {
             >
               <ChevronLeft className="w-3.5 h-3.5" />AI Design Hub
             </button>
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "rgba(212,180,97,0.12)", border: "1px solid rgba(212,180,97,0.2)" }}>
-              <Users className="w-4 h-4" style={{ color: "#d4b461" }} />
+            <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "rgba(46,120,239,0.12)", border: "1px solid rgba(46,120,239,0.2)" }}>
+              <Users className="w-4 h-4" style={{ color: "#2e78ef" }} />
             </div>
             <div>
               <h1 className="text-xl font-bold text-white">ICP Builder</h1>
@@ -293,7 +293,7 @@ export default function ICPBuilder() {
                       key={ins.label}
                       onClick={() => applyInspiration(ins)}
                       className="px-3 py-1.5 rounded-lg text-xs font-medium border transition-all"
-                      style={{ borderColor: "rgba(212,180,97,0.25)", color: "#d4b461", background: "rgba(212,180,97,0.06)" }}
+                      style={{ borderColor: "rgba(46,120,239,0.25)", color: "#2e78ef", background: "rgba(46,120,239,0.06)" }}
                       data-testid={`inspiration-${ins.label.toLowerCase().replace(/ /g, "-")}`}
                     >
                       {ins.label}
@@ -322,7 +322,7 @@ export default function ICPBuilder() {
                     placeholder="e.g. Oravini, ContentOS, GrowthHQ…"
                     className="w-full rounded-xl px-4 py-2.5 text-sm text-white placeholder:text-zinc-600 outline-none transition-colors"
                     style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)" }}
-                    onFocus={e => (e.target.style.borderColor = "rgba(212,180,97,0.5)")}
+                    onFocus={e => (e.target.style.borderColor = "rgba(46,120,239,0.5)")}
                     onBlur={e => (e.target.style.borderColor = "rgba(255,255,255,0.1)")}
                     data-testid="input-business-name"
                   />
@@ -331,7 +331,7 @@ export default function ICPBuilder() {
                 {/* What you sell */}
                 <div>
                   <label className="text-xs text-muted-foreground mb-1.5 block font-medium">
-                    What do you sell? <span style={{ color: "#d4b461" }}>*</span>
+                    What do you sell? <span style={{ color: "#2e78ef" }}>*</span>
                   </label>
                   <textarea
                     value={form.whatYouSell}
@@ -340,7 +340,7 @@ export default function ICPBuilder() {
                     rows={4}
                     className="w-full rounded-xl px-4 py-3 text-sm text-white placeholder:text-zinc-600 outline-none resize-none transition-colors"
                     style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)" }}
-                    onFocus={e => (e.target.style.borderColor = "rgba(212,180,97,0.5)")}
+                    onFocus={e => (e.target.style.borderColor = "rgba(46,120,239,0.5)")}
                     onBlur={e => (e.target.style.borderColor = "rgba(255,255,255,0.1)")}
                     data-testid="input-what-you-sell"
                   />
@@ -355,7 +355,7 @@ export default function ICPBuilder() {
                 {/* Target audience */}
                 <div>
                   <label className="text-xs text-muted-foreground mb-1.5 block font-medium">
-                    Who do you think your audience is? <span style={{ color: "#d4b461" }}>*</span>
+                    Who do you think your audience is? <span style={{ color: "#2e78ef" }}>*</span>
                   </label>
                   <textarea
                     value={form.targetAudience}
@@ -364,7 +364,7 @@ export default function ICPBuilder() {
                     rows={3}
                     className="w-full rounded-xl px-4 py-3 text-sm text-white placeholder:text-zinc-600 outline-none resize-none transition-colors"
                     style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)" }}
-                    onFocus={e => (e.target.style.borderColor = "rgba(212,180,97,0.5)")}
+                    onFocus={e => (e.target.style.borderColor = "rgba(46,120,239,0.5)")}
                     onBlur={e => (e.target.style.borderColor = "rgba(255,255,255,0.1)")}
                     data-testid="input-target-audience"
                   />
@@ -388,7 +388,7 @@ export default function ICPBuilder() {
                     rows={2}
                     className="w-full rounded-xl px-4 py-3 text-sm text-white placeholder:text-zinc-600 outline-none resize-none transition-colors"
                     style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)" }}
-                    onFocus={e => (e.target.style.borderColor = "rgba(212,180,97,0.5)")}
+                    onFocus={e => (e.target.style.borderColor = "rgba(46,120,239,0.5)")}
                     onBlur={e => (e.target.style.borderColor = "rgba(255,255,255,0.1)")}
                     data-testid="input-transformation"
                   />
@@ -428,7 +428,7 @@ export default function ICPBuilder() {
                 onClick={handleGenerate}
                 disabled={!form.whatYouSell.trim() || !form.targetAudience.trim()}
                 className="w-full h-12 font-bold text-base gap-3 text-black"
-                style={{ background: "#d4b461" }}
+                style={{ background: "#2e78ef" }}
                 data-testid="btn-generate-icp"
               >
                 <Wand2 className="w-5 h-5" />Build My ICP
@@ -533,7 +533,7 @@ export default function ICPBuilder() {
           {activeTab === "business" && (
             <div className="space-y-5">
               {[
-                { label: "What You Actually Sell", val: result.businessSummary?.sharperDescription, icon: Target, color: "#d4b461" },
+                { label: "What You Actually Sell", val: result.businessSummary?.sharperDescription, icon: Target, color: "#2e78ef" },
                 { label: "Refined Target Audience", val: result.businessSummary?.refinedTargetAudience, icon: Users, color: "#60a5fa" },
                 { label: "Core Transformation", val: result.businessSummary?.coreTransformation, icon: TrendingUp, color: "#34d399" },
               ].map(item => {
@@ -569,7 +569,7 @@ export default function ICPBuilder() {
                 <div className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-4">Psychographics — Core Layer</div>
                 <div className="space-y-4">
                   {[
-                    { label: "Beliefs", val: result.psychographics?.beliefs, color: "#a78bfa" },
+                    { label: "Beliefs", val: result.psychographics?.beliefs, color: "#5b9bf5" },
                     { label: "Core Values", val: result.psychographics?.coreValues, color: "#34d399" },
                     { label: "Aspirations", val: result.psychographics?.aspirations, color: "#60a5fa" },
                     { label: "Deep Fears", val: result.psychographics?.deepFears, color: "#f87171" },
@@ -664,10 +664,10 @@ export default function ICPBuilder() {
           {activeTab === "outcomes" && (
             <div className="space-y-4">
               {[
-                { label: "Dream Outcome", val: result.desiredOutcomes?.dreamOutcome, icon: Sparkles, color: "#d4b461" },
+                { label: "Dream Outcome", val: result.desiredOutcomes?.dreamOutcome, icon: Sparkles, color: "#2e78ef" },
                 { label: "Short-term Desires (next 90 days)", val: result.desiredOutcomes?.shortTermDesires, icon: Zap, color: "#34d399" },
                 { label: "Long-term Desires (1–3 years)", val: result.desiredOutcomes?.longTermDesires, icon: TrendingUp, color: "#60a5fa" },
-                { label: "How They Define Success", val: result.desiredOutcomes?.successDefinition, icon: Heart, color: "#f472b6" },
+                { label: "How They Define Success", val: result.desiredOutcomes?.successDefinition, icon: Heart, color: "#38bdf8" },
               ].map(item => {
                 const Icon = item.icon;
                 return (

@@ -1,5 +1,5 @@
 const BRANCH_COLORS = ['#4A7CF7', '#F7A94A', '#4AC88E', '#EF4F7A', '#A14AF7', '#4ADAF7'];
-const GOLD = '#d4b461';
+const GOLD = '#2e78ef';
 const NODE_SPACING = 50;
 const CLUSTER_GAP = 70;
 const BOX_W = 216;

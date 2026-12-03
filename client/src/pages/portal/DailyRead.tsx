@@ -15,10 +15,10 @@ import {
   ChevronLeft, BookOpen, Clock, Sparkles, X
 } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 const BOOK_COLORS = [
-  "#d4b461", "#3b82f6", "#22c55e", "#a855f7",
+  "#2e78ef", "#3b82f6", "#22c55e", "#a855f7",
   "#f97316", "#ef4444", "#06b6d4", "#ec4899",
 ];
 

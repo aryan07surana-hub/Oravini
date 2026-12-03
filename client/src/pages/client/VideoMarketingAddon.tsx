@@ -2,8 +2,8 @@ import { useAuth } from "@/hooks/use-auth";
 import { useLocation, Link } from "wouter";
 import { ArrowLeft, Check, Zap, MonitorPlay, Users, Mail, BarChart3, Video, Globe, Crown, Sparkles, Film, Mic, LayoutTemplate, ChevronRight } from "lucide-react";
 
-const GOLD = "#d4b461";
-const GOLD_BRIGHT = "#f0c84b";
+const GOLD = "#2e78ef";
+const GOLD_BRIGHT = "#5b9bf5";
 
 // ── Swap this in once the Whop product is created ─────────────────────────
 // Pro (and Elite) include Video Marketing at no extra cost — no checkout needed.
@@ -106,7 +106,7 @@ export default function VideoMarketingAddon() {
         {/* ── Pricing card ── */}
         {eligible ? (
           <div style={{
-            background: isPro ? `linear-gradient(135deg, ${GOLD}0e 0%, rgba(212,180,97,0.03) 100%)` : "rgba(255,255,255,0.03)",
+            background: isPro ? `linear-gradient(135deg, ${GOLD}0e 0%, rgba(46,120,239,0.03) 100%)` : "rgba(255,255,255,0.03)",
             border: `1px solid ${isPro ? `${GOLD}35` : "rgba(255,255,255,0.1)"}`,
             borderRadius: 24, padding: "36px 40px", marginBottom: 40,
             boxShadow: isPro ? `0 0 80px ${GOLD}0a` : "none",

@@ -65,9 +65,9 @@ type ThemeKey = "brandverse" | "minimal" | "navy" | "coral" | "viral" | "rose" |
 
 // ── Themes ───────────────────────────────────────────────────────────────────
 const THEMES: Record<ThemeKey, ThemeData> = {
-  brandverse: { name: "Oravini Gold", bg: "#0a0a0a", overlay: "rgba(0,0,0,0.58)",      headline: "#d4b461", body: "#ffffff", accent: "#d4b461", accentText: "#000000" },
+  brandverse: { name: "Oravini Gold", bg: "#0a0a0a", overlay: "rgba(0,0,0,0.58)",      headline: "#2e78ef", body: "#ffffff", accent: "#2e78ef", accentText: "#000000" },
   minimal:    { name: "Clean White",     bg: "#ffffff",  overlay: "rgba(255,255,255,0.72)",headline: "#111111", body: "#444444", accent: "#111111", accentText: "#ffffff" },
-  navy:       { name: "Midnight Blue",   bg: "#0f172a",  overlay: "rgba(15,23,42,0.68)",   headline: "#818cf8", body: "#e2e8f0", accent: "#818cf8", accentText: "#0f172a" },
+  navy:       { name: "Midnight Blue",   bg: "#0f172a",  overlay: "rgba(15,23,42,0.68)",   headline: "#5b9bf5", body: "#e2e8f0", accent: "#5b9bf5", accentText: "#0f172a" },
   coral:      { name: "Bold Coral",      bg: "#1a1a1a",  overlay: "rgba(0,0,0,0.52)",      headline: "#ff6b6b", body: "#ffffff", accent: "#ff6b6b", accentText: "#000000" },
   viral:      { name: "Viral Dark",      bg: "#0d0d0d",  overlay: "rgba(0,0,0,0.60)",      headline: "#ffffff", body: "#cccccc", accent: "#ff3b8e", accentText: "#ffffff" },
   rose:       { name: "Rose Gold",       bg: "#1a0a0e",  overlay: "rgba(20,5,8,0.58)",     headline: "#fda4af", body: "#ffffff", accent: "#f43f5e",  accentText: "#ffffff" },
@@ -75,12 +75,12 @@ const THEMES: Record<ThemeKey, ThemeData> = {
   sunset:     { name: "Sunset Vibes",    bg: "#18100a",  overlay: "rgba(18,8,3,0.52)",     headline: "#fdba74", body: "#ffffff", accent: "#f97316",  accentText: "#000000" },
   cyber:      { name: "Cyberpunk",       bg: "#050511",  overlay: "rgba(5,5,17,0.65)",     headline: "#e879f9", body: "#d4d4f8", accent: "#a855f7",  accentText: "#ffffff" },
   arctic:     { name: "Arctic Blue",     bg: "#0a0f1a",  overlay: "rgba(0,5,20,0.58)",     headline: "#7dd3fc", body: "#e2e8f0", accent: "#0ea5e9",  accentText: "#ffffff" },
-  custom:     { name: "Custom",          bg: "#0a0a0a",  overlay: "rgba(0,0,0,0.58)",      headline: "#ffffff", body: "#cccccc", accent: "#d4b461",  accentText: "#000000" },
+  custom:     { name: "Custom",          bg: "#0a0a0a",  overlay: "rgba(0,0,0,0.58)",      headline: "#ffffff", body: "#cccccc", accent: "#2e78ef",  accentText: "#000000" },
 };
 
 const TONES = ["Engaging & Educational", "Bold & Direct", "Motivational", "Storytelling", "Data-Driven", "Conversational"];
 const SLIDE_COUNTS = [3, 4, 5, 6, 7, 8, 9, 10];
-const ROLE_COLORS: Record<string, string> = { Hook: "#d4b461", Problem: "#f87171", Insight: "#818cf8", Solution: "#34d399", CTA: "#fb923c", Benefit: "#38bdf8", Step: "#a78bfa" };
+const ROLE_COLORS: Record<string, string> = { Hook: "#2e78ef", Problem: "#f87171", Insight: "#5b9bf5", Solution: "#34d399", CTA: "#fb923c", Benefit: "#38bdf8", Step: "#5b9bf5" };
 
 // ── Carousel Config Options ──────────────────────────────────────────────────
 interface CarouselInspo {
@@ -92,8 +92,8 @@ interface CarouselInspo {
 const CAROUSEL_INSPIRATIONS: CarouselInspo[] = [
   { id: "listicle", emoji: "📋", label: "Top 5 Listicle", desc: "Value-packed numbered list", niche: "Business", goal: "educate", topic: "5 mistakes killing your Instagram growth in 2025", targetAudience: "Creators with under 10K followers", ctaType: "save", slideCount: 7, tone: "Bold & Direct", color: "#dc2626" },
   { id: "howto", emoji: "🔧", label: "Step-by-Step Guide", desc: "Actionable how-to carousel", niche: "Marketing", goal: "educate", topic: "How to write hooks that stop the scroll every time", targetAudience: "Content creators and marketers", ctaType: "save", slideCount: 8, tone: "Engaging & Educational", color: "#2563eb" },
-  { id: "myths", emoji: "💥", label: "Myth Buster", desc: "Controversial takes that get shares", niche: "Finance", goal: "viral", topic: "5 money myths that are keeping you broke", targetAudience: "Young professionals wanting financial freedom", ctaType: "share", slideCount: 6, tone: "Bold & Direct", color: "#7c3aed" },
-  { id: "results", emoji: "📈", label: "Client Results", desc: "Proof-based credibility carousel", niche: "Coaching", goal: "sell", topic: "How my client went from 0 to $10K/mo in 90 days", targetAudience: "Aspiring coaches and consultants", ctaType: "dm", slideCount: 7, tone: "Storytelling", color: "#d4b461" },
+  { id: "myths", emoji: "💥", label: "Myth Buster", desc: "Controversial takes that get shares", niche: "Finance", goal: "viral", topic: "5 money myths that are keeping you broke", targetAudience: "Young professionals wanting financial freedom", ctaType: "share", slideCount: 6, tone: "Bold & Direct", color: "#2566d6" },
+  { id: "results", emoji: "📈", label: "Client Results", desc: "Proof-based credibility carousel", niche: "Coaching", goal: "sell", topic: "How my client went from 0 to $10K/mo in 90 days", targetAudience: "Aspiring coaches and consultants", ctaType: "dm", slideCount: 7, tone: "Storytelling", color: "#2e78ef" },
   { id: "framework", emoji: "🧩", label: "Framework Breakdown", desc: "Teach a system in slides", niche: "Productivity", goal: "authority", topic: "The 4-step system I use to get 10x more done", targetAudience: "Entrepreneurs and founders", ctaType: "follow", slideCount: 6, tone: "Engaging & Educational", color: "#10b981" },
   { id: "story", emoji: "✨", label: "Origin Story", desc: "Personal journey that builds trust", niche: "Personal Brand", goal: "authority", topic: "How I went from broke to building a 6-figure brand", targetAudience: "Aspiring creators and entrepreneurs", ctaType: "follow", slideCount: 9, tone: "Storytelling", color: "#ec4899" },
   { id: "comparison", emoji: "⚔️", label: "This vs That", desc: "Comparison that educates", niche: "Tech", goal: "educate", topic: "Notion vs Obsidian — which one actually wins?", targetAudience: "Productivity enthusiasts and knowledge workers", ctaType: "save", slideCount: 6, tone: "Data-Driven", color: "#0ea5e9" },
@@ -134,7 +134,7 @@ const CAROUSEL_STYLE_PREVIEWS: Record<string, { bg: string; accent: string }> = 
   bold: { bg: "#000000", accent: "#ff3366" },
   aesthetic: { bg: "#faf5ee", accent: "#c9a96e" },
   modern: { bg: "#0f172a", accent: "#38bdf8" },
-  luxury: { bg: "#0c0c0c", accent: "#d4b461" },
+  luxury: { bg: "#0c0c0c", accent: "#2e78ef" },
   casual: { bg: "#f0f9ff", accent: "#06b6d4" },
 };
 
@@ -384,7 +384,7 @@ export default function CarouselStudio({ embedded = false }: { embedded?: boolea
 
   // Design state
   const [theme, setTheme] = useState<ThemeKey>("brandverse");
-  const [customAccent, setCustomAccent] = useState("#d4b461");
+  const [customAccent, setCustomAccent] = useState("#2e78ef");
   const [applyToAll, setApplyToAll] = useState(true);
   const [globalImage, setGlobalImage] = useState<string | null>(null);
   const [uploadedImages, setUploadedImages] = useState<string[]>([]);
@@ -772,7 +772,7 @@ export default function CarouselStudio({ embedded = false }: { embedded?: boolea
           <div className="space-y-1.5">
             {(Object.keys(THEMES) as ThemeKey[]).map(key => (
               <button key={key} onClick={() => setTheme(key)}
-                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium border transition-all ${theme === key ? "border-[#d4b461]/70 text-[#d4b461] bg-[#d4b461]/10" : "border-white/10 text-muted-foreground hover:border-white/25"}`}
+                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium border transition-all ${theme === key ? "border-[#2e78ef]/70 text-[#2e78ef] bg-[#2e78ef]/10" : "border-white/10 text-muted-foreground hover:border-white/25"}`}
                 data-testid={`theme-${key}`}>
                 <div className="w-3 h-3 rounded-full flex-shrink-0 border border-white/20" style={{ background: key === "custom" ? customAccent : THEMES[key].accent }} />
                 {THEMES[key].name}
@@ -782,8 +782,8 @@ export default function CarouselStudio({ embedded = false }: { embedded?: boolea
           </div>
           {/* Custom accent color picker */}
           {theme === "custom" && (
-            <div className="mt-3 flex items-center gap-2.5 px-3 py-2 rounded-xl border border-[#d4b461]/30 bg-[#d4b461]/5">
-              <Palette className="w-3 h-3 text-[#d4b461] flex-shrink-0" />
+            <div className="mt-3 flex items-center gap-2.5 px-3 py-2 rounded-xl border border-[#2e78ef]/30 bg-[#2e78ef]/5">
+              <Palette className="w-3 h-3 text-[#2e78ef] flex-shrink-0" />
               <span className="text-xs text-muted-foreground flex-1">Accent colour</span>
               <div className="relative flex items-center gap-2">
                 <input
@@ -805,7 +805,7 @@ export default function CarouselStudio({ embedded = false }: { embedded?: boolea
           <div className="flex gap-1.5">
             {["full", "split", "text"].map(l => (
               <button key={l} onClick={() => slides[activeIdx] && updateSlide(activeIdx, { layout: l as any })}
-                className={`flex-1 py-1.5 rounded-lg text-[10px] font-bold border transition-all capitalize ${slides[activeIdx]?.layout === l ? "border-[#d4b461]/60 text-[#d4b461] bg-[#d4b461]/10" : "border-white/10 text-muted-foreground hover:border-white/25"}`}>
+                className={`flex-1 py-1.5 rounded-lg text-[10px] font-bold border transition-all capitalize ${slides[activeIdx]?.layout === l ? "border-[#2e78ef]/60 text-[#2e78ef] bg-[#2e78ef]/10" : "border-white/10 text-muted-foreground hover:border-white/25"}`}>
                 {l}
               </button>
             ))}
@@ -813,11 +813,11 @@ export default function CarouselStudio({ embedded = false }: { embedded?: boolea
         </div>
 
         {/* AI Images */}
-        <div className="rounded-xl p-3.5 space-y-3" style={{ background: "rgba(212,180,97,0.06)", border: "1px solid rgba(212,180,97,0.2)" }}>
-          <p className="text-xs font-semibold flex items-center gap-1.5" style={{ color: "#d4b461" }}><Sparkles className="w-3 h-3" />AI Images</p>
+        <div className="rounded-xl p-3.5 space-y-3" style={{ background: "rgba(46,120,239,0.06)", border: "1px solid rgba(46,120,239,0.2)" }}>
+          <p className="text-xs font-semibold flex items-center gap-1.5" style={{ color: "#2e78ef" }}><Sparkles className="w-3 h-3" />AI Images</p>
           <button onClick={generateAiImagesForAll} disabled={generatingImageIdx !== null}
             className="w-full flex items-center justify-center gap-2 py-2 rounded-xl text-xs font-bold transition-all disabled:opacity-50"
-            style={{ background: "#d4b461", color: "#000" }}
+            style={{ background: "#2e78ef", color: "#000" }}
             data-testid="button-ai-images-all">
             {generatingImageIdx === "all" ? <><RefreshCw className="w-3 h-3 animate-spin" />Generating all…</> : <><Zap className="w-3 h-3" />Generate All {slides.length} Slides</>}
           </button>
@@ -840,7 +840,7 @@ export default function CarouselStudio({ embedded = false }: { embedded?: boolea
             <div className="space-y-2">
               <div className="grid grid-cols-3 gap-2">
                 {uploadedImages.map((img, idx) => (
-                  <div key={idx} className="relative rounded-lg overflow-hidden aspect-square border border-white/10 hover:border-[#d4b461]/40 transition-all group">
+                  <div key={idx} className="relative rounded-lg overflow-hidden aspect-square border border-white/10 hover:border-[#2e78ef]/40 transition-all group">
                     <img src={img} alt="" className="w-full h-full object-cover" />
                     <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                       <span className="text-[10px] font-bold text-white">Design {idx + 1}</span>
@@ -852,13 +852,13 @@ export default function CarouselStudio({ embedded = false }: { embedded?: boolea
               <div className="space-y-2">
                 <button onClick={applyDesignsIntelligently}
                   className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold transition-all"
-                  style={{ background: "#d4b461", color: "#000" }}>
+                  style={{ background: "#2e78ef", color: "#000" }}>
                   <Sparkles className="w-3.5 h-3.5" />Auto-Apply Text Over Designs
                 </button>
                 
                 <div className="grid grid-cols-2 gap-2">
                   <button onClick={() => setShowDesignAssignment(true)}
-                    className="flex items-center justify-center gap-1.5 py-2 rounded-xl text-[10px] font-medium border border-[#d4b461]/30 text-[#d4b461] hover:bg-[#d4b461]/10 transition-all">
+                    className="flex items-center justify-center gap-1.5 py-2 rounded-xl text-[10px] font-medium border border-[#2e78ef]/30 text-[#2e78ef] hover:bg-[#2e78ef]/10 transition-all">
                     <Layers className="w-3 h-3" />Manual Assign
                   </button>
                   <button onClick={() => setUploadedImages([])}
@@ -869,7 +869,7 @@ export default function CarouselStudio({ embedded = false }: { embedded?: boolea
                 
                 {uploadedImages.length === 1 && (
                   <button onClick={applyAllSameImage}
-                    className="w-full py-2 rounded-lg text-[10px] font-medium bg-[#d4b461]/20 text-[#d4b461] border border-[#d4b461]/30 hover:bg-[#d4b461]/30 transition-all">
+                    className="w-full py-2 rounded-lg text-[10px] font-medium bg-[#2e78ef]/20 text-[#2e78ef] border border-[#2e78ef]/30 hover:bg-[#2e78ef]/30 transition-all">
                     Apply This Design to All Slides
                   </button>
                 )}
@@ -878,17 +878,17 @@ export default function CarouselStudio({ embedded = false }: { embedded?: boolea
           ) : (
             <div className="space-y-3">
               <button onClick={() => multiRef.current?.click()}
-                className="w-full h-20 rounded-xl border-2 border-dashed border-white/15 flex flex-col items-center justify-center gap-1.5 text-muted-foreground hover:border-[#d4b461]/40 hover:text-[#d4b461] transition-all">
+                className="w-full h-20 rounded-xl border-2 border-dashed border-white/15 flex flex-col items-center justify-center gap-1.5 text-muted-foreground hover:border-[#2e78ef]/40 hover:text-[#2e78ef] transition-all">
                 <Upload className="w-4 h-4" />
                 <span className="text-xs font-semibold">Upload Your Designs</span>
                 <span className="text-[9px] text-zinc-600">Up to 10 images • Auto-overlay text</span>
               </button>
               
-              <div className="rounded-xl p-3 space-y-2" style={{ background: "rgba(212,180,97,0.06)", border: "1px solid rgba(212,180,97,0.2)" }}>
+              <div className="rounded-xl p-3 space-y-2" style={{ background: "rgba(46,120,239,0.06)", border: "1px solid rgba(46,120,239,0.2)" }}>
                 <div className="flex items-start gap-2">
-                  <Sparkles className="w-3.5 h-3.5 text-[#d4b461] flex-shrink-0 mt-0.5" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#2e78ef] flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-[10px] font-semibold text-[#d4b461] mb-1">Smart Text Overlay</p>
+                    <p className="text-[10px] font-semibold text-[#2e78ef] mb-1">Smart Text Overlay</p>
                     <p className="text-[9px] text-zinc-500 leading-relaxed">
                       Upload your brand images and AI will automatically overlay your carousel text with perfect formatting, fonts, and positioning.
                     </p>
@@ -924,7 +924,7 @@ export default function CarouselStudio({ embedded = false }: { embedded?: boolea
         <div className="space-y-2 pt-1">
           <button onClick={downloadAll} disabled={exporting}
             className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-xs transition-all disabled:opacity-50"
-            style={{ background: "#d4b461", color: "#000" }}
+            style={{ background: "#2e78ef", color: "#000" }}
             data-testid="button-download-all">
             <Download className="w-3.5 h-3.5" />
             {exporting ? "Downloading…" : `Download All (${slides.length})`}
@@ -959,7 +959,7 @@ export default function CarouselStudio({ embedded = false }: { embedded?: boolea
     if (!carouselHistory.length) {
       return (
         <div className="text-center py-10 px-4">
-          <div className="w-10 h-10 rounded-2xl flex items-center justify-center mx-auto mb-3" style={{ background: "rgba(212,180,97,0.1)", border: "1px solid rgba(212,180,97,0.2)" }}>
+          <div className="w-10 h-10 rounded-2xl flex items-center justify-center mx-auto mb-3" style={{ background: "rgba(46,120,239,0.1)", border: "1px solid rgba(46,120,239,0.2)" }}>
             <History className="w-5 h-5 text-muted-foreground" />
           </div>
           <p className="text-xs text-muted-foreground">No carousels yet — generate one to see it here</p>
@@ -969,11 +969,11 @@ export default function CarouselStudio({ embedded = false }: { embedded?: boolea
     return (
       <div className="space-y-2">
         {(carouselHistory as any[]).map((item: any) => (
-          <div key={item.id} className="rounded-xl border border-white/10 bg-white/3 hover:border-[#d4b461]/30 transition-all group"
+          <div key={item.id} className="rounded-xl border border-white/10 bg-white/3 hover:border-[#2e78ef]/30 transition-all group"
             data-testid={`carousel-history-${item.id}`}>
             <div className="p-3 flex items-start gap-2.5">
-              <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5" style={{ background: "rgba(212,180,97,0.1)" }}>
-                <Layers className="w-4 h-4" style={{ color: "#d4b461" }} />
+              <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5" style={{ background: "rgba(46,120,239,0.1)" }}>
+                <Layers className="w-4 h-4" style={{ color: "#2e78ef" }} />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-semibold text-white truncate" title={item.title}>{item.title}</p>
@@ -987,7 +987,7 @@ export default function CarouselStudio({ embedded = false }: { embedded?: boolea
               </div>
               <div className="flex items-center gap-1 flex-shrink-0">
                 <button onClick={() => restoreFromHistory(item)}
-                  className="p-1.5 rounded-lg bg-[#d4b461]/10 text-[#d4b461] hover:bg-[#d4b461]/20 transition-colors"
+                  className="p-1.5 rounded-lg bg-[#2e78ef]/10 text-[#2e78ef] hover:bg-[#2e78ef]/20 transition-colors"
                   title="Restore" data-testid={`restore-carousel-${item.id}`}>
                   <RefreshCw className="w-3 h-3" />
                 </button>
@@ -1013,7 +1013,7 @@ export default function CarouselStudio({ embedded = false }: { embedded?: boolea
         <div className="relative w-full max-w-3xl bg-zinc-950 rounded-2xl border border-zinc-800 overflow-hidden" onClick={e => e.stopPropagation()}>
           <div className="px-5 py-4 border-b border-zinc-800 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Layers className="w-4 h-4 text-[#d4b461]" />
+              <Layers className="w-4 h-4 text-[#2e78ef]" />
               <span className="text-sm font-semibold text-white">Assign Designs to Slides</span>
             </div>
             <button onClick={() => setShowDesignAssignment(false)} className="text-zinc-400 hover:text-white text-xl">×</button>
@@ -1023,20 +1023,20 @@ export default function CarouselStudio({ embedded = false }: { embedded?: boolea
             {/* Mode Toggle */}
             <div className="flex gap-2 p-1 bg-zinc-900 rounded-xl">
               <button onClick={() => setDesignAssignmentMode("manual")}
-                className={`flex-1 py-2 rounded-lg text-xs font-semibold transition-all ${designAssignmentMode === "manual" ? "bg-[#d4b461] text-black" : "text-zinc-400"}`}>
+                className={`flex-1 py-2 rounded-lg text-xs font-semibold transition-all ${designAssignmentMode === "manual" ? "bg-[#2e78ef] text-black" : "text-zinc-400"}`}>
                 Manual Assignment
               </button>
               <button onClick={() => setDesignAssignmentMode("ai")}
-                className={`flex-1 py-2 rounded-lg text-xs font-semibold transition-all ${designAssignmentMode === "ai" ? "bg-[#d4b461] text-black" : "text-zinc-400"}`}>
+                className={`flex-1 py-2 rounded-lg text-xs font-semibold transition-all ${designAssignmentMode === "ai" ? "bg-[#2e78ef] text-black" : "text-zinc-400"}`}>
                 AI Smart Assignment
               </button>
             </div>
 
             {designAssignmentMode === "manual" ? (
               <>
-              <div className="rounded-xl p-3 mb-3 space-y-2" style={{ background: "rgba(212,180,97,0.08)", border: "1px solid rgba(212,180,97,0.25)" }}>
+              <div className="rounded-xl p-3 mb-3 space-y-2" style={{ background: "rgba(46,120,239,0.08)", border: "1px solid rgba(46,120,239,0.25)" }}>
                 <div className="flex items-center justify-between">
-                  <p className="text-xs font-semibold text-[#d4b461]">💡 Pro Tip</p>
+                  <p className="text-xs font-semibold text-[#2e78ef]">💡 Pro Tip</p>
                 </div>
                 <p className="text-[10px] text-zinc-400 leading-relaxed">
                   Click the slide numbers below each design to assign. Your carousel text will automatically overlay with perfect formatting.
@@ -1059,7 +1059,7 @@ export default function CarouselStudio({ embedded = false }: { embedded?: boolea
                         <button key={slideIdx} onClick={() => handleDesignAssignment(designIdx, slideIdx)}
                           className={`aspect-square rounded text-[10px] font-bold transition-all ${
                             slides[slideIdx]?.imageUrl === img
-                              ? "bg-[#d4b461] text-black"
+                              ? "bg-[#2e78ef] text-black"
                               : "bg-zinc-800 text-zinc-400 hover:bg-zinc-700"
                           }`}>
                           {slideIdx + 1}
@@ -1114,8 +1114,8 @@ export default function CarouselStudio({ embedded = false }: { embedded?: boolea
 
       {/* Header */}
       <div className="flex items-center gap-3 mb-7">
-        <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "rgba(212,180,97,0.12)", border: "1px solid rgba(212,180,97,0.2)" }}>
-          <Sparkles className="w-4 h-4" style={{ color: "#d4b461" }} />
+        <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "rgba(46,120,239,0.12)", border: "1px solid rgba(46,120,239,0.2)" }}>
+          <Sparkles className="w-4 h-4" style={{ color: "#2e78ef" }} />
         </div>
         <div>
           <h1 className="text-xl font-bold text-white">Carousel Generator</h1>
@@ -1127,7 +1127,7 @@ export default function CarouselStudio({ embedded = false }: { embedded?: boolea
             <Target className="w-3 h-3" /> Analyze Viral
           </button>
           <button onClick={() => setShowBrandKit(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#d4b461]/30 text-[#d4b461] hover:bg-[#d4b461]/10 transition-all">
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#2e78ef]/30 text-[#2e78ef] hover:bg-[#2e78ef]/10 transition-all">
             <Palette className="w-3 h-3" /> Brand Kit
           </button>
           <button onClick={() => setShowTemplates(true)}
@@ -1249,7 +1249,7 @@ export default function CarouselStudio({ embedded = false }: { embedded?: boolea
                   ].filter(Boolean).map(suggestion => (
                     <button key={suggestion!} onClick={() => setTopic(suggestion!)}
                       className="text-[10px] px-2.5 py-1 rounded-full border transition-all hover:border-primary/40 hover:text-primary"
-                      style={{ background: "rgba(212,180,97,0.06)", border: "1px solid rgba(212,180,97,0.2)", color: "#d4b461" }}>
+                      style={{ background: "rgba(46,120,239,0.06)", border: "1px solid rgba(46,120,239,0.2)", color: "#2e78ef" }}>
                       {suggestion}
                     </button>
                   ))}
@@ -1298,7 +1298,7 @@ export default function CarouselStudio({ embedded = false }: { embedded?: boolea
                 {CAROUSEL_STYLES.map(s => (
                   <button key={s.id} onClick={() => setVisualStyle(s.id)}
                     className={`flex flex-col items-center gap-1 p-2.5 rounded-xl border text-center transition-all ${visualStyle === s.id ? "border-primary bg-primary/10" : "border-zinc-700 bg-zinc-900 hover:border-zinc-600"}`}>
-                    <div className="w-6 h-4 rounded" style={{ background: CAROUSEL_STYLE_PREVIEWS[s.id]?.bg || "#fff", border: `2px solid ${CAROUSEL_STYLE_PREVIEWS[s.id]?.accent || "#d4b461"}` }} />
+                    <div className="w-6 h-4 rounded" style={{ background: CAROUSEL_STYLE_PREVIEWS[s.id]?.bg || "#fff", border: `2px solid ${CAROUSEL_STYLE_PREVIEWS[s.id]?.accent || "#2e78ef"}` }} />
                     <span className={`text-[10px] font-semibold ${visualStyle === s.id ? "text-primary" : "text-zinc-400"}`}>{s.label}</span>
                     <span className="text-[9px] text-zinc-600">{s.desc}</span>
                   </button>
@@ -1367,7 +1367,7 @@ export default function CarouselStudio({ embedded = false }: { embedded?: boolea
           
           {/* Bulk Create Button */}
           <button onClick={() => setShowBulkCreate(true)}
-            className="w-full py-3 rounded-xl border-2 border-dashed border-[#d4b461]/30 text-[#d4b461] hover:bg-[#d4b461]/5 transition-all flex items-center justify-center gap-2">
+            className="w-full py-3 rounded-xl border-2 border-dashed border-[#2e78ef]/30 text-[#2e78ef] hover:bg-[#2e78ef]/5 transition-all flex items-center justify-center gap-2">
             <Layers className="w-4 h-4" />
             <span className="text-sm font-semibold">Bulk Create Mode</span>
             <span className="text-xs text-zinc-500">· Generate 10 carousels at once</span>
@@ -1402,11 +1402,11 @@ export default function CarouselStudio({ embedded = false }: { embedded?: boolea
               <div key={i} onClick={() => setActiveIdx(i)}
                 className="cursor-pointer space-y-1"
                 data-testid={`slide-thumb-${i + 1}`}>
-                <div className={`rounded-lg overflow-hidden transition-all border-2 ${i === activeIdx ? "border-[#d4b461]" : "border-white/10 hover:border-white/25"}`}
+                <div className={`rounded-lg overflow-hidden transition-all border-2 ${i === activeIdx ? "border-[#2e78ef]" : "border-white/10 hover:border-white/25"}`}
                   style={{ aspectRatio: "1/1", background: t.bg }}>
                   <SlidePreview slide={s} theme={t} num={i + 1} total={slides.length} mini />
                 </div>
-                <p className="text-[8px] text-center font-bold truncate" style={{ color: i === activeIdx ? ROLE_COLORS[s.role] || "#d4b461" : "rgba(255,255,255,0.3)" }}>
+                <p className="text-[8px] text-center font-bold truncate" style={{ color: i === activeIdx ? ROLE_COLORS[s.role] || "#2e78ef" : "rgba(255,255,255,0.3)" }}>
                   {i + 1}. {s.role}
                 </p>
               </div>
@@ -1423,7 +1423,7 @@ export default function CarouselStudio({ embedded = false }: { embedded?: boolea
               <div className="flex gap-1">
                 {[1, 2, 3].map(n => (
                   <button key={n} onClick={() => setAddCount(n)}
-                    className={`flex-1 py-1.5 rounded-lg text-[10px] font-bold border transition-all ${addCount === n ? "border-[#d4b461]/60 text-[#d4b461] bg-[#d4b461]/10" : "border-white/10 text-muted-foreground hover:border-white/20"}`}
+                    className={`flex-1 py-1.5 rounded-lg text-[10px] font-bold border transition-all ${addCount === n ? "border-[#2e78ef]/60 text-[#2e78ef] bg-[#2e78ef]/10" : "border-white/10 text-muted-foreground hover:border-white/20"}`}
                     data-testid={`add-count-${n}`}>
                     +{n}
                   </button>
@@ -1431,7 +1431,7 @@ export default function CarouselStudio({ embedded = false }: { embedded?: boolea
               </div>
               <button onClick={generateMoreSlides} disabled={generatingMore}
                 className="w-full py-2 rounded-xl text-[10px] font-bold transition-all disabled:opacity-50 flex items-center justify-center gap-1.5"
-                style={{ background: "rgba(212,180,97,0.15)", color: "#d4b461", border: "1px solid rgba(212,180,97,0.3)" }}
+                style={{ background: "rgba(46,120,239,0.15)", color: "#2e78ef", border: "1px solid rgba(46,120,239,0.3)" }}
                 data-testid="button-generate-more">
                 {generatingMore
                   ? <><RefreshCw className="w-3 h-3 animate-spin" />Adding…</>
@@ -1468,7 +1468,7 @@ export default function CarouselStudio({ embedded = false }: { embedded?: boolea
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Badge className="text-[10px] h-5 border-0 font-semibold"
-                    style={{ background: `${ROLE_COLORS[slides[activeIdx]?.role] || "#d4b461"}18`, color: ROLE_COLORS[slides[activeIdx]?.role] || "#d4b461" }}>
+                    style={{ background: `${ROLE_COLORS[slides[activeIdx]?.role] || "#2e78ef"}18`, color: ROLE_COLORS[slides[activeIdx]?.role] || "#2e78ef" }}>
                     {slides[activeIdx]?.role}
                   </Badge>
                   <span className="text-[10px] text-muted-foreground">Slide {activeIdx + 1}</span>
@@ -1480,7 +1480,7 @@ export default function CarouselStudio({ embedded = false }: { embedded?: boolea
                     Add Chart
                   </button>
                   <button onClick={() => setShowAdvancedEditor(!showAdvancedEditor)}
-                    className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-medium border transition-all ${showAdvancedEditor ? "border-[#d4b461] bg-[#d4b461]/10 text-[#d4b461]" : "border-white/10 text-muted-foreground hover:text-white hover:border-white/25"}`}>
+                    className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-medium border transition-all ${showAdvancedEditor ? "border-[#2e78ef] bg-[#2e78ef]/10 text-[#2e78ef]" : "border-white/10 text-muted-foreground hover:text-white hover:border-white/25"}`}>
                     <Palette className="w-3 h-3" />
                     {showAdvancedEditor ? "Hide" : "Customize"}
                   </button>
@@ -1502,8 +1502,8 @@ export default function CarouselStudio({ embedded = false }: { embedded?: boolea
               
               {/* Advanced Editing Controls */}
               {showAdvancedEditor && (
-                <div className="rounded-xl p-3 space-y-3 mt-3" style={{ background: "rgba(212,180,97,0.06)", border: "1px solid rgba(212,180,97,0.2)" }}>
-                  <p className="text-xs font-semibold text-[#d4b461] flex items-center gap-1.5">
+                <div className="rounded-xl p-3 space-y-3 mt-3" style={{ background: "rgba(46,120,239,0.06)", border: "1px solid rgba(46,120,239,0.2)" }}>
+                  <p className="text-xs font-semibold text-[#2e78ef] flex items-center gap-1.5">
                     <Wand2 className="w-3 h-3" />Advanced Customization
                   </p>
                   
@@ -1511,33 +1511,33 @@ export default function CarouselStudio({ embedded = false }: { embedded?: boolea
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between">
                       <label className="text-[10px] text-zinc-400">Headline Size</label>
-                      <span className="text-[10px] text-[#d4b461] font-bold">{slides[activeIdx]?.headlineSize || 72}px</span>
+                      <span className="text-[10px] text-[#2e78ef] font-bold">{slides[activeIdx]?.headlineSize || 72}px</span>
                     </div>
                     <input type="range" min="40" max="120" value={slides[activeIdx]?.headlineSize || 72}
                       onChange={e => updateSlide(activeIdx, { headlineSize: Number(e.target.value) })}
-                      className="w-full h-1 bg-zinc-700 rounded-lg appearance-none cursor-pointer accent-[#d4b461]" />
+                      className="w-full h-1 bg-zinc-700 rounded-lg appearance-none cursor-pointer accent-[#2e78ef]" />
                   </div>
                   
                   {/* Body Size */}
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between">
                       <label className="text-[10px] text-zinc-400">Body Text Size</label>
-                      <span className="text-[10px] text-[#d4b461] font-bold">{slides[activeIdx]?.bodySize || 36}px</span>
+                      <span className="text-[10px] text-[#2e78ef] font-bold">{slides[activeIdx]?.bodySize || 36}px</span>
                     </div>
                     <input type="range" min="20" max="60" value={slides[activeIdx]?.bodySize || 36}
                       onChange={e => updateSlide(activeIdx, { bodySize: Number(e.target.value) })}
-                      className="w-full h-1 bg-zinc-700 rounded-lg appearance-none cursor-pointer accent-[#d4b461]" />
+                      className="w-full h-1 bg-zinc-700 rounded-lg appearance-none cursor-pointer accent-[#2e78ef]" />
                   </div>
                   
                   {/* Overlay Opacity */}
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between">
                       <label className="text-[10px] text-zinc-400">Background Overlay</label>
-                      <span className="text-[10px] text-[#d4b461] font-bold">{Math.round((slides[activeIdx]?.overlayOpacity || 0.58) * 100)}%</span>
+                      <span className="text-[10px] text-[#2e78ef] font-bold">{Math.round((slides[activeIdx]?.overlayOpacity || 0.58) * 100)}%</span>
                     </div>
                     <input type="range" min="0" max="100" value={(slides[activeIdx]?.overlayOpacity || 0.58) * 100}
                       onChange={e => updateSlide(activeIdx, { overlayOpacity: Number(e.target.value) / 100 })}
-                      className="w-full h-1 bg-zinc-700 rounded-lg appearance-none cursor-pointer accent-[#d4b461]" />
+                      className="w-full h-1 bg-zinc-700 rounded-lg appearance-none cursor-pointer accent-[#2e78ef]" />
                   </div>
                   
                   {/* Text Colors */}
@@ -1589,15 +1589,15 @@ export default function CarouselStudio({ embedded = false }: { embedded?: boolea
             {/* Tab bar */}
             <div className="flex rounded-xl border border-white/10 overflow-hidden mb-4 flex-shrink-0">
               <button onClick={() => setRightTab("design")}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-semibold transition-all ${rightTab === "design" ? "bg-[#d4b461]/15 text-[#d4b461]" : "text-muted-foreground hover:text-white"}`}
+                className={`flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-semibold transition-all ${rightTab === "design" ? "bg-[#2e78ef]/15 text-[#2e78ef]" : "text-muted-foreground hover:text-white"}`}
                 data-testid="tab-design">
                 <Palette className="w-3.5 h-3.5" />Design
               </button>
               <button onClick={() => setRightTab("history")}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-semibold transition-all ${rightTab === "history" ? "bg-[#d4b461]/15 text-[#d4b461]" : "text-muted-foreground hover:text-white"}`}
+                className={`flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-semibold transition-all ${rightTab === "history" ? "bg-[#2e78ef]/15 text-[#2e78ef]" : "text-muted-foreground hover:text-white"}`}
                 data-testid="tab-history">
                 <History className="w-3.5 h-3.5" />History
-                {carouselHistory.length > 0 && <span className="ml-0.5 text-[9px] px-1 py-0.5 rounded-full font-bold" style={{ background: "rgba(212,180,97,0.2)", color: "#d4b461" }}>{carouselHistory.length}</span>}
+                {carouselHistory.length > 0 && <span className="ml-0.5 text-[9px] px-1 py-0.5 rounded-full font-bold" style={{ background: "rgba(46,120,239,0.2)", color: "#2e78ef" }}>{carouselHistory.length}</span>}
               </button>
             </div>
 

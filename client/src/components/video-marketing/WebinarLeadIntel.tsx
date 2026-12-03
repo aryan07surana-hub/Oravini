@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 const SEGMENTS: { id: string; label: string; color: string }[] = [
   { id: "hot", label: "Hot, not bought", color: "#f87171" },

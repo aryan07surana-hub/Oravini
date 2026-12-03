@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { Loader2, Globe, AlertTriangle } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 // Resolves a custom domain → funnel slug, then mounts PublicFunnelStep
 // by navigating to /f/:slug/:stepSlug so the standard route handles it.

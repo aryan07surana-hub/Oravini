@@ -31,7 +31,7 @@ import {
   Sparkles, Send, Undo2, PanelRightClose, AlertTriangle,
 } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 const BG = "#040406";
 const CARD = "#0c0c10";
 const SIDEBAR_BG = "#06060b";
@@ -41,7 +41,7 @@ const PANEL_BORDER = "rgba(255,255,255,0.07)";
 
 const STEP_META: Record<string, { label: string; color: string; icon: string; desc: string }> = {
   landing:      { label: "Landing / Opt-in", color: "#3b82f6", icon: "🏠", desc: "Lead capture page" },
-  sales:        { label: "Sales Page",       color: "#d4b461", icon: "💰", desc: "Main VSL or sales copy" },
+  sales:        { label: "Sales Page",       color: "#2e78ef", icon: "💰", desc: "Main VSL or sales copy" },
   upsell:       { label: "OTO Upsell",       color: "#22c55e", icon: "⬆️", desc: "One-time upgrade offer" },
   downsell:     { label: "Downsell",         color: "#f97316", icon: "⬇️", desc: "Lower-priced alternative" },
   order_bump:   { label: "Order Bump",       color: "#ec4899", icon: "🛒", desc: "Add-on at checkout" },
@@ -67,7 +67,7 @@ type Step = {
 const WEBINAR_PHASE_BADGE = {
   registration: { label: "Registration", color: "#34d399" },
   live:         { label: "Live",         color: "#f87171" },
-  replay:       { label: "Replay",       color: "#a78bfa" },
+  replay:       { label: "Replay",       color: "#5b9bf5" },
   ended:        { label: "Ended",        color: "#71717a" },
 } as const;
 

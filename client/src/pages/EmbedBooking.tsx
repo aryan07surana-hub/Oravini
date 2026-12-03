@@ -17,7 +17,7 @@ import {
   addMonths, subMonths, isSameDay, isSameMonth, isToday, isBefore, startOfDay,
 } from "date-fns";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 const TIMEZONES = [
   { value: "America/New_York", label: "Eastern (EST/EDT)" },

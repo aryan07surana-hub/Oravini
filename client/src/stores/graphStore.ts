@@ -208,8 +208,8 @@ export const useGraphStore = create<GraphState>((set, get) => ({
 }))
 
 export const NODE_COLORS: Record<NodeType, string> = {
-  brain: '#8b5cf6',
-  niche: '#7c3aed',
+  brain: '#2e78ef',
+  niche: '#2566d6',
   content: '#06b6d4',
   insight: '#f59e0b',
   competitor: '#ef4444',

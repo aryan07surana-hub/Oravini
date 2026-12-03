@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 const FIELDS = [
   "Fitness & Health",

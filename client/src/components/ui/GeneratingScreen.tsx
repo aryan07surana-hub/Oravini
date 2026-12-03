@@ -118,11 +118,11 @@ export default function GeneratingScreen({
         {/* Circle Progress — no seconds, just animated ring + icon */}
         <div className="relative flex items-center justify-center">
           <svg width="128" height="128" className="rotate-[-90deg]">
-            <circle cx="64" cy="64" r="52" fill="none" stroke="rgba(212,180,97,0.08)" strokeWidth="6" />
+            <circle cx="64" cy="64" r="52" fill="none" stroke="rgba(46,120,239,0.08)" strokeWidth="6" />
             <circle
               cx="64" cy="64" r="52"
               fill="none"
-              stroke="#d4b461"
+              stroke="#2e78ef"
               strokeWidth="5"
               strokeLinecap="round"
               strokeDasharray={circumference}

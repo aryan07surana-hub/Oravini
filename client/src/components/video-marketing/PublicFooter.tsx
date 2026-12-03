@@ -1,7 +1,7 @@
 import { Link } from "wouter";
 import { MonitorPlay } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 export default function PublicFooter() {
     return (

@@ -13,7 +13,7 @@ import {
   ChevronDown, ChevronUp, Globe, Lock, GripVertical
 } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 interface Lesson {
   id: string;

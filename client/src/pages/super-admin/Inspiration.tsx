@@ -5,7 +5,7 @@ import { Upload, X, ZoomIn, Trash2, Plus, Pencil, Check, FileText, ChevronLeft, 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 const DEFAULT_CATEGORIES = ["Quotes", "Consulting", "Must Reads"];
 const CATEGORIES_KEY = "sa_inspiration_categories";
 

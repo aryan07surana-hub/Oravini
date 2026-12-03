@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Check, X, Loader2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 const API_ENDPOINTS = [
   "/api/webinars",
@@ -37,7 +37,7 @@ export default function VideoMarketingDiagnostic() {
           ))}
         </div>
 
-        <div className="mt-8 p-6 rounded-2xl" style={{ background: "rgba(212,180,97,0.06)", border: "1px solid rgba(212,180,97,0.2)" }}>
+        <div className="mt-8 p-6 rounded-2xl" style={{ background: "rgba(46,120,239,0.06)", border: "1px solid rgba(46,120,239,0.2)" }}>
           <h3 className="text-sm font-bold text-white mb-2">How to Fix</h3>
           <ul className="text-xs text-zinc-400 space-y-2">
             <li>• If endpoints show 404: Backend routes are missing</li>
@@ -70,7 +70,7 @@ function EndpointTest({ endpoint }: { endpoint: string }) {
   const isOk = data?.ok;
 
   return (
-    <div className="flex items-center gap-4 p-4 rounded-xl" style={{ background: "#0c0c10", border: "1px solid rgba(212,180,97,0.14)" }}>
+    <div className="flex items-center gap-4 p-4 rounded-xl" style={{ background: "#0c0c10", border: "1px solid rgba(46,120,239,0.14)" }}>
       <div className="flex-1 min-w-0">
         <code className="text-xs text-zinc-300 font-mono">{endpoint}</code>
       </div>

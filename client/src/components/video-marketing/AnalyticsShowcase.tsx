@@ -6,14 +6,14 @@ import {
     Eye, TrendingUp, Clock, Star, BarChart3, ArrowRight, Check,
 } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 export default function AnalyticsShowcase() {
     const metrics = [
         { icon: Eye, label: "Live Views", value: "2.4K", color: "#60a5fa" },
         { icon: TrendingUp, label: "Engagement", value: "87%", color: "#34d399" },
         { icon: Clock, label: "Avg Watch", value: "42m", color: GOLD },
-        { icon: Star, label: "Rating", value: "4.9", color: "#f472b6" },
+        { icon: Star, label: "Rating", value: "4.9", color: "#38bdf8" },
     ];
     const bullets = [
         "Heat-map engagement timeline per viewer",

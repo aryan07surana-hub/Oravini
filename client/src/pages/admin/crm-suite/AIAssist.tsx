@@ -4,8 +4,8 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Sparkles, Wand2, X, CheckCircle2, Bot, Mail, Lightbulb } from "lucide-react";
 
-const GOLD = "#d4b461";
-const GOLD_BRIGHT = "#f0c84b";
+const GOLD = "#2e78ef";
+const GOLD_BRIGHT = "#5b9bf5";
 
 /* ─────────────────────────────────────────────────────────
    AI Pipeline Builder — describe your sales process, get a
@@ -253,7 +253,7 @@ export function AISuggestAction({ contactId, onClose }: { contactId: string; onC
               {Array.isArray(suggestion.tagsToAdd) && suggestion.tagsToAdd.length > 0 && (
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                   {suggestion.tagsToAdd.map((t: string) => (
-                    <span key={t} style={{ fontSize: 11, fontWeight: 600, padding: "2px 8px", borderRadius: 99, background: "rgba(212,180,97,0.1)", border: "1px solid rgba(212,180,97,0.3)", color: GOLD }}>+{t}</span>
+                    <span key={t} style={{ fontSize: 11, fontWeight: 600, padding: "2px 8px", borderRadius: 99, background: "rgba(46,120,239,0.1)", border: "1px solid rgba(46,120,239,0.3)", color: GOLD }}>+{t}</span>
                   ))}
                 </div>
               )}

@@ -2,7 +2,7 @@ import { Zap } from "lucide-react";
 
 const LEVEL_STYLES = {
   light:  { bg: "rgba(34,197,94,0.1)",  border: "rgba(34,197,94,0.25)",  color: "#4ade80" },
-  medium: { bg: "rgba(212,180,97,0.1)", border: "rgba(212,180,97,0.25)", color: "#d4b461" },
+  medium: { bg: "rgba(46,120,239,0.1)", border: "rgba(46,120,239,0.25)", color: "#2e78ef" },
   heavy:  { bg: "rgba(239,68,68,0.1)",  border: "rgba(239,68,68,0.25)",  color: "#f87171" },
 };
 

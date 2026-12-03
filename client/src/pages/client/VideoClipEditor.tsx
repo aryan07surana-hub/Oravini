@@ -117,7 +117,7 @@ const TEXT_ANIMS: { id: TextAnim; label: string }[] = [
 ];
 
 const SPEEDS  = ["0.3", "0.5", "0.75", "1", "1.25", "1.5", "2", "3"];
-const TXT_CLR = ["#ffffff", "#000000", "#d4b461", "#ef4444", "#22c55e", "#3b82f6", "#a855f7", "#f97316"];
+const TXT_CLR = ["#ffffff", "#000000", "#2e78ef", "#ef4444", "#22c55e", "#3b82f6", "#a855f7", "#f97316"];
 
 const DEFAULT_KB: KenBurns = { enabled: false, zoomStart: 1, zoomEnd: 1.3, panXStart: 0, panYStart: 0, panXEnd: 0, panYEnd: 0 };
 const DEFAULT_TRANS: Transition = { type: "none", duration: 0.5 };
@@ -128,7 +128,7 @@ const TEXT_TEMPLATES: { id: string; label: string; emoji: string; desc: string; 
   { id: "subtitle-pill", label: "Subtitle Pill", emoji: "💬", desc: "Dark bg pill",
     style: { bold: true, color: "#ffffff", bgColor: "rgba(0,0,0,0.82)", fontSize: 30, x: 0.5, y: 0.88, padding: 8, borderRadius: 24, animation: "fade" as TextAnim, animDur: 0.25 } },
   { id: "lower-third", label: "Lower Third", emoji: "📺", desc: "Name bar",
-    style: { bold: true, color: "#ffffff", bgColor: "#d4b461", fontSize: 22, x: 0.12, y: 0.82, padding: 8, borderRadius: 4, animation: "slide-up" as TextAnim, animDur: 0.3 } },
+    style: { bold: true, color: "#ffffff", bgColor: "#2e78ef", fontSize: 22, x: 0.12, y: 0.82, padding: 8, borderRadius: 4, animation: "slide-up" as TextAnim, animDur: 0.3 } },
   { id: "kinetic-title", label: "Kinetic Title", emoji: "🔥", desc: "Big center pop",
     style: { bold: true, color: "#ffffff", fontSize: 64, x: 0.5, y: 0.5, animation: "pop" as TextAnim, animDur: 0.3 } },
   { id: "hook-text", label: "Hook", emoji: "⚡", desc: "High contrast opener",
@@ -1967,7 +1967,7 @@ export default function VideoClipEditor() {
                       borderRadius: t.bgColor ? `${t.borderRadius ?? 4}px` : undefined,
                       textTransform: t.uppercase ? "uppercase" : undefined,
                       letterSpacing: t.uppercase ? "0.04em" : undefined,
-                      outline: selectedTextId === t.id ? "2px dashed #d4b461" : "2px solid transparent",
+                      outline: selectedTextId === t.id ? "2px dashed #2e78ef" : "2px solid transparent",
                       outlineOffset: 4, userSelect: "none", whiteSpace: "nowrap",
                     }}
                     onMouseDown={e => {
@@ -2264,7 +2264,7 @@ export default function VideoClipEditor() {
                             {TXT_CLR.map(c => (
                               <button key={c} onClick={() => updateText(t.id, { color: c })}
                                 className="w-5 h-5 rounded-full border-2"
-                                style={{ background: c, borderColor: t.color === c ? "#d4b461" : "transparent" }} />
+                                style={{ background: c, borderColor: t.color === c ? "#2e78ef" : "transparent" }} />
                             ))}
                           </div>
                           {/* Animation */}
@@ -3017,7 +3017,7 @@ export default function VideoClipEditor() {
                   return (
                     <div key={clip.id}
                       className={`absolute h-full rounded-lg overflow-hidden border-2 transition-all cursor-pointer flex-shrink-0
-                        ${isSelected ? "border-primary shadow-[0_0_12px_rgba(212,180,97,0.4)]" : isCurrentlyPlaying ? "border-white/60 shadow-[0_0_8px_rgba(255,255,255,0.15)]" : "border-zinc-700 hover:border-zinc-500"}
+                        ${isSelected ? "border-primary shadow-[0_0_12px_rgba(46,120,239,0.4)]" : isCurrentlyPlaying ? "border-white/60 shadow-[0_0_8px_rgba(255,255,255,0.15)]" : "border-zinc-700 hover:border-zinc-500"}
                         ${isDragOver ? "border-l-4 border-l-primary" : ""}
                         ${dragClipId === clip.id ? "opacity-50" : ""}`}
                       style={{ left: `${clipLeft}px`, width: `${widthPx}px`, minWidth: "30px" }}

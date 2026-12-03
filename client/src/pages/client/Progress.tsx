@@ -101,7 +101,7 @@ function OnboardingFormFields({ form, setForm }: { form: OnboardingFormState; se
     <div className="space-y-4">
       {/* Section 1: Business */}
       <div>
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#d4b461] mb-3">1. Your Business</p>
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#2e78ef] mb-3">1. Your Business</p>
         <div className="space-y-3">
           <div>
             <Label className="text-xs text-zinc-300">Business model</Label>
@@ -128,7 +128,7 @@ function OnboardingFormFields({ form, setForm }: { form: OnboardingFormState; se
 
       {/* Section 2: Pain points & systems */}
       <div>
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#d4b461] mb-3">2. What's Holding You Back</p>
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#2e78ef] mb-3">2. What's Holding You Back</p>
         <div className="space-y-3">
           <div>
             <Label className="text-xs text-zinc-300">Main pain points (one per line)</Label>
@@ -155,7 +155,7 @@ function OnboardingFormFields({ form, setForm }: { form: OnboardingFormState; se
 
       {/* Section 3: Team & commitment */}
       <div>
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#d4b461] mb-3">3. Capacity</p>
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#2e78ef] mb-3">3. Capacity</p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
             <Label className="text-xs text-zinc-300">Team size (incl. you)</Label>
@@ -170,7 +170,7 @@ function OnboardingFormFields({ form, setForm }: { form: OnboardingFormState; se
 
       {/* Section 4: Success */}
       <div>
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#d4b461] mb-3">4. Success & Risks</p>
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#2e78ef] mb-3">4. Success & Risks</p>
         <div className="space-y-3">
           <div>
             <Label className="text-xs text-zinc-300">How will you measure success? (one per line)</Label>
@@ -353,8 +353,8 @@ export default function ClientProgress() {
         ) : (
           <>
             {/* ═══════════════ HERO SECTION ═══════════════ */}
-            <div className="relative overflow-hidden rounded-[30px] border border-zinc-800 bg-[radial-gradient(circle_at_top_left,_rgba(212,180,97,0.18),_transparent_28%),radial-gradient(circle_at_bottom_right,_rgba(34,197,94,0.08),_transparent_24%),linear-gradient(135deg,rgba(10,10,10,0.98)_0%,rgba(17,17,20,0.98)_100%)] p-6 lg:p-8">
-              <div className="absolute inset-y-0 right-0 w-80 bg-[radial-gradient(circle_at_center,_rgba(212,180,97,0.1),_transparent_60%)] pointer-events-none" />
+            <div className="relative overflow-hidden rounded-[30px] border border-zinc-800 bg-[radial-gradient(circle_at_top_left,_rgba(46,120,239,0.18),_transparent_28%),radial-gradient(circle_at_bottom_right,_rgba(34,197,94,0.08),_transparent_24%),linear-gradient(135deg,rgba(10,10,10,0.98)_0%,rgba(17,17,20,0.98)_100%)] p-6 lg:p-8">
+              <div className="absolute inset-y-0 right-0 w-80 bg-[radial-gradient(circle_at_center,_rgba(46,120,239,0.1),_transparent_60%)] pointer-events-none" />
               <div className="relative grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-6">
                 {/* Left: Project info */}
                 <div className="space-y-4">
@@ -366,8 +366,8 @@ export default function ClientProgress() {
                   <p className="text-sm text-zinc-400">Managed by {data.tracker.managerName}</p>
 
                   {/* Current phase highlight */}
-                  <div className="rounded-2xl border border-[#d4b461]/20 bg-[#d4b461]/5 px-5 py-4">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#d4b461]">You Are Here</p>
+                  <div className="rounded-2xl border border-[#2e78ef]/20 bg-[#2e78ef]/5 px-5 py-4">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#2e78ef]">You Are Here</p>
                     <p className="text-lg font-semibold text-white mt-2">{data.currentPhase?.title || data.summary.currentPhaseTitle}</p>
                     <p className="text-sm text-zinc-300 mt-1">{data.tracker.currentFocus}</p>
                   </div>
@@ -375,10 +375,10 @@ export default function ClientProgress() {
 
                 {/* Right: Progress ring */}
                 <div className="rounded-[24px] border border-white/10 bg-black/30 p-5 flex flex-col items-center justify-center">
-                  <div className="w-20 h-20 rounded-full border-4 border-[#d4b461]/30 flex items-center justify-center relative">
+                  <div className="w-20 h-20 rounded-full border-4 border-[#2e78ef]/30 flex items-center justify-center relative">
                     <span className="text-2xl font-bold text-white">{data.completion}%</span>
                     <svg className="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 80 80">
-                      <circle cx="40" cy="40" r="36" fill="none" stroke="rgba(212,180,97,0.5)" strokeWidth="4" strokeDasharray={`${(data.completion / 100) * 226} 226`} strokeLinecap="round" />
+                      <circle cx="40" cy="40" r="36" fill="none" stroke="rgba(46,120,239,0.5)" strokeWidth="4" strokeDasharray={`${(data.completion / 100) * 226} 226`} strokeLinecap="round" />
                     </svg>
                   </div>
                   <p className="text-xs text-zinc-500 mt-3 uppercase tracking-[0.2em]">Mission Progress</p>
@@ -412,12 +412,12 @@ export default function ClientProgress() {
                       <button
                         onClick={() => !isLocked && togglePhase(phase.id)}
                         className={`flex items-center gap-2 px-3 py-2 rounded-xl transition-all text-xs font-medium whitespace-nowrap ${
-                          isActive ? "bg-[#d4b461]/15 border border-[#d4b461]/30 text-[#f3deb0]" :
+                          isActive ? "bg-[#2e78ef]/15 border border-[#2e78ef]/30 text-[#f3deb0]" :
                           isCompleted ? "bg-emerald-500/10 border border-emerald-500/20 text-emerald-300" :
                           "bg-zinc-900/50 border border-zinc-800 text-zinc-500"
                         }`}
                       >
-                        {isCompleted ? <CheckCircle2 className="w-3.5 h-3.5" /> : isLocked ? <Lock className="w-3 h-3" /> : <span className="w-4 h-4 rounded-full bg-[#d4b461]/30 flex items-center justify-center text-[9px] font-bold text-[#d4b461]">{i + 1}</span>}
+                        {isCompleted ? <CheckCircle2 className="w-3.5 h-3.5" /> : isLocked ? <Lock className="w-3 h-3" /> : <span className="w-4 h-4 rounded-full bg-[#2e78ef]/30 flex items-center justify-center text-[9px] font-bold text-[#2e78ef]">{i + 1}</span>}
                         <span className="hidden md:inline">{phase.title.length > 18 ? phase.title.slice(0, 18) + "…" : phase.title}</span>
                         <span className="md:hidden">{i + 1}</span>
                       </button>
@@ -430,7 +430,7 @@ export default function ClientProgress() {
 
             {/* ═══════════════ ONBOARDING BANNER (when incomplete) ═══════════════ */}
             {!onboardingComplete && (
-              <div className="rounded-[20px] border border-amber-500/30 bg-gradient-to-r from-amber-500/10 to-[#d4b461]/10 p-5 flex items-center justify-between gap-4 flex-wrap">
+              <div className="rounded-[20px] border border-amber-500/30 bg-gradient-to-r from-amber-500/10 to-[#2e78ef]/10 p-5 flex items-center justify-between gap-4 flex-wrap">
                 <div className="flex items-start gap-3">
                   <div className="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center shrink-0">
                     <AlertTriangle className="w-5 h-5 text-amber-400" />
@@ -449,12 +449,12 @@ export default function ClientProgress() {
             {/* ═══════════════ MAIN CONTENT: TABBED SECTIONS ═══════════════ */}
             <Tabs defaultValue="overview" className="space-y-4">
               <TabsList className="!grid !grid-cols-3 md:!grid-cols-6 bg-zinc-900/80 border border-zinc-800 h-auto w-full gap-1 p-1 rounded-2xl">
-                <TabsTrigger value="overview" className="rounded-xl data-[state=active]:bg-[#d4b461]/15 data-[state=active]:text-[#f3deb0]">Overview</TabsTrigger>
-                <TabsTrigger value="phases" className="rounded-xl data-[state=active]:bg-[#d4b461]/15 data-[state=active]:text-[#f3deb0]">Mission Map</TabsTrigger>
-                <TabsTrigger value="pipeline" className="rounded-xl data-[state=active]:bg-[#d4b461]/15 data-[state=active]:text-[#f3deb0]">Pipeline</TabsTrigger>
-                <TabsTrigger value="deliverables" className="rounded-xl data-[state=active]:bg-[#d4b461]/15 data-[state=active]:text-[#f3deb0]">Deliverables</TabsTrigger>
-                <TabsTrigger value="updates" className="rounded-xl data-[state=active]:bg-[#d4b461]/15 data-[state=active]:text-[#f3deb0]">Updates</TabsTrigger>
-                <TabsTrigger value="onboarding" className="rounded-xl data-[state=active]:bg-[#d4b461]/15 data-[state=active]:text-[#f3deb0]">
+                <TabsTrigger value="overview" className="rounded-xl data-[state=active]:bg-[#2e78ef]/15 data-[state=active]:text-[#f3deb0]">Overview</TabsTrigger>
+                <TabsTrigger value="phases" className="rounded-xl data-[state=active]:bg-[#2e78ef]/15 data-[state=active]:text-[#f3deb0]">Mission Map</TabsTrigger>
+                <TabsTrigger value="pipeline" className="rounded-xl data-[state=active]:bg-[#2e78ef]/15 data-[state=active]:text-[#f3deb0]">Pipeline</TabsTrigger>
+                <TabsTrigger value="deliverables" className="rounded-xl data-[state=active]:bg-[#2e78ef]/15 data-[state=active]:text-[#f3deb0]">Deliverables</TabsTrigger>
+                <TabsTrigger value="updates" className="rounded-xl data-[state=active]:bg-[#2e78ef]/15 data-[state=active]:text-[#f3deb0]">Updates</TabsTrigger>
+                <TabsTrigger value="onboarding" className="rounded-xl data-[state=active]:bg-[#2e78ef]/15 data-[state=active]:text-[#f3deb0]">
                   Onboarding {!onboardingComplete && <span className="ml-1.5 w-1.5 h-1.5 rounded-full bg-amber-400 inline-block" />}
                 </TabsTrigger>
               </TabsList>
@@ -467,10 +467,10 @@ export default function ClientProgress() {
                     {/* Command cards */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                       <div className="rounded-[20px] border border-zinc-800 bg-[#0c0c0f] p-4">
-                        <div className="w-9 h-9 rounded-xl bg-[#d4b461]/15 flex items-center justify-center mb-3">
-                          <Target className="w-4 h-4 text-[#d4b461]" />
+                        <div className="w-9 h-9 rounded-xl bg-[#2e78ef]/15 flex items-center justify-center mb-3">
+                          <Target className="w-4 h-4 text-[#2e78ef]" />
                         </div>
-                        <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#d4b461]">Now</p>
+                        <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#2e78ef]">Now</p>
                         <p className="text-sm text-zinc-100 mt-2 leading-relaxed">{data.tracker.currentFocus}</p>
                       </div>
                       <div className="rounded-[20px] border border-zinc-800 bg-[#0c0c0f] p-4">
@@ -493,7 +493,7 @@ export default function ClientProgress() {
                     <div className="rounded-[24px] border border-zinc-800 bg-[#0c0c0f] p-5">
                       <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center gap-2">
-                          <Zap className="w-4 h-4 text-[#d4b461]" />
+                          <Zap className="w-4 h-4 text-[#2e78ef]" />
                           <p className="text-sm font-semibold text-white">Funnel Health</p>
                         </div>
                         <Badge variant="outline" className="border-zinc-700 text-zinc-400">{data.tracker.funnelStages?.length || 0} stages</Badge>
@@ -504,7 +504,7 @@ export default function ClientProgress() {
                             <div className={`rounded-xl border px-3 py-2 min-w-[100px] ${stage.status === "critical" ? "border-rose-500/30 bg-rose-500/10" : stage.status === "watch" ? "border-amber-500/30 bg-amber-500/10" : "border-zinc-800 bg-zinc-900/50"}`}>
                               <p className="text-xs font-medium text-zinc-200">{stage.title}</p>
                               <p className="text-[10px] text-zinc-500 mt-0.5">{stage.metricLabel}</p>
-                              <p className="text-sm font-semibold text-[#d4b461] mt-1">{stage.metricValue}</p>
+                              <p className="text-sm font-semibold text-[#2e78ef] mt-1">{stage.metricValue}</p>
                             </div>
                             {idx < (data.tracker.funnelStages?.length || 0) - 1 && <ArrowRight className="w-3 h-3 text-zinc-700 shrink-0" />}
                           </div>
@@ -515,7 +515,7 @@ export default function ClientProgress() {
                     {/* CRM Snapshot */}
                     <div className="rounded-[24px] border border-zinc-800 bg-[#0c0c0f] p-5">
                       <div className="flex items-center gap-2 mb-4">
-                        <Users className="w-4 h-4 text-[#d4b461]" />
+                        <Users className="w-4 h-4 text-[#2e78ef]" />
                         <p className="text-sm font-semibold text-white">Pipeline Snapshot</p>
                       </div>
                       <div className="grid grid-cols-3 md:grid-cols-7 gap-2">
@@ -532,7 +532,7 @@ export default function ClientProgress() {
                     <div className="rounded-[24px] border border-zinc-800 bg-[#0c0c0f] p-5">
                       <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center gap-2">
-                          <Rocket className="w-4 h-4 text-[#d4b461]" />
+                          <Rocket className="w-4 h-4 text-[#2e78ef]" />
                           <p className="text-sm font-semibold text-white">Execution Board</p>
                         </div>
                         <Badge variant="outline" className="border-zinc-700 text-zinc-400">{data.tracker.executionColumns?.length || 0} sections</Badge>
@@ -556,7 +556,7 @@ export default function ClientProgress() {
                     {/* Your Queue */}
                     <div className="rounded-[24px] border border-zinc-800 bg-[#0c0c0f] p-5">
                       <div className="flex items-center gap-2 mb-4">
-                        <Sparkles className="w-4 h-4 text-[#d4b461]" />
+                        <Sparkles className="w-4 h-4 text-[#2e78ef]" />
                         <p className="text-sm font-semibold text-white">Your Queue</p>
                         <Badge variant="outline" className="border-zinc-700 text-zinc-400 ml-auto">{clientActions.filter((a) => a.status !== "completed").length}</Badge>
                       </div>
@@ -591,13 +591,13 @@ export default function ClientProgress() {
                     {/* Execution Team */}
                     <div className="rounded-[24px] border border-zinc-800 bg-[#0c0c0f] p-5">
                       <div className="flex items-center gap-2 mb-3">
-                        <ShieldCheck className="w-4 h-4 text-[#d4b461]" />
+                        <ShieldCheck className="w-4 h-4 text-[#2e78ef]" />
                         <p className="text-sm font-semibold text-white">Your Team</p>
                       </div>
                       <div className="space-y-2">
                         {(data.tracker.teamMembers || []).map((member) => (
                           <div key={member.id} className="flex items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-950/80 p-2.5">
-                            <div className="w-8 h-8 rounded-lg bg-[#d4b461]/15 flex items-center justify-center text-[10px] font-bold text-[#d4b461]">
+                            <div className="w-8 h-8 rounded-lg bg-[#2e78ef]/15 flex items-center justify-center text-[10px] font-bold text-[#2e78ef]">
                               {member.name.split(" ").map((n) => n[0]).join("")}
                             </div>
                             <div className="min-w-0">
@@ -636,20 +636,20 @@ export default function ClientProgress() {
                   const completedCount = phaseActions.filter((a) => a.status === "completed").length;
 
                   return (
-                    <div key={phase.id} className={`rounded-[20px] border transition-all ${isActive ? "border-[#d4b461]/30 bg-[#d4b461]/[0.03]" : isCompleted ? "border-emerald-500/20 bg-emerald-500/[0.02]" : "border-zinc-800 bg-[#0c0c0f]"} ${isLocked ? "opacity-60" : ""}`}>
+                    <div key={phase.id} className={`rounded-[20px] border transition-all ${isActive ? "border-[#2e78ef]/30 bg-[#2e78ef]/[0.03]" : isCompleted ? "border-emerald-500/20 bg-emerald-500/[0.02]" : "border-zinc-800 bg-[#0c0c0f]"} ${isLocked ? "opacity-60" : ""}`}>
                       {/* Phase header - always visible */}
                       <button
                         onClick={() => !isLocked && togglePhase(phase.id)}
                         className="w-full flex items-center gap-4 p-4 text-left"
                         disabled={isLocked}
                       >
-                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${isActive ? "bg-[#d4b461]/15 text-[#d4b461]" : isCompleted ? "bg-emerald-500/15 text-emerald-400" : "bg-zinc-800/50 text-zinc-500"}`}>
+                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${isActive ? "bg-[#2e78ef]/15 text-[#2e78ef]" : isCompleted ? "bg-emerald-500/15 text-emerald-400" : "bg-zinc-800/50 text-zinc-500"}`}>
                           {isCompleted ? <CheckCircle2 className="w-5 h-5" /> : isLocked ? <Lock className="w-4 h-4" /> : <span className="text-sm font-bold">{index + 1}</span>}
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
                             <p className={`text-sm font-semibold ${isActive ? "text-[#f3deb0]" : isCompleted ? "text-emerald-300" : "text-zinc-300"}`}>{phase.title}</p>
-                            <Badge className={`text-[9px] border ${isActive ? "border-[#d4b461]/30 bg-[#d4b461]/10 text-[#d4b461]" : isCompleted ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300" : "border-zinc-700 bg-zinc-800/50 text-zinc-500"}`}>
+                            <Badge className={`text-[9px] border ${isActive ? "border-[#2e78ef]/30 bg-[#2e78ef]/10 text-[#2e78ef]" : isCompleted ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300" : "border-zinc-700 bg-zinc-800/50 text-zinc-500"}`}>
                               {phase.status.replace("_", " ")}
                             </Badge>
                           </div>
@@ -669,7 +669,7 @@ export default function ClientProgress() {
                       {isExpanded && !isLocked && (
                         <div className="px-4 pb-4 space-y-3 border-t border-zinc-800/50 pt-4">
                           <div className="rounded-xl border border-zinc-800 bg-zinc-950/50 p-3">
-                            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#d4b461]">Objective</p>
+                            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#2e78ef]">Objective</p>
                             <p className="text-sm text-zinc-200 mt-1">{phase.objective}</p>
                           </div>
 
@@ -737,7 +737,7 @@ export default function ClientProgress() {
                   {/* Funnel Stages */}
                   <div className="rounded-[24px] border border-zinc-800 bg-[#0c0c0f] p-5">
                     <div className="flex items-center gap-2 mb-4">
-                      <Zap className="w-4 h-4 text-[#d4b461]" />
+                      <Zap className="w-4 h-4 text-[#2e78ef]" />
                       <p className="text-sm font-semibold text-white">Funnel Stages</p>
                     </div>
                     <div className="space-y-2">
@@ -747,7 +747,7 @@ export default function ClientProgress() {
                             <p className="text-sm font-medium text-zinc-100">{stage.title}</p>
                             <p className="text-[10px] text-zinc-500">{stage.metricLabel}</p>
                           </div>
-                          <p className="text-lg font-semibold text-[#d4b461]">{stage.metricValue}</p>
+                          <p className="text-lg font-semibold text-[#2e78ef]">{stage.metricValue}</p>
                         </div>
                       ))}
                     </div>
@@ -756,7 +756,7 @@ export default function ClientProgress() {
                   {/* CRM Pipeline */}
                   <div className="rounded-[24px] border border-zinc-800 bg-[#0c0c0f] p-5">
                     <div className="flex items-center gap-2 mb-4">
-                      <Users className="w-4 h-4 text-[#d4b461]" />
+                      <Users className="w-4 h-4 text-[#2e78ef]" />
                       <p className="text-sm font-semibold text-white">CRM Pipeline</p>
                     </div>
                     <div className="space-y-2">
@@ -765,7 +765,7 @@ export default function ClientProgress() {
                           <p className="text-sm text-zinc-200">{stage.title}</p>
                           <div className="flex items-center gap-2">
                             <div className="w-16 h-1.5 rounded-full bg-zinc-800 overflow-hidden">
-                              <div className="h-full bg-[#d4b461]/60 rounded-full" style={{ width: `${Math.min((stage.count / Math.max(...(data.tracker.crmPipeline || []).map((s) => s.count), 1)) * 100, 100)}%` }} />
+                              <div className="h-full bg-[#2e78ef]/60 rounded-full" style={{ width: `${Math.min((stage.count / Math.max(...(data.tracker.crmPipeline || []).map((s) => s.count), 1)) * 100, 100)}%` }} />
                             </div>
                             <p className="text-sm font-semibold text-white w-8 text-right">{stage.count}</p>
                           </div>
@@ -777,7 +777,7 @@ export default function ClientProgress() {
                   {/* Content Pipeline */}
                   <div className="rounded-[24px] border border-zinc-800 bg-[#0c0c0f] p-5">
                     <div className="flex items-center gap-2 mb-4">
-                      <FileText className="w-4 h-4 text-[#d4b461]" />
+                      <FileText className="w-4 h-4 text-[#2e78ef]" />
                       <p className="text-sm font-semibold text-white">Content Pipeline</p>
                     </div>
                     <div className="space-y-2">
@@ -799,7 +799,7 @@ export default function ClientProgress() {
                   {/* Automation Rules */}
                   <div className="rounded-[24px] border border-zinc-800 bg-[#0c0c0f] p-5">
                     <div className="flex items-center gap-2 mb-4">
-                      <Zap className="w-4 h-4 text-[#d4b461]" />
+                      <Zap className="w-4 h-4 text-[#2e78ef]" />
                       <p className="text-sm font-semibold text-white">Active Automations</p>
                     </div>
                     <div className="space-y-2">
@@ -866,7 +866,7 @@ export default function ClientProgress() {
                 <div className="rounded-[24px] border border-zinc-800 bg-[#0c0c0f] p-6">
                   <div className="flex items-start justify-between gap-4 flex-wrap mb-5">
                     <div>
-                      <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#d4b461]">Strategic Foundation</p>
+                      <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#2e78ef]">Strategic Foundation</p>
                       <h3 className="text-xl font-semibold text-white mt-2">Onboarding Inputs</h3>
                       <p className="text-sm text-zinc-400 mt-1">The answers here drive every phase of the buildout. Update anytime — the team will see changes live.</p>
                     </div>

@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Crown, Search, Plus, Trash2, Mail, Phone, User, Star } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 const TIER_COLORS: Record<string, string> = {
   free: "bg-zinc-700 text-zinc-200",

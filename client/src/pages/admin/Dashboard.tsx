@@ -44,9 +44,9 @@ const QUOTES = [
 const PLAN_COLORS: Record<string, string> = {
   free: "#64748b",
   starter: "#3b82f6",
-  growth: "#8b5cf6",
+  growth: "#2e78ef",
   pro: "#f97316",
-  elite: "#d4b461",
+  elite: "#2e78ef",
 };
 
 const PLATFORM_COLORS: Record<string, string> = {
@@ -107,7 +107,7 @@ function SectionLabel({ icon: Icon, label }: { icon: any; label: string }) {
   );
 }
 
-function MiniSparkline({ data, color = "#d4b461" }: { data: { count: number }[]; color?: string }) {
+function MiniSparkline({ data, color = "#2e78ef" }: { data: { count: number }[]; color?: string }) {
   if (!data.length) return <div className="h-10 flex items-center"><div className="w-full h-0.5 bg-border rounded-full" /></div>;
   const id = `sg${color.replace(/[^a-z0-9]/gi, "")}`;
   return (
@@ -220,7 +220,7 @@ export default function AdminDashboard() {
 
   const npsColor = !stats?.npsScore && stats?.npsScore !== 0 ? "#64748b"
     : stats.npsScore >= 50 ? "#10b981"
-    : stats.npsScore >= 0 ? "#d4b461"
+    : stats.npsScore >= 0 ? "#2e78ef"
     : "#ef4444";
 
   const mrrPct = stats ? Math.min(Math.round((stats.mrr.estimated / stats.mrr.goal) * 100), 100) : 0;
@@ -248,8 +248,8 @@ export default function AdminDashboard() {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
           {[
             { label: "Email Broadcast", icon: Send, href: "/admin/email-marketing", color: "#f97316" },
-            { label: "Add Elite Member", icon: UserPlus, href: "/admin/clients", color: "#d4b461" },
-            { label: "Community Post", icon: Users, href: "/admin/community", color: "#8b5cf6" },
+            { label: "Add Elite Member", icon: UserPlus, href: "/admin/clients", color: "#2e78ef" },
+            { label: "Community Post", icon: Users, href: "/admin/community", color: "#2e78ef" },
             { label: "View Messages", icon: MessageSquare, href: "/admin/chat", color: "#10b981" },
           ].map(({ label, icon: Icon, href, color }) => (
             <Link key={href} href={href}
@@ -300,7 +300,7 @@ export default function AdminDashboard() {
               </div>
               <p className="text-3xl font-bold text-foreground tabular-nums">{stats?.signupsThisMonth ?? "—"}</p>
               <p className="text-[11px] text-muted-foreground mb-2">this month</p>
-              <MiniSparkline data={stats?.signupsTrend || []} color="#d4b461" />
+              <MiniSparkline data={stats?.signupsTrend || []} color="#2e78ef" />
             </CardContent>
           </Card>
 
@@ -384,7 +384,7 @@ export default function AdminDashboard() {
 
         {/* ── Revenue / MRR ───────────────────────────────────────────────── */}
         <SectionLabel icon={DollarSign} label="Revenue" />
-        <Card className="mb-8 border border-card-border bg-[radial-gradient(circle_at_top_right,rgba(212,180,97,0.08),transparent_40%)]">
+        <Card className="mb-8 border border-card-border bg-[radial-gradient(circle_at_top_right,rgba(46,120,239,0.08),transparent_40%)]">
           <CardContent className="p-5">
             <div className="flex items-center justify-between flex-wrap gap-4 mb-4">
               <div>
@@ -408,7 +408,7 @@ export default function AdminDashboard() {
             <div className="space-y-2">
               <div className="flex justify-between text-xs text-muted-foreground mb-1">
                 <span>Progress to goal</span>
-                <span className="font-semibold" style={{ color: mrrPct >= 100 ? "#10b981" : mrrPct >= 60 ? "#d4b461" : "#6b7280" }}>{mrrPct}%</span>
+                <span className="font-semibold" style={{ color: mrrPct >= 100 ? "#10b981" : mrrPct >= 60 ? "#2e78ef" : "#6b7280" }}>{mrrPct}%</span>
               </div>
               <Progress value={mrrPct} className="h-3" />
               <p className="text-[10px] text-muted-foreground">
@@ -423,7 +423,7 @@ export default function AdminDashboard() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
           {stats ? (
             <>
-              <DeltaCard label="New Signups" icon={UserPlus} iconColor="#d4b461" {...stats.weeklyDigest.signups} />
+              <DeltaCard label="New Signups" icon={UserPlus} iconColor="#2e78ef" {...stats.weeklyDigest.signups} />
               <DeltaCard label="Messages Sent" icon={MessageSquare} iconColor="#3b82f6" {...stats.weeklyDigest.messages} />
               <DeltaCard label="Calls Booked" icon={Phone} iconColor="#10b981" {...stats.weeklyDigest.calls} />
             </>
@@ -445,16 +445,16 @@ export default function AdminDashboard() {
                   <AreaChart data={stats.signupsTrend} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
                     <defs>
                       <linearGradient id="trendGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#d4b461" stopOpacity={0.25} />
-                        <stop offset="95%" stopColor="#d4b461" stopOpacity={0} />
+                        <stop offset="5%" stopColor="#2e78ef" stopOpacity={0.25} />
+                        <stop offset="95%" stopColor="#2e78ef" stopOpacity={0} />
                       </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
                     <XAxis dataKey="date" tick={{ fontSize: 10, fill: "#6b7280" }} tickLine={false} axisLine={false} interval={2} />
                     <YAxis tick={{ fontSize: 10, fill: "#6b7280" }} tickLine={false} axisLine={false} allowDecimals={false} />
                     <Tooltip content={<ChartTip />} />
-                    <Area type="monotone" dataKey="count" name="Signups" stroke="#d4b461" strokeWidth={2}
-                      fill="url(#trendGrad)" dot={{ r: 3, fill: "#d4b461", strokeWidth: 0 }} activeDot={{ r: 5 }} />
+                    <Area type="monotone" dataKey="count" name="Signups" stroke="#2e78ef" strokeWidth={2}
+                      fill="url(#trendGrad)" dot={{ r: 3, fill: "#2e78ef", strokeWidth: 0 }} activeDot={{ r: 5 }} />
                   </AreaChart>
                 </ResponsiveContainer>
               ) : (
@@ -499,7 +499,7 @@ export default function AdminDashboard() {
                   const initials = member.name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
                   return (
                     <div key={i} className="flex items-center gap-4 px-5 py-3.5 hover:bg-accent/30 transition-colors">
-                      <span className="text-lg font-bold tabular-nums w-5 text-center" style={{ color: i === 0 ? "#d4b461" : i === 1 ? "#94a3b8" : i === 2 ? "#b45309" : "#6b7280" }}>
+                      <span className="text-lg font-bold tabular-nums w-5 text-center" style={{ color: i === 0 ? "#2e78ef" : i === 1 ? "#94a3b8" : i === 2 ? "#b45309" : "#6b7280" }}>
                         {i + 1}
                       </span>
                       <Avatar className="w-9 h-9 flex-shrink-0">
@@ -567,7 +567,7 @@ export default function AdminDashboard() {
                     <XAxis type="number" tick={{ fontSize: 10, fill: "#6b7280" }} tickLine={false} axisLine={false} />
                     <YAxis type="category" dataKey="name" tick={{ fontSize: 10, fill: "#9ca3af" }} tickLine={false} axisLine={false} width={90} />
                     <Tooltip content={<ChartTip />} />
-                    <Bar dataKey="uses" name="Uses" radius={[0, 4, 4, 0]} fill="#d4b461" opacity={0.85} />
+                    <Bar dataKey="uses" name="Uses" radius={[0, 4, 4, 0]} fill="#2e78ef" opacity={0.85} />
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
@@ -692,10 +692,10 @@ export default function AdminDashboard() {
         </div>
 
         {/* ── Project Tracker ─────────────────────────────────────────────── */}
-        <Card className="mb-8 border border-card-border bg-[radial-gradient(circle_at_top_left,_rgba(212,180,97,0.14),_transparent_30%),linear-gradient(135deg,#0f0f10_0%,#131314_58%,#171718_100%)] shadow-sm">
+        <Card className="mb-8 border border-card-border bg-[radial-gradient(circle_at_top_left,_rgba(46,120,239,0.14),_transparent_30%),linear-gradient(135deg,#0f0f10_0%,#131314_58%,#171718_100%)] shadow-sm">
           <CardContent className="p-5 flex items-center justify-between gap-4 flex-wrap">
             <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-[#d4b461]/20 text-[#d4b461] flex items-center justify-center">
+              <div className="w-12 h-12 rounded-2xl bg-[#2e78ef]/20 text-[#2e78ef] flex items-center justify-center">
                 <FolderKanban className="w-5 h-5" />
               </div>
               <div>
@@ -706,17 +706,17 @@ export default function AdminDashboard() {
             <div className="flex items-center gap-3 flex-wrap">
               <div className="rounded-2xl border border-card-border bg-black/25 px-4 py-3 text-center">
                 <p className="text-lg font-semibold text-foreground">{projectTracker?.metrics?.activeProjects ?? 0}</p>
-                <p className="text-[10px] uppercase tracking-[0.18em] text-[#d4b461]">Active</p>
+                <p className="text-[10px] uppercase tracking-[0.18em] text-[#2e78ef]">Active</p>
               </div>
               <div className="rounded-2xl border border-card-border bg-black/25 px-4 py-3 text-center">
                 <p className="text-lg font-semibold text-foreground">{projectTracker?.metrics?.blockedProjects ?? 0}</p>
-                <p className="text-[10px] uppercase tracking-[0.18em] text-[#d4b461]">Blocked</p>
+                <p className="text-[10px] uppercase tracking-[0.18em] text-[#2e78ef]">Blocked</p>
               </div>
               <div className="rounded-2xl border border-card-border bg-black/25 px-4 py-3 text-center">
                 <p className="text-lg font-semibold text-foreground">{projectTracker?.metrics?.approvalsPending ?? 0}</p>
-                <p className="text-[10px] uppercase tracking-[0.18em] text-[#d4b461]">Approvals</p>
+                <p className="text-[10px] uppercase tracking-[0.18em] text-[#2e78ef]">Approvals</p>
               </div>
-              <Link href="/admin/projects" className="inline-flex items-center gap-2 rounded-2xl bg-[#d4b461] px-4 py-3 text-sm font-semibold text-black hover:bg-[#c9a64f] transition-colors">
+              <Link href="/admin/projects" className="inline-flex items-center gap-2 rounded-2xl bg-[#2e78ef] px-4 py-3 text-sm font-semibold text-black hover:bg-[#c9a64f] transition-colors">
                 Open Project Tracker <ArrowRight className="w-4 h-4" />
               </Link>
             </div>

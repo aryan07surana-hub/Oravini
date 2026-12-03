@@ -18,7 +18,7 @@ import {
   Share2, Subtitles, MonitorPlay,
 } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 // ── Progress presets — AI-friendly labels ────────────────────────────────────
 
@@ -29,9 +29,9 @@ const PROGRESS_PRESETS = [
     subtitle: "Hook early, slow down",
     desc: "Bar moves fast in the first 25%, then gradually slows. Viewers feel '20% in' before they even think about leaving — reduces early drop-off significantly.",
     tag: "Best for VSLs",
-    tagColor: "#a78bfa",
+    tagColor: "#5b9bf5",
     bars: [90, 65, 40, 20],
-    color: "#a78bfa",
+    color: "#5b9bf5",
     segments: "0-25%: 10s, 25-50%: 15s, 50-75%: 20s, 75-100%: 35s",
   },
   {
@@ -71,7 +71,7 @@ const PROGRESS_PRESETS = [
 
 function VideoTypeBadge({ type }: { type: string }) {
   const cfg = type === "vsl"
-    ? { label: "VSL", bg: "#a78bfa20", color: "#a78bfa", border: "#a78bfa40" }
+    ? { label: "VSL", bg: "#5b9bf520", color: "#5b9bf5", border: "#5b9bf540" }
     : type === "webinar"
     ? { label: "Webinar", bg: `${GOLD}15`, color: GOLD, border: `${GOLD}35` }
     : { label: "Standard", bg: "rgba(255,255,255,0.06)", color: "#a1a1aa", border: "rgba(255,255,255,0.1)" };
@@ -211,7 +211,7 @@ function EmbedSection({ video }: { video: any }) {
 
   const modeMeta: Record<string, { label: string; icon: string; color: string; desc: string }> = {
     iframe:   { label: "Inline",    icon: "📺", color: "#34d399", desc: "Plays directly on your page inside the layout." },
-    lightbox: { label: "Lightbox",  icon: "🔳", color: "#a78bfa", desc: "Pops up as a fullscreen overlay when clicked." },
+    lightbox: { label: "Lightbox",  icon: "🔳", color: "#5b9bf5", desc: "Pops up as a fullscreen overlay when clicked." },
     popover:  { label: "Popover",   icon: "💬", color: "#60a5fa", desc: "Floats near the button — like a tooltip player." },
   };
 
@@ -323,7 +323,7 @@ function EmbedSection({ video }: { video: any }) {
           { n: "1", c: GOLD,        label: "Copy the embed code above" },
           { n: "2", c: "#60a5fa",   label: "Open your website builder → add HTML/Embed block" },
           { n: "3", c: "#34d399",   label: "Paste inside the block" },
-          { n: "4", c: "#a78bfa",   label: "Publish — player goes live with full analytics" },
+          { n: "4", c: "#5b9bf5",   label: "Publish — player goes live with full analytics" },
         ].map(s => (
           <div key={s.n} className="flex items-center gap-2.5">
             <div className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 text-[9px] font-black" style={{ background: `${s.c}14`, color: s.c, border: `1px solid ${s.c}30` }}>{s.n}</div>
@@ -373,7 +373,7 @@ function SettingsPanel({ video, onUpdate }: { video: any; onUpdate: (data: any) 
         <Toggle label="Resume Playback" sub="Viewers resume from where they left off." value={!!video.resumeEnabled} onChange={() => onUpdate({ resumeEnabled: !video.resumeEnabled })} />
         <Toggle label="Speed Control" sub="Let viewers adjust playback speed (0.5× – 2×)." value={video.allowSpeedControl !== false} onChange={() => onUpdate({ allowSpeedControl: !(video.allowSpeedControl !== false) })} />
         <Toggle label="Social Share Buttons" sub="Show share buttons (X, LinkedIn, copy link) in the player." value={!!video.socialShareEnabled} onChange={() => onUpdate({ socialShareEnabled: !video.socialShareEnabled })} activeColor="#60a5fa" />
-        <Toggle label="Allow Download" sub="Show a download button on the public watch page." value={!!video.allowDownload} onChange={() => onUpdate({ allowDownload: !video.allowDownload })} activeColor="#a78bfa" />
+        <Toggle label="Allow Download" sub="Show a download button on the public watch page." value={!!video.allowDownload} onChange={() => onUpdate({ allowDownload: !video.allowDownload })} activeColor="#5b9bf5" />
       </div>
 
       {/* ── Brand color ── */}
@@ -410,7 +410,7 @@ function SettingsPanel({ video, onUpdate }: { video: any; onUpdate: (data: any) 
               <p className="text-xs font-semibold text-white mb-0.5">Enable End Screen</p>
               <p className="text-[11px] text-zinc-500">Show a CTA overlay when the video finishes — like Wistia.</p>
             </div>
-            <button onClick={() => saveEndScreen({ enabled: !endCfg.enabled })} className="w-10 h-6 rounded-full flex-shrink-0 relative transition-colors" style={{ background: endCfg.enabled ? "#a78bfa" : "rgba(255,255,255,0.1)" }}>
+            <button onClick={() => saveEndScreen({ enabled: !endCfg.enabled })} className="w-10 h-6 rounded-full flex-shrink-0 relative transition-colors" style={{ background: endCfg.enabled ? "#5b9bf5" : "rgba(255,255,255,0.1)" }}>
               <span className={`absolute top-1 w-4 h-4 rounded-full bg-white shadow transition-all ${endCfg.enabled ? "left-5" : "left-1"}`} />
             </button>
           </div>
@@ -520,7 +520,7 @@ function AnalyticsSection({ videoId }: { videoId: string }) {
     { label: "Plays",       value: totalPlays,            color: GOLD,       sub: "total" },
     { label: "Viewers",     value: uniqueViewers,          color: "#60a5fa",  sub: "unique" },
     { label: "Completion",  value: `${avgCompletion}%`,    color: "#34d399",  sub: "avg" },
-    { label: "Watch Time",  value: avgWatchSec > 0 ? fmtTime(avgWatchSec) : "—", color: "#a78bfa", sub: "avg" },
+    { label: "Watch Time",  value: avgWatchSec > 0 ? fmtTime(avgWatchSec) : "—", color: "#5b9bf5", sub: "avg" },
     { label: "CTA Clicks",  value: ctaClicks,              color: "#f59e0b",  sub: "total" },
     { label: "Leads",       value: leadCaptures,           color: "#ec4899",  sub: "captured" },
   ];
@@ -880,7 +880,7 @@ function VideoStudio({
             <div className="flex overflow-x-auto" style={{ borderBottom: `1px solid rgba(255,255,255,0.06)` }}>
               {[
                 { id: "embed",    label: "Share",        icon: Share2,    color: "#34d399" },
-                { id: "progress", label: "Progress Bar", icon: Gauge,     color: "#a78bfa" },
+                { id: "progress", label: "Progress Bar", icon: Gauge,     color: "#5b9bf5" },
                 { id: "analytics", label: "Analytics",  icon: BarChart3, color: "#f59e0b" },
                 { id: "settings", label: "Settings",    icon: Settings2, color: GOLD },
               ].map(t => (
@@ -927,7 +927,7 @@ function VideoCard({ video, onClick, onDelete }: { video: any; onClick: () => vo
           <img src={video.thumbnailUrl} alt={video.title} className="w-full h-full object-cover" />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <Film className="w-8 h-8" style={{ color: video.videoType === "vsl" ? "#a78bfa25" : `${GOLD}25` }} />
+            <Film className="w-8 h-8" style={{ color: video.videoType === "vsl" ? "#5b9bf525" : `${GOLD}25` }} />
           </div>
         )}
 
@@ -1286,7 +1286,7 @@ export default function VideoHosting({ onNavigate }: { onNavigate?: (tab: string
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
           { label: "Total Videos", value: videos.length,      icon: Video,   color: GOLD },
-          { label: "VSLs",         value: vslVideos.length,   icon: Zap,     color: "#a78bfa" },
+          { label: "VSLs",         value: vslVideos.length,   icon: Zap,     color: "#5b9bf5" },
           { label: "Total Views",  value: totalViews,          icon: Eye,     color: "#34d399" },
           { label: "Lead Gates",   value: leadGatedCount,      icon: Shield,  color: "#60a5fa" },
         ].map(s => (
@@ -1343,7 +1343,7 @@ export default function VideoHosting({ onNavigate }: { onNavigate?: (tab: string
           <div className="flex items-center justify-center gap-0 max-w-sm mx-auto">
             {[
               { step: "1", label: "Upload video",    sub: "File or URL",         icon: Upload,      color: GOLD },
-              { step: "2", label: "See it live",     sub: "Full Oravini player", icon: Play,        color: "#a78bfa" },
+              { step: "2", label: "See it live",     sub: "Full Oravini player", icon: Play,        color: "#5b9bf5" },
               { step: "3", label: "Copy embed code", sub: "1 click",             icon: Code2,       color: "#34d399" },
               { step: "4", label: "Paste on site",   sub: "Any website",         icon: ExternalLink, color: "#60a5fa" },
             ].map((s, i) => (

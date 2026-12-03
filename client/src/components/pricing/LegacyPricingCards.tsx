@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {TERM_STEPS,TERM_CREDIT_BONUS,proposedOffer} from '@shared/pricingV2';
 import {LEGACY_PRICING_PLANS as PLANS} from '@shared/pricingFeaturesV2';
-const GOLD='#d4b461',GOLD_BRIGHT='#f0c84b';
+const GOLD='#2e78ef',GOLD_BRIGHT='#5b9bf5';
 export default function LegacyPricingCards(){
  const initial=Number(new URLSearchParams(location.search).get('term'))||1;
  const [terms,setTerms]=useState<Record<string,number>>(()=>Object.fromEntries(PLANS.map(p=>[p.slug,p.slug==='free'?1:(TERM_STEPS as readonly number[]).includes(initial)?initial:1])));
@@ -14,7 +14,7 @@ export default function LegacyPricingCards(){
             
 
             return (
-            <div key={plan.slug} style={{ background: plan.bg, border: `1px solid ${plan.border}`, borderRadius: 20, padding: "30px 24px", display: "flex", flexDirection: "column", position: "relative", overflow: "hidden", boxShadow: plan.highlight ? `0 0 50px rgba(212,180,97,0.12)` : "none", transition: "transform 0.2s, box-shadow 0.2s" }}
+            <div key={plan.slug} style={{ background: plan.bg, border: `1px solid ${plan.border}`, borderRadius: 20, padding: "30px 24px", display: "flex", flexDirection: "column", position: "relative", overflow: "hidden", boxShadow: plan.highlight ? `0 0 50px rgba(46,120,239,0.12)` : "none", transition: "transform 0.2s, box-shadow 0.2s" }}
               onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.transform = "translateY(-3px)"; }}
               onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.transform = "none"; }}>
               {plan.highlight && (
@@ -57,7 +57,7 @@ export default function LegacyPricingCards(){
         </div>
 
         {/* Tier 5 special card */}
-        <div style={{ width: "100%", maxWidth: 1100, background: `linear-gradient(135deg, rgba(212,180,97,0.1) 0%, rgba(212,180,97,0.03) 100%)`, border: `1px solid ${GOLD}55`, borderRadius: 24, padding: "clamp(28px, 4vw, 44px) clamp(20px, 4vw, 48px)", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 28, position: "relative", overflow: "hidden", boxShadow: `0 0 80px rgba(212,180,97,0.1)` }}>
+        <div style={{ width: "100%", maxWidth: 1100, background: `linear-gradient(135deg, rgba(46,120,239,0.1) 0%, rgba(46,120,239,0.03) 100%)`, border: `1px solid ${GOLD}55`, borderRadius: 24, padding: "clamp(28px, 4vw, 44px) clamp(20px, 4vw, 48px)", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 28, position: "relative", overflow: "hidden", boxShadow: `0 0 80px rgba(46,120,239,0.1)` }}>
           <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 3, background: `linear-gradient(90deg, transparent, ${GOLD_BRIGHT}, ${GOLD}, transparent)` }} />
           <div style={{ flex: 1, minWidth: 240 }}>
             <div style={{ display: "inline-block", fontSize: 9, fontWeight: 800, color: "#000", background: `linear-gradient(135deg, ${GOLD_BRIGHT}, ${GOLD})`, borderRadius: 99, padding: "3px 12px", letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 14 }}>Tier 5 — Exclusive</div>

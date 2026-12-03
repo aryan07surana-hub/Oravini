@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { Mail, Check, Clock, Send, Loader2, ToggleLeft, ToggleRight, Wand2 } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 const EMAIL_TYPES = [
   { id: "confirmation", label: "Confirmation", icon: "✅", desc: "Sent immediately on registration" },

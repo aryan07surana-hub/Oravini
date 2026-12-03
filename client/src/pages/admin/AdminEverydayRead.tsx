@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 const CATEGORIES = [
     "Books", "Playbooks", "Sales", "Marketing", "Psychology",

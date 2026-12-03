@@ -38,9 +38,9 @@ const PLANS = [
     price: "$29",
     period: "/mo",
     credits: "150 credits / month",
-    accentColor: "#818cf8",
-    cardBg: "rgba(99,102,241,0.06)",
-    cardBorder: "rgba(99,102,241,0.25)",
+    accentColor: "#5b9bf5",
+    cardBg: "rgba(46,120,239,0.06)",
+    cardBorder: "rgba(46,120,239,0.25)",
     features: ["Everything in Tier 1", "150 AI credits per month", "Full audit access", "AI Content Ideas", "Carousel Studio", "Caption Studio", "Story Generator", "Lead Magnet Generator"],
   },
   {
@@ -50,9 +50,9 @@ const PLANS = [
     price: "$59",
     period: "/mo",
     credits: "350 credits / month",
-    accentColor: "#d4b461",
-    cardBg: "rgba(212,180,97,0.07)",
-    cardBorder: "rgba(212,180,97,0.35)",
+    accentColor: "#2e78ef",
+    cardBg: "rgba(46,120,239,0.07)",
+    cardBorder: "rgba(46,120,239,0.35)",
     highlight: true,
     features: ["Everything in Tier 2", "350 AI credits/month", "No watermarks", `Competitor Intelligence (${COMPETITOR_CREDIT_COSTS.deepAnalysis} credits)`, "AI Content Report (8 credits)", "Brand Kit Builder", "ICP Builder", "Audience Psychology Map", "Priority processing"],
   },
@@ -75,16 +75,16 @@ const PLANS = [
     price: "Apply",
     period: "",
     credits: "Unlimited",
-    accentColor: "#d4b461",
-    cardBg: "rgba(212,180,97,0.07)",
-    cardBorder: "rgba(212,180,97,0.40)",
+    accentColor: "#2e78ef",
+    cardBg: "rgba(46,120,239,0.07)",
+    cardBorder: "rgba(46,120,239,0.40)",
     features: ["Unlimited AI credits", "Done-with-you strategy", "Direct team collaboration", "Priority 1-on-1 support", "Full system access", "High-level growth guidance", "Book 1-on-1 strategy calls"],
   },
 ];
 
 const PLAN_ORDER = ["free", "starter", "growth", "pro", "elite"];
 const PAID_PLANS = ["starter", "growth", "pro"];
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 const WHOP_STARTER_URL = "https://whop.com/checkout/plan_MyQ8imbxSSYqE";
 const WHOP_GROWTH_URL = "https://whop.com/checkout/plan_czIrdl7ryaq6B";
@@ -437,7 +437,7 @@ export default function PlanSettings() {
 
         {/* Page header */}
         <div className="flex items-center gap-3 mb-8" data-tour="settings-main">
-          <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "rgba(212,180,97,0.12)", border: "1px solid rgba(212,180,97,0.2)" }}>
+          <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "rgba(46,120,239,0.12)", border: "1px solid rgba(46,120,239,0.2)" }}>
             <Settings className="w-4 h-4" style={{ color: GOLD }} />
           </div>
           <div>
@@ -452,8 +452,8 @@ export default function PlanSettings() {
           data-testid="plan-card-toggle"
           className="rounded-2xl p-6 cursor-pointer transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] select-none mb-4"
           style={{
-            background: currentPlanData?.cardBg || "rgba(212,180,97,0.06)",
-            border: `1px solid ${expanded ? (currentPlanData?.accentColor || GOLD) + "60" : (currentPlanData?.cardBorder || "rgba(212,180,97,0.25)")}`,
+            background: currentPlanData?.cardBg || "rgba(46,120,239,0.06)",
+            border: `1px solid ${expanded ? (currentPlanData?.accentColor || GOLD) + "60" : (currentPlanData?.cardBorder || "rgba(46,120,239,0.25)")}`,
             boxShadow: expanded ? `0 0 40px ${currentPlanData?.accentColor || GOLD}14` : "none",
           }}
         >
@@ -646,7 +646,7 @@ export default function PlanSettings() {
             </div>
 
             <div className="flex items-center justify-center gap-2 pt-2">
-              <Rocket className="w-3.5 h-3.5 text-[#d4b461]" />
+              <Rocket className="w-3.5 h-3.5 text-[#2e78ef]" />
               <p className="text-center text-xs text-muted-foreground">Elite tier coming soon — all other paid plans are live via Whop</p>
             </div>
           </div>
@@ -656,12 +656,12 @@ export default function PlanSettings() {
         <div className="mt-4">
           <div
             className="rounded-2xl p-6 cursor-pointer group transition-all hover:scale-[1.01]"
-            style={{ background: "rgba(212,180,97,0.04)", border: "1px solid rgba(212,180,97,0.15)" }}
+            style={{ background: "rgba(46,120,239,0.04)", border: "1px solid rgba(46,120,239,0.15)" }}
             onClick={() => window.location.href = "/credits"}
             data-testid="credits-settings-card"
           >
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 transition-all group-hover:scale-105" style={{ background: "rgba(212,180,97,0.12)", border: "1px solid rgba(212,180,97,0.25)" }}>
+              <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 transition-all group-hover:scale-105" style={{ background: "rgba(46,120,239,0.12)", border: "1px solid rgba(46,120,239,0.25)" }}>
                 <Zap className="w-5 h-5" style={{ color: GOLD }} />
               </div>
               <div className="flex-1 min-w-0">
@@ -742,9 +742,9 @@ export default function PlanSettings() {
 
         {/* ── LEGAL ── */}
         <div className="mt-4">
-          <div className="rounded-2xl p-6" style={{ background: "rgba(212,180,97,0.04)", border: "1px solid rgba(212,180,97,0.12)" }}>
+          <div className="rounded-2xl p-6" style={{ background: "rgba(46,120,239,0.04)", border: "1px solid rgba(46,120,239,0.12)" }}>
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: "rgba(212,180,97,0.12)", border: "1px solid rgba(212,180,97,0.2)" }}>
+              <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: "rgba(46,120,239,0.12)", border: "1px solid rgba(46,120,239,0.2)" }}>
                 <Lock className="w-4 h-4" style={{ color: GOLD }} />
               </div>
               <div>
@@ -785,11 +785,11 @@ export default function PlanSettings() {
         <div className="mt-6">
           <div
             className="rounded-2xl p-6 transition-all"
-            style={{ background: "rgba(212,180,97,0.04)", border: "1px solid rgba(212,180,97,0.15)" }}
+            style={{ background: "rgba(46,120,239,0.04)", border: "1px solid rgba(46,120,239,0.15)" }}
           >
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0" style={{ background: "rgba(212,180,97,0.1)", border: "1px solid rgba(212,180,97,0.2)" }}>
-                <MessageCircle className="w-5 h-5" style={{ color: "#d4b461" }} />
+              <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0" style={{ background: "rgba(46,120,239,0.1)", border: "1px solid rgba(46,120,239,0.2)" }}>
+                <MessageCircle className="w-5 h-5" style={{ color: "#2e78ef" }} />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-bold text-white">Share Feedback</p>
@@ -800,7 +800,7 @@ export default function PlanSettings() {
               <button
                 onClick={() => setShowFeedback(true)}
                 className="flex-shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 hover:scale-105 active:scale-95"
-                style={{ background: "rgba(212,180,97,0.12)", border: "1px solid rgba(212,180,97,0.3)", color: "#d4b461" }}
+                style={{ background: "rgba(46,120,239,0.12)", border: "1px solid rgba(46,120,239,0.3)", color: "#2e78ef" }}
               >
                 <Star className="w-3.5 h-3.5" />
                 Give Feedback

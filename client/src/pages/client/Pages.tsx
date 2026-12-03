@@ -11,14 +11,14 @@ import {
 } from "lucide-react";
 import { PAGE_TEMPLATES, type PageTemplate } from "@/lib/pageTemplates";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 const BG = "#040406";
 const CARD = "#0c0c10";
 const SIDEBAR_BG = "#06060b";
 const PANEL_BORDER = "rgba(255,255,255,0.07)";
 
 const ACCENT_MAP: Record<string, string> = {
-  gold: "#d4b461", purple: "#a855f7", blue: "#3b82f6",
+  gold: "#2e78ef", purple: "#a855f7", blue: "#3b82f6",
   green: "#22c55e", red: "#ef4444", orange: "#f97316", cyan: "#06b6d4",
 };
 
@@ -27,14 +27,14 @@ type Tab = "funnels" | "pages" | "templates" | "leads";
 // ── Section wireframe registry ────────────────────────────────────────────────
 
 const SECTION_WIRE: Record<string, { color: string }> = {
-  hero:         { color: "#d4b461" },
+  hero:         { color: "#2e78ef" },
   video:        { color: "#3b82f6" },
   benefits:     { color: "#22c55e" },
   testimonials: { color: "#a855f7" },
   cta:          { color: "#f97316" },
   form:         { color: "#06b6d4" },
   countdown:    { color: "#ef4444" },
-  pricing:      { color: "#d4b461" },
+  pricing:      { color: "#2e78ef" },
   faq:          { color: "#71717a" },
   bio:          { color: "#a855f7" },
   guarantee:    { color: "#22c55e" },
@@ -44,7 +44,7 @@ const SECTION_WIRE: Record<string, { color: string }> = {
   press:        { color: "#a855f7" },
   comparison:   { color: "#3b82f6" },
   two_step_form:{ color: "#22c55e" },
-  social_proof_popup: { color: "#d4b461" },
+  social_proof_popup: { color: "#2e78ef" },
   sticky_cta:   { color: "#f97316" },
   exit_intent:  { color: "#ef4444" },
   image:        { color: "#71717a" },
@@ -262,7 +262,7 @@ const EXAMPLE_PROMPTS = [
 ];
 
 const COLOR_OPTIONS = [
-  { id: "gold",   hex: "#d4b461" }, { id: "purple", hex: "#a855f7" },
+  { id: "gold",   hex: "#2e78ef" }, { id: "purple", hex: "#a855f7" },
   { id: "blue",   hex: "#3b82f6" }, { id: "green",  hex: "#22c55e" },
   { id: "red",    hex: "#ef4444" }, { id: "orange", hex: "#f97316" },
 ];
@@ -583,7 +583,7 @@ function PublishModal({ item, onClose, onStatusChange }: {
   const [copied, setCopied] = useState(false);
   const isLive = item.status === "active";
   const liveUrl = `${window.location.origin}/f/${item.slug}`;
-  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=120x120&color=d4b461&bgcolor=040406&data=${encodeURIComponent(liveUrl)}`;
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=120x120&color=0b1e4b&bgcolor=ffffff&data=${encodeURIComponent(liveUrl)}`;
   const accent = ACCENT_MAP[item.accent_color] || GOLD;
 
   const toggleMut = useMutation({

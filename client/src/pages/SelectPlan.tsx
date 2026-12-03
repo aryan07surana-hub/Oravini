@@ -14,8 +14,8 @@ const WHOP_PRO_URL = "https://whop.com/checkout/plan_e0wfzKlT0upkU";
 const WHOP_PRO_VIDEO_URL = "https://whop.com/checkout/plan_e0wfzKlT0upkU";
 const PLATFORM_URL = "https://oravini.com";
 
-const GOLD = "#d4b461";
-const GOLD_BRIGHT = "#f0c84b";
+const GOLD = "#2e78ef";
+const GOLD_BRIGHT = "#5b9bf5";
 const CALENDLY = "https://calendly.com/brandversee/30min";
 
 
@@ -49,9 +49,9 @@ const PLANS = [
     price: "$19",
     period: "/mo",
     credits: "100 credits / month",
-    accent: "#818cf8",
-    bg: "rgba(99,102,241,0.06)",
-    border: "rgba(99,102,241,0.28)",
+    accent: "#5b9bf5",
+    bg: "rgba(46,120,239,0.06)",
+    border: "rgba(46,120,239,0.28)",
     highlight: false,
     cta: "Get Starter",
     features: [
@@ -76,8 +76,8 @@ const PLANS = [
     period: "/mo",
     credits: "250 credits / month",
     accent: GOLD,
-    bg: "rgba(212,180,97,0.07)",
-    border: "rgba(212,180,97,0.35)",
+    bg: "rgba(46,120,239,0.07)",
+    border: "rgba(46,120,239,0.35)",
     highlight: true,
     cta: "Start Growing",
     features: [
@@ -261,7 +261,7 @@ function LegacySelectPlan() {
         </div>
 
         {/* Notice banner */}
-        <div style={{ width: "100%", maxWidth: 1100, marginBottom: 28, background: "rgba(212,180,97,0.08)", border: `1px solid ${GOLD}44`, borderRadius: 14, padding: "16px 24px", display: "flex", alignItems: "center", gap: 14 }}>
+        <div style={{ width: "100%", maxWidth: 1100, marginBottom: 28, background: "rgba(46,120,239,0.08)", border: `1px solid ${GOLD}44`, borderRadius: 14, padding: "16px 24px", display: "flex", alignItems: "center", gap: 14 }}>
           <div style={{ flexShrink: 0, width: 36, height: 36, borderRadius: 99, background: `${GOLD}22`, display: "flex", alignItems: "center", justifyContent: "center" }}>
             <Gift size={18} color={GOLD} />
           </div>
@@ -278,7 +278,7 @@ function LegacySelectPlan() {
             const isPro = plan.slug === "pro";
 
             return (
-            <div key={plan.slug} style={{ background: plan.bg, border: `1px solid ${plan.border}`, borderRadius: 20, padding: "30px 24px", display: "flex", flexDirection: "column", position: "relative", overflow: "hidden", boxShadow: plan.highlight ? `0 0 50px rgba(212,180,97,0.12)` : "none", transition: "transform 0.2s, box-shadow 0.2s" }}
+            <div key={plan.slug} style={{ background: plan.bg, border: `1px solid ${plan.border}`, borderRadius: 20, padding: "30px 24px", display: "flex", flexDirection: "column", position: "relative", overflow: "hidden", boxShadow: plan.highlight ? `0 0 50px rgba(46,120,239,0.12)` : "none", transition: "transform 0.2s, box-shadow 0.2s" }}
               onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.transform = "translateY(-3px)"; }}
               onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.transform = "none"; }}>
               {plan.highlight && (
@@ -508,7 +508,7 @@ function LegacySelectPlan() {
         </div>
 
         {/* Tier 5 special card */}
-        <div style={{ width: "100%", maxWidth: 1100, background: `linear-gradient(135deg, rgba(212,180,97,0.1) 0%, rgba(212,180,97,0.03) 100%)`, border: `1px solid ${GOLD}55`, borderRadius: 24, padding: "clamp(28px, 4vw, 44px) clamp(20px, 4vw, 48px)", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 28, position: "relative", overflow: "hidden", boxShadow: `0 0 80px rgba(212,180,97,0.1)` }}>
+        <div style={{ width: "100%", maxWidth: 1100, background: `linear-gradient(135deg, rgba(46,120,239,0.1) 0%, rgba(46,120,239,0.03) 100%)`, border: `1px solid ${GOLD}55`, borderRadius: 24, padding: "clamp(28px, 4vw, 44px) clamp(20px, 4vw, 48px)", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 28, position: "relative", overflow: "hidden", boxShadow: `0 0 80px rgba(46,120,239,0.1)` }}>
           <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 3, background: `linear-gradient(90deg, transparent, ${GOLD_BRIGHT}, ${GOLD}, transparent)` }} />
           <div style={{ flex: 1, minWidth: 240 }}>
             <div style={{ display: "inline-block", fontSize: 9, fontWeight: 800, color: "#000", background: `linear-gradient(135deg, ${GOLD_BRIGHT}, ${GOLD})`, borderRadius: 99, padding: "3px 12px", letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 14 }}>Tier 5 — Exclusive</div>
@@ -520,7 +520,7 @@ function LegacySelectPlan() {
             </p>
           </div>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-            <button onClick={() => navigate("/apply")} style={{ background: `linear-gradient(135deg, ${GOLD_BRIGHT}, ${GOLD})`, color: "#000", fontWeight: 800, fontSize: 15, border: "none", borderRadius: 12, padding: "14px 32px", cursor: "pointer", boxShadow: `0 0 40px rgba(212,180,97,0.2)` }}>
+            <button onClick={() => navigate("/apply")} style={{ background: `linear-gradient(135deg, ${GOLD_BRIGHT}, ${GOLD})`, color: "#000", fontWeight: 800, fontSize: 15, border: "none", borderRadius: 12, padding: "14px 32px", cursor: "pointer", boxShadow: `0 0 40px rgba(46,120,239,0.2)` }}>
               Learn More →
             </button>
             <a href={CALENDLY} target="_blank" rel="noopener noreferrer" style={{ background: "rgba(255,255,255,0.04)", border: `1px solid ${GOLD}44`, color: GOLD, fontWeight: 600, fontSize: 14, borderRadius: 12, padding: "14px 28px", cursor: "pointer", textDecoration: "none", display: "flex", alignItems: "center" }}>
@@ -647,7 +647,7 @@ function LegacySelectPlan() {
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap: 14 }}>
                 {/* Webinar Hosting */}
                 <div style={{
-                  background: "linear-gradient(135deg, rgba(212,180,97,0.08), rgba(212,180,97,0.02))",
+                  background: "linear-gradient(135deg, rgba(46,120,239,0.08), rgba(46,120,239,0.02))",
                   border: `1px solid ${GOLD}30`,
                   borderRadius: 14,
                   padding: 18,
@@ -670,8 +670,8 @@ function LegacySelectPlan() {
 
                 {/* VSL & Video Pages */}
                 <div style={{
-                  background: "linear-gradient(135deg, rgba(99,102,241,0.08), rgba(99,102,241,0.02))",
-                  border: "1px solid rgba(99,102,241,0.3)",
+                  background: "linear-gradient(135deg, rgba(46,120,239,0.08), rgba(46,120,239,0.02))",
+                  border: "1px solid rgba(46,120,239,0.3)",
                   borderRadius: 14,
                   padding: 18,
                 }}>
@@ -684,7 +684,7 @@ function LegacySelectPlan() {
                   </div>
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 6, marginTop: 12 }}>
                     {["Video Heatmaps", "Lead Gates", "CTA Overlays", "Custom Brand"].map(label => (
-                      <div key={label} style={{ background: "rgba(255,255,255,0.03)", borderRadius: 8, padding: "7px 10px", fontSize: 11, color: "#818cf8", fontWeight: 700 }}>
+                      <div key={label} style={{ background: "rgba(255,255,255,0.03)", borderRadius: 8, padding: "7px 10px", fontSize: 11, color: "#5b9bf5", fontWeight: 700 }}>
                         ✓ {label}
                       </div>
                     ))}
@@ -707,7 +707,7 @@ function LegacySelectPlan() {
                   </div>
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 6, marginTop: 12 }}>
                     {["Custom Domains", "Mobile Ready", "A/B Testing", "Email Capture"].map(label => (
-                      <div key={label} style={{ background: "rgba(255,255,255,0.03)", borderRadius: 8, padding: "7px 10px", fontSize: 11, color: "#f472b6", fontWeight: 700 }}>
+                      <div key={label} style={{ background: "rgba(255,255,255,0.03)", borderRadius: 8, padding: "7px 10px", fontSize: 11, color: "#38bdf8", fontWeight: 700 }}>
                         ✓ {label}
                       </div>
                     ))}
@@ -915,7 +915,7 @@ function LegacySelectPlan() {
               {/* Slide 1: Webinar Hosting */}
               <div style={{ marginBottom: 40 }}>
                 <div style={{
-                  background: "linear-gradient(135deg, rgba(212,180,97,0.1), rgba(212,180,97,0.02))",
+                  background: "linear-gradient(135deg, rgba(46,120,239,0.1), rgba(46,120,239,0.02))",
                   border: `1px solid ${GOLD}30`,
                   borderRadius: 16,
                   padding: 30,
@@ -950,8 +950,8 @@ function LegacySelectPlan() {
               {/* Slide 2: Landing Pages */}
               <div style={{ marginBottom: 40 }}>
                 <div style={{
-                  background: "linear-gradient(135deg, rgba(99,102,241,0.1), rgba(99,102,241,0.02))",
-                  border: "1px solid rgba(99,102,241,0.3)",
+                  background: "linear-gradient(135deg, rgba(46,120,239,0.1), rgba(46,120,239,0.02))",
+                  border: "1px solid rgba(46,120,239,0.3)",
                   borderRadius: 16,
                   padding: 30,
                   marginBottom: 20
@@ -963,19 +963,19 @@ function LegacySelectPlan() {
                   </p>
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 12 }}>
                     <div style={{ background: "rgba(255,255,255,0.03)", borderRadius: 10, padding: 12 }}>
-                      <div style={{ fontSize: 11, color: "#818cf8", fontWeight: 700, marginBottom: 4 }}>✓ Drag & Drop Builder</div>
+                      <div style={{ fontSize: 11, color: "#5b9bf5", fontWeight: 700, marginBottom: 4 }}>✓ Drag & Drop Builder</div>
                       <div style={{ fontSize: 10, color: "rgba(255,255,255,0.5)" }}>Easy customization</div>
                     </div>
                     <div style={{ background: "rgba(255,255,255,0.03)", borderRadius: 10, padding: 12 }}>
-                      <div style={{ fontSize: 11, color: "#818cf8", fontWeight: 700, marginBottom: 4 }}>✓ Mobile Optimized</div>
+                      <div style={{ fontSize: 11, color: "#5b9bf5", fontWeight: 700, marginBottom: 4 }}>✓ Mobile Optimized</div>
                       <div style={{ fontSize: 10, color: "rgba(255,255,255,0.5)" }}>Perfect on all devices</div>
                     </div>
                     <div style={{ background: "rgba(255,255,255,0.03)", borderRadius: 10, padding: 12 }}>
-                      <div style={{ fontSize: 11, color: "#818cf8", fontWeight: 700, marginBottom: 4 }}>✓ Custom Domains</div>
+                      <div style={{ fontSize: 11, color: "#5b9bf5", fontWeight: 700, marginBottom: 4 }}>✓ Custom Domains</div>
                       <div style={{ fontSize: 10, color: "rgba(255,255,255,0.5)" }}>Use your own URL</div>
                     </div>
                     <div style={{ background: "rgba(255,255,255,0.03)", borderRadius: 10, padding: 12 }}>
-                      <div style={{ fontSize: 11, color: "#818cf8", fontWeight: 700, marginBottom: 4 }}>✓ A/B Testing</div>
+                      <div style={{ fontSize: 11, color: "#5b9bf5", fontWeight: 700, marginBottom: 4 }}>✓ A/B Testing</div>
                       <div style={{ fontSize: 10, color: "rgba(255,255,255,0.5)" }}>Optimize conversions</div>
                     </div>
                   </div>

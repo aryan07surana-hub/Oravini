@@ -13,7 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { CalendarDays, Plus, Clock, User, CheckCircle, XCircle, Pencil } from "lucide-react";
 import { format } from "date-fns";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 const STATUS_STYLES: Record<string, string> = {
   pending: "bg-yellow-900 text-yellow-200",

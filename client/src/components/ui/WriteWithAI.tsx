@@ -38,7 +38,7 @@ export default function WriteWithAI({ text, onChange, context, className = "" }:
         onClick={enhance}
         disabled={!text.trim() || loading}
         className="flex items-center gap-1.5 text-[11px] font-bold disabled:opacity-40 disabled:cursor-not-allowed transition-all px-3 py-1.5 rounded-lg text-black"
-        style={{ background: loading ? "rgba(212,180,97,0.7)" : "#d4b461" }}
+        style={{ background: loading ? "rgba(46,120,239,0.7)" : "#2e78ef" }}
       >
         {loading
           ? <div className="w-3 h-3 border-2 border-black/40 border-t-transparent rounded-full animate-spin" />

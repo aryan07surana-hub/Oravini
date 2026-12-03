@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { MonitorPlay, Calendar, Clock, ArrowRight } from "lucide-react";
 import { format } from "date-fns";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 export default function UpcomingWebinars() {
     const { data: webinars } = useQuery<any[]>({
@@ -91,7 +91,7 @@ export default function UpcomingWebinars() {
                                     className="w-full h-full flex items-center justify-center"
                                     style={{
                                         background:
-                                            "linear-gradient(135deg, rgba(212,180,97,0.08), rgba(18,14,30,0.6))",
+                                            "linear-gradient(135deg, rgba(46,120,239,0.08), rgba(18,14,30,0.6))",
                                     }}
                                 >
                                     {w.thumbnailUrl ? (

@@ -13,7 +13,7 @@ import {
   FolderKanban, Crown, ExternalLink, Search, X, Check
 } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 const LS_KEY = "super_admin_clients_v1";
 
 type ProjectStatus = "not-started" | "in-progress" | "completed";

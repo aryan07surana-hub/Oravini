@@ -152,7 +152,7 @@ function SelectInput({ value, onChange, options, placeholder, testId }: {
       onChange={e => onChange(e.target.value)}
       className={SELECT_FIELD}
       style={selectStyle}
-      onFocus={e => (e.target.style.borderColor = "rgba(212,180,97,0.5)")}
+      onFocus={e => (e.target.style.borderColor = "rgba(46,120,239,0.5)")}
       onBlur={e => (e.target.style.borderColor = "rgba(255,255,255,0.1)")}
       data-testid={testId}
     >
@@ -215,7 +215,7 @@ function HistorySidePanel({ onLoad }: { onLoad: (e: any) => void }) {
               <button
                 onClick={() => onLoad(item)}
                 className="w-full text-left text-[10px] font-semibold transition-colors"
-                style={{ color: "#d4b461" }}
+                style={{ color: "#2e78ef" }}
                 data-testid={`load-sop-${item.id}`}
               >
                 Load SOP →
@@ -231,7 +231,7 @@ function HistorySidePanel({ onLoad }: { onLoad: (e: any) => void }) {
 // ─── Callout boxes ────────────────────────────────────────────────────────────
 function ProTip({ text }: { text: string }) {
   return (
-    <div className="flex gap-3 rounded-xl p-4" style={{ background: "rgba(212,180,97,0.06)", border: "1px solid rgba(212,180,97,0.2)" }}>
+    <div className="flex gap-3 rounded-xl p-4" style={{ background: "rgba(46,120,239,0.06)", border: "1px solid rgba(46,120,239,0.2)" }}>
       <Star className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
       <div>
         <p className="text-[10px] font-bold text-primary uppercase tracking-widest mb-1">Pro Tip</p>
@@ -255,7 +255,7 @@ function AvoidThis({ text }: { text: string }) {
 
 function SpeedHack({ text }: { text: string }) {
   return (
-    <div className="flex gap-3 rounded-xl p-4" style={{ background: "rgba(99,102,241,0.06)", border: "1px solid rgba(99,102,241,0.25)" }}>
+    <div className="flex gap-3 rounded-xl p-4" style={{ background: "rgba(46,120,239,0.06)", border: "1px solid rgba(46,120,239,0.25)" }}>
       <Zap className="w-4 h-4 text-indigo-400 flex-shrink-0 mt-0.5" />
       <div>
         <p className="text-[10px] font-bold text-indigo-400 uppercase tracking-widest mb-1">Speed Hack</p>
@@ -437,7 +437,7 @@ export default function SOPGenerator() {
           </div>
 
           {/* SOP hero */}
-          <div className="relative rounded-2xl border border-primary/30 p-6 mb-6 overflow-hidden" style={{ background: "linear-gradient(135deg, rgba(212,180,97,0.1) 0%, rgba(212,180,97,0.03) 100%)" }}>
+          <div className="relative rounded-2xl border border-primary/30 p-6 mb-6 overflow-hidden" style={{ background: "linear-gradient(135deg, rgba(46,120,239,0.1) 0%, rgba(46,120,239,0.03) 100%)" }}>
             <div className="absolute top-3 right-3 opacity-10"><Rocket className="w-16 h-16 text-primary" /></div>
             <div className="flex items-center gap-2 mb-2">
               <span className="text-[10px] font-bold text-primary uppercase tracking-widest">Content System SOP</span>
@@ -496,7 +496,7 @@ export default function SOPGenerator() {
                   <p className="text-[10px] font-bold text-primary uppercase tracking-widest mb-3">Tools Required</p>
                   <div className="flex flex-wrap gap-2">
                     {result.overview.toolsRequired.map((tool, i) => (
-                      <span key={i} className="text-xs px-3 py-1 rounded-full" style={{ background: "rgba(212,180,97,0.08)", border: "1px solid rgba(212,180,97,0.2)", color: "#d4b461" }}>
+                      <span key={i} className="text-xs px-3 py-1 rounded-full" style={{ background: "rgba(46,120,239,0.08)", border: "1px solid rgba(46,120,239,0.2)", color: "#2e78ef" }}>
                         {tool}
                       </span>
                     ))}
@@ -520,7 +520,7 @@ export default function SOPGenerator() {
                   data-testid={`stage-${i}`}
                 >
                   <div className="flex items-start gap-4">
-                    <div className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 font-black text-sm" style={{ background: "rgba(212,180,97,0.12)", color: "#d4b461" }}>
+                    <div className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 font-black text-sm" style={{ background: "rgba(46,120,239,0.12)", color: "#2e78ef" }}>
                       {i + 1}
                     </div>
                     <div className="flex-1 min-w-0">
@@ -553,7 +553,7 @@ export default function SOPGenerator() {
                     key={i}
                     onClick={() => setActiveStageIdx(i)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${activeStageIdx === i ? "text-black" : "text-zinc-500 hover:text-zinc-300 border border-zinc-800 hover:border-zinc-700"}`}
-                    style={activeStageIdx === i ? { background: "#d4b461" } : {}}
+                    style={activeStageIdx === i ? { background: "#2e78ef" } : {}}
                   >
                     {stageData.stage || `Stage ${i + 1}`}
                   </button>
@@ -565,7 +565,7 @@ export default function SOPGenerator() {
                   {result.executionSteps[activeStageIdx].steps?.map((step, si) => (
                     <div key={si} className="rounded-2xl p-5" style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.07)" }}>
                       <div className="flex items-start gap-3 mb-3">
-                        <span className="w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-black flex-shrink-0" style={{ background: "rgba(212,180,97,0.15)", color: "#d4b461" }}>{step.number}</span>
+                        <span className="w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-black flex-shrink-0" style={{ background: "rgba(46,120,239,0.15)", color: "#2e78ef" }}>{step.number}</span>
                         <h4 className="text-sm font-bold text-white leading-snug">{step.action}</h4>
                       </div>
                       {step.microActions?.length > 0 && (
@@ -721,7 +721,7 @@ export default function SOPGenerator() {
                   {result.repurposingSystem.platformAdaptations.map((pa, i) => (
                     <div key={i} className="rounded-2xl p-5" style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.07)" }}>
                       <div className="flex items-center gap-2 mb-2">
-                        <span className="text-[10px] font-bold text-primary px-2 py-0.5 rounded-full" style={{ background: "rgba(212,180,97,0.12)", border: "1px solid rgba(212,180,97,0.2)" }}>{pa.platform}</span>
+                        <span className="text-[10px] font-bold text-primary px-2 py-0.5 rounded-full" style={{ background: "rgba(46,120,239,0.12)", border: "1px solid rgba(46,120,239,0.2)" }}>{pa.platform}</span>
                         {pa.format && <span className="text-[10px] text-zinc-600">{pa.format}</span>}
                       </div>
                       <p className="text-xs text-zinc-300 mb-1.5">{pa.adaptation}</p>
@@ -783,7 +783,7 @@ export default function SOPGenerator() {
           {activeTab === "summary" && (
             <div className="space-y-5">
               {result.executionSummary?.simplifiedSystem && (
-                <div className="rounded-2xl p-5" style={{ background: "linear-gradient(135deg, rgba(212,180,97,0.08) 0%, rgba(212,180,97,0.02) 100%)", border: "1px solid rgba(212,180,97,0.2)" }}>
+                <div className="rounded-2xl p-5" style={{ background: "linear-gradient(135deg, rgba(46,120,239,0.08) 0%, rgba(46,120,239,0.02) 100%)", border: "1px solid rgba(46,120,239,0.2)" }}>
                   <p className="text-[10px] font-bold text-primary uppercase tracking-widest mb-2">Simplified System</p>
                   <p className="text-sm text-zinc-200 leading-relaxed">{result.executionSummary.simplifiedSystem}</p>
                 </div>
@@ -819,7 +819,7 @@ export default function SOPGenerator() {
                 </div>
               )}
               {result.executionSummary?.motivationalClose && (
-                <div className="rounded-2xl p-5 text-center" style={{ background: "rgba(212,180,97,0.06)", border: "1px solid rgba(212,180,97,0.15)" }}>
+                <div className="rounded-2xl p-5 text-center" style={{ background: "rgba(46,120,239,0.06)", border: "1px solid rgba(46,120,239,0.15)" }}>
                   <p className="text-sm font-semibold text-zinc-200 leading-relaxed italic">"{result.executionSummary.motivationalClose}"</p>
                 </div>
               )}
@@ -844,8 +844,8 @@ export default function SOPGenerator() {
           >
             <ArrowLeft className="w-3.5 h-3.5" />AI Design Hub
           </button>
-          <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "rgba(212,180,97,0.12)", border: "1px solid rgba(212,180,97,0.2)" }}>
-            <Layers className="w-4 h-4" style={{ color: "#d4b461" }} />
+          <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "rgba(46,120,239,0.12)", border: "1px solid rgba(46,120,239,0.2)" }}>
+            <Layers className="w-4 h-4" style={{ color: "#2e78ef" }} />
           </div>
           <div>
             <h1 className="text-xl font-bold text-white">Content System Builder</h1>
@@ -866,7 +866,7 @@ export default function SOPGenerator() {
                     key={ins.label}
                     onClick={() => applyInspo(ins)}
                     className="px-3 py-1.5 rounded-lg text-xs font-medium border transition-all"
-                    style={{ borderColor: "rgba(212,180,97,0.25)", color: "#d4b461", background: "rgba(212,180,97,0.06)" }}
+                    style={{ borderColor: "rgba(46,120,239,0.25)", color: "#2e78ef", background: "rgba(46,120,239,0.06)" }}
                     data-testid={`inspo-${ins.label.toLowerCase().replace(/ /g, "-")}`}
                   >
                     {ins.label}
@@ -919,7 +919,7 @@ export default function SOPGenerator() {
                     placeholder="e.g. Fitness, Business Coaching, AI, Finance, Real Estate…"
                     className="w-full rounded-xl px-4 py-2.5 text-sm text-white placeholder:text-zinc-600 outline-none transition-colors"
                     style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)" }}
-                    onFocus={e => (e.target.style.borderColor = "rgba(212,180,97,0.5)")}
+                    onFocus={e => (e.target.style.borderColor = "rgba(46,120,239,0.5)")}
                     onBlur={e => (e.target.style.borderColor = "rgba(255,255,255,0.1)")}
                     data-testid="input-niche"
                   />
@@ -1006,7 +1006,7 @@ export default function SOPGenerator() {
               onClick={handleGenerate}
               disabled={!form.businessType || !form.niche.trim() || !form.platform || !form.goal}
               className="w-full h-12 text-sm font-black gap-2 text-black disabled:opacity-40"
-              style={{ background: "#d4b461" }}
+              style={{ background: "#2e78ef" }}
               data-testid="btn-generate-sop"
             >
               <Sparkles className="w-4 h-4" />Build My Content System

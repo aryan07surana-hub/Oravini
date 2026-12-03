@@ -12,7 +12,7 @@ import {
   Image, AlignLeft, TrendingUp, BarChart2
 } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 const PINK = "#e1306c";
 
 const PHASES_IG = [
@@ -392,7 +392,7 @@ export default function ContentAnalyserInstagram() {
 
             <div style={{ marginTop: 16, display: "flex", justifyContent: "flex-end" }}>
               <button onClick={() => exportIgAnalysisPDF(result)} data-testid="btn-export-pdf-ig"
-                style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 20px", background: "rgba(212,180,97,0.08)", border: `1px solid ${GOLD}25`, borderRadius: 10, cursor: "pointer", fontSize: 13, fontWeight: 700, color: GOLD }}>
+                style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 20px", background: "rgba(46,120,239,0.08)", border: `1px solid ${GOLD}25`, borderRadius: 10, cursor: "pointer", fontSize: 13, fontWeight: 700, color: GOLD }}>
                 Export Full Analysis as PDF (with mind map)
               </button>
             </div>

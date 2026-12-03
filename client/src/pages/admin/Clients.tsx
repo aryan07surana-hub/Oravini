@@ -244,7 +244,7 @@ export default function AdminClients() {
                               data-testid={`button-chat-client-${client.id}`}
                               variant="ghost"
                               size="icon"
-                              className="w-8 h-8 text-zinc-500 hover:text-[#d4b461] hover:bg-[#d4b461]/10"
+                              className="w-8 h-8 text-zinc-500 hover:text-[#2e78ef] hover:bg-[#2e78ef]/10"
                               onClick={(e) => { e.preventDefault(); navigate(`/admin/chat?client=${client.id}`); }}
                               title="Open chat"
                             >

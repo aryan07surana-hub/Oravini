@@ -236,7 +236,7 @@ export function ViewerChatPanel({ mode, messages, loaded, closed, defaultName, r
               placeholder="Your name"
               aria-label="Your name in chat"
               autoComplete="name"
-              className={`w-full h-9 px-3 rounded-lg text-[13px] text-white placeholder:text-zinc-600 bg-white/[0.04] border border-white/10 focus:border-[#d4b461]/60 ${focusRing}`}
+              className={`w-full h-9 px-3 rounded-lg text-[13px] text-white placeholder:text-zinc-600 bg-white/[0.04] border border-white/10 focus:border-[#2e78ef]/60 ${focusRing}`}
             />
           ) : (
             <button type="button" onClick={() => setEditingName(true)} className={`text-[11px] text-zinc-500 hover:text-zinc-300 px-1 rounded ${focusRing}`}>
@@ -253,7 +253,7 @@ export function ViewerChatPanel({ mode, messages, loaded, closed, defaultName, r
               maxLength={500}
               placeholder={asQuestion ? "Ask the host a question…" : "Say something…"}
               aria-label={asQuestion ? "Your question" : "Chat message"}
-              className={`flex-1 resize-none max-h-28 px-3 py-2.5 rounded-lg text-[13px] text-white placeholder:text-zinc-600 bg-white/[0.04] border border-white/10 focus:border-[#d4b461]/60 ${focusRing}`}
+              className={`flex-1 resize-none max-h-28 px-3 py-2.5 rounded-lg text-[13px] text-white placeholder:text-zinc-600 bg-white/[0.04] border border-white/10 focus:border-[#2e78ef]/60 ${focusRing}`}
             />
             <button
               data-testid={`btn-send-${mode}`}
@@ -268,7 +268,7 @@ export function ViewerChatPanel({ mode, messages, loaded, closed, defaultName, r
           </div>
           <div className="flex items-center justify-between px-1">
             <label className="flex items-center gap-1.5 text-[11px] text-zinc-500 cursor-pointer select-none">
-              <input type="checkbox" checked={asQuestion} onChange={e => setAsQuestion(e.target.checked)} className="accent-[#d4b461]" data-testid={`check-question-${mode}`} />
+              <input type="checkbox" checked={asQuestion} onChange={e => setAsQuestion(e.target.checked)} className="accent-[#2e78ef]" data-testid={`check-question-${mode}`} />
               Send as a question
             </label>
             {error ? <span className="text-[11px] text-red-400" role="alert">{error}</span>

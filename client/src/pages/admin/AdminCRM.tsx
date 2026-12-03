@@ -16,14 +16,14 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Link } from "wouter";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 const PLAN_COLORS: Record<string, string> = {
   free:    "border-zinc-600 text-zinc-400",
   starter: "border-blue-500/40 text-blue-400",
   growth:  "border-violet-500/40 text-violet-400",
   pro:     "border-emerald-500/40 text-emerald-400",
-  elite:   "border-[#d4b461]/60 text-[#d4b461]",
+  elite:   "border-[#2e78ef]/60 text-[#2e78ef]",
 };
 
 const PLAN_LABEL: Record<string, string> = {
@@ -41,13 +41,13 @@ const PLAN_MAX_CREDITS: Record<string, number> = {
 const TIER_CONFIG = [
   { plan: "free",    tier: "Tier 1", label: "Free",    color: "#71717a",  bg: "rgba(113,113,122,0.08)", next: "Starter ($29)", nextPlan: "starter" },
   { plan: "starter", tier: "Tier 2", label: "Starter", color: "#60a5fa",  bg: "rgba(96,165,250,0.08)",  next: "Growth ($59)",  nextPlan: "growth"  },
-  { plan: "growth",  tier: "Tier 3", label: "Growth",  color: "#a78bfa",  bg: "rgba(167,139,250,0.08)", next: "Pro ($79)",     nextPlan: "pro"     },
+  { plan: "growth",  tier: "Tier 3", label: "Growth",  color: "#5b9bf5",  bg: "rgba(167,139,250,0.08)", next: "Pro ($79)",     nextPlan: "pro"     },
   { plan: "pro",     tier: "Tier 4", label: "Pro",     color: "#34d399",  bg: "rgba(52,211,153,0.08)",  next: "Elite",        nextPlan: "elite"   },
-  { plan: "elite",   tier: "Tier 5", label: "Elite",   color: "#d4b461",  bg: "rgba(212,180,97,0.08)",  next: null,           nextPlan: null      },
+  { plan: "elite",   tier: "Tier 5", label: "Elite",   color: "#2e78ef",  bg: "rgba(46,120,239,0.08)",  next: null,           nextPlan: null      },
 ];
 
 function ScoreGauge({ score }: { score: number }) {
-  const color = score >= 70 ? "#22c55e" : score >= 40 ? "#d4b461" : "#ef4444";
+  const color = score >= 70 ? "#22c55e" : score >= 40 ? "#2e78ef" : "#ef4444";
   return (
     <div className="flex items-center gap-2">
       <div className="relative w-12 h-12">
@@ -67,7 +67,7 @@ function CreditBar({ credits, plan }: { credits: any; plan: string }) {
   const max = PLAN_MAX_CREDITS[plan] ?? 20;
   const total = credits.monthlyCredits + credits.bonusCredits;
   const pct = max >= 99999 ? 100 : Math.min(100, Math.round((total / max) * 100));
-  const color = pct > 50 ? "#22c55e" : pct > 20 ? "#d4b461" : "#ef4444";
+  const color = pct > 50 ? "#22c55e" : pct > 20 ? "#2e78ef" : "#ef4444";
   return (
     <div className="flex items-center gap-2 min-w-0">
       <div className="flex-1 h-1.5 rounded-full bg-zinc-800 max-w-[80px]">
@@ -198,7 +198,7 @@ export default function AdminCRM() {
           <Card className="border border-card-border lg:col-span-2">
             <CardContent className="p-4">
               <p className="text-xs text-zinc-500 mb-1">Est. MRR</p>
-              <p className="text-2xl font-bold text-[#d4b461]">${mrr.toLocaleString()}</p>
+              <p className="text-2xl font-bold text-[#2e78ef]">${mrr.toLocaleString()}</p>
               <p className="text-xs text-zinc-600 mt-0.5">excl. Elite</p>
             </CardContent>
           </Card>
@@ -226,7 +226,7 @@ export default function AdminCRM() {
           <Card className="border border-card-border">
             <CardContent className="p-4">
               <p className="text-xs text-zinc-500 mb-1">T5</p>
-              <p className="text-2xl font-bold text-[#d4b461]">{clientsByPlan.elite}</p>
+              <p className="text-2xl font-bold text-[#2e78ef]">{clientsByPlan.elite}</p>
               <p className="text-xs text-zinc-600 mt-0.5">Elite ∞</p>
             </CardContent>
           </Card>
@@ -262,7 +262,7 @@ export default function AdminCRM() {
                 <button
                   key={p}
                   onClick={() => setPlanFilter(p)}
-                  className={`px-3 py-1 rounded-full text-xs font-medium transition-all border ${planFilter === p ? "border-[#d4b461] text-[#d4b461] bg-[#d4b461]/10" : "border-zinc-800 text-zinc-500 hover:text-white"}`}
+                  className={`px-3 py-1 rounded-full text-xs font-medium transition-all border ${planFilter === p ? "border-[#2e78ef] text-[#2e78ef] bg-[#2e78ef]/10" : "border-zinc-800 text-zinc-500 hover:text-white"}`}
                   data-testid={`filter-plan-${p}`}
                 >
                   {p === "all" ? "All" : p === "free" ? "T1" : p === "starter" ? "T2" : p === "growth" ? "T3" : p === "pro" ? "T4" : "T5"}
@@ -394,14 +394,14 @@ export default function AdminCRM() {
                                       <ShieldOff className="w-3 h-3 text-zinc-600 shrink-0" aria-label="Plan not confirmed" />
                                     )}
                                     {client.surveyCompleted && (
-                                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: "rgba(212,180,97,0.1)", color: GOLD, border: "1px solid rgba(212,180,97,0.2)" }} title="Survey completed">✓</span>
+                                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: "rgba(46,120,239,0.1)", color: GOLD, border: "1px solid rgba(46,120,239,0.2)" }} title="Survey completed">✓</span>
                                     )}
                                   </div>
                                   <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                                     <p className="text-xs text-zinc-500 truncate">{client.email}</p>
                                     {/* Niche pill */}
                                     {client.fields?.[0] && (
-                                      <span className="text-[10px] px-1.5 py-0.5 rounded font-medium shrink-0" style={{ background: "rgba(212,180,97,0.08)", color: "rgba(212,180,97,0.7)" }}>
+                                      <span className="text-[10px] px-1.5 py-0.5 rounded font-medium shrink-0" style={{ background: "rgba(46,120,239,0.08)", color: "rgba(46,120,239,0.7)" }}>
                                         {client.fields[0]}
                                       </span>
                                     )}
@@ -498,7 +498,7 @@ export default function AdminCRM() {
                           {PLAN_LABEL[client.plan || "free"]}
                         </Badge>
                         <div className="flex items-center gap-1 shrink-0 text-xs text-zinc-500">
-                          <Zap className="w-3 h-3 text-[#d4b461]" />
+                          <Zap className="w-3 h-3 text-[#2e78ef]" />
                           {totalCredits !== null ? `${totalCredits} cr` : "—"}
                         </div>
                         <div className="text-xs text-zinc-600 shrink-0 hidden md:block">
@@ -588,13 +588,13 @@ export default function AdminCRM() {
                                   </div>
                                   <ScoreGauge score={report.score ?? 0} />
                                 </div>
-                                <p className="text-xs text-zinc-300 border-l-2 border-[#d4b461] pl-3">{report.topOpportunity}</p>
+                                <p className="text-xs text-zinc-300 border-l-2 border-[#2e78ef] pl-3">{report.topOpportunity}</p>
                                 <div>
                                   <p className="text-xs font-semibold text-zinc-400 mb-1.5">Quick Wins</p>
                                   <div className="space-y-1">
                                     {(report.quickWins || []).map((w: string, i: number) => (
                                       <p key={i} className="text-xs text-zinc-300 flex items-start gap-1.5">
-                                        <span className="text-[#d4b461] shrink-0">✓</span>{w}
+                                        <span className="text-[#2e78ef] shrink-0">✓</span>{w}
                                       </p>
                                     ))}
                                   </div>

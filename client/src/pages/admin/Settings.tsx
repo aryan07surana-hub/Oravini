@@ -378,7 +378,7 @@ export default function AdminSettings() {
                       starter: "border-blue-500/40 text-blue-400",
                       growth:  "border-violet-500/40 text-violet-400",
                       pro:     "border-emerald-500/40 text-emerald-400",
-                      elite:   "border-[#d4b461]/60 text-[#d4b461]",
+                      elite:   "border-[#2e78ef]/60 text-[#2e78ef]",
                     };
 
                     return (
@@ -402,7 +402,7 @@ export default function AdminSettings() {
                             </Badge>
                             {totalCredits !== null && (
                               <span className="text-xs text-zinc-500 flex items-center gap-1">
-                                <Zap className="w-3 h-3 text-[#d4b461]" />{totalCredits}
+                                <Zap className="w-3 h-3 text-[#2e78ef]" />{totalCredits}
                               </span>
                             )}
                             {isExpanded ? <ChevronUp className="w-4 h-4 text-zinc-500" /> : <ChevronDown className="w-4 h-4 text-zinc-500" />}
@@ -493,7 +493,7 @@ export default function AdminSettings() {
                                     resetPassword.mutate({ id: client.id, newPassword: pw });
                                   }}
                                   disabled={resetPassword.isPending}
-                                  className="h-8 text-xs bg-[#d4b461] hover:bg-[#c4a451] text-black font-semibold gap-1"
+                                  className="h-8 text-xs bg-[#2e78ef] hover:bg-[#c4a451] text-black font-semibold gap-1"
                                   data-testid={`button-reset-pw-${client.id}`}
                                 >
                                   <RotateCcw className="w-3 h-3" /> Reset
@@ -734,8 +734,8 @@ export default function AdminSettings() {
                   rel="noopener noreferrer"
                   className="flex items-center gap-3 p-4 rounded-xl border border-zinc-800 bg-zinc-900/40 hover:border-zinc-600 transition-colors group"
                 >
-                  <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style={{ background: "#d4b46118", border: "1px solid #d4b46140" }}>
-                    <ShieldCheck className="w-4 h-4" style={{ color: "#d4b461" }} />
+                  <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style={{ background: "#2e78ef18", border: "1px solid #2e78ef40" }}>
+                    <ShieldCheck className="w-4 h-4" style={{ color: "#2e78ef" }} />
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-white">Privacy Policy</p>
@@ -749,8 +749,8 @@ export default function AdminSettings() {
                   rel="noopener noreferrer"
                   className="flex items-center gap-3 p-4 rounded-xl border border-zinc-800 bg-zinc-900/40 hover:border-zinc-600 transition-colors group"
                 >
-                  <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style={{ background: "#d4b46118", border: "1px solid #d4b46140" }}>
-                    <Lock className="w-4 h-4" style={{ color: "#d4b461" }} />
+                  <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style={{ background: "#2e78ef18", border: "1px solid #2e78ef40" }}>
+                    <Lock className="w-4 h-4" style={{ color: "#2e78ef" }} />
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-white">Terms of Service</p>
@@ -761,7 +761,7 @@ export default function AdminSettings() {
               </div>
               <p className="text-xs text-zinc-600 pt-1">
                 Last updated: June 1, 2026 · Questions?{" "}
-                <a href="mailto:support.oravini@gmail.com" className="hover:underline" style={{ color: "#d4b461" }}>support.oravini@gmail.com</a>
+                <a href="mailto:support.oravini@gmail.com" className="hover:underline" style={{ color: "#2e78ef" }}>support.oravini@gmail.com</a>
               </p>
             </CardContent>
           </Card>

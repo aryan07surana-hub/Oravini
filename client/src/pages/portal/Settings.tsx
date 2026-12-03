@@ -12,11 +12,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Skeleton } from "@/components/ui/skeleton";
 import { Settings, Crown, Star, Users, Plus, Pencil, Trash2, Shield, Search } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 const TIER_CONFIG: Record<string, { label: string; color: string; bg: string; icon: any }> = {
   elite: { label: "Elite (Tier 5)", color: GOLD, bg: `${GOLD}18`, icon: Crown },
-  enterprise: { label: "Enterprise", color: "#c084fc", bg: "rgba(192,132,252,0.12)", icon: Star },
+  enterprise: { label: "Enterprise", color: "#7db4ff", bg: "rgba(192,132,252,0.12)", icon: Star },
   pro: { label: "Pro", color: "#f97316", bg: "rgba(249,115,22,0.12)", icon: Shield },
   growth: { label: "Growth", color: "#3b82f6", bg: "rgba(59,130,246,0.12)", icon: Users },
   starter: { label: "Starter", color: "#6b7280", bg: "rgba(107,114,128,0.12)", icon: Users },

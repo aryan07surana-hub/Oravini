@@ -14,7 +14,7 @@ import {
   Edit2, Check, Paperclip,
 } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 const LS_KEY = "super_admin_documents_v1";
 const LS_MIGRATED_KEY = "super_admin_docs_migrated_v1";
 
@@ -42,7 +42,7 @@ function uid() {
   return Math.random().toString(36).slice(2) + Date.now().toString(36);
 }
 
-const FILE_COLORS = ["#d4b461","#3b82f6","#22c55e","#a855f7","#f97316","#ef4444","#06b6d4","#ec4899"];
+const FILE_COLORS = ["#2e78ef","#3b82f6","#22c55e","#a855f7","#f97316","#ef4444","#06b6d4","#ec4899"];
 function fileColor(name: string) {
   let h = 0;
   for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % FILE_COLORS.length;

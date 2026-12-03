@@ -16,7 +16,7 @@ import {
 import { formatDistanceToNow } from "date-fns";
 
 const CHANNELS = [
-  { id: "announcements", label: "Announcements", icon: Megaphone,   color: "text-[#d4b461]"    },
+  { id: "announcements", label: "Announcements", icon: Megaphone,   color: "text-[#2e78ef]"    },
   { id: "wins",          label: "Wins",           icon: Trophy,      color: "text-emerald-400"  },
   { id: "qa",            label: "Q&A",            icon: HelpCircle,  color: "text-blue-400"     },
   { id: "general",       label: "General",        icon: Users2,      color: "text-zinc-300"     },
@@ -24,7 +24,7 @@ const CHANNELS = [
 ];
 
 const PLAN_BADGE: Record<string, string> = {
-  elite:   "border-[#d4b461]/60 text-[#d4b461]",
+  elite:   "border-[#2e78ef]/60 text-[#2e78ef]",
   pro:     "border-emerald-500/40 text-emerald-400",
   growth:  "border-violet-500/40 text-violet-400",
   starter: "border-blue-500/40 text-blue-400",
@@ -119,7 +119,7 @@ function PostRow({ post, isQA, onDelete, onLike, onPin }: {
   });
 
   return (
-    <div className={`border rounded-xl px-4 py-3 mb-3 transition-all ${post.is_pinned ? "border-[#d4b461]/30 bg-[#d4b461]/[0.03]" : "border-zinc-800 bg-zinc-950/40"}`}>
+    <div className={`border rounded-xl px-4 py-3 mb-3 transition-all ${post.is_pinned ? "border-[#2e78ef]/30 bg-[#2e78ef]/[0.03]" : "border-zinc-800 bg-zinc-950/40"}`}>
       <div className="flex gap-3">
         <Avatar className="w-8 h-8 shrink-0 mt-0.5">
           <AvatarFallback className="bg-zinc-800 text-zinc-300 text-xs font-semibold">
@@ -140,7 +140,7 @@ function PostRow({ post, isQA, onDelete, onLike, onPin }: {
               <span className="text-[11px] text-zinc-600">{post.author_email}</span>
             )}
             {post.is_pinned && (
-              <span className="flex items-center gap-1 text-[10px] text-[#d4b461] font-medium ml-1">
+              <span className="flex items-center gap-1 text-[10px] text-[#2e78ef] font-medium ml-1">
                 <Pin className="w-2.5 h-2.5" /> Pinned
               </span>
             )}
@@ -179,7 +179,7 @@ function PostRow({ post, isQA, onDelete, onLike, onPin }: {
 
             <button
               onClick={() => onPin(post.id)}
-              className={`flex items-center gap-1 text-xs transition-colors ${post.is_pinned ? "text-[#d4b461]" : "text-zinc-600 hover:text-[#d4b461]"}`}
+              className={`flex items-center gap-1 text-xs transition-colors ${post.is_pinned ? "text-[#2e78ef]" : "text-zinc-600 hover:text-[#2e78ef]"}`}
             >
               <Pin className="w-3 h-3" />
               {post.is_pinned ? "Unpin" : "Pin"}
@@ -208,7 +208,7 @@ function PostRow({ post, isQA, onDelete, onLike, onPin }: {
                 size="sm"
                 disabled={!replyText.trim() || submitReply.isPending}
                 onClick={() => replyText.trim() && submitReply.mutate(replyText)}
-                className="self-end bg-[#d4b461] hover:bg-[#c4a450] text-black"
+                className="self-end bg-[#2e78ef] hover:bg-[#2566d6] text-black"
               >
                 <Send className="w-3.5 h-3.5" />
               </Button>
@@ -321,7 +321,7 @@ export default function AdminCommunity() {
             </div>
             <div className="flex items-center justify-between px-2">
               <span className="text-[10px] text-zinc-600">Pinned</span>
-              <span className="text-[10px] font-semibold text-[#d4b461]">{pinnedCount}</span>
+              <span className="text-[10px] font-semibold text-[#2e78ef]">{pinnedCount}</span>
             </div>
           </div>
         </aside>
@@ -336,7 +336,7 @@ export default function AdminCommunity() {
               <h1 className="text-base font-bold text-white">#{channel.label}</h1>
               <p className="text-xs text-zinc-500">{totalPosts} post{totalPosts !== 1 ? "s" : ""} · {pinnedCount} pinned</p>
             </div>
-            <Badge variant="outline" className="ml-auto text-[#d4b461] border-[#d4b461]/30 text-xs">
+            <Badge variant="outline" className="ml-auto text-[#2e78ef] border-[#2e78ef]/30 text-xs">
               Admin View
             </Badge>
           </div>
@@ -370,7 +370,7 @@ export default function AdminCommunity() {
 
           {/* Admin compose */}
           <div className="px-6 pb-5 pt-3 border-t border-zinc-800 bg-zinc-950/30">
-            <p className="text-[10px] font-semibold text-[#d4b461] uppercase tracking-wider mb-2">
+            <p className="text-[10px] font-semibold text-[#2e78ef] uppercase tracking-wider mb-2">
               Post as Oravini Admin
             </p>
             <div className="flex gap-3 items-end">
@@ -386,7 +386,7 @@ export default function AdminCommunity() {
                 disabled={!postText.trim() || createPost.isPending}
                 onClick={() => postText.trim() && createPost.mutate(postText)}
                 data-testid="admin-community-submit"
-                className="bg-[#d4b461] hover:bg-[#c4a450] text-black font-semibold h-10 px-4"
+                className="bg-[#2e78ef] hover:bg-[#2566d6] text-black font-semibold h-10 px-4"
               >
                 {createPost.isPending ? "…" : <Send className="w-4 h-4" />}
               </Button>

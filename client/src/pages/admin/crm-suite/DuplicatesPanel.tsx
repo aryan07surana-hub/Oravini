@@ -5,7 +5,7 @@ import { useToast } from "@/hooks/use-toast";
 import { X, Merge as MergeIcon, ExternalLink } from "lucide-react";
 import { type CrmContact, fullName, initials, timeAgo, STATUS_COLORS, STATUS_LABEL } from "./types";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 type DupGroup = {
   key: string;
@@ -88,7 +88,7 @@ export function DuplicatesPanel({ onClose, onOpenContact }: { onClose: () => voi
                   key={g.key}
                   onClick={() => { setActiveKey(g.key); setKeepId(g.contacts[0]?.id ?? null); setChosen({}); }}
                   style={{
-                    width: "100%", textAlign: "left", background: active?.key === g.key ? "rgba(212,180,97,0.08)" : "none",
+                    width: "100%", textAlign: "left", background: active?.key === g.key ? "rgba(46,120,239,0.08)" : "none",
                     border: "none", borderLeft: active?.key === g.key ? `2px solid ${GOLD}` : "2px solid transparent",
                     padding: "10px 14px", color: "#fff", cursor: "pointer", fontSize: 12,
                   }}
@@ -127,13 +127,13 @@ export function DuplicatesPanel({ onClose, onOpenContact }: { onClose: () => voi
                     {active.contacts.map(c => {
                       const isKeeper = keepId === c.id;
                       return (
-                        <tr key={c.id} style={{ borderBottom: "1px solid rgba(255,255,255,0.04)", background: isKeeper ? "rgba(212,180,97,0.05)" : "none" }}>
+                        <tr key={c.id} style={{ borderBottom: "1px solid rgba(255,255,255,0.04)", background: isKeeper ? "rgba(46,120,239,0.05)" : "none" }}>
                           <td style={td()}>
                             <input type="radio" checked={isKeeper} onChange={() => setKeepId(c.id)} style={{ accentColor: GOLD, cursor: "pointer" }} />
                           </td>
                           <td style={td()}>
                             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                              <div style={{ width: 24, height: 24, borderRadius: 6, background: `linear-gradient(135deg, ${GOLD}, #b8962e)`, color: "#000", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9, fontWeight: 800 }}>{initials(c)}</div>
+                              <div style={{ width: 24, height: 24, borderRadius: 6, background: `linear-gradient(135deg, ${GOLD}, #2566d6)`, color: "#000", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9, fontWeight: 800 }}>{initials(c)}</div>
                               <span>{fullName(c)}</span>
                             </div>
                           </td>
@@ -162,7 +162,7 @@ export function DuplicatesPanel({ onClose, onOpenContact }: { onClose: () => voi
                     disabled={!keepId || mergeMut.isPending}
                     onClick={() => mergeMut.mutate()}
                     style={{
-                      background: keepId ? `linear-gradient(135deg, ${GOLD}, #b8962e)` : "rgba(255,255,255,0.04)",
+                      background: keepId ? `linear-gradient(135deg, ${GOLD}, #2566d6)` : "rgba(255,255,255,0.04)",
                       color: keepId ? "#000" : "rgba(255,255,255,0.3)",
                       border: "none", borderRadius: 10, padding: "11px 22px",
                       fontWeight: 800, fontSize: 13, cursor: keepId ? "pointer" : "not-allowed",

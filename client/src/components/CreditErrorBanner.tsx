@@ -8,10 +8,10 @@ interface CreditErrorBannerProps {
 
 export default function CreditErrorBanner({ message }: CreditErrorBannerProps) {
   return (
-    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 rounded-xl border border-[#d4b461]/40 bg-[#d4b461]/5 p-4">
+    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 rounded-xl border border-[#2e78ef]/40 bg-[#2e78ef]/5 p-4">
       <div className="flex items-center gap-3 flex-1">
-        <div className="w-9 h-9 rounded-full bg-[#d4b461]/20 flex items-center justify-center flex-shrink-0">
-          <Zap className="w-4 h-4 text-[#d4b461]" />
+        <div className="w-9 h-9 rounded-full bg-[#2e78ef]/20 flex items-center justify-center flex-shrink-0">
+          <Zap className="w-4 h-4 text-[#2e78ef]" />
         </div>
         <div>
           <p className="text-white text-sm font-semibold">Not enough credits</p>
@@ -28,7 +28,7 @@ export default function CreditErrorBanner({ message }: CreditErrorBannerProps) {
         </Link>
         <Button
           size="sm"
-          className="bg-[#d4b461] hover:bg-[#c4a451] text-black font-semibold text-xs"
+          className="bg-[#2e78ef] hover:bg-[#c4a451] text-black font-semibold text-xs"
           onClick={() => window.location.href = "/credits"}
           data-testid="button-buy-credits-banner"
         >

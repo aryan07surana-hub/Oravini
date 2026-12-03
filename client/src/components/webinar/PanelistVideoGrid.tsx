@@ -17,10 +17,10 @@ import { useEffect, useRef } from "react";
 import { Mic, MicOff, Video, VideoOff, Crown, ShieldCheck, Shield, Monitor } from "lucide-react";
 import type { PanelistTrack } from "@/hooks/use-livekit-panelists";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 const ROLE_BADGES = {
-  host: { label: "HOST", color: "#d4b461", Icon: Crown },
+  host: { label: "HOST", color: "#2e78ef", Icon: Crown },
   co_host: { label: "CO-HOST", color: "#34d399", Icon: ShieldCheck },
   panelist: { label: "PANELIST", color: "#60a5fa", Icon: Shield },
   attendee: { label: "", color: "#a1a1aa", Icon: Shield },

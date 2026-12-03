@@ -3,7 +3,7 @@ import { useLocation } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
 import { Bot, X, Send, Loader2, ChevronDown, Copy, Check, ThumbsUp, ThumbsDown, MessageSquarePlus, Sparkles } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 const SESSION_KEY = "oravi_chat_v2";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -381,7 +381,7 @@ function Bubble({ role, content, context }: { role: "user" | "assistant"; conten
       )}
       <div
         className={`max-w-[80%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${isUser ? "rounded-br-sm font-medium" : "rounded-bl-sm bg-zinc-800 text-zinc-300"}`}
-        style={isUser ? { background: `linear-gradient(135deg, ${GOLD}, #b8962e)`, color: "#000" } : {}}
+        style={isUser ? { background: `linear-gradient(135deg, ${GOLD}, #2566d6)`, color: "#000" } : {}}
       >
         {isUser ? content : renderMarkdown(content)}
       </div>
@@ -553,7 +553,7 @@ export default function PlatformChatbot() {
         onClick={() => setOpen(v => !v)}
         title="Ask Oravi — your Oravini assistant"
         className="fixed bottom-6 right-6 w-14 h-14 rounded-full flex items-center justify-center shadow-2xl z-50 transition-all duration-200 hover:scale-110 active:scale-95"
-        style={{ background: `linear-gradient(135deg, ${GOLD}, #b8962e)` }}
+        style={{ background: `linear-gradient(135deg, ${GOLD}, #2566d6)` }}
       >
         {open ? <X className="w-6 h-6 text-black" /> : <Bot className="w-6 h-6 text-black" />}
         {!open && unread > 0 && (
@@ -678,7 +678,7 @@ export default function PlatformChatbot() {
               onClick={() => send()}
               disabled={!input.trim() || loading}
               className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 disabled:opacity-30 transition-all hover:scale-105 active:scale-95"
-              style={{ background: `linear-gradient(135deg, ${GOLD}, #b8962e)` }}
+              style={{ background: `linear-gradient(135deg, ${GOLD}, #2566d6)` }}
             >
               {loading
                 ? <Loader2 className="w-3.5 h-3.5 text-black animate-spin" />

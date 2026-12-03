@@ -27,7 +27,7 @@ import { OraviniBadge, type WatermarkPosition } from "@/components/video-marketi
  * - No external page chrome — just the player
  */
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 function formatTime(sec: number): string {
   if (!sec || isNaN(sec)) return "0:00";

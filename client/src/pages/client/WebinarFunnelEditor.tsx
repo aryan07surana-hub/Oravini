@@ -20,10 +20,10 @@ import { LiveOfferControl } from "@/components/webinar-funnel/LiveOfferControl";
 import { YoutubeLivePanel } from "@/components/webinar-funnel/YoutubeLivePanel";
 import { YOUTUBE_STATUS_KEY, consumeYoutubeConnectResult } from "@/components/webinar-funnel/youtube";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 const IST_OFFSET_MIN = 330;
 const inputCls =
-  "w-full h-11 px-3.5 rounded-lg text-sm text-white placeholder:text-zinc-600 transition-colors bg-white/[0.03] border border-white/[0.1] hover:border-white/[0.16] focus:border-[#d4b461]/70 focus-visible:ring-2 focus-visible:ring-[#d4b461]/25 outline-none [&:is(textarea)]:h-auto [&:is(textarea)]:py-2.5";
+  "w-full h-11 px-3.5 rounded-lg text-sm text-white placeholder:text-zinc-600 transition-colors bg-white/[0.03] border border-white/[0.1] hover:border-white/[0.16] focus:border-[#2e78ef]/70 focus-visible:ring-2 focus-visible:ring-[#2e78ef]/25 outline-none [&:is(textarea)]:h-auto [&:is(textarea)]:py-2.5";
 const inputStyle = { outline: "none", colorScheme: "dark" as const };
 const inputErr = { ...inputStyle, borderColor: "rgba(248,113,113,0.6)" };
 
@@ -46,7 +46,7 @@ function visitorState(status: WebinarStatus, scheduledAt: string, hasVideo: bool
     return { tone: "#71717a", label: "Hidden", text: "Draft — /w/ links show \"not found\". Publish to open registration." };
   }
   if (status === "ended") {
-    return { tone: "#a78bfa", label: "Replay", text: `Registration closed · /live plays the ${hasVideo ? "replay" : "video (none set yet)"} with your offer; chat is read-only.` };
+    return { tone: "#5b9bf5", label: "Replay", text: `Registration closed · /live plays the ${hasVideo ? "replay" : "video (none set yet)"} with your offer; chat is read-only.` };
   }
   return started
     ? { tone: "#f87171", label: "Live", text: hasVideo ? "Live now · registration page links to /live, which shows the stream + CTA." : "Live now · but no YouTube video is set, so /live shows \"stream isn't connected yet\"." }
@@ -303,7 +303,7 @@ export default function WebinarFunnelEditor({ id }: { id?: string }) {
             ] as const).map(t => (
               <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)} data-testid={`editor-tab-${t.id}`}
                 className={`flex-1 min-w-[112px] flex items-center justify-center gap-1.5 h-9 rounded-md text-[13px] font-medium transition-colors ${focusRing} ${tab === t.id ? "text-white bg-white/[0.07]" : "text-zinc-500 hover:text-zinc-200"}`}>
-                <t.icon className={`w-3.5 h-3.5 ${tab === t.id ? "text-[#d4b461]" : ""}`} aria-hidden /> {t.label}
+                <t.icon className={`w-3.5 h-3.5 ${tab === t.id ? "text-[#2e78ef]" : ""}`} aria-hidden /> {t.label}
               </button>
             ))}
           </div>
@@ -420,7 +420,7 @@ export default function WebinarFunnelEditor({ id }: { id?: string }) {
           </Field>
         </div>
 
-        <details className="mt-6 rounded-xl border border-[#d4b461]/20"><summary className="p-4 text-sm text-[#d4b461] cursor-pointer">Draft with Webinar Assistant</summary><WebinarAssistant onApply={d=>{setTitle(d.title);setDescription([d.description,d.pageCopy].filter(Boolean).join("\n\n"));setOfferText(d.offerText);setCommunityLinks(old=>old.map((link,i)=>i===0?{...link,label:d.groupCtaText||link.label}:link));}}/></details>
+        <details className="mt-6 rounded-xl border border-[#2e78ef]/20"><summary className="p-4 text-sm text-[#2e78ef] cursor-pointer">Draft with Webinar Assistant</summary><WebinarAssistant onApply={d=>{setTitle(d.title);setDescription([d.description,d.pageCopy].filter(Boolean).join("\n\n"));setOfferText(d.offerText);setCommunityLinks(old=>old.map((link,i)=>i===0?{...link,label:d.groupCtaText||link.label}:link));}}/></details>
         <div className="mt-6"><CommunityLinksEditor links={communityLinks} onChange={setCommunityLinks}/></div>
         <div className="rounded-xl p-5 sm:p-6 space-y-5 mt-6 bg-[#111115] border border-white/[0.08]">
           <div>
@@ -437,7 +437,7 @@ export default function WebinarFunnelEditor({ id }: { id?: string }) {
               {deckUrl && (
                 <button type="button" onClick={() => setDeckUrl("")} className={iconBtn("secondary")} aria-label="Clear slides"><X className="w-4 h-4" /></button>
               )}
-              <label className={`${btn("secondary", "md")} cursor-pointer flex-shrink-0 focus-within:ring-2 focus-within:ring-[#d4b461]/70`}>
+              <label className={`${btn("secondary", "md")} cursor-pointer flex-shrink-0 focus-within:ring-2 focus-within:ring-[#2e78ef]/70`}>
                 {deckUploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />} PDF
                 <input type="file" accept="application/pdf,.pdf" className="sr-only" aria-label="Upload a PDF deck" disabled={deckUploading} onChange={async e => {
                   const f = e.target.files?.[0];

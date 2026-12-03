@@ -17,7 +17,7 @@ import {
   LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
 } from "recharts";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 
 const ALERT_ICONS: Record<string, any> = {
   follower_spike: TrendingUp,

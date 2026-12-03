@@ -3,7 +3,7 @@ import { ArrowLeft, Check, LayoutTemplate, Monitor, Smartphone, X } from "lucide
 import { PAGE_TEMPLATES, TEMPLATE_CATEGORIES, type PageTemplate, type TemplateCategory } from "@shared/pageTemplates";
 import ThemedPage from "./ThemedPage";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 const PANEL = "#0a0a12";
 const BORDER = "rgba(255,255,255,0.08)";
 

@@ -7,7 +7,7 @@ import {
   X, Settings, RotateCcw, Check,
 } from "lucide-react";
 
-const GOLD = "#d4b461";
+const GOLD = "#2e78ef";
 const PLATFORMS_KEY = "content_platforms_v1";
 const POSTS_KEY     = "content_posts_v1";
 
