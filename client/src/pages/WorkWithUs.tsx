@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import PhoneInput from "@/components/PhoneInput";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { OraviniMark } from "@/components/OraviniLogo";
@@ -85,7 +86,7 @@ export default function WorkWithUs() {
                 <div><label className={label} htmlFor="wwu-name">Name</label><input id="wwu-name" data-testid="wwu-name" className={field} value={val("name")} onChange={set("name")} autoComplete="name" /></div>
                 <div><label className={label} htmlFor="wwu-email">Email</label><input id="wwu-email" data-testid="wwu-email" type="email" className={field} value={val("email")} onChange={set("email")} autoComplete="email" /></div>
               </div>
-              <div><label className={label} htmlFor="wwu-phone">Phone (with country code)</label><input id="wwu-phone" data-testid="wwu-phone" type="tel" placeholder="+1 415 555 0100" className={field} value={val("phone")} onChange={set("phone")} autoComplete="tel" /></div>
+              <div><label className={label} htmlFor="wwu-phone">Phone (with country code)</label><PhoneInput id="wwu-phone" testid="wwu-phone" value={val("phone")} onChange={v => setF({ ...f, phone: v })} /></div>
               <div><label className={label} htmlFor="wwu-goal">What do you want to achieve in the next 90 days?</label><textarea id="wwu-goal" data-testid="wwu-goal" rows={3} className={field} value={f.goal} onChange={set("goal")} placeholder="For example: reach 10K followers and launch a paid offer" /></div>
               <div><div className={label}>Where are you now?</div><Choice testid="wwu-stage" value={f.stage} setValue={v => setF({ ...f, stage: v })} options={STAGES} /></div>
               <div><div className={label}>What do you earn from your audience today?</div><Choice testid="wwu-revenue" value={f.revenue} setValue={v => setF({ ...f, revenue: v })} options={REVENUE} /></div>

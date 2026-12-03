@@ -1,4 +1,5 @@
 import WorkWithUsCta from "@/components/workWithUs/WorkWithUsCta";
+import PhoneInput from "@/components/PhoneInput";
 import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
 
@@ -754,7 +755,7 @@ export default function Audit() {
             <p style={{ fontSize: 13, color: "rgba(16,24,40,0.6)", marginBottom: 20 }}>Your score and top opportunities show right away. Create a free account to unlock the full report.</p>
             <input style={{ ...input, marginBottom: 10 }} placeholder="Your name" value={contact.name} onChange={e => setContact(c => ({ ...c, name: e.target.value }))} data-testid="audit-name" />
             <input style={{ ...input, marginBottom: 10 }} type="email" placeholder="Email" value={contact.email} onChange={e => setContact(c => ({ ...c, email: e.target.value }))} data-testid="audit-email" />
-            <input style={{ ...input, marginBottom: 14 }} type="tel" placeholder="Phone with country code, e.g. +1 415 555 0100" value={contact.phone} onChange={e => setContact(c => ({ ...c, phone: e.target.value }))} data-testid="audit-phone" />
+            <div style={{ marginBottom: 14 }}><PhoneInput testid="audit-phone" value={contact.phone} onChange={v => setContact(c => ({ ...c, phone: v }))} /></div>
             {error && <p style={{ color: "#d92d20", fontSize: 13, marginBottom: 10 }}>{error}</p>}
             <div style={{ display: "flex", gap: 10 }}>
               <button style={backBtn} onClick={() => setStep("extra")}>← Back</button>

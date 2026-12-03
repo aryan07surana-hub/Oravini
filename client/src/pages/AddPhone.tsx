@@ -1,4 +1,5 @@
 import { useState } from "react";
+import PhoneInput from "@/components/PhoneInput";
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -30,8 +31,7 @@ export default function AddPhone() {
           <h1 className="text-2xl font-bold">One last thing</h1>
           <p className="text-sm" style={{ color: "#5b6575" }}>Add your phone number so the Oravini team can reach you about your account and your audit. We do not share it.</p>
           <label htmlFor="add-phone" className="text-sm font-medium block">Phone (with country code)</label>
-          <input id="add-phone" data-testid="add-phone" type="tel" autoComplete="tel" placeholder="+1 415 555 0100" value={phone} onChange={e => setPhone(e.target.value)}
-            className="w-full rounded-lg px-3 py-3 text-sm" style={{ border: "1px solid #d0d9e8", background: "#fff", color: "#101828" }} />
+          <PhoneInput id="add-phone" testid="add-phone" value={phone} onChange={setPhone} />
           {err && <p className="text-sm text-red-600" role="alert" data-testid="add-phone-error">{err}</p>}
           <button type="submit" disabled={busy || !phone.trim()} data-testid="add-phone-save" className="w-full rounded-lg font-semibold py-3 disabled:opacity-60" style={{ background: "#2e78ef", color: "#ffffff" }}>{busy ? "Saving..." : "Continue"}</button>
         </form>

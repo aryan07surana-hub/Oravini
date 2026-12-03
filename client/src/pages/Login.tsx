@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import PhoneInput from "@/components/PhoneInput";
 import { OraviniMark } from "@/components/OraviniLogo";
 import { useLocation } from "wouter";
 import { useMutation } from "@tanstack/react-query";
@@ -412,10 +413,7 @@ export default function Login() {
                 </div>
                 <div className="space-y-2">
                   <Label style={{ color: "#475467" }}>Phone Number</Label>
-                  <div className="relative">
-                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: "#98a2b3" }} />
-                    <Input data-testid="input-reg-phone" type="tel" placeholder="+1 415 555 0100" value={regPhone} onChange={e => setRegPhone(e.target.value)} className="pl-10 h-11 border-slate-200 bg-white" />
-                  </div>
+                  <PhoneInput testid="input-reg-phone" value={regPhone} onChange={setRegPhone} />
                 </div>
                 <div className="space-y-2">
                   <Label style={{ color: "#475467" }}>Password</Label>
