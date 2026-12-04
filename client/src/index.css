@@ -782,7 +782,7 @@ html.calm-light body, html.calm-light { font-family: Inter, "Open Sans", ui-sans
 
   }
 @media (max-width: 520px){.oravini-landing .steps{grid-template-columns:1fr}
-.oravini-landing .hero-stage{padding:24px 14px 0}
+.oravini-landing .hero-stage{padding:16px 8px 0}
 .oravini-landing .app-row{grid-template-columns:1fr}
 .oravini-landing .app-grid{grid-template-columns:1fr}
 .oravini-landing .hero-cta{flex-direction:column;align-items:center}
@@ -875,7 +875,15 @@ html.calm-light [class*="border-amber-"], html.calm-light [class*="border-yellow
 .oravini-landing .gl i u{width:9px;border-radius:4px;background:linear-gradient(180deg,#7db4ff,#2e78ef);animation:gl-bar 4s ease-in-out infinite alternate}
 @keyframes gl-float{0%,100%{translate:0 0}50%{translate:0 -10px}}
 @keyframes gl-bar{from{opacity:.6}to{opacity:1}}
-@media(max-width:1150px){.oravini-landing .gl{display:none}}
+.oravini-landing .gl-s{display:none}
+@media(max-width:1150px){.oravini-landing .gl{display:none}
+.oravini-landing .gl-s{display:block;position:absolute;z-index:3;background:rgba(255,255,255,.85);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.95);border-radius:14px;box-shadow:0 14px 28px -14px rgba(46,120,239,.45);padding:8px 12px;text-align:left;top:-34px;animation:gl-float 7s ease-in-out infinite}
+.oravini-landing .gl-s b{display:block;font-size:17px;font-weight:800;letter-spacing:-.03em;color:#101828;line-height:1.1}
+.oravini-landing .gl-s small{display:block;font-size:10px;color:#5b6575;margin-top:2px}
+.oravini-landing .gl-s-l{left:6px;transform:rotate(-5deg)}
+.oravini-landing .gl-s-r{right:6px;transform:rotate(4deg);animation-delay:-3s}}
+@media(max-width:520px){.oravini-landing .gl-s{padding:5px 9px;border-radius:11px;top:-30px}.oravini-landing .gl-s b{font-size:13px}.oravini-landing .gl-s small{font-size:9px}}
+@media (prefers-reduced-motion:reduce){.oravini-landing .gl-s{animation:none}}
 @media (prefers-reduced-motion:reduce){.oravini-landing .gl,.oravini-landing .gl i u{animation:none}}
 
 .oravini-landing .eyebrow:has(.dot):before{content:none!important;display:none!important}

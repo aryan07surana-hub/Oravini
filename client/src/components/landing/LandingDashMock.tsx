@@ -66,12 +66,14 @@ const MOCK_CSS = `
 @keyframes mockDot{0%{box-shadow:0 0 0 0 rgba(46,120,239,.45)}100%{box-shadow:0 0 0 10px rgba(46,120,239,0)}}
 .mock-flame{display:inline-block;transform-origin:50% 90%;animation:mockFlame 1.1s ease-in-out infinite}
 .mock-toast{right:8px;top:-18px}
-@media (max-width:900px){.mock-toast{right:auto;left:14px;top:92px}}
 .mock-dot{animation:mockDot 1.4s ease-out infinite}
-.mock-sample{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#5b6675;background:#eef2f8;border:1px solid #dfe6f1;padding:3px 8px;border-radius:999px;white-space:nowrap}
-@media (prefers-reduced-motion: reduce){.mock-flame,.mock-toast{right:8px;top:-18px}
-@media (max-width:900px){.mock-toast{right:auto;left:14px;top:92px}}
-.mock-dot{animation:none}}
+.mock-sample{flex:none;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#5b6675;background:#eef2f8;border:1px solid #dfe6f1;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.oravini-landing .app.app-fixed{grid-template-columns:200px 1fr}
+.oravini-landing .app.app-fixed .app-side{display:flex}
+.oravini-landing .app.app-fixed .app-row{grid-template-columns:1fr 1fr 1fr}
+.oravini-landing .app.app-fixed .app-grid{grid-template-columns:1.7fr 1fr}
+.oravini-landing .app.app-fixed .mock-tabs{display:none}
+@media (prefers-reduced-motion: reduce){.mock-flame{animation:none}.mock-dot{animation:none}}
 `;
 
 function DashView({ p, t, reduced = false, leaving = false }: { p: number; t: number; reduced?: boolean; leaving?: boolean }) {
@@ -90,7 +92,6 @@ function DashView({ p, t, reduced = false, leaving = false }: { p: number; t: nu
   const dotX = x * 300, dotY = 62 - g * 52;
   return (
     <div style={{ position: "relative" }}>
-      <style>{MOCK_CSS}</style>
       <div className="app-grid">
         <Card>
           <Lbl>Followers</Lbl>
@@ -306,8 +307,20 @@ function useReducedMotion() {
   return r;
 }
 
+const DESIGN_W = 976;
 export function DashMock() {
   const reduced = useReducedMotion();
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  const [boxH, setBoxH] = useState(0);
+  useEffect(() => {
+    const w = wrapRef.current, bx = boxRef.current; if (!w || !bx) return;
+    const upd = () => { const avail = w.parentElement ? w.parentElement.clientWidth - (parseFloat(getComputedStyle(w.parentElement).paddingLeft) || 0) - (parseFloat(getComputedStyle(w.parentElement).paddingRight) || 0) : DESIGN_W; setScale(Math.min(1, avail / DESIGN_W)); setBoxH(bx.offsetHeight); };
+    upd();
+    const ro = new ResizeObserver(upd); ro.observe(bx); if (w.parentElement) ro.observe(w.parentElement);
+    return () => ro.disconnect();
+  }, []);
   const ref = useRef<HTMLDivElement>(null);
   const [vis, setVis] = useState(false);
   const [tab, setTab] = useState(0);
@@ -343,7 +356,10 @@ export function DashMock() {
     return <div key={TABS[i].id + (out ? "o" : "i")} style={{ position: out ? "absolute" : "relative", inset: out ? "0 0 auto 0" : undefined, animation: out ? "mockOut .16s ease both" : "mockIn .35s ease .14s both", pointerEvents: out ? "none" : undefined }}><V p={pp} t={t} reduced={reduced} leaving={out} /></div>;
   };
   return (
-    <div className="app" ref={ref}>
+    <div ref={wrapRef} style={{ width: "100%", height: scale < 1 ? boxH * scale : undefined, overflow: scale < 1 ? "hidden" : undefined }}>
+    <div ref={boxRef} style={{ width: scale < 1 ? DESIGN_W : undefined, transform: scale < 1 ? `scale(${scale})` : undefined, transformOrigin: "top left" }}>
+    <div className="app app-fixed" ref={ref}>
+      <style>{MOCK_CSS}</style>
       <div className="app-side">
         <div className="brand"><OraviniMark size={16} />oravini</div>
         {TABS.slice(0, 3).map((x, i) => (
@@ -367,6 +383,8 @@ export function DashMock() {
           {render(tab, p, false)}
         </div>
       </div>
+    </div>
+    </div>
     </div>
   );
 }
