@@ -83,3 +83,18 @@ test('blog index and every post have prerendered routes, metadata and sitemap en
  }
  assert.ok(existsSync(new URL('../client/src/pages/blogPages.tsx',import.meta.url)));
 });
+test('robots.txt explicitly allows AI search bots and keeps private routes blocked for each',()=>{
+ const robots=readFileSync(new URL('../client/public/robots.txt',import.meta.url),'utf8');
+ for(const bot of ['OAI-SearchBot','Claude-SearchBot','Claude-User','PerplexityBot','Googlebot','Bingbot']){
+  const m=robots.match(new RegExp(`User-agent: ${bot}\\n([\\s\\S]*?)\\n\\n`));
+  assert.ok(m,bot+' group missing');
+  assert.match(m![1],/Allow: \//);
+  assert.match(m![1],/Disallow: \/api\//);
+  assert.match(m![1],/Disallow: \/admin/);
+ }
+});
+test('no user-facing Brandverse branding on the public landing pages',()=>{
+ for(const f of ['../client/src/pages/OraviniLanding.tsx','../client/src/pages/Landing.tsx']){
+  assert.ok(!/Brandverse/.test(readFileSync(new URL(f,import.meta.url),'utf8')),f);
+ }
+});

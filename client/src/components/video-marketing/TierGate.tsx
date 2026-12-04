@@ -475,7 +475,7 @@ export default function TierGate({ currentPlan, userName, hasVideoMarketing = fa
                     <span style={{ fontSize: 12, fontWeight: 900, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(255,255,255,0.3)" }}>ORAVINI</span>
                     <span style={{ fontSize: 11, color: "rgba(255,255,255,0.15)", marginLeft: 4 }}>· Video Marketing Suite</span>
                 </div>
-                <p style={{ fontSize: 12, color: "rgba(255,255,255,0.18)" }}>© 2025 Oravini by Brandverse. All rights reserved.</p>
+                <p style={{ fontSize: 12, color: "rgba(255,255,255,0.18)" }}>© 2025 Oravini. All rights reserved.</p>
             </footer>
         </div>
     );

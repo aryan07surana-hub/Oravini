@@ -35,6 +35,9 @@ const BASE_JSON_LD = [
     name: "Oravini",
     url: SITE,
     logo: `${SITE}/oravini-logo.png`,
+    description:
+      "Oravini is an AI platform for creators and personal brands: content ideas, competitor intelligence, webinars, video hosting, funnels and Instagram DM automation.",
+    sameAs: ["https://www.instagram.com/oravini_ai/"],
   },
   {
     "@context": "https://schema.org",
