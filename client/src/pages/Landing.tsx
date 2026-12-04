@@ -392,7 +392,7 @@ export default function Landing() {
         <div className="tile-stage">
           <div className="mock support-chat">
             <div className="q">Should I post this hook at 6pm or 9pm?</div>
-            <div className="ans"><span className="who">Brandverse team</span>9pm, your audience peaks after 8:30. Check your Growth Tracker heatmap.</div>
+            <div className="ans"><span className="who">Oravini team</span>9pm, your audience peaks after 8:30. Check your Growth Tracker heatmap.</div>
           </div>
         </div>
         <div className="tile-cap">A direct line to the team</div>
@@ -421,7 +421,7 @@ export default function Landing() {
   <div className="wrap foot-in">
     <Link href="/" className="logo" style={{"fontSize":"17px"}}><OraviniMark size={18} />oravini</Link>
     <div className="foot-links"><a href={CALENDLY} target="_blank" rel="noopener noreferrer">Book a call</a><Link href="/login">Portal login</Link><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link><a href="https://www.instagram.com/oravini_ai/" target="_blank" rel="noopener noreferrer">Instagram</a></div>
-    <div>© 2026 Oravini · Powered by Brandverse</div>
+    <div>© 2026 Oravini</div>
   </div>
   <div className="wrap" style={{ paddingTop: 10 }}>
     <div style={{ fontSize: 12, opacity: 0.75, textAlign: "center", width: "100%", display: "block" }}>Music: "Deliberate Thought" by Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener noreferrer">incompetech.com</a>), licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. The track was edited (shortened and mixed under voiceover).</div>

@@ -205,7 +205,7 @@ export function createDefaultProjectTracker(clientId: string, clientName: string
     clientId,
     projectName: `${clientName}'s Growth Engine`,
     programName: programName || "Tier 5 Elite Buildout",
-    managerName: "Brandverse Success Team",
+    managerName: "Oravini Success Team",
     projectStatus: "active",
     health: "on_track",
     targetDate: daysFromNow(90),
