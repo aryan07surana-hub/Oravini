@@ -184,7 +184,7 @@ export async function buildMarketingPages(publicDirectory, root = process.cwd())
           export const home = renderToStaticMarkup(React.createElement(Landing));
           export const seoPages = SEO_PAGES.map(c => ({slug: c.slug, title: c.title, description: c.description, faqs: c.faqs, html: renderToStaticMarkup(React.createElement(SEOPage, {config: c}))}));
           export const blogIndex = renderToStaticMarkup(React.createElement(BlogIndexPage));
-          export const blogPosts = BLOG_POSTS.map(p => ({slug: p.slug, title: p.title, description: p.description, datePublished: p.datePublished, html: renderToStaticMarkup(React.createElement(BlogPostPage, {slug: p.slug}))}));`,
+          export const blogPosts = BLOG_POSTS.map(p => ({slug: p.slug, title: p.title, description: p.description, datePublished: p.datePublished, faq: p.faq, html: renderToStaticMarkup(React.createElement(BlogPostPage, {slug: p.slug}))}));`,
         resolveDir: root,
         loader: "tsx",
       },
@@ -264,9 +264,11 @@ export async function buildMarketingPages(publicDirectory, root = process.cwd())
               headline: post.title,
               description: post.description,
               datePublished: post.datePublished,
+              dateModified: post.datePublished,
               author: { "@type": "Organization", name: "Oravini", url: SITE },
               mainEntityOfPage: `${SITE}/blog/${post.slug}`,
             },
+            ...(post.faq && post.faq.length > 0 ? [faqJsonLd(post.faq)] : []),
           ],
           markup: post.html,
         }),

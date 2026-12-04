@@ -13,6 +13,11 @@ export interface BlogLink {
   label: string;
 }
 
+export interface BlogFaq {
+  q: string;
+  a: string;
+}
+
 export interface BlogPost {
   slug: string; // /blog/<slug>
   title: string; // <title> and og:title
@@ -22,6 +27,7 @@ export interface BlogPost {
   readingTime: string;
   intro: string;
   sections: BlogSection[];
+  faq?: BlogFaq[]; // visible FAQ, also emitted as FAQPage JSON-LD when present
   related: BlogLink[]; // internal links shown at the end of the post
 }
 
@@ -361,6 +367,113 @@ export const BLOG_POSTS: BlogPost[] = [
       { href: "/blog/how-to-make-money-with-webinars", label: "How to make money with webinars" },
       { href: "/blog/how-to-structure-a-webinar-that-sells", label: "How to structure a webinar that sells" },
       { href: "/comment-to-dm-automation", label: "Send your webinar link by comment-to-DM" },
+    ],
+  },
+  {
+    slug: "how-to-analyze-competitor-content-instagram",
+    title: "How to Analyze Competitor Content on Instagram (Step by Step) | Oravini Blog",
+    description:
+      "A 60-90 minute method to study competitor reels and carousels, find the hooks and gaps worth using, and turn it into a 4-week plan. No paid tools needed.",
+    h1: "How to analyze competitor content on Instagram",
+    datePublished: "2026-12-05",
+    readingTime: "8 min read",
+    intro:
+      "Competitor content analysis on Instagram means pulling 5 to 10 accounts in your niche, logging their last 20 posts by hook, format and topic, and finding the patterns and the gaps. Plan on 60 to 90 minutes with a spreadsheet. You are not copying anyone. You are finding which angles already earn attention and which questions nobody answers well. Most creators skip this and guess. Here is the method I use.",
+    sections: [
+      {
+        heading: "Step 1: Pick the right 8 accounts",
+        paragraphs: [
+          "Do not pick only the biggest names. Their audiences were built years ago, and their content works partly because of who they are. Pick three groups:",
+          "\u2022 3 accounts clearly bigger than you in your exact niche",
+          "\u2022 3 accounts about your size who post consistently",
+          "\u2022 2 accounts smaller than you that are growing fast",
+          "The fast-growing small accounts teach you the most. They have no famous name carrying the content, so what works for them is easier to copy as a structure.",
+          "Go narrow. \"Fitness\" is not a niche. \"Strength training for women over 40\" is. An account only counts as a competitor if the same person could be choosing between it and you.",
+          "Hypothetical illustration: you coach strength training for women over 40. A huge general fitness account is not your competitor. A coach who trains women over 40 with a different method is.",
+        ],
+      },
+      {
+        heading: "Step 2: Log the last 20 posts for each",
+        paragraphs: [
+          "Make a sheet with these columns: link, format (reel, carousel, single image), hook (the first line or first 2 seconds, word for word), topic, call to action, likes, comments, views for reels.",
+          "Twenty posts per account gives you 160 rows. That sounds like a lot. It goes faster if you only copy the hook and the numbers. Skip captions.",
+          "Compare each post only to that account's own average, never to other accounts.",
+          "Hypothetical illustration: a post with 2,000 likes on an account that averages 300 is a winner. A post with 2,000 likes on an account that averages 5,000 is a miss.",
+        ],
+      },
+      {
+        heading: "Step 3: Mark the winners and read the hooks",
+        paragraphs: [
+          "Mark the top 3 posts per account by performance against its own average. Then read only the hooks, in a list, out loud. Hearing them makes repeated structures obvious.",
+          "These structures show up often:",
+          "\u2022 A number plus a result (\"3 changes that fixed my ...\")",
+          "\u2022 A mistake (\"Stop doing this if you want ...\")",
+          "\u2022 A before/after",
+          "\u2022 A direct question to a specific person (\"If you're a coach with under 5K followers ...\")",
+          "Write down the 5 structures that show up most among winners. That is your hook list. Reuse the structure, never the words.",
+          "Hypothetical illustration: in the women-over-40 strength niche, you might find three winners that open with a mistake and two that open with a before/after. That tells you to test mistake hooks first.",
+        ],
+      },
+      {
+        heading: "Step 4: Find the gaps",
+        paragraphs: [
+          "Gaps are where you win. Look for three things:",
+          "\u2022 Topics only one account covers. If nobody else touches it and it performs, there is room.",
+          "\u2022 Unanswered questions in comments. Open the top posts and read the comments. Every \"how do I...\" with no reply is a post idea.",
+          "\u2022 Formats nobody uses. If everyone posts reels and nobody posts carousels on a topic people save, that is an opening.",
+          "Keep a list titled \"Questions people ask that nobody answers well\". It is the most valuable output of the whole exercise.",
+          "Hypothetical illustration: five accounts post workout reels, but a top post has a comment asking how to adjust a lift for sore knees and nobody replied. That is a carousel or reel only you answer.",
+        ],
+      },
+      {
+        heading: "Step 5: Turn it into a 4-week plan",
+        paragraphs: [
+          "Choose 3 content pillars: topics you can speak about with real experience that tie to what you sell. Then fill a calendar. Each week, post once per pillar using a winning hook structure, plus one post from your gaps list. That is 4 posts a week and 16 posts over four weeks, each with a reason behind it.",
+          "Review monthly. Repeat the analysis with fresh posts. Accounts and trends move.",
+        ],
+      },
+      {
+        heading: "What not to do",
+        paragraphs: [
+          "\u2022 Do not copy captions, scripts or visuals. It is weak strategy and it can be plagiarism.",
+          "\u2022 Do not track 50 accounts. Past 10, you stop reading closely.",
+          "\u2022 Do not judge by follower count. Judge by performance against each account's own average.",
+          "\u2022 Do not treat public numbers as the full picture. You can see likes and comments, not reach, saves or conversions.",
+        ],
+      },
+      {
+        heading: "Doing it faster",
+        paragraphs: [
+          "The spreadsheet method works and costs nothing. If you would rather not log posts by hand, Oravini's competitor analysis pulls hooks, engagement patterns and content gaps for accounts in your niche, so you spend your hour deciding what to post. The free plan includes monthly AI credits to try it.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "How many competitors should I analyze?",
+        a: "Five to ten. Fewer than five hides patterns. More than ten stops you reading closely.",
+      },
+      {
+        q: "How often should I redo it?",
+        a: "Monthly, with the newest 20 posts per account.",
+      },
+      {
+        q: "Is it okay to use competitors' ideas?",
+        a: "Study structure and angle. Write your own words, with your own story and proof.",
+      },
+      {
+        q: "What if I have no competitors?",
+        a: "You have adjacent accounts. Use creators who serve the same audience with a different offer.",
+      },
+      {
+        q: "Can I do this without paid tools?",
+        a: "Yes. A spreadsheet and an hour is enough. Tools only save time.",
+      },
+    ],
+    related: [
+      { href: "/competitor-analysis-for-creators", label: "Competitor content analysis for creators" },
+      { href: "/ai-content-ideas-for-creators", label: "AI content ideas for creators" },
+      { href: "/instagram-carousel-generator", label: "Instagram carousel generator" },
     ],
   },
 ];
