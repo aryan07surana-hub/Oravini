@@ -2418,7 +2418,7 @@ export default function ClientDashboard() {
             </div>
           </div>
 
-          {(user as any)?.plan !== "elite" && <WorkWithUsCta source="dashboard" />}
+          {(user as any)?.plan !== "elite" && <WorkWithUsCta source="dashboard" full />}
 
           {/* ── MORE INSIGHTS (collapsed by default) ── */}
           <button
