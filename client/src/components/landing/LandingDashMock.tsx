@@ -65,12 +65,16 @@ const MOCK_CSS = `
 @keyframes mockFlame{0%,100%{transform:scale(1) rotate(-3deg)}35%{transform:scale(1.14,1.22) rotate(3deg)}65%{transform:scale(.94,1.06) rotate(-2deg)}}
 @keyframes mockDot{0%{box-shadow:0 0 0 0 rgba(46,120,239,.45)}100%{box-shadow:0 0 0 10px rgba(46,120,239,0)}}
 .mock-flame{display:inline-block;transform-origin:50% 90%;animation:mockFlame 1.1s ease-in-out infinite}
+.mock-toast{right:8px;top:-18px}
+@media (max-width:900px){.mock-toast{right:auto;left:14px;top:92px}}
 .mock-dot{animation:mockDot 1.4s ease-out infinite}
 .mock-sample{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#5b6675;background:#eef2f8;border:1px solid #dfe6f1;padding:3px 8px;border-radius:999px;white-space:nowrap}
-@media (prefers-reduced-motion: reduce){.mock-flame,.mock-dot{animation:none}}
+@media (prefers-reduced-motion: reduce){.mock-flame,.mock-toast{right:8px;top:-18px}
+@media (max-width:900px){.mock-toast{right:auto;left:14px;top:92px}}
+.mock-dot{animation:none}}
 `;
 
-function DashView({ p, t, reduced = false }: { p: number; t: number; reduced?: boolean }) {
+function DashView({ p, t, reduced = false, leaving = false }: { p: number; t: number; reduced?: boolean; leaving?: boolean }) {
   const phase = reduced ? LOOP_UP : t % LOOP_END;
   const prog = Math.min(1, phase / LOOP_UP);
   const x = reduced ? 1 : easeOutCubic(prog);
@@ -124,8 +128,8 @@ function DashView({ p, t, reduced = false }: { p: number; t: number; reduced?: b
         <Card><Lbl>Creator score</Lbl><div className="big" style={{ fontVariantNumeric: "tabular-nums" }}>{score}</div><div style={{ fontSize: 11, color: "#8a94a3" }}>Elite · top tier</div></Card>
         <Card><Lbl>Streak</Lbl><div className="big">21 <span className="mock-flame"><Ic n="flame" s={18} c={BLUE} /></span></div><div style={{ fontSize: 11, color: "#8a94a3" }}>days posting</div></Card>
       </div>
-      {active && (
-        <div key={active.at} role="status" style={{ position: "absolute", right: 8, top: -18, zIndex: 3, display: "flex", alignItems: "center", gap: 9, background: "#fff", border: "1px solid #dbe6f7", borderRadius: 12, padding: "8px 12px", boxShadow: "0 10px 26px rgba(46,120,239,.18)", animation: reduced ? undefined : `mockToastIn ${TOAST_MS}s ease both` }}>
+      {active && !leaving && (
+        <div key={active.at} role="status" className="mock-toast" style={{ position: "absolute", zIndex: 3, display: "flex", alignItems: "center", gap: 9, background: "#fff", border: "1px solid #dbe6f7", borderRadius: 12, padding: "8px 12px", boxShadow: "0 10px 26px rgba(46,120,239,.18)", animation: reduced ? undefined : `mockToastIn ${TOAST_MS}s ease both` }}>
           <span style={{ width: 22, height: 22, borderRadius: "50%", background: "#e6f6ee", display: "grid", placeItems: "center", color: "#1f8f5f", fontWeight: 800, fontSize: 13 }}>$</span>
           <span style={{ lineHeight: 1.25 }}><b style={{ fontSize: 13, color: "#101828" }}>${active.amt} received</b><br /><span style={{ fontSize: 10.5, color: "#5b6675" }}>Oravini Payments · sample</span></span>
         </div>
@@ -336,7 +340,7 @@ export function DashMock() {
   const p = Math.floor((t - tabAt.current) / 0.9);
   const render = (i: number, pp: number, out: boolean) => {
     const V = TABS[i].V as any;
-    return <div key={TABS[i].id + (out ? "o" : "i")} style={{ position: out ? "absolute" : "relative", inset: out ? "0 0 auto 0" : undefined, animation: (out ? "mockOut" : "mockIn") + " .45s ease both", pointerEvents: out ? "none" : undefined }}><V p={pp} t={t} reduced={reduced} /></div>;
+    return <div key={TABS[i].id + (out ? "o" : "i")} style={{ position: out ? "absolute" : "relative", inset: out ? "0 0 auto 0" : undefined, animation: out ? "mockOut .16s ease both" : "mockIn .35s ease .14s both", pointerEvents: out ? "none" : undefined }}><V p={pp} t={t} reduced={reduced} leaving={out} /></div>;
   };
   return (
     <div className="app" ref={ref}>
