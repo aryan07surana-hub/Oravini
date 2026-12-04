@@ -29,7 +29,7 @@ import { ensurePageDomainsSchema, backfillSubdomains, ensureSubdomain, registerP
 import { ensurePageStudioSchema, registerPageStudioRoutes } from "./pageStudio";
 import { normalizeTheme } from "@shared/pageEngine";
 import { FUNNEL_SECTION_SCHEMAS, FunnelAiResponseError, parseAiJsonObject, cleanAiFunnelSections, sanitizeFunnelSections, validateFunnelSections } from "@shared/funnelSections";
-import { hashPassword } from "./auth";
+import { hashPassword, comparePassword } from "./auth";
 import { getTokenInfo, getConnectedIGAccount, getIGProfile, getIGMedia, getMediaInsights, syncPostByPermalink, exchangeForLongLivedToken, saveTokenToDB, sendInstagramDMForUser, getUserMetaCredentials, metaGet } from "./meta";
 import { insertUserSchema, insertDocumentSchema, insertProgressSchema, insertCallFeedbackSchema, insertTaskSchema, insertNotificationSchema, insertContentPostSchema, insertIncomeGoalSchema, insertUserFeedbackSchema, videoEvents, videoAbTests, videoInteractiveElements, videoViewerSessions } from "@shared/schema";
 import { webinarFunnels, webinarFunnelRegistrations, WEBINAR_FUNNEL_STATUSES, meetingTypes } from "@shared/schema";
@@ -39,7 +39,7 @@ import { sendWebinarConfirmation } from "./webinarFunnelEmail";
 import { WEBINAR_OUTBOUND_DISABLED, WEBINAR_OUTBOUND_DISABLED_MESSAGE, noteWebinarOutboundDisabled, respondWebinarOutboundDisabled } from "./webinarOutboundDisabled";
 import { defaultFunnelWebinar, normalizeFunnelWebinar } from "@shared/funnelWebinar";
 import { z } from "zod";
-import { randomBytes } from "crypto";
+import { randomBytes, createHmac, timingSafeEqual } from "crypto";
 import { createDefaultProjectTracker, getProjectCompletion, getProjectTrackerSummary, getCurrentPhase, normalizeProjectTracker, type ProjectTracker, type ActionStatus, type ProjectHealth, type ProjectStatus, type PhaseStatus } from "@shared/projectTracker";
 import { seedDatabase, seedSuperAdminDocs, seedCompulsoryReads } from "./seed";
 import { extractYouTubeVideoId, extractYouTubeChannelId, getYouTubeVideoStats, getYouTubeChannelStats, getYouTubeChannelRecentVideos } from "./youtube";
@@ -97,6 +97,52 @@ const videoUpload = multer({
 function requireAuth(req: Request, res: Response, next: Function) {
   if (!req.isAuthenticated()) return res.status(401).json({ message: "Unauthorized" });
   next();
+}
+
+// ── Chrome extension token auth ──────────────────────────────────────────────
+// Stateless Bearer tokens: base64url(payload).hmac, signed with SESSION_SECRET.
+// No schema change and no new dependency - staging-first design. Trade-off vs a
+// DB-backed token table: tokens can't be revoked individually before expiry, so
+// the TTL is 30 days and rotating SESSION_SECRET invalidates all of them.
+const EXT_TOKEN_TTL_SEC = 30 * 24 * 3600;
+
+function signExtensionToken(userId: string): { token: string; expiresAt: string } {
+  const secret = process.env.SESSION_SECRET || "oravini-dev-secret";
+  const exp = Math.floor(Date.now() / 1000) + EXT_TOKEN_TTL_SEC;
+  const payload = Buffer.from(JSON.stringify({ sub: userId, scope: "extension", exp })).toString("base64url");
+  const sig = createHmac("sha256", secret).update(payload).digest("base64url");
+  return { token: `${payload}.${sig}`, expiresAt: new Date(exp * 1000).toISOString() };
+}
+
+function verifyExtensionToken(token: string): string | null {
+  try {
+    const secret = process.env.SESSION_SECRET || "oravini-dev-secret";
+    const [payload, sig] = token.split(".");
+    if (!payload || !sig) return null;
+    const expected = createHmac("sha256", secret).update(payload).digest("base64url");
+    const a = Buffer.from(sig), b = Buffer.from(expected);
+    if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+    const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+    if (data.scope !== "extension" || typeof data.sub !== "string") return null;
+    if (!data.exp || data.exp < Math.floor(Date.now() / 1000)) return null;
+    return data.sub;
+  } catch { return null; }
+}
+
+// Session OR a valid extension Bearer token. Only used on the screen-recordings
+// endpoints the Chrome extension calls; every other route keeps session-only auth.
+async function requireAuthOrExtensionToken(req: Request, res: Response, next: Function) {
+  if (req.isAuthenticated()) return next();
+  const header = req.get("authorization") || "";
+  const m = header.match(/^Bearer\s+(.+)$/i);
+  const userId = m ? verifyExtensionToken(m[1]) : null;
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+  try {
+    const user = await storage.getUser(userId);
+    if (!user) return res.status(401).json({ message: "Unauthorized" });
+    (req as any).user = user;
+    next();
+  } catch { return res.status(401).json({ message: "Unauthorized" }); }
 }
 
 // ── Funnel automation executor ────────────────────────────────────────────────
@@ -14418,7 +14464,7 @@ ${all.map((v: any) => `  <url>
 
 
   // ── Screen Recordings (Loom-style) ────────────────────────────────────────
-  app.get("/api/screen-recordings", requireAuth, async (req, res) => {
+  app.get("/api/screen-recordings", requireAuthOrExtensionToken, async (req, res) => {
     try {
       const user = req.user as any;
       const allVideos = await storage.getVideoEvents(user.id);
@@ -14427,7 +14473,7 @@ ${all.map((v: any) => `  <url>
     } catch (err: any) { res.status(500).json({ message: err.message }); }
   });
 
-  app.post("/api/screen-recordings/upload", requireAuth, videoUpload.single("video"), async (req: Request, res: Response) => {
+  app.post("/api/screen-recordings/upload", requireAuthOrExtensionToken, videoUpload.single("video"), async (req: Request, res: Response) => {
     try {
       if (!req.file) return res.status(400).json({ message: "No file uploaded" });
       const user = req.user as any;
@@ -14585,11 +14631,38 @@ Return JSON only — no markdown, no commentary. Format: {"title":"...","summary
     }
   }
 
+  // ── Chrome extension: exchange email+password for a 30-day Bearer token.
+  // Same credential check as /api/auth/login (incl. account lockout), but
+  // returns a token the extension stores instead of a session cookie.
+  app.post("/api/extension/token", async (req: Request, res: Response) => {
+    try {
+      const { checkAccountLockout, recordFailedLogin, clearFailedLogins } = await import("./security");
+      const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
+      const password = typeof req.body?.password === "string" ? req.body.password : "";
+      if (!email || !password) return res.status(400).json({ message: "email and password required" });
+      const lockout = checkAccountLockout(email);
+      if (lockout.locked) {
+        const minutes = Math.ceil((lockout.remainingMs || 0) / 60000);
+        return res.status(429).json({ message: `Account locked. Try again in ${minutes} minutes.` });
+      }
+      const user = await storage.getUserByEmail(email);
+      const googleOnly = user?.googleId && !user.password;
+      const valid = user && !googleOnly ? await comparePassword(password, user.password || "") : false;
+      if (!user || !valid) {
+        recordFailedLogin(email);
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+      clearFailedLogins(email);
+      const { token, expiresAt } = signExtensionToken(user.id);
+      res.json({ token, expiresAt, user: { id: user.id, name: user.name, email: user.email } });
+    } catch (err: any) { res.status(500).json({ message: err.message }); }
+  });
+
   // ── Loom-style instant share: create the recording row BEFORE the video
   // finishes uploading, so the /watch-video/:id link works right away. The
   // row starts with an empty videoUrl; the watch page shows "processing"
   // until the upload lands via POST /api/screen-recordings/:id/upload.
-  app.post("/api/screen-recordings/draft", requireAuth, async (req: Request, res: Response) => {
+  app.post("/api/screen-recordings/draft", requireAuthOrExtensionToken, async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const title = typeof req.body?.title === "string" && req.body.title.trim() ? req.body.title.trim().slice(0, 200) : `Screen Recording ${new Date().toLocaleString()}`;
@@ -14627,7 +14700,7 @@ Return JSON only — no markdown, no commentary. Format: {"title":"...","summary
   });
 
   // Attach the actual video file to a draft created above.
-  app.post("/api/screen-recordings/:id/upload", requireAuth, videoUpload.single("video"), async (req: Request, res: Response) => {
+  app.post("/api/screen-recordings/:id/upload", requireAuthOrExtensionToken, videoUpload.single("video"), async (req: Request, res: Response) => {
     try {
       if (!req.file) return res.status(400).json({ message: "No file uploaded" });
       const user = req.user as any;
@@ -14646,7 +14719,7 @@ Return JSON only — no markdown, no commentary. Format: {"title":"...","summary
   // ── Real trim/cut with export (Loom gap 1). Keeps the original, saves the
   // trimmed result as a NEW recording in the library. Accepts either
   // keepRanges: [{start,end}] or silences: [{start,end}] plus duration.
-  app.post("/api/screen-recordings/:id/trim", requireAuth, async (req: Request, res: Response) => {
+  app.post("/api/screen-recordings/:id/trim", requireAuthOrExtensionToken, async (req: Request, res: Response) => {
     const tmpFiles: string[] = [];
     try {
       const user = req.user as any;
