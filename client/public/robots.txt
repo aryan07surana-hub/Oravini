@@ -184,6 +184,24 @@ Disallow: /crm
 Disallow: /webinars
 Disallow: /settings
 
+User-agent: Google-Extended
+Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /super-admin
+Disallow: /dashboard
+Disallow: /onboarding
+Disallow: /select-plan
+Disallow: /verify-phone
+Disallow: /documents
+Disallow: /chat
+Disallow: /community
+Disallow: /progress
+Disallow: /calls
+Disallow: /crm
+Disallow: /webinars
+Disallow: /settings
+
 User-agent: *
 Allow: /
 Disallow: /api/
