@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Oravini</title><link rel="stylesheet" href="popup.css"></head>
+<body>
+<header><img src="icons/icon32.png" alt=""><strong>Oravini</strong><span class="sp"></span><button id="gear" class="ghost" title="Settings">⚙</button></header>
+<div id="auth" class="notice" hidden>You're signed out. <a id="signin" href="#">Sign in to Oravini</a>, then reopen this popup.</div>
+<div id="err" class="notice err" hidden></div>
+<section id="main">
+  <button id="start" class="primary">● Start recording</button>
+  <div id="live" hidden><p>Recording in progress — use the controls on the page.</p><button id="stopbtn" class="primary">■ Stop &amp; copy link</button></div>
+  <div class="seg" id="source"><button data-v="tab">Tab</button><button data-v="window">Window</button><button data-v="screen">Screen</button></div>
+  <label class="row"><span>Camera bubble</span><input type="checkbox" id="camera"></label>
+  <div id="bubbleOpts"><div class="seg" id="shape"><button data-v="circle">Circle</button><button data-v="square">Square</button><button data-v="rectangle">Wide</button></div>
+  <div class="seg" id="size"><button data-v="small">Small</button><button data-v="medium">Medium</button><button data-v="large">Large</button></div>
+  <label class="row"><span>Mirror camera</span><input type="checkbox" id="mirror"></label></div>
+  <label class="row"><span>Microphone</span><input type="checkbox" id="mic"></label>
+</section>
+<section id="settings" hidden>
+  <label class="col"><span>Countdown</span><select id="countdown"><option value="0">Off</option><option value="3">3 seconds</option><option value="5">5 seconds</option></select></label>
+  <label class="col"><span>Oravini address</span><input id="baseUrl" type="url" placeholder="https://oravini.com"></label>
+  <button id="save" class="ghost solid">Save</button>
+</section>
+<h2>Recent recordings</h2>
+<ul id="list"><li class="empty">Nothing yet — your recordings will show up here.</li></ul>
+<footer><a id="library" href="#">Open library ↗</a></footer>
+<script type="module" src="popup.js"></script>
+</body></html>
