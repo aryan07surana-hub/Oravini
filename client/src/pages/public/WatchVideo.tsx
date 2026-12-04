@@ -247,6 +247,7 @@ export default function WatchVideo() {
   const [gateError, setGateError] = useState("");
   const [chapters, setChapters] = useState<any[]>([]);
   const [ctas, setCtas] = useState<any[]>([]);
+  const [ended, setEnded] = useState(false);
   const [viewTracked, setViewTracked] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const viewSessionRef = useRef<number | null>(null);
@@ -392,6 +393,7 @@ export default function WatchVideo() {
   const hasChapters = chapters.length > 0;
   const showWatermark = video.showOraviniWatermark !== false;
   const brandColor = video.brandColor || GOLD;
+  const endScreen = (() => { try { const c = JSON.parse(video.endScreenConfig || "{}"); return c && c.enabled ? c : null; } catch { return null; } })();
   const pageUrl = typeof window !== "undefined" ? window.location.href : "";
 
   return (
@@ -453,7 +455,7 @@ export default function WatchVideo() {
                   allowFullScreen title={video.title} onLoad={trackView} />
               ) : direct ? (
                 <video ref={videoRef} src={video.videoUrl} className="absolute inset-0 w-full h-full"
-                  controls playsInline onPlay={trackView}
+                  controls playsInline onPlay={trackView} onEnded={() => setEnded(true)}
                   poster={video.thumbnailUrl || undefined}
                   controlsList={video.allowDownload ? undefined : "nodownload"}
                   crossOrigin="anonymous">
@@ -466,6 +468,29 @@ export default function WatchVideo() {
 
               <OraviniBadge position={(video.oraviniWatermarkPosition || "bottom-right") as WatermarkPosition}
                 show={showWatermark} variant="player" />
+
+              {ended && endScreen && (
+                <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-5 text-center px-6"
+                  style={{ background: "rgba(0,0,0,0.9)", backdropFilter: "blur(6px)" }}>
+                  {endScreen.ctaText && <h3 className="text-xl md:text-2xl font-bold text-white max-w-lg">{endScreen.ctaText}</h3>}
+                  <div className="flex items-center gap-3 flex-wrap justify-center">
+                    {endScreen.ctaUrl && (
+                      <a href={endScreen.ctaUrl} target="_blank" rel="noopener noreferrer"
+                        className="px-6 py-3 rounded-xl font-bold text-sm text-white"
+                        style={{ background: brandColor }}>
+                        {endScreen.ctaButtonText || "Learn more"}
+                      </a>
+                    )}
+                    {endScreen.showReplay !== false && (
+                      <button onClick={() => { const v = videoRef.current; if (v) { v.currentTime = 0; v.play().catch(() => {}); } setEnded(false); }}
+                        className="px-6 py-3 rounded-xl font-semibold text-sm"
+                        style={{ border: "1px solid rgba(255,255,255,0.25)", color: "rgba(255,255,255,0.85)" }}>
+                        Watch again
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
 
               {interactiveState.type === "playing" && interactiveState.annotations?.map((el: any) => (
                 <AnnotationOverlay key={el.id} element={el} brandColor={brandColor} videoId={videoId} />

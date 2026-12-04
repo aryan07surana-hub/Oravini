@@ -107,6 +107,153 @@ function ViewersPanel({ recordingId }: { recordingId: string }) {
   );
 }
 
+// ── CTA & Gate panel: email capture gate, watch-page CTAs, end screen ───────
+function CtaGatePanel({ recording }: { recording: any }) {
+  const { toast } = useToast();
+  const [gate, setGate] = useState(!!recording.leadGateEnabled);
+  const [ctas, setCtas] = useState<any[]>([]);
+  const [form, setForm] = useState({ text: "", url: "", appearAt: "0", style: "gold" });
+  const [busy, setBusy] = useState(false);
+  const es = (() => { try { return JSON.parse(recording.endScreenConfig || "{}"); } catch { return {}; } })();
+  const [endCfg, setEndCfg] = useState({ enabled: !!es.enabled, ctaText: es.ctaText || "", ctaUrl: es.ctaUrl || "", ctaButtonText: es.ctaButtonText || "", showReplay: es.showReplay !== false });
+
+  useEffect(() => {
+    fetch(`/api/video-events/${recording.id}/ctas`, { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : [])).then(setCtas).catch(() => {});
+  }, [recording.id]);
+
+  const saveSettings = async (patch: any) => {
+    const res = await apiRequest("PATCH", `/api/video-events/${recording.id}/settings`, patch);
+    if (!res.ok) throw new Error("save failed");
+  };
+
+  const toggleGate = async () => {
+    const next = !gate;
+    setGate(next);
+    try {
+      await saveSettings({ leadGateEnabled: next });
+      toast({ title: next ? "Email capture on" : "Email capture off", description: next ? "Viewers enter name + email before the video plays." : "Video plays right away." });
+    } catch { setGate(!next); toast({ title: "Could not update the gate", variant: "destructive" }); }
+  };
+
+  const addCta = async () => {
+    if (!form.text.trim()) return;
+    setBusy(true);
+    try {
+      const res = await apiRequest("POST", `/api/video-events/${recording.id}/ctas`, {
+        text: form.text.trim(), url: form.url.trim() || null,
+        appearAt: Math.max(0, Math.floor(Number(form.appearAt) || 0)), style: form.style,
+      });
+      const created = await res.json();
+      setCtas((c) => [...c, created]);
+      setForm({ text: "", url: "", appearAt: "0", style: "gold" });
+      toast({ title: "CTA added to the watch page" });
+    } catch { toast({ title: "Could not add CTA", variant: "destructive" }); }
+    finally { setBusy(false); }
+  };
+
+  const toggleCta = async (cta: any) => {
+    try {
+      const res = await apiRequest("PATCH", `/api/video-ctas/${cta.id}`, { isActive: !cta.isActive });
+      const updated = await res.json();
+      setCtas((cs) => cs.map((c) => (c.id === cta.id ? updated : c)));
+    } catch { toast({ title: "Could not update CTA", variant: "destructive" }); }
+  };
+
+  const deleteCta = async (cta: any) => {
+    try {
+      await apiRequest("DELETE", `/api/video-ctas/${cta.id}`);
+      setCtas((cs) => cs.filter((c) => c.id !== cta.id));
+    } catch { toast({ title: "Could not delete CTA", variant: "destructive" }); }
+  };
+
+  const saveEndScreen = async () => {
+    setBusy(true);
+    try {
+      await saveSettings({ endScreenConfig: JSON.stringify(endCfg) });
+      toast({ title: "End screen saved", description: "Shown when the video finishes on the watch page." });
+    } catch { toast({ title: "Could not save end screen", variant: "destructive" }); }
+    finally { setBusy(false); }
+  };
+
+  const label = "text-[10px] uppercase tracking-wider";
+  const labelStyle = { color: "rgba(255,255,255,0.4)" } as const;
+  const box = { background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" } as const;
+
+  return (
+    <div className="space-y-5">
+      {/* Email capture gate */}
+      <div className="p-4 rounded-xl flex items-center justify-between gap-4" style={box}>
+        <div>
+          <h4 className="text-sm font-semibold text-white flex items-center gap-2"><Mail className="w-4 h-4" style={{ color: GOLD }} /> Email capture gate</h4>
+          <p className="text-xs mt-1" style={{ color: "rgba(255,255,255,0.45)" }}>Viewers enter their name + email before the video plays. Every view becomes a lead.</p>
+        </div>
+        <button onClick={toggleGate} className="px-4 py-2 rounded-lg text-xs font-bold shrink-0"
+          style={gate ? { background: `${GOLD}22`, color: GOLD, border: `1px solid ${GOLD}55` } : { background: "rgba(255,255,255,0.06)", color: "rgba(255,255,255,0.6)", border: "1px solid rgba(255,255,255,0.1)" }}>
+          {gate ? "On" : "Off"}
+        </button>
+      </div>
+
+      {/* CTAs */}
+      <div className="p-4 rounded-xl space-y-3" style={box}>
+        <div>
+          <h4 className="text-sm font-semibold text-white flex items-center gap-2"><MousePointer2 className="w-4 h-4" style={{ color: GOLD }} /> Watch-page CTA buttons</h4>
+          <p className="text-xs mt-1" style={{ color: "rgba(255,255,255,0.45)" }}>Buttons under the player that send viewers anywhere - book a call, buy, join.</p>
+        </div>
+        {ctas.map((cta) => (
+          <div key={cta.id} className="flex items-center gap-2 px-3 py-2 rounded-lg" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm text-white truncate">{cta.text}</p>
+              <p className="text-[11px] truncate" style={{ color: "rgba(255,255,255,0.4)" }}>{cta.url || "no link"}{cta.appearAt ? ` - from ${cta.appearAt}s` : ""} - {cta.clicks || 0} clicks</p>
+            </div>
+            <button onClick={() => toggleCta(cta)} className="text-[11px] px-2 py-1 rounded" style={cta.isActive ? { color: "#22c55e" } : { color: "rgba(255,255,255,0.35)" }}>{cta.isActive ? "Active" : "Hidden"}</button>
+            <button onClick={() => deleteCta(cta)} className="p-1" style={{ color: "rgba(255,255,255,0.35)" }}><Trash2 className="w-3.5 h-3.5" /></button>
+          </div>
+        ))}
+        <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_90px_100px_auto] gap-2">
+          <Input value={form.text} onChange={(e) => setForm({ ...form, text: e.target.value })} placeholder="CTA text (e.g. Book a free call)" />
+          <Input value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="https://..." />
+          <Input value={form.appearAt} onChange={(e) => setForm({ ...form, appearAt: e.target.value })} type="number" min="0" placeholder="sec" title="Show from second" />
+          <select value={form.style} onChange={(e) => setForm({ ...form, style: e.target.value })}
+            className="h-9 rounded-md px-2 text-sm" style={{ background: "#14141a", color: "rgba(255,255,255,0.8)", border: "1px solid rgba(255,255,255,0.1)" }}>
+            <option value="gold">Blue</option>
+            <option value="red">Red</option>
+            <option value="white">White</option>
+          </select>
+          <Button onClick={addCta} disabled={busy || !form.text.trim()} size="sm"><Plus className="w-3.5 h-3.5 mr-1" /> Add</Button>
+        </div>
+      </div>
+
+      {/* End screen */}
+      <div className="p-4 rounded-xl space-y-3" style={box}>
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <h4 className="text-sm font-semibold text-white flex items-center gap-2"><Film className="w-4 h-4" style={{ color: GOLD }} /> End screen</h4>
+            <p className="text-xs mt-1" style={{ color: "rgba(255,255,255,0.45)" }}>The moment the video ends, show your pitch and a button. No dead ends.</p>
+          </div>
+          <button onClick={() => setEndCfg({ ...endCfg, enabled: !endCfg.enabled })} className="px-4 py-2 rounded-lg text-xs font-bold shrink-0"
+            style={endCfg.enabled ? { background: `${GOLD}22`, color: GOLD, border: `1px solid ${GOLD}55` } : { background: "rgba(255,255,255,0.06)", color: "rgba(255,255,255,0.6)", border: "1px solid rgba(255,255,255,0.1)" }}>
+            {endCfg.enabled ? "On" : "Off"}
+          </button>
+        </div>
+        {endCfg.enabled && (
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+              <Input value={endCfg.ctaText} onChange={(e) => setEndCfg({ ...endCfg, ctaText: e.target.value })} placeholder="Headline (e.g. Want results like this?)" />
+              <Input value={endCfg.ctaUrl} onChange={(e) => setEndCfg({ ...endCfg, ctaUrl: e.target.value })} placeholder="Button link https://..." />
+              <Input value={endCfg.ctaButtonText} onChange={(e) => setEndCfg({ ...endCfg, ctaButtonText: e.target.value })} placeholder="Button text (e.g. Book a call)" />
+              <label className="flex items-center gap-2 text-xs px-1" style={{ color: "rgba(255,255,255,0.6)" }}>
+                <input type="checkbox" checked={endCfg.showReplay} onChange={(e) => setEndCfg({ ...endCfg, showReplay: e.target.checked })} /> Show replay button
+              </label>
+            </div>
+            <Button onClick={saveEndScreen} disabled={busy} size="sm">{busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Save end screen"}</Button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function fmtDuration(seconds: number): string {
   const h = Math.floor(seconds / 3600);
   const m = Math.floor((seconds % 3600) / 60);
@@ -444,7 +591,7 @@ function EditModal({ recording, onClose, onSave }: { recording: Recording; onClo
 function AIStudioModal({ recording, onClose }: { recording: Recording; onClose: () => void }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const [tab, setTab] = useState<"captions" | "summary" | "coach" | "translate" | "repurpose" | "trim" | "viewers">("summary");
+  const [tab, setTab] = useState<"captions" | "summary" | "coach" | "translate" | "repurpose" | "trim" | "viewers" | "share">("summary");
   const [transcript, setTranscript] = useState<Transcript | null>(null);
   const [transcribing, setTranscribing] = useState(false);
   const [aiSummary, setAiSummary] = useState<any>(null);
@@ -574,6 +721,7 @@ function AIStudioModal({ recording, onClose }: { recording: Recording; onClose: 
     { id: "coach" as const, icon: Trophy, label: "Performance Review" },
     { id: "trim" as const, icon: Scissors, label: "Smart Trim" },
     { id: "viewers" as const, icon: Users, label: "Viewers" },
+    { id: "share" as const, icon: Share2, label: "CTA & Gate" },
     { id: "translate" as const, icon: Languages, label: "Translate" },
     { id: "repurpose" as const, icon: Sparkles, label: "Repurpose" },
   ];
@@ -795,6 +943,8 @@ function AIStudioModal({ recording, onClose }: { recording: Recording; onClose: 
           )}
 
           {tab === "viewers" && <ViewersPanel recordingId={recording.id} />}
+
+          {tab === "share" && <CtaGatePanel recording={recording} />}
 
           {tab === "trim" && (
             <div className="space-y-4">
