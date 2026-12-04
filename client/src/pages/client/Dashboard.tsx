@@ -1,3 +1,4 @@
+import WorkWithUsCta from "@/components/workWithUs/WorkWithUsCta";
 import ClientLayout from "@/components/layout/ClientLayout";
 import OnboardingModal from "@/components/OnboardingModal";
 import { useAuth } from "@/hooks/use-auth";
@@ -2087,7 +2088,7 @@ function TierHeroBanner({
               <h2 className="text-2xl font-black text-white mb-1">{firstName}'s Mission Control</h2>
               <p className="text-sm text-zinc-400">Current phase: <span className="font-semibold text-white">{currentPhase}</span></p>
             </div>
-            <a href="https://calendly.com/brandversee/30min" target="_blank" rel="noreferrer">
+            <a href="https://calendly.com/aryan07surana/30min" target="_blank" rel="noreferrer">
               <button className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all hover:scale-105 active:scale-95" style={{ background: `linear-gradient(135deg, ${GOLD}, #2e78ef)`, color: "#000", boxShadow: "0 4px 20px rgba(46,120,239,0.35)" }}>
                 <CalendarPlus className="w-4 h-4" /> Book a Call
               </button>
@@ -2430,6 +2431,7 @@ export default function ClientDashboard() {
           {showMoreInsights && (<>
 
           {/* ── VIDEO MARKETING ADD-ON UPGRADE BANNER ── */}
+          <WorkWithUsCta source="dashboard" />
           {!vmBannerDismissed && (
             (user as any)?.plan === "pro" || (user as any)?.plan === "growth"
           ) && (
@@ -2747,7 +2749,7 @@ export default function ClientDashboard() {
           {/* ── ELITE: Book a Call ── */}
           {isElite && (
             <a
-              href="https://calendly.com/brandversee/30min"
+              href="https://calendly.com/aryan07surana/30min"
               target="_blank"
               rel="noreferrer"
               data-testid="book-a-call-banner"
@@ -2759,7 +2761,7 @@ export default function ClientDashboard() {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="font-bold text-sm text-black">Book a Strategy Call</p>
-                <p className="text-xs text-black/70 mt-0.5">30-minute session · calendly.com/brandversee</p>
+                <p className="text-xs text-black/70 mt-0.5">30-minute session · calendly.com/aryan07surana</p>
               </div>
               <div className="flex items-center gap-2 bg-black/15 rounded-lg px-4 py-2 shrink-0 group-hover:bg-black/25 transition-colors">
                 <span className="text-sm font-bold text-black">Book Now</span>

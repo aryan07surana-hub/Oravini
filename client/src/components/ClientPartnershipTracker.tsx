@@ -44,7 +44,7 @@ const CALENDLY: Record<string, string> = {
   emergency:      `${CALENDLY_BASE}/emergency-support`,
   webinar_review: `${CALENDLY_BASE}/webinar-review`,
   launch_prep:    `${CALENDLY_BASE}/launch-prep`,
-  '30min':        `${CALENDLY_BASE}/30min`,
+  '30min':        'https://calendly.com/aryan07surana/30min',
 };
 
 const OWNER_CFG = {

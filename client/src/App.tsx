@@ -58,6 +58,8 @@ import InstagramUnified from "@/pages/client/InstagramUnified";
 import Terms from "@/pages/Terms";
 import Onboarding from "@/pages/Onboarding";
 import VerifyPhone from "@/pages/VerifyPhone";
+import AddPhone from "@/pages/AddPhone";
+import BookCall from "@/pages/BookCall";
 import PublicForm from "@/pages/PublicForm";
 import PublicBooking from "@/pages/PublicBooking";
 import CancelBooking from "@/pages/CancelBooking";
@@ -222,6 +224,10 @@ import AdminVideoMarketing from "@/pages/admin/AdminVideoMarketing";
 import AdminDailyTracker from "@/pages/admin/AdminDailyTracker";
 import AdminContentTracker from "@/pages/admin/AdminContentTracker";
 import AdminToolHeatmap from "@/pages/admin/AdminToolHeatmap";
+import AdminAuditLeads from "@/pages/admin/AdminAuditLeads";
+import AuditReport from "@/pages/client/AuditReport";
+import AdminWorkWithUs from "@/pages/admin/AdminWorkWithUs";
+import WorkWithUs from "@/pages/WorkWithUs";
 import AdminMetaAdsManager from "@/pages/admin/AdminMetaAdsManager";
 import ProjectTracker from "@/pages/admin/ProjectTracker";
 import AdminFeedback from "@/pages/admin/AdminFeedback";
@@ -282,8 +288,17 @@ function Guard({ component: Component, adminOnly = false, ...props }: any) {
   if (user.email === "oravini@gmail.com") return <Redirect to="/super-admin/overview" />;
   if (adminOnly && (user as any).role !== "admin") return <Redirect to="/dashboard" />;
   if ((user as any).role !== "admin" && !(user as any).surveyCompleted) return <Redirect to="/onboarding" />;
+  if ((user as any).role !== "admin" && !(user as any).phone) return <Redirect to="/add-phone" />;
   if ((user as any).role !== "admin" && !user.planConfirmed) return <Redirect to="/select-plan" />;
   return <Component {...props} />;
+}
+
+/** Login only (no onboarding/plan gate): the audit report is promised right after signup. */
+function AuthOnly({ component: Component }: any) {
+  const { user, isLoading } = useAuth();
+  if (isLoading) return <div className="flex items-center justify-center min-h-screen bg-white"><div className="w-6 h-6 rounded-full border-2 animate-spin" style={{ borderColor: "#2e78ef", borderTopColor: "transparent" }} /></div>;
+  if (!user) return <Redirect to="/login?redirect=/audit/report" />;
+  return <Component />;
 }
 
 function HomeRedirect() {
@@ -297,6 +312,7 @@ function HomeRedirect() {
   if (user.email === "oravini@gmail.com") return <Redirect to="/super-admin/overview" />;
   if ((user as any).role === "admin") return <Redirect to="/admin" />;
   if (!(user as any).surveyCompleted) return <Redirect to="/onboarding" />;
+  if (!(user as any).phone) return <Redirect to="/add-phone" />;
   if (!user.planConfirmed) return <Redirect to="/select-plan" />;
   return <Redirect to="/dashboard" />;
 }
@@ -392,10 +408,13 @@ function AppRoutes() {
       <Route path="/blog" component={BlogIndexPage} />
       <Route path="/blog/:slug">{(params) => <BlogPostPage slug={params.slug} />}</Route>
       <Route path="/apply" component={Apply} />
+      <Route path="/work-with-us" component={WorkWithUs} />
       <Route path="/audit" component={Audit} />
       <Route path="/select-plan" component={SelectPlan} />
       <Route path="/verify-phone" component={VerifyPhone} />
       <Route path="/onboarding" component={Onboarding} />
+      <Route path="/add-phone" component={AddPhone} />
+      <Route path="/book-a-call" component={BookCall} />
       {/* /f/:slug is shared by forms (forms.slug) and funnel roots (funnels.slug) — two
           separate tables. Forms keep priority so every existing form link renders exactly
           as before; only when the forms API 404s do we fall through to the funnel's first
@@ -561,6 +580,9 @@ function AppRoutes() {
       <Route path="/admin/community">{() => <Guard component={AdminCommunity} adminOnly />}</Route>
       <Route path="/admin/daily-tracker">{() => <Guard component={AdminDailyTracker} adminOnly />}</Route>
       <Route path="/admin/content-tracker">{() => <Guard component={AdminContentTracker} adminOnly />}</Route>
+      <Route path="/admin/audit-leads">{() => <Guard component={AdminAuditLeads} adminOnly />}</Route>
+      <Route path="/admin/work-with-us">{() => <Guard component={AdminWorkWithUs} adminOnly />}</Route>
+      <Route path="/audit/report">{() => <AuthOnly component={AuditReport} />}</Route>
       <Route path="/admin/tool-heatmap">{() => <Guard component={AdminToolHeatmap} adminOnly />}</Route>
       <Route path="/admin/project-tracker">{() => <Guard component={ProjectTracker} adminOnly />}</Route>
       <Route path="/admin/feedback">{() => <Guard component={AdminFeedback} adminOnly />}</Route>

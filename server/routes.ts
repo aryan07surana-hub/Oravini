@@ -14,6 +14,13 @@ import path from "path";
 import fs from "fs";
 import { sql, eq, desc, asc, and, inArray } from "drizzle-orm";
 import { storage, pool, db } from "./storage";
+import { registerAuditRoutes } from "./auditFlow/routes";
+import { registerWorkWithUsRoutes } from "./workWithUs/workWithUs";
+import { normalizePhone } from "./auditFlow/content";
+import { resolveOnboardingContact } from "./onboardingContact";
+import { resolvePhoneUpdate } from "./userPhone";
+import { notifyTeamOfApplication, parseRecipients } from "./workWithUs/teamAlert";
+import { sendPlatformMail } from "./mailer";
 import { captureLeadToCrmInBackground, pickUtm, webinarContactSource } from "./crmLeadCapture";
 import { registerContentDnaRoutes } from "./contentDnaRoutes";
 import { resolveIgMindmap } from "../shared/igMindmap";
@@ -799,6 +806,8 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     try {
       const { name, email, password, referralCode } = req.body;
       if (!name || !email || !password) return res.status(400).json({ message: "Name, email and password are required" });
+      const phone = normalizePhone(req.body?.phone);
+      if (!phone) return res.status(400).json({ message: "A valid phone number with country code is required" });
       
       // ─── Password Strength Validation ─────────────────────────────────────
       const { validatePasswordStrength } = await import("./security");
@@ -831,8 +840,8 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
         console.warn("[security] Breach check failed, continuing:", breachErr);
       }
       const hashed = await hashPassword(password);
-      const user = await storage.createUser({ name, email, password: hashed, role: "client", planConfirmed: false, phoneVerified: true, surveyCompleted: false } as any);
-      syncToOraviniCRM({ email: user.email, name: user.name, source: "self_register", plan: user.plan, tierLabel: "Tier 1 (Free)", event: "new_signup" });
+      const user = await storage.createUser({ name, email, phone, password: hashed, role: "client", planConfirmed: false, phoneVerified: true, surveyCompleted: false } as any);
+      syncToOraviniCRM({ email: user.email, name: user.name, phone, source: "self_register", plan: user.plan, tierLabel: "Tier 1 (Free)", event: "new_signup" });
       // Auto-enroll in "join" sequences
       storage.getEmailSequences().then(seqs => {
         seqs.filter(s => s.trigger === "join" && s.active).forEach(s => storage.enrollUserInSequence(user.id, s.id).catch(() => { }));
@@ -1095,6 +1104,15 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
 
   app.post("/api/auth/logout", (req, res) => {
     req.logout(() => res.json({ message: "Logged out" }));
+  });
+
+  // Phone for accounts that have none (Google/Facebook signup, older accounts). Needed so the team can reach every user.
+  app.post("/api/user/phone", requireAuth, async (req, res) => {
+    const r = resolvePhoneUpdate(req.body);
+    if (!r.ok) return res.status(400).json({ message: r.message });
+    await storage.updateUser((req.user as any).id, { phone: r.phone } as any);
+    const fresh = await storage.getUser((req.user as any).id);
+    res.json(fresh ? { ...fresh, password: undefined } : { ok: true });
   });
 
   app.get("/api/auth/me", requireAuth, async (req, res) => {
@@ -1653,6 +1671,10 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       const monetizationModels = body.monetizationModels ?? existing?.monetization_models ?? null;
       const weeklyTime = body.weeklyTime ?? existing?.weekly_time ?? null;
       const eliteInterest = body.answers?.eliteInterest ?? existing?.answers?.eliteInterest;
+      // Contact details (new final onboarding step). Phone is validated; name is trimmed. Saved on the user so admin sees it everywhere.
+      const contact = resolveOnboardingContact(body, (req.user as any)?.phone);
+      if (!contact.ok) return res.status(400).json({ message: contact.message });
+      const contactPhone = contact.phone, contactName = contact.name;
 
       if (!experience || !monthlyRevenue || !primaryGoal) {
         return res.status(400).json({ message: "All survey questions must be answered." });
@@ -1670,9 +1692,10 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
           primaryGoal, platform, platforms, heardAbout, instagramLink, youtubeLink,
           monetizationModels, weeklyTime,
           eliteInterest,
+          contactName: contactName || undefined, contactPhone: contactPhone || undefined,
         },
       });
-      await storage.updateUser(userId, { surveyCompleted: true } as any);
+      await storage.updateUser(userId, { surveyCompleted: true, ...(contactPhone ? { phone: contactPhone } : {}), ...(contactName.length > 1 ? { name: contactName } : {}) } as any);
       const updated = await storage.getUser(userId);
       // Merge survey fields onto the session user so /api/auth/me returns them immediately
       if (req.user) Object.assign(req.user as any, {
@@ -8365,6 +8388,24 @@ Return JSON:
     } catch (err: any) {
       return res.status(500).json({ message: err.message });
     }
+  });
+
+  // Audit funnel v2 (answers + contact -> teaser; full report after account creation; admin list).
+  await registerAuditRoutes(app, {
+    query: (text, values) => pool.query(text, values),
+    ai: (system, user, maxTokens) => _aiChatJson(system, user, { maxTokens, temperature: 0.6, feature: "audit" }),
+    onLead: (l) => { syncToOraviniCRM({ email: l.email, name: l.name, phone: l.phone, source: "audit", platform: "Instagram", niche: l.niche, auditScore: l.score }); },
+  });
+
+  // Work with us: application form (every Work with us button leads here), admin list + status.
+  await registerWorkWithUsRoutes(app, {
+    query: (text, values) => pool.query(text, values),
+    onApplication: (a) => {
+      syncToOraviniCRM({ email: a.email, name: a.name, phone: a.phone, source: "work_with_us", platform: "Instagram" } as any);
+      // Internal alert only (team inbox set by WORK_WITH_US_ALERT_EMAILS). Nothing is sent to the applicant.
+      const base = (process.env.PUBLIC_APP_URL || process.env.APP_URL || "").replace(/\/$/, "");
+      void notifyTeamOfApplication({ ...a, source: a.origin }, { recipients: parseRecipients(process.env.WORK_WITH_US_ALERT_EMAILS), send: sendPlatformMail, adminUrl: base ? `${base}/admin/work-with-us` : undefined, log: (m) => console.log(m) });
+    },
   });
 
   // POST /api/leads/audit — public: full audit funnel submission with Instagram analysis

@@ -1,3 +1,4 @@
+import { useCalmLight } from "@/hooks/use-calm-light";
 import { useState } from "react";
 import { useParams } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -20,6 +21,7 @@ function formatInTz(isoStr: string, fmt: string): string {
 }
 
 export default function RescheduleBooking() {
+  useCalmLight();
   const params = useParams<{ bookingId: string }>();
   const bookingId = params.bookingId;
   const [selectedDate, setSelectedDate] = useState("");

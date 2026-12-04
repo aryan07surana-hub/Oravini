@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import PhoneInput from "@/components/PhoneInput";
 import { OraviniMark } from "@/components/OraviniLogo";
 import { useLocation } from "wouter";
 import { useMutation } from "@tanstack/react-query";
@@ -8,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Eye, EyeOff, Lock, Mail, ArrowLeft, User } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail, ArrowLeft, User, Phone } from "lucide-react";
 import { SiGoogle, SiFacebook } from "react-icons/si";
 const oraviniLogoPath = "/oravini-logo.png";
 
@@ -89,6 +90,14 @@ export default function Login() {
   const [regEmail, setRegEmail] = useState("");
   const [regPassword, setRegPassword] = useState("");
   const [regConfirm, setRegConfirm] = useState("");
+  const [regPhone, setRegPhone] = useState("");
+  // Prefill from the free audit (name/email/phone captured there).
+  useEffect(() => {
+    try {
+      const c = JSON.parse(sessionStorage.getItem("oravini.audit.contact") || "null");
+      if (c) { setRegName(n => n || c.name || ""); setRegEmail(e => e || c.email || ""); setRegPhone(ph => ph || c.phone || ""); }
+    } catch {}
+  }, []);
   const [showRegPw, setShowRegPw] = useState(false);
 
   // Forgot password state
@@ -157,6 +166,7 @@ export default function Login() {
     mutationFn: async () => {
       if (!regName.trim()) throw new Error("Full name is required");
       if (!regEmail.trim()) throw new Error("Email is required");
+      if (regPhone.replace(/\D/g, "").length < 7) throw new Error("A valid phone number with country code is required");
       if (regPassword.length < 8) throw new Error("Password must be at least 8 characters");
       if (regPassword !== regConfirm) throw new Error("Passwords do not match");
       // Read referral code: prefer URL ?ref= param, fallback to cookie
@@ -167,7 +177,7 @@ export default function Login() {
       if (urlRef && !refCookie) {
         fetch(`/api/referral/track?code=${encodeURIComponent(urlRef)}`).catch(() => {});
       }
-      return apiRequest("POST", "/api/auth/register", { name: regName.trim(), email: regEmail.trim(), password: regPassword, ...(referralCode ? { referralCode } : {}) });
+      return apiRequest("POST", "/api/auth/register", { name: regName.trim(), email: regEmail.trim(), phone: regPhone.trim(), password: regPassword, ...(referralCode ? { referralCode } : {}) });
     },
     onSuccess: redirectAfterAuth,
     onError: (err: any) => toast({ title: "Registration failed", description: err.message, variant: "destructive" }),
@@ -400,6 +410,10 @@ export default function Login() {
                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: "#98a2b3" }} />
                     <Input data-testid="input-reg-email" type="email" placeholder="you@example.com" value={regEmail} onChange={e => setRegEmail(e.target.value)} className="pl-10 h-11 border-slate-200 bg-white text-slate-900 placeholder:text-slate-400" autoComplete="email" />
                   </div>
+                </div>
+                <div className="space-y-2">
+                  <Label style={{ color: "#475467" }}>Phone Number</Label>
+                  <PhoneInput testid="input-reg-phone" value={regPhone} onChange={setRegPhone} />
                 </div>
                 <div className="space-y-2">
                   <Label style={{ color: "#475467" }}>Password</Label>

@@ -1,8 +1,10 @@
+import WorkWithUsCta from "@/components/workWithUs/WorkWithUsCta";
+import PhoneInput from "@/components/PhoneInput";
 import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
 
 const GOLD = "#2e78ef";
-const CALENDLY = "https://calendly.com/brandversee/30min";
+const CALENDLY = "https://calendly.com/aryan07surana/30min";
 
 const CONTENT_TYPES = [
   "Reels & Short Videos",
@@ -43,6 +45,7 @@ interface AuditForm {
   struggles: string[];
   goals: string[];
   instagramUrl: string;
+  stage: string; postingFrequency: string; hoursPerWeek: string; currentRevenue: string; currentOffer: string; pastAttempts: string; competitor: string;
 }
 
 interface IgProfile {
@@ -58,7 +61,20 @@ interface IgProfile {
   isPrivate?: boolean;
 }
 
-type Step = "intro" | 1 | 2 | 3 | 4 | 5 | "scanning" | "ig-found" | "processing" | "report";
+type Step = "intro" | 1 | 2 | 3 | 4 | 5 | "scanning" | "ig-found" | "extra" | "contact" | "processing" | "report";
+
+const STAGES = ["Just starting (under 3 months)", "Posting but little traction", "Growing steadily", "Already earning from my audience"];
+const FREQUENCIES = ["Less than once a week", "1-2 times a week", "3-5 times a week", "Daily or more"];
+const HOURS = ["Under 2 hours", "2-5 hours", "5-10 hours", "10+ hours"];
+const REVENUE = ["Nothing yet", "Under $500/mo", "$500-$2,000/mo", "$2,000-$10,000/mo", "$10,000+/mo"];
+
+/** Ratio that always fits its tile: 1145530 -> "1.1Mx". */
+function ffFmt(followers: number, following: number): string {
+  if (!following) return "–";
+  const r = followers / following;
+  if (r < 100) return `${+r.toFixed(1)}x`;
+  return `${r >= 1e6 ? +(r / 1e6).toFixed(1) + "M" : r >= 1e3 ? +(r / 1e3).toFixed(1) + "K" : Math.round(r)}x`;
+}
 
 function ProgressBar({ current, total }: { current: number; total: number }) {
   return (
@@ -291,7 +307,9 @@ export default function Audit() {
   const [step, setStep] = useState<Step>("intro");
   const [form, setForm] = useState<AuditForm>({
     niche: "", contentTypes: [], targetAudience: "", struggles: [], goals: [], instagramUrl: "",
+    stage: "", postingFrequency: "", hoursPerWeek: "", currentRevenue: "", currentOffer: "", pastAttempts: "", competitor: "",
   });
+  const [contact, setContact] = useState({ name: "", email: "", phone: "" });
   const [igProfile, setIgProfile] = useState<IgProfile | null>(null);
   const [report, setReport] = useState<any>(null);
   const [error, setError] = useState("");
@@ -344,23 +362,25 @@ export default function Audit() {
     setTimeout(() => { setStep("ig-found"); scrollTop(); }, 800);
   };
 
+  const contactOk = contact.name.trim().length > 1 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact.email.trim()) && contact.phone.replace(/\D/g, "").length >= 7;
   const submitAudit = async () => {
     setError("");
     setStep("processing");
     scrollTop();
     try {
-      const res = await fetch("/api/leads/audit", {
+      const res = await fetch("/api/audit/submit", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, igProfileData: igProfile }),
+        body: JSON.stringify({ answers: form, contact: { name: contact.name.trim(), email: contact.email.trim(), phone: contact.phone.trim() }, igProfileData: igProfile }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || "Audit failed");
-      setReport(data.report);
+      try { sessionStorage.setItem("oravini.audit.contact", JSON.stringify({ name: contact.name.trim(), email: contact.email.trim(), phone: contact.phone.trim() })); } catch {}
+      setReport(data.teaser);
       setStep("report");
       scrollTop();
     } catch (e: any) {
       setError(e.message || "Something went wrong. Please try again.");
-      setStep("ig-found");
+      setStep("contact");
     }
   };
 
@@ -666,7 +686,7 @@ export default function Audit() {
                       marginBottom: igProfile.bio ? 14 : 0
                     }}>
                       <span style={{ fontSize: 12, fontWeight: 600, color: igProfile.followers > igProfile.following ? "#4ade80" : "#fbbf24" }}>
-                        {(igProfile.followers / Math.max(igProfile.following, 1)).toFixed(1)}x F/F Ratio — {igProfile.followers > igProfile.following ? "Strong Authority ✓" : "Needs Improvement"}
+                        {ffFmt(igProfile.followers, igProfile.following)} F/F Ratio — {igProfile.followers > igProfile.following ? "Strong Authority ✓" : "Needs Improvement"}
                       </span>
                     </div>
                   )}
@@ -681,8 +701,8 @@ export default function Audit() {
                   )}
                 </div>
                 
-                <button onClick={submitAudit} style={{ width: "100%", background: GOLD, color: "#ffffff", fontWeight: 800, fontSize: 15, padding: "15px", borderRadius: 10, border: "none", cursor: "pointer", boxShadow: `0 4px 16px ${GOLD}40` }}>
-                  🚀 Generate My Full AI Audit →
+                <button onClick={() => { setStep("extra"); scrollTop(); }} style={{ width: "100%", background: GOLD, color: "#ffffff", fontWeight: 800, fontSize: 15, padding: "15px", borderRadius: 10, border: "none", cursor: "pointer", boxShadow: `0 4px 16px ${GOLD}40` }}>
+                  Continue: a few more questions →
                 </button>
                 <p style={{ fontSize: 11, color: "rgba(16,24,40,0.42)", textAlign: "center", marginTop: 12 }}>This will take 20-40 seconds to analyze everything</p>
               </>
@@ -699,7 +719,7 @@ export default function Audit() {
                       : "No problem — we'll build a detailed audit from your answers."}
                   </p>
                 </div>
-                <button onClick={submitAudit} style={{ width: "100%", background: GOLD, color: "#ffffff", fontWeight: 800, fontSize: 15, padding: "14px", borderRadius: 10, border: "none", cursor: "pointer", marginBottom: 12 }}>
+                <button onClick={() => { setStep("extra"); scrollTop(); }} style={{ width: "100%", background: GOLD, color: "#ffffff", fontWeight: 800, fontSize: 15, padding: "14px", borderRadius: 10, border: "none", cursor: "pointer", marginBottom: 12 }}>
                   Build My Audit Anyway →
                 </button>
                 <button onClick={() => { setStep(5); scrollTop(); }} style={{ width: "100%", padding: "11px", borderRadius: 10, border: "1px solid rgba(16,24,40,0.1)", background: "transparent", color: "rgba(16,24,40,0.57)", fontSize: 13, cursor: "pointer" }}>← Try a different username</button>
@@ -709,6 +729,41 @@ export default function Audit() {
         )}
 
         {/* ── PROCESSING ────────────────────────────────────────────── */}
+        {step === "extra" && (
+          <div style={card} data-testid="audit-step-extra">
+            <h2 style={{ fontSize: 22, fontWeight: 800, marginBottom: 6 }}>A few more questions</h2>
+            <p style={{ fontSize: 13, color: "rgba(16,24,40,0.6)", marginBottom: 20 }}>These make your plan fit your real situation, not a generic one.</p>
+            {([["Where are you right now?", "stage", STAGES], ["How often do you post?", "postingFrequency", FREQUENCIES], ["How much time can you give content each week?", "hoursPerWeek", HOURS], ["What do you earn from your audience today?", "currentRevenue", REVENUE]] as [string, keyof AuditForm, string[]][]).map(([q, k, opts]) => (
+              <div key={k} style={{ marginBottom: 18 }}>
+                <p style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>{q}</p>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>{opts.map(o => <MultiChip key={o} label={o} selected={form[k] === o} onClick={() => setField(k, o)} />)}</div>
+              </div>
+            ))}
+            <input style={{ ...input, marginBottom: 10 }} placeholder="What do you sell or offer today? (optional)" value={form.currentOffer} onChange={e => setField("currentOffer", e.target.value)} data-testid="audit-offer" />
+            <input style={{ ...input, marginBottom: 10 }} placeholder="What have you already tried that didn't work? (optional)" value={form.pastAttempts} onChange={e => setField("pastAttempts", e.target.value)} />
+            <input style={{ ...input, marginBottom: 20 }} placeholder="One account you want to beat (optional, @handle)" value={form.competitor} onChange={e => setField("competitor", e.target.value)} />
+            <div style={{ display: "flex", gap: 10 }}>
+              <button style={backBtn} onClick={() => setStep("ig-found")}>← Back</button>
+              <button style={nextBtn(!!(form.stage && form.postingFrequency && form.hoursPerWeek && form.currentRevenue))} disabled={!(form.stage && form.postingFrequency && form.hoursPerWeek && form.currentRevenue)} onClick={() => { setStep("contact"); scrollTop(); }} data-testid="audit-extra-next">Next →</button>
+            </div>
+          </div>
+        )}
+
+        {step === "contact" && (
+          <div style={card} data-testid="audit-step-contact">
+            <h2 style={{ fontSize: 22, fontWeight: 800, marginBottom: 6 }}>Where should we send your audit?</h2>
+            <p style={{ fontSize: 13, color: "rgba(16,24,40,0.6)", marginBottom: 20 }}>Your score and top opportunities show right away. Create a free account to unlock the full report.</p>
+            <input style={{ ...input, marginBottom: 10 }} placeholder="Your name" value={contact.name} onChange={e => setContact(c => ({ ...c, name: e.target.value }))} data-testid="audit-name" />
+            <input style={{ ...input, marginBottom: 10 }} type="email" placeholder="Email" value={contact.email} onChange={e => setContact(c => ({ ...c, email: e.target.value }))} data-testid="audit-email" />
+            <div style={{ marginBottom: 14 }}><PhoneInput testid="audit-phone" value={contact.phone} onChange={v => setContact(c => ({ ...c, phone: v }))} /></div>
+            {error && <p style={{ color: "#d92d20", fontSize: 13, marginBottom: 10 }}>{error}</p>}
+            <div style={{ display: "flex", gap: 10 }}>
+              <button style={backBtn} onClick={() => setStep("extra")}>← Back</button>
+              <button style={nextBtn(contactOk)} disabled={!contactOk} onClick={submitAudit} data-testid="audit-generate">Build my audit →</button>
+            </div>
+          </div>
+        )}
+
         {step === "processing" && (
           <div style={card}>
             <ProcessingScreen />
@@ -727,17 +782,17 @@ export default function Audit() {
               <h2 style={{ fontSize: "clamp(20px, 4vw, 26px)", fontWeight: 900, color: "#101828", marginBottom: 24, lineHeight: 1.2 }}>{report.headline}</h2>
               <ScoreDial score={report.overallScore} label={report.scoreLabel} />
               {/* Real IG stats */}
-              {igProfile?.found && (
+              {report.profile && (
                 <div style={{ display: "flex", gap: 10, marginTop: 20, paddingTop: 16, borderTop: "1px solid rgba(16,24,40,0.07)" }}>
-                  <MetricPill label="Followers" value={igProfile.followers ? fmtNum(igProfile.followers) : "–"} />
-                  <MetricPill label="Following" value={igProfile.following ? fmtNum(igProfile.following) : "–"} />
-                  <MetricPill label="Posts" value={igProfile.posts ? fmtNum(igProfile.posts) : "–"} />
-                  {igProfile.followers && igProfile.following && (
+                  <MetricPill label="Followers" value={report.profile.followers ? fmtNum(report.profile.followers) : "–"} />
+                  <MetricPill label="Following" value={report.profile.following ? fmtNum(report.profile.following) : "–"} />
+                  <MetricPill label="Posts" value={report.profile.posts ? fmtNum(report.profile.posts) : "–"} />
+                  {report.profile.followers > 0 && report.profile.following > 0 && (
                     <MetricPill
                       label="F/F Ratio"
-                      value={(igProfile.followers / Math.max(igProfile.following, 1)).toFixed(1) + "x"}
-                      note={igProfile.followers > igProfile.following ? "Great" : "Needs work"}
-                      color={igProfile.followers > igProfile.following ? "#4ade80" : GOLD}
+                      value={ffFmt(report.profile.followers, report.profile.following)}
+                      note={report.profile.followers > report.profile.following ? "Great" : "Needs work"}
+                      color={report.profile.followers > report.profile.following ? "#4ade80" : GOLD}
                     />
                   )}
                 </div>
@@ -820,13 +875,6 @@ export default function Audit() {
               </div>
             </div>
 
-            {/* Revenue Potential */}
-            <div style={{ background: `${GOLD}0a`, border: `1px solid ${GOLD}28`, borderRadius: 20, padding: "28px", marginBottom: 14, textAlign: "center" }}>
-              <p style={{ fontSize: 12, fontWeight: 700, color: GOLD, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 8 }}>Revenue Potential in 90 Days</p>
-              <p style={{ fontSize: 28, fontWeight: 900, color: "#101828" }}>{report.revenueEstimate}</p>
-              {report.revenueContext && <p style={{ fontSize: 13, color: "rgba(16,24,40,0.57)", marginTop: 8, lineHeight: 1.5 }}>{report.revenueContext}</p>}
-            </div>
-
             {/* Locked: Full roadmap + deep audit */}
             <div style={{ background: "#ffffff", border: `1px solid ${GOLD}35`, borderRadius: 20, padding: "32px", textAlign: "center", position: "relative", overflow: "hidden", marginBottom: 14 }}>
               <div style={{ position: "absolute", inset: 0, background: "rgba(255,255,255,0.7)", backdropFilter: "blur(4px)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1, borderRadius: 20 }}>
@@ -837,12 +885,12 @@ export default function Audit() {
                     {report.upgradeTeaser}
                   </p>
                   <div style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 340, margin: "0 auto" }}>
-                    <Link href="/login?tab=register">
+                    <Link href="/login?tab=register&redirect=/audit/report">
                       <button style={{ display: "block", width: "100%", background: GOLD, color: "#ffffff", fontWeight: 800, fontSize: 15, padding: "14px 24px", borderRadius: 10, cursor: "pointer", border: "none" }}>
                         Sign Up to View Full Report →
                       </button>
                     </Link>
-                    <Link href="/login">
+                    <Link href="/login?redirect=/audit/report">
                       <button style={{ display: "block", width: "100%", background: "rgba(16,24,40,0.05)", border: "1px solid rgba(16,24,40,0.12)", color: "rgba(16,24,40,0.82)", fontWeight: 600, fontSize: 14, padding: "12px 24px", borderRadius: 10, cursor: "pointer" }}>
                         Already have an account? Login
                       </button>
@@ -850,20 +898,24 @@ export default function Audit() {
                   </div>
                 </div>
               </div>
-              {/* Blurred preview */}
+              {/* What the account unlocks */}
               <h3 style={{ fontSize: 15, fontWeight: 800, color: "#101828", marginBottom: 14 }}>🗺️ Your 90-Day Growth Roadmap</h3>
-              <div style={{ display: "flex", flexDirection: "column", gap: 10, filter: "blur(6px)", pointerEvents: "none", userSelect: "none" }}>
-                {[["Days 1–30", "Foundation & content system"], ["Days 31–60", "Audience growth engine"], ["Days 61–90", "Monetisation launch"]].map(([phase, focus]) => (
-                  <div key={phase} style={{ background: "rgba(16,24,40,0.04)", borderRadius: 10, padding: "12px 16px", textAlign: "left" }}>
-                    <span style={{ color: GOLD, fontSize: 12, fontWeight: 700 }}>{phase}: </span>
-                    <span style={{ color: "rgba(16,24,40,0.72)", fontSize: 13 }}>{focus}</span>
+              <div style={{ display: "flex", flexDirection: "column", gap: 10, filter: "blur(5px)", pointerEvents: "none", userSelect: "none" }} data-testid="locked-preview">
+                {(report.roadmapPhases || []).map((p: any) => (
+                  <div key={p.phase} style={{ background: "rgba(16,24,40,0.04)", borderRadius: 10, padding: "12px 16px", textAlign: "left" }}>
+                    <span style={{ color: GOLD, fontSize: 12, fontWeight: 700 }}>{p.phase}: </span><span style={{ color: "rgba(16,24,40,0.72)", fontSize: 13 }}>{p.focus}</span>
                   </div>
                 ))}
               </div>
+              <ul style={{ textAlign: "left", fontSize: 13, color: "rgba(16,24,40,0.7)", marginTop: 16, paddingLeft: 18, lineHeight: 1.8 }}>
+                {(report.lockedSections || []).map((x: string) => <li key={x}>{x}</li>)}
+              </ul>
             </div>
 
+            <WorkWithUsCta source="audit_teaser" />
+
             <div style={{ textAlign: "center", padding: "0 20px" }}>
-              <p style={{ fontSize: 12, color: "rgba(16,24,40,0.2)" }}>Sign up or login to access your full report inside the dashboard.</p>
+              <p style={{ fontSize: 12, color: "rgba(16,24,40,0.2)" }}>Create a free account with the same email ({contact.email}) to see your full report.</p>
             </div>
           </div>
         )}

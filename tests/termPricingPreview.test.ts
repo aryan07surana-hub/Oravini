@@ -125,7 +125,7 @@ test("Tier 5 uses the original visual block and a real Brandverse route",async()
  const {renderToStaticMarkup}=await import("react-dom/server");
  const {default:Pricing}=await import("../client/src/components/video-marketing/TermPricingPreview");
  const html=renderToStaticMarkup(React.createElement(Pricing));
- assert.match(html,/<a class="elite-link" href="\/brandverse">Learn About Tier 5/);
+ assert.match(html,/<a class="elite-link" href="\/work-with-us\?src=pricing">Work with us/);
  assert.ok(html.includes("Tier 5 · Exclusive"));
  assert.ok(html.includes("Work With Us"));
  assert.ok(!html.includes("Demo only. Booking is disabled."));

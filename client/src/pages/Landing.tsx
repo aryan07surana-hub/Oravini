@@ -10,7 +10,7 @@ import TermPricingPreview from "@/components/video-marketing/TermPricingPreview"
 import { LandingCursor } from "@/components/landing/LandingCursor";
 import { DMDemo, IdeasDemo, SchedulerDemo, VideoDemo, WebinarDemo, StreakDemo } from "@/components/landing/LandingDemos";
 
-const CALENDLY = "https://calendly.com/brandversee/30min";
+const CALENDLY = "https://calendly.com/aryan07surana/30min";
 
 
 // ── Scroll-triggered dashboard mock: line draws, numbers tick up, ring fills, checklist ticks off ──

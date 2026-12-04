@@ -1,3 +1,4 @@
+import { useCalmLight } from "@/hooks/use-calm-light";
 import { useState } from "react";
 import { useParams } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -210,6 +211,7 @@ function SlotGrid({ slots, selected, onSelect, clientTz }: {
 
 /* ─── Main ─────────────────────────────────────────────────── */
 export default function PublicBooking() {
+  useCalmLight();
   const params = useParams<{ slug: string }>();
   const slug = params.slug;
 

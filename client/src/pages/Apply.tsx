@@ -2,7 +2,7 @@ import { OraviniMark } from "@/components/OraviniLogo";
 import { Link } from "wouter";
 
 const GOLD = "#2e78ef";
-const CALENDLY = "https://calendly.com/brandversee/30min";
+const CALENDLY = "https://calendly.com/aryan07surana/30min";
 
 function CheckItem({ children }: { children: React.ReactNode }) {
   return (

@@ -6,7 +6,7 @@ const oraviniLogoPath = "/oravini-logo.png";
 
 const GOLD = "#2e78ef";
 const GOLD_BRIGHT = "#5b9bf5";
-const CALENDLY = "https://calendly.com/brandversee/30min";
+const CALENDLY = "https://calendly.com/aryan07surana/30min";
 
 // ── Particle Canvas ──────────────────────────────────────────────────────────
 function ParticleCanvas() {
@@ -1623,8 +1623,8 @@ export default function OraviniLanding() {
                   ))}
                 </div>
                 <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
-                  <button onClick={() => nav("/brandverse")} style={{ background: `linear-gradient(135deg, ${GOLD_BRIGHT}, ${GOLD})`, color: "#000", fontWeight: 800, fontSize: 15, border: "none", borderRadius: 12, padding: "15px 36px", cursor: "pointer", boxShadow: `0 0 40px rgba(46,120,239,0.25)` }}>
-                    Learn About Tier 5 →
+                  <button onClick={() => nav("/work-with-us?src=pricing")} style={{ background: `linear-gradient(135deg, ${GOLD_BRIGHT}, ${GOLD})`, color: "#000", fontWeight: 800, fontSize: 15, border: "none", borderRadius: 12, padding: "15px 36px", cursor: "pointer", boxShadow: `0 0 40px rgba(46,120,239,0.25)` }}>
+                    Work with us →
                   </button>
                   <a href={CALENDLY} target="_blank" rel="noopener noreferrer" style={{ background: "rgba(255,255,255,0.04)", border: `1.5px solid ${GOLD}55`, color: GOLD, fontWeight: 700, fontSize: 15, borderRadius: 12, padding: "15px 32px", cursor: "pointer", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 8, transition: "background 0.2s" }}
                     onMouseEnter={e => (e.currentTarget.style.background = `rgba(46,120,239,0.1)`)}
