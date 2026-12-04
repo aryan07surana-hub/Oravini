@@ -397,7 +397,7 @@ const BOT_TOPICS: BotTopic[] = [
   {
     id: "vs_tier4",
     keywords: ["tier", "pro", "upgrade", "difference"],
-    answer: "Tier 4 (Pro) gives you the Oravini platform + tools to execute yourself. Tier 5 gives you the team executing WITH you — strategy, weekly calls, direct access, and done-with-you content. Scale Your Software is another level on top: we build you a custom platform.",
+    answer: "The Pro plan gives you the Oravini platform + tools to execute yourself. Tier 5 gives you the team executing WITH you — strategy, weekly calls, direct access, and done-with-you content. Scale Your Software is another level on top: we build you a custom platform.",
     suggest: ["What's included?", "Scale Your Software", "Pricing"],
   },
   {
@@ -961,7 +961,7 @@ function Timeline() {
 ─────────────────────────────────────────────────────────── */
 const FAQS: { q: string; a: string }[] = [
   { q: "Who is Tier 5 for?", a: "Creators, influencers, consultants, and info-product sellers who already have some audience or clear direction and want a real growth system — not another course. If you're serious about scaling your offer and content engine, you're our person." },
-  { q: "How is this different from the Pro plan (Tier 4)?", a: "Pro gives you the Oravini platform to execute yourself. Tier 5 gives you the team — strategy, weekly 1-on-1 calls, done-with-you content, and direct access. Scale Your Software adds a custom-built branded platform on top of that." },
+  { q: "How is this different from the Pro plan?", a: "Pro gives you the Oravini platform to execute yourself. Tier 5 gives you the team — strategy, weekly 1-on-1 calls, done-with-you content, and direct access. Scale Your Software adds a custom-built branded platform on top of that." },
   { q: "What happens on the strategy call?", a: "30 minutes, 1-on-1 with the team. We diagnose your content, audience, and offer live, then sketch a 90-day plan (and map Scale Your Software if it fits). Zero pitch — you leave with a roadmap either way." },
   { q: "Can I migrate from another platform or agency?", a: "Yes. Most Tier 5 clients come off an agency or a tangle of SaaS tools. We map the transition so nothing drops — content, audience data, integrations all move cleanly." },
   { q: "What integrations do you support?", a: "Email (Mailchimp, ConvertKit, Beehiiv), scheduling (Calendly, Savvycal), payments (Stripe, Whop), CRMs, and the social APIs. In Scale Your Software we build native integrations directly into your own platform." },

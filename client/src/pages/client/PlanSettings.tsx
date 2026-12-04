@@ -508,7 +508,7 @@ export default function PlanSettings() {
                       <div>
                         <p className="text-sm font-bold text-white mb-1">Are you sure you want to cancel?</p>
                         <p className="text-xs text-zinc-400 leading-relaxed">
-                          Your plan will drop to Free (5 credits/day) right now. You'll lose access to all paid features immediately.
+                          Your plan will drop to Free (100 credits/month) right now. You'll lose access to all paid features immediately.
                           After confirming here, go to Whop to cancel your billing so you're not charged again.
                         </p>
                       </div>

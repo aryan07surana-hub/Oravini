@@ -118,10 +118,10 @@ export default function Credits() {
   const { data, isLoading } = useQuery<any>({ queryKey: ["/api/credits"] });
 
   const total = data ? data.balance.monthlyCredits + data.balance.bonusCredits : 0;
-  const planAllowance = PLAN_MONTHLY[plan] ?? 20;
+  const planAllowance = (typeof data?.planAllowance === "number" ? data.planAllowance : undefined) ?? PLAN_MONTHLY[plan] ?? 20;
   const monthlyUsed = Math.max(0, planAllowance - (data?.balance.monthlyCredits ?? planAllowance));
   const usedPercent = planAllowance > 0 ? Math.min(100, Math.round((monthlyUsed / planAllowance) * 100)) : 0;
-  const periodLabel = plan === "free" ? "today" : "this month";
+  const periodLabel = "this month";
 
   const formatTxType = (type: string) => {
     const map: Record<string, string> = {
@@ -206,7 +206,7 @@ export default function Credits() {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {[
-            { icon: "🔄", title: plan === "free" ? "Daily Reset" : "Monthly Reset", desc: plan === "free" ? "Free plan credits reset every day. Unused credits don't roll over." : "Your plan credits reset every month automatically. Unused credits don't roll over." },
+            { icon: "🔄", title: "Monthly Reset", desc: "Your plan credits reset every month automatically. Unused credits don't roll over." },
             { icon: "⚡", title: "Per Tool Use", desc: "Each time you use an AI tool, credits are deducted based on how heavy the task is." },
             { icon: "🎁", title: "Bonus Credits", desc: "Earn bonus credits through referrals. These stack on top of your monthly allowance." },
             { icon: "👑", title: "Elite = Unlimited", desc: "Elite tier users have unlimited credits — no cap, no restrictions on any tool." },
@@ -333,10 +333,10 @@ export default function Credits() {
             <p className="text-white font-bold">Need more credits?</p>
             <p className="text-zinc-400 text-sm mt-0.5">
               {plan === "free"
-                ? "Upgrade to Starter for 100 credits/month — 5× more than free."
+                ? "Upgrade to Growth for 400 credits/month — 4× more than free."
                 : plan === "starter"
-                ? "Upgrade to Growth for 250 credits/month — 2.5× more than Starter."
-                : "Upgrade to Pro for 500 credits/month — 2× more than Growth."}
+                ? "Upgrade to Growth for 400 credits/month."
+                : "Upgrade to Pro for 700 credits/month — almost 2× more than Growth."}
             </p>
           </div>
           <Button className="text-black font-bold shrink-0" style={{ background: GOLD }}
