@@ -1,4 +1,4 @@
-import { getSettings, PLACEHOLDER_VIDEO_URL } from "./lib/shared.js";
+import { getSettings, getToken } from "./lib/shared.js";
 
 // ───────── IndexedDB blob store (so a crash / offline stop never loses a recording) ─────────
 const dbp = new Promise((res, rej) => {
@@ -20,12 +20,14 @@ function cleanup() {
   if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
 }
 
-async function prepare({ streamId, source, mic }) {
+async function prepare({ streamId, source, mode, mic }) {
   cleanup();
   const src = source === "tab" ? "tab" : "desktop";
   const mandatory = { chromeMediaSource: src, chromeMediaSourceId: streamId };
   let display;
-  try {
+  if (mode === "cam_only") { // camera is the recording itself
+    display = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: 30 }, audio: false });
+  } else try {
     display = await navigator.mediaDevices.getUserMedia({ audio: { mandatory }, video: { mandatory: { ...mandatory, maxFrameRate: 30 } } });
   } catch {
     // System audio isn't available for every window/screen share: fall back to video only.
@@ -74,15 +76,15 @@ function stop() {
   });
 }
 
-// ───────── upload (XHR for progress; cookies via withCredentials) ─────────
+// ───────── upload (XHR for progress; Bearer token) ─────────
 const running = new Set();
-function xhr(method, url, body, onProgress, json) {
+function xhr(method, url, body, onProgress, token) {
   return new Promise((resolve, reject) => {
     const x = new XMLHttpRequest();
-    x.open(method, url); x.withCredentials = true;
-    if (json) x.setRequestHeader("Content-Type", "application/json");
+    x.open(method, url);
+    x.setRequestHeader("Authorization", `Bearer ${token}`); // cookies are unusable from a chrome-extension:// origin
     if (onProgress) x.upload.onprogress = (e) => e.lengthComputable && onProgress(Math.round((e.loaded / e.total) * 100));
-    x.onload = () => (x.status >= 200 && x.status < 300 ? resolve(x.responseText ? JSON.parse(x.responseText) : {}) : reject(Object.assign(new Error(x.status === 401 ? "Signed out — sign in to Oravini, then retry" : `Server error ${x.status}`), { status: x.status })));
+    x.onload = () => (x.status >= 200 && x.status < 300 ? resolve(x.responseText ? JSON.parse(x.responseText) : {}) : reject(Object.assign(new Error(x.status === 401 ? "Signed out — sign in to Oravini in the extension, then retry" : `Server error ${x.status}`), { status: x.status })));
     x.onerror = () => reject(new Error("Network error"));
     x.send(body);
   });
@@ -96,25 +98,25 @@ async function upload(key) {
     const item = (recordings || []).find((r) => r.key === key);
     const blob = await getBlob(key);
     if (!item || !blob) throw new Error("Recording not found locally");
+    if (!item.id) throw new Error("No share link yet — press Retry");
     let lastErr;
     for (let attempt = 0; attempt < 4; attempt++) {
       try {
+        const token = await getToken();
+        if (!token) throw Object.assign(new Error("Signed out — sign in to Oravini in the extension, then retry"), { status: 401 });
         const fd = new FormData();
         fd.append("video", blob, `oravini-recording-${key}.webm`);
         fd.append("title", item.title);
+        if (item.duration) fd.append("duration", String(item.duration));
         let last = -1;
-        const uploaded = await xhr("POST", `${baseUrl}/api/screen-recordings/upload`, fd, (p) => { if (p !== last) { last = p; chrome.runtime.sendMessage({ type: "upload-progress", key, progress: p }); } });
-        // Point the already-shared link at the real file, then drop the duplicate row the upload endpoint created.
-        if (item.id) {
-          await xhr("PATCH", `${baseUrl}/api/video-events/${item.id}`, JSON.stringify({ videoUrl: uploaded.videoUrl, duration: item.duration }), null, true);
-          if (uploaded.id && uploaded.id !== item.id) await xhr("DELETE", `${baseUrl}/api/video-events/${uploaded.id}`).catch(() => {});
-        }
+        // Fills in the draft that already backs the shared link (POST /api/screen-recordings/:id/upload).
+        await xhr("POST", `${baseUrl}/api/screen-recordings/${item.id}/upload`, fd, (p) => { if (p !== last) { last = p; chrome.runtime.sendMessage({ type: "upload-progress", key, progress: p }); } }, token);
         await delBlob(key);
         chrome.runtime.sendMessage({ type: "upload-done", key });
         return;
       } catch (e) {
         lastErr = e;
-        if (e.status === 401 || e.status === 413) break;
+        if (e.status === 401 || e.status === 404 || e.status === 413) break;
         await new Promise((r) => setTimeout(r, 2000 * 2 ** attempt));
       }
     }

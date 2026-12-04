@@ -1,4 +1,4 @@
-import { getSettings, watchUrl, PLACEHOLDER_VIDEO_URL, updateRecordings, getRecordings } from "./lib/shared.js";
+import { getSettings, watchUrl, updateRecordings, getRecordings, apiFetch, AuthError } from "./lib/shared.js";
 
 // ───────── recording state (persisted so it survives service-worker restarts) ─────────
 const IDLE = { status: "idle" };
@@ -15,9 +15,11 @@ async function ensureOffscreen() {
 }
 const toOffscreen = async (msg) => { await ensureOffscreen(); return chrome.runtime.sendMessage({ target: "offscreen", ...msg }); };
 
-async function api(path, init = {}) {
-  const { baseUrl } = await getSettings();
-  return fetch(baseUrl + path, { credentials: "include", ...init });
+// Create the draft row (valid share id, "processing" on the watch page) — POST /api/screen-recordings/draft
+async function createDraft(title) {
+  const r = await apiFetch("/api/screen-recordings/draft", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title }) });
+  if (!r.ok) throw new Error(`Could not create share link (${r.status})`);
+  return (await r.json()).id;
 }
 
 // ───────── UI broadcast to the page the user is looking at ─────────
@@ -54,24 +56,24 @@ async function startRecording({ tabId }) {
   const tab = tabId ? await chrome.tabs.get(tabId) : (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
   if (!tab) throw new Error("No active tab");
 
-  // Must be signed in, otherwise we cannot create a share link.
-  const me = await api("/api/auth/me").catch(() => null);
-  if (!me || !me.ok) throw new Error("NOT_SIGNED_IN");
+  if (!(await chrome.storage.local.get("auth")).auth?.token) throw new Error("NOT_SIGNED_IN");
 
-  let streamId;
-  if (settings.source === "tab") {
-    if (/^(chrome|edge|about|chrome-extension):/.test(tab.url || "")) throw new Error("This page can't be captured. Open a normal website tab or pick Window/Screen.");
-    streamId = await chrome.tabCapture.getMediaStreamId({ targetTabId: tab.id });
-  } else {
-    const types = settings.source === "window" ? ["window"] : ["screen"];
-    streamId = await new Promise((resolve) => chrome.desktopCapture.chooseDesktopMedia([...types, "audio"], tab, (id) => resolve(id || null)));
-    if (!streamId) throw new Error("CANCELLED");
+  let streamId = null;
+  if (settings.mode !== "cam_only") {
+    if (settings.source === "tab") {
+      if (/^(chrome|edge|about|chrome-extension):/.test(tab.url || "")) throw new Error("This page can't be captured. Open a normal website tab or pick Window/Screen.");
+      streamId = await chrome.tabCapture.getMediaStreamId({ targetTabId: tab.id });
+    } else {
+      const types = settings.source === "window" ? ["window"] : ["screen"];
+      streamId = await new Promise((resolve) => chrome.desktopCapture.chooseDesktopMedia([...types, "audio"], tab, (id) => resolve(id || null)));
+      if (!streamId) throw new Error("CANCELLED");
+    }
   }
 
-  const prep = await toOffscreen({ type: "prepare", streamId, source: settings.source, mic: settings.mic });
+  const prep = await toOffscreen({ type: "prepare", streamId, source: settings.source, mode: settings.mode, mic: settings.mic });
   if (!prep?.ok) throw new Error(prep?.error || "Could not start capture");
 
-  const state = { status: "countdown", tabId: tab.id, countdown: settings.countdown, camera: settings.camera, source: settings.source };
+  const state = { status: "countdown", tabId: tab.id, countdown: settings.countdown, camera: settings.mode === "screen_cam", source: settings.source };
   await setState(state);
   await pushUi(tab.id);
   for (let n = settings.countdown; n > 0; n--) {
@@ -121,16 +123,9 @@ async function stopRecording() {
   const settings = await getSettings();
   const title = `Recording ${new Date().toLocaleString()}`;
 
-  // The share id only exists once the server has a row. Create the row first (placeholder URL),
-  // so the link is valid immediately; the real file is swapped in when the upload finishes.
+  // Instant link: create the draft row now (server shows a "processing" state), upload the file afterwards.
   let id = null;
-  try {
-    const r = await api("/api/video-events", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, videoUrl: PLACEHOLDER_VIDEO_URL, videoType: "screen_recording", category: "Screen Recording", duration: elapsed, allowDownload: true, isPublic: false, showOraviniWatermark: false }),
-    });
-    if (r.ok) id = (await r.json()).id;
-  } catch {}
+  try { id = await createDraft(title); } catch (e) { if (e instanceof AuthError) await chrome.storage.local.remove("auth"); }
 
   const link = id ? watchUrl(settings.baseUrl, id) : null;
   const item = { key: res.key, id, link, title, createdAt: Date.now(), duration: elapsed, size: res.size, status: "uploading", progress: 0 };
@@ -138,7 +133,7 @@ async function stopRecording() {
   if (link) await toOffscreen({ type: "copy", text: link }).catch(() => {});
   badge(""); 
   toOffscreen({ type: "upload", key: res.key }); // fire and forget
-  return { link, key: res.key, error: link ? undefined : "Saved locally. Link will be created when you're back online/signed in — open the extension to retry." };
+  return { link, key: res.key, error: link ? undefined : "Saved locally. Sign in / reconnect, then press Retry in the extension to get the link." };
 }
 
 // Called by the offscreen doc when an upload settles.
@@ -147,11 +142,8 @@ async function retryUpload(key) {
   const it = list.find((x) => x.key === key); if (!it) return;
   const settings = await getSettings();
   if (!it.id) { // link was never created: create it now
-    try {
-      const r = await api("/api/video-events", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: it.title, videoUrl: PLACEHOLDER_VIDEO_URL, videoType: "screen_recording", category: "Screen Recording", duration: it.duration, allowDownload: true, isPublic: false, showOraviniWatermark: false }) });
-      if (r.ok) { const id = (await r.json()).id; await updateRecordings((l) => l.map((x) => x.key === key ? { ...x, id, link: watchUrl(settings.baseUrl, id) } : x)); }
-    } catch {}
+    try { const id = await createDraft(it.title); await updateRecordings((l) => l.map((x) => x.key === key ? { ...x, id, link: watchUrl(settings.baseUrl, id) } : x)); }
+    catch (e) { return updateRecordings((l) => l.map((x) => x.key === key ? { ...x, status: "error", error: e instanceof AuthError ? "Signed out — sign in, then retry" : e.message } : x)); }
   }
   await updateRecordings((l) => l.map((x) => x.key === key ? { ...x, status: "uploading", progress: 0, error: undefined } : x));
   toOffscreen({ type: "upload", key });

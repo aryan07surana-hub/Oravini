@@ -1,34 +1,38 @@
 # Oravini Screen Recorder (Chrome extension)
 
-Loom-style recorder for Oravini. Record a tab, window or full screen with optional camera bubble and mic; on stop the share link (`/watch-video/:id`) is copied instantly while the file uploads in the background to `POST /api/screen-recordings/upload` using your existing Oravini login cookies.
+Loom-style recorder for Oravini. Record a tab, window or full screen with optional camera bubble and mic; on stop the share link (`/watch-video/:id`) is copied instantly while the file uploads in the background. Auth is a **Bearer token** (a `chrome-extension://` origin can't use the site's session cookies).
 
 Manifest V3. No dependencies, no bundler. Lives entirely in `/extension`; no app code is touched.
 
 ## Features
-- Sources: **Tab**, **Window**, **Screen** (tab audio / system audio when the browser provides it) + optional **mic** (mixed in).
+- Popup mirrors the web recorder's sidebar popover: **Screen / Screen + Camera / Camera only**, mic toggle, Start, and recent recordings (with Copy link). "Screen" can capture a Tab, Window or whole Screen.
 - Countdown (off / 3 / 5 s), then floating on-page controls: **pause, resume, stop** with timer.
-- **Camera bubble** (like Loom): circle / rounded square / wide rectangle, small / medium / large, mirror toggle, drag anywhere. Shape, size and mirror can be changed *while recording* from the camera button on the control bar (or beforehand in the popup). Settings and position persist.
-- Stop → link created and copied immediately; upload runs in the background with progress, retry (4 attempts w/ backoff), and the recording is kept in IndexedDB until the upload succeeds (resumes after browser restart).
-- Popup: Start button, source/camera/mic settings, recent recordings with **Copy link**, upload status + Retry.
+- **Camera bubble** (same options as the web recorder): circle / rounded / square / full-width strip, S / M / L, mirror toggle, draggable (the full strip pins to the bottom). Switch any of it *while recording* from the camera button on the control bar, or beforehand in the popup. Choices and position persist.
+- Stop -> link copied immediately; upload continues in the background with progress, retries (4 with backoff), and the recording is kept in IndexedDB until it succeeds (resumes after browser restart).
 
-## How the instant link works
-`/watch-video/:id` needs a server row id, and the upload endpoint only creates the row *after* the whole file arrives. Using only existing endpoints, the extension therefore:
-1. `POST /api/video-events` with a placeholder `videoUrl` → id → link copied (valid immediately).
-2. `POST /api/screen-recordings/upload` the real file.
-3. `PATCH /api/video-events/:id` with the real `videoUrl`, then `DELETE /api/video-events/:id` the duplicate row created by step 2 (the file is kept).
+## Auth and API contract
+The extension talks only to these endpoints (server side is built in a separate PR; the extension makes no server changes):
 
-Until step 3 finishes, viewers opening the link see an unavailable video. A cleaner server-side "reserve id then upload into it" endpoint would remove steps 1/3 — a suggested follow-up (not done here by design).
+| Step | Request | Notes |
+|---|---|---|
+| Sign in | `POST /api/extension/token` `{email, password}` | Response must contain `token` (`accessToken` / `access_token` also accepted). Stored in `chrome.storage.local`. |
+| List | `GET /api/screen-recordings` | `Authorization: Bearer <token>` |
+| Instant link | `POST /api/screen-recordings/draft` `{title}` -> `{id}` | Bearer. Added in web-recorder PR #117. Link = `<base>/watch-video/<id>`. |
+| Upload | `POST /api/screen-recordings/:id/upload` multipart `video`, `title`, `duration` | Bearer. Added in PR #117. Fills the draft behind the link. |
+
+No cookies are sent. A `401` clears the token and the popup returns to the sign-in form. The server's CORS must allow the `Authorization` header from `chrome-extension://` origins (the current `allowedHeaders` already does). Because the draft/upload endpoints come from PR #117, this PR needs #117 and the token PR deployed to work end to end.
+
+**API base URL** is configurable in the popup (gear): default `https://oravini.com`; any other origin triggers a Chrome host-permission prompt, and changing it signs you out (tokens are per server).
 
 ## Install (load unpacked)
 ```bash
 cd extension
 npm run build        # or: node scripts/build.mjs
 ```
-Then `chrome://extensions` → enable **Developer mode** → **Load unpacked** → select `extension/dist`. Pin the Oravini icon. Sign in to Oravini in a normal tab first.
+Then `chrome://extensions` → enable **Developer mode** → **Load unpacked** → select `extension/dist`. Pin the Oravini icon. Open the popup and sign in with your Oravini email and password.
 
 First time you enable camera/mic, a small tab asks for permission once.
 
-Self-hosted/staging: popup → ⚙ → "Oravini address" (Chrome asks for access to that origin). The server already allows `chrome-extension://` origins with credentials for `/api`.
 
 ## Package
 `npm run build` also writes `extension/oravini-extension-<version>.zip` (contents of `dist/`, manifest at the zip root) — upload that to the Web Store. Bump `version` in `src/manifest.json` for each release. Regenerate icons with `npm run icons` (needs Python + Pillow).
@@ -44,7 +48,7 @@ Self-hosted/staging: popup → ⚙ → "Oravini address" (Chrome asks for access
   - `offscreen` – MediaRecorder + upload outside the service worker
   - `storage` – settings and recent list; `tabs`/`activeTab` – find the tab to record and show controls
   - `clipboardWrite` – copy share link
-  - host `oravini.com` – upload with the user's session; content script on `http(s)://*/*` – draws the on-page controls/camera bubble (no page data is read or sent)
+  - host `oravini.com` – sign in and upload with the user's token; content script on `http(s)://*/*` – draws the on-page controls/camera bubble (no page data is read or sent)
   - optional hosts – only if the user sets a custom Oravini address
 - [ ] Data-use disclosures: handles *website content / user activity* (recordings); not sold, only sent to Oravini for the user.
 - [ ] Declare no remote code (none is used).
@@ -53,5 +57,6 @@ Self-hosted/staging: popup → ⚙ → "Oravini address" (Chrome asks for access
 ## Known limitations
 - Chrome can't capture `chrome://` pages in Tab mode; use Window/Screen.
 - In Tab mode the control bar and camera bubble are part of the page and so appear in the recording; in Screen/Window mode they appear when that page is on screen.
-- Placeholder window described above; recordings > 1 GB are rejected by the server's upload limit.
+- Until the upload finishes, the watch page shows the server's "processing" state. Recordings over the server's upload limit are rejected.
+- Password sign-in only (no SSO/OAuth accounts without a password) — follows the token contract.
 - Output is WebM (what the existing web recorder uploads).

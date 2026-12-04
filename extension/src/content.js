@@ -3,10 +3,10 @@
   if (window.top !== window || window.__oraviniRec) return;
   window.__oraviniRec = true;
   let host, root, timer, state = { status: "idle" }, menuOpen = false;
-  const SIZES = { small: 120, medium: 168, large: 240 };
-  let bubble = { shape: "circle", size: "medium", mirror: true, pos: null };
+  const SIZES = { sm: 120, md: 168, lg: 220 };
+  let bubble = { shape: "circle", size: "md", mirror: true, pos: null };
   const loadBubble = () => chrome.storage.local.get("settings").then(({ settings }) => {
-    const s = settings || {}; bubble = { shape: s.bubbleShape || "circle", size: s.bubbleSize || "medium", mirror: s.bubbleMirror !== false, pos: s.bubblePos || null };
+    const s = settings || {}; bubble = { shape: s.bubbleShape || "circle", size: s.bubbleSize || "md", mirror: s.bubbleMirror !== false, pos: s.bubblePos || null };
   });
   const saveBubble = async (patch) => {
     Object.assign(bubble, patch);
@@ -89,22 +89,25 @@
 
   function applyBubble() {
     const el = root?.getElementById("cam"); if (!el) return;
-    const w = SIZES[bubble.size] || 168, rect = bubble.shape === "rectangle";
-    const h = rect ? Math.round(w * 9 / 16) : w, ww = rect ? Math.round(w * 1.4) : w, hh = rect ? Math.round(ww * 9 / 16) : h;
-    el.style.width = ww + "px"; el.style.height = hh + "px";
-    el.style.borderRadius = bubble.shape === "circle" ? "50%" : bubble.shape === "square" ? "24px" : "14px";
+    const px = SIZES[bubble.size] || 168, full = bubble.shape === "full";
+    const w = full ? window.innerWidth : px, h = full ? Math.round(px * 0.75) : px;
+    el.style.width = w + "px"; el.style.height = h + "px";
+    el.style.borderRadius = { circle: "50%", rounded: "18%", square: "4px", full: "12px 12px 0 0" }[bubble.shape] || "50%";
+    el.style.border = full ? "none" : "3px solid #2563eb"; el.style.borderTop = "3px solid #2563eb";
+    el.style.cursor = full ? "default" : "grab";
     el.querySelector("iframe").style.transform = bubble.mirror ? "scaleX(-1)" : "none";
-    const p = bubble.pos || { x: 24, y: window.innerHeight - hh - 24 };
-    el.style.left = Math.min(Math.max(0, p.x), Math.max(0, window.innerWidth - ww)) + "px";
-    el.style.top = Math.min(Math.max(0, p.y), Math.max(0, window.innerHeight - hh)) + "px";
+    if (full) { el.style.left = "0px"; el.style.top = window.innerHeight - h + "px"; return; } // full-width strip pins to the bottom
+    const p = bubble.pos || { x: 24, y: window.innerHeight - h - 24 };
+    el.style.left = Math.min(Math.max(0, p.x), Math.max(0, window.innerWidth - w)) + "px";
+    el.style.top = Math.min(Math.max(0, p.y), Math.max(0, window.innerHeight - h)) + "px";
   }
   function renderMenu() {
     root.querySelector(".menu")?.remove();
     if (!menuOpen || !state.camera) return;
     const m = document.createElement("div"); m.className = "menu";
     const grp = (label, key, opts) => `<div class="g"><span>${label}</span>${opts.map(([v, t]) => `<button class="o ${bubble[key] === v ? "on" : ""}" data-k="${key}" data-v="${v}">${t}</button>`).join("")}</div>`;
-    m.innerHTML = grp("Shape", "shape", [["circle", "Circle"], ["square", "Square"], ["rectangle", "Wide"]]) +
-      grp("Size", "size", [["small", "S"], ["medium", "M"], ["large", "L"]]) +
+    m.innerHTML = grp("Shape", "shape", [["circle", "Circle"], ["rounded", "Rounded"], ["square", "Square"], ["full", "Full"]]) +
+      grp("Size", "size", [["sm", "S"], ["md", "M"], ["lg", "L"]]) +
       `<div class="g"><span>Mirror</span><button class="o ${bubble.mirror ? "on" : ""}" data-k="mirror" data-v="toggle">${bubble.mirror ? "On" : "Off"}</button></div>`;
     m.onclick = (e) => { const b = e.target.closest("button"); if (!b) return; const k = b.dataset.k; saveBubble({ [k]: k === "mirror" ? !bubble.mirror : b.dataset.v }); };
     root.append(m);
@@ -121,6 +124,7 @@
   function dragify() {
     const cam = root?.getElementById("cam"); if (!cam) return;
     cam.onpointerdown = (e) => {
+      if (bubble.shape === "full") return;
       const r = cam.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
       cam.setPointerCapture(e.pointerId); cam.style.cursor = "grabbing";
       cam.onpointermove = (m) => {

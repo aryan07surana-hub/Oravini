@@ -15,3 +15,9 @@ ul{list-style:none;margin:0;padding:0;max-height:230px;overflow:auto}li{display:
 .notice{background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:10px;margin-bottom:10px;font-size:13px}.err{background:#fef2f2;border-color:#fecaca}
 a{color:var(--b)}footer{margin-top:10px;text-align:right;font-size:12px}[hidden]{display:none!important}
 body.perm{width:auto;display:grid;place-items:center;height:100vh}.card{text-align:center;max-width:380px}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.modes button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;font-size:12px;font-weight:600;color:var(--m)}
+.modes button i{font-style:normal;font-size:20px}.modes button.on{border-color:var(--b);background:var(--l);color:var(--b)}
+.seg.small{margin:6px 0}.seg.small button{padding:5px;font-size:12px}
+#start,#live{margin-top:12px}.who{color:var(--m);font-size:11px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lead{color:var(--m);margin:0 0 6px}#login .primary{margin-top:8px}.two{display:flex;gap:8px}.two button{flex:1}
