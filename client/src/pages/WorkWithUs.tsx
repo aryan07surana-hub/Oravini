@@ -1,3 +1,4 @@
+import { useCalmLight } from "@/hooks/use-calm-light";
 import { useEffect, useState } from "react";
 import PhoneInput from "@/components/PhoneInput";
 import { Link } from "wouter";
@@ -26,6 +27,7 @@ function Choice({ value, setValue, options, testid }: { value: string; setValue:
 }
 
 export default function WorkWithUs() {
+  useCalmLight();
   const src = new URLSearchParams(typeof window !== "undefined" ? window.location.search : "").get("src") || "";
   const source = SOURCES.includes(src) ? src : "direct";
   const { data: me } = useQuery<any>({ queryKey: ["/api/auth/me"], retry: false, staleTime: 60_000 });
