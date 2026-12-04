@@ -42,6 +42,9 @@ import {
   DmCoachesPage, DmRealEstatePage, DmFitnessPage, DmSalonsPage,
   WebinarCoachesPage, WebinarCourseCreatorsPage, AutomatedWebinarPage, CommentToDmPage,
   VsChatfuelPage, VsKajabiPage, VsWebinarjamPage,
+  WhatIsOraviniPage, CompetitorAnalysisPage, AiContentIdeasPage, CarouselGeneratorPage,
+  WebinarVslHostingPage, CompareStackPage, FaqPage,
+  VsMetricoolPage, VsLaterPage, VsKajabiCreatorPage, VsSystemePage, CompareHubPage,
 } from "@/pages/seoPages";
 import { BlogIndexPage, BlogPostPage } from "@/pages/blogPages";
 import VideoMarketingLanding from "@/pages/VideoMarketingLanding";
@@ -397,6 +400,18 @@ function AppRoutes() {
       <Route path="/dm-automation-for-salons" component={DmSalonsPage} />
       <Route path="/automated-webinar-platform" component={AutomatedWebinarPage} />
       <Route path="/comment-to-dm-automation" component={CommentToDmPage} />
+      <Route path="/what-is-oravini" component={WhatIsOraviniPage} />
+      <Route path="/competitor-analysis-for-creators" component={CompetitorAnalysisPage} />
+      <Route path="/ai-content-ideas-for-creators" component={AiContentIdeasPage} />
+      <Route path="/instagram-carousel-generator" component={CarouselGeneratorPage} />
+      <Route path="/webinar-and-vsl-hosting" component={WebinarVslHostingPage} />
+      <Route path="/compare/oravini-vs-multiple-creator-tools" component={CompareStackPage} />
+      <Route path="/faq" component={FaqPage} />
+      <Route path="/compare/oravini-vs-metricool" component={VsMetricoolPage} />
+      <Route path="/compare/oravini-vs-later" component={VsLaterPage} />
+      <Route path="/compare/oravini-vs-kajabi" component={VsKajabiCreatorPage} />
+      <Route path="/compare/oravini-vs-systeme-io" component={VsSystemePage} />
+      <Route path="/compare" component={CompareHubPage} />
       <Route path="/webinar-platform-for-coaches" component={WebinarCoachesPage} />
       <Route path="/webinar-platform-for-course-creators" component={WebinarCourseCreatorsPage} />
       <Route path="/vs/chatfuel" component={VsChatfuelPage} />
