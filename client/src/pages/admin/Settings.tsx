@@ -305,10 +305,10 @@ export default function AdminSettings() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="free">Tier 1 — Free (10/day)</SelectItem>
-                      <SelectItem value="starter">Tier 2 — $29 (50/week)</SelectItem>
-                      <SelectItem value="growth">Tier 3 — $59 (200/mo)</SelectItem>
-                      <SelectItem value="pro">Tier 4 — $79 (500/mo)</SelectItem>
+                      <SelectItem value="free">Free (100/mo)</SelectItem>
+                      <SelectItem value="starter">Starter (legacy, 100/mo)</SelectItem>
+                      <SelectItem value="growth">Growth — $29 (400/mo)</SelectItem>
+                      <SelectItem value="pro">Pro — $39 (700/mo)</SelectItem>
                       <SelectItem value="elite">Tier 5 — Elite (unlimited)</SelectItem>
                     </SelectContent>
                   </Select>
@@ -442,10 +442,10 @@ export default function AdminSettings() {
                                     <SelectValue />
                                   </SelectTrigger>
                                   <SelectContent>
-                                    <SelectItem value="free">Tier 1 — Free (10/day)</SelectItem>
-                                    <SelectItem value="starter">Tier 2 — $29 (50/wk)</SelectItem>
-                                    <SelectItem value="growth">Tier 3 — $59 (200/mo)</SelectItem>
-                                    <SelectItem value="pro">Tier 4 — $79 (500/mo)</SelectItem>
+                                    <SelectItem value="free">Free (100/mo)</SelectItem>
+                                    <SelectItem value="starter">Starter (legacy, 100/mo)</SelectItem>
+                                    <SelectItem value="growth">Growth — $29 (400/mo)</SelectItem>
+                                    <SelectItem value="pro">Pro — $39 (700/mo)</SelectItem>
                                     <SelectItem value="elite">Tier 5 — Elite (∞)</SelectItem>
                                   </SelectContent>
                                 </Select>

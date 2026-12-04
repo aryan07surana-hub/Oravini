@@ -390,17 +390,17 @@ const QUIZ_QUESTIONS = [
 
 const TIER_RESULTS: Record<number, { name: string; tagline: string; price: string; features: string[]; accent: string }> = {
   3: {
-    name: "Tier 3 — Growth",
+    name: "Growth",
     tagline: "You're ready to stop guessing and start growing with a real system.",
     price: "$29/mo",
-    features: ["250 AI credits / month", "Competitor Analysis", "ICP Builder", "Audience Psychology Map", "No watermarks"],
+    features: ["400 AI credits / month", "Competitor Analysis", "ICP Builder", "Audience Psychology Map", "No watermarks"],
     accent: GOLD,
   },
   4: {
-    name: "Tier 4 — Pro",
+    name: "Pro",
     tagline: "You need the full toolkit — video, coaching, planning, and automation.",
     price: "$39/mo",
-    features: ["500 AI credits / month", "Full Video Marketing Suite — included free", "AI Content Planner", "DM Tracker", "Priority support"],
+    features: ["700 AI credits / month", "Full Video Marketing Suite — included free", "AI Content Planner", "DM Tracker", "Priority support"],
     accent: "#34d399",
   },
   5: {
@@ -572,9 +572,10 @@ function PricingQuiz({ onClose, onGoToPricing }: { onClose: () => void; onGoToPr
 
 // ── Pricing tiers ─────────────────────────────────────────────────────────────
 const PRICING_TIERS = [
-  { tier: "Tier 1", name: "Free", price: "Free", period: "", credits: "20 credits / month", accent: "rgba(255,255,255,0.55)", bg: "rgba(255,255,255,0.02)", border: "rgba(255,255,255,0.08)", highlight: false, features: ["20 AI credits per month", "Access to all AI tools", "Group community access", "AI Content Ideas — 3 credits", "Virality Tester — 4 credits", "Basic carousel generation", "Partial audit preview"], cta: "Join Free" },
-  { tier: "Tier 3", name: "Growth", price: "$29", period: "/mo", credits: "250 credits / month", accent: GOLD, bg: `${GOLD}0a`, border: `${GOLD}44`, highlight: true, features: ["250 AI credits / month", "Everything in Free", "No watermarks", "Competitor Analysis — 12 credits", "Reel vs Reel Compare — 5 credits", "Steal Strategy Plan — 10 credits", "ICP Builder — 6 credits", "Audience Psychology Map — 6 credits", "Content DNA Analysis — 7 credits", "Priority processing"], cta: "Start Growing" },
-  { tier: "Tier 4", name: "Pro", price: "$39", period: "/mo", credits: "500 credits / month", accent: "#34d399", bg: "rgba(52,211,153,0.05)", border: "rgba(52,211,153,0.22)", highlight: false, features: ["500 AI credits / month", "Everything in Growth", "Full Video Marketing Suite INCLUDED", "Unlimited video hosting + VSL pages", "Unlimited webinars + CRM + reminders", "AI Clip Finder + white-label pages", "AI Video Editor — 2 credits/msg", "SOP Generator — 7 credits", "AI Content Planner — 7 credits", "DM Tracker", "Direct team messaging", "Priority support"], cta: "Go Pro" },
+  { tier: "Free", name: "Free", price: "Free", period: "", credits: "100 credits / month", accent: "rgba(255,255,255,0.55)", bg: "rgba(255,255,255,0.02)", border: "rgba(255,255,255,0.08)", highlight: false, features: ["100 AI credits per month", "Access to all AI tools", "Group community access", "AI Content Ideas — 3 credits", "Virality Tester — 4 credits", "Basic carousel generation", "Partial audit preview"], cta: "Join Free" },
+  { tier: "Growth", name: "Growth", price: "$29", period: "/mo", credits: "400 credits / month", accent: GOLD, bg: `${GOLD}0a`, border: `${GOLD}44`, highlight: true, features: ["400 AI credits / month", "Everything in Free", "No watermarks", "Competitor Analysis — 12 credits", "Reel vs Reel Compare — 5 credits", "Steal Strategy Plan — 10 credits", "ICP Builder — 6 credits", "Audience Psychology Map — 6 credits", "Content DNA Analysis — 7 credits", "Priority processing"], cta: "Start Growing" },
+  { tier: "Pro", name: "Pro", price: "$39", period: "/mo", credits: "700 credits / month", accent: "#34d399", bg: "rgba(52,211,153,0.05)", border: "rgba(52,211,153,0.22)", highlight: false, features: ["700 AI credits / month", "Everything in Growth", "Full Video Marketing Suite INCLUDED", "Unlimited video hosting + VSL pages", "Unlimited webinars + CRM + reminders", "AI Clip Finder + white-label pages", "AI Video Editor — 2 credits/msg", "SOP Generator — 7 credits", "AI Content Planner — 7 credits", "DM Tracker", "Direct team messaging", "Priority support"], cta: "Go Pro" },
+  { tier: "Growth + Video", name: "Growth + Video", price: "$49", period: "/mo", credits: "1000 credits / month", accent: "#818cf8", bg: "rgba(99,102,241,0.06)", border: "rgba(99,102,241,0.28)", highlight: false, features: ["1000 AI credits / month", "Everything in Growth", "Video Marketing Suite", "Webinars + CRM + reminders", "Video hosting + VSL pages", "Priority support"], cta: "Get Growth + Video" },
 ];
 
 // ── Follower Growth Chart ─────────────────────────────────────────────────────
@@ -1202,7 +1203,7 @@ export default function OraviniLanding() {
                   Add full video access<br />from <span style={{ color: GOLD }}>$20/mo</span>
                 </h3>
                 <p style={{ fontSize: 13, color: "rgba(255,255,255,0.4)", lineHeight: 1.7, maxWidth: 420 }}>
-                  Growth members add the Video Marketing Suite for +$20/mo. Pro members get the full Video Marketing Suite included FREE — a $49/mo value at no extra cost.
+                  Growth members add the Video Marketing Suite for +$20/mo. Pro members get the full Video Marketing Suite included FREE — no add-on needed.
                 </p>
               </div>
               <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
@@ -1559,7 +1560,7 @@ export default function OraviniLanding() {
                         ))}
                       </div>
                       <div style={{ fontSize: 10, color: "rgba(255,255,255,0.16)", lineHeight: 1.5 }}>
-                        Upgrade to Pro to get this FREE — $49/mo value included.
+                        Upgrade to Pro to get this included — no add-on needed.
                       </div>
                     </div>
                   )}
@@ -1571,11 +1572,11 @@ export default function OraviniLanding() {
                           <div style={{ fontSize: 10, fontWeight: 800, color: GOLD, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 2 }}>🎬 Full Video Marketing Suite</div>
                           <div style={{ display: "flex", alignItems: "baseline", gap: 2 }}>
                             <span style={{ fontSize: 20, fontWeight: 900, color: "#fff" }}>FREE</span>
-                            <span style={{ fontSize: 11, color: "rgba(255,255,255,0.28)", textDecoration: "line-through" }}>$49/mo</span>
+                            <span style={{ fontSize: 11, color: "rgba(255,255,255,0.28)", textDecoration: "line-through" }}>$20/mo</span>
                           </div>
                         </div>
                         <div style={{ background: "rgba(52,211,153,0.15)", border: "1px solid rgba(52,211,153,0.28)", borderRadius: 99, padding: "2px 8px" }}>
-                          <span style={{ fontSize: 9, fontWeight: 800, color: "#34d399" }}>$49 Value</span>
+                          <span style={{ fontSize: 9, fontWeight: 800, color: "#34d399" }}>$20 Value</span>
                         </div>
                       </div>
                       <div style={{ display: "flex", flexDirection: "column", gap: 5, marginBottom: 8 }}>

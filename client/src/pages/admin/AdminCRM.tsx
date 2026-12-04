@@ -28,9 +28,9 @@ const PLAN_COLORS: Record<string, string> = {
 
 const PLAN_LABEL: Record<string, string> = {
   free:    "Tier 1 — Free",
-  starter: "Tier 2 — $29",
-  growth:  "Tier 3 — $59",
-  pro:     "Tier 4 — $79",
+  starter: "Starter (legacy)",
+  growth:  "Growth — $29",
+  pro:     "Pro — $39",
   elite:   "Tier 5 — Elite",
 };
 
@@ -39,9 +39,9 @@ const PLAN_MAX_CREDITS: Record<string, number> = {
 };
 
 const TIER_CONFIG = [
-  { plan: "free",    tier: "Tier 1", label: "Free",    color: "#71717a",  bg: "rgba(113,113,122,0.08)", next: "Starter ($29)", nextPlan: "starter" },
-  { plan: "starter", tier: "Tier 2", label: "Starter", color: "#60a5fa",  bg: "rgba(96,165,250,0.08)",  next: "Growth ($59)",  nextPlan: "growth"  },
-  { plan: "growth",  tier: "Tier 3", label: "Growth",  color: "#5b9bf5",  bg: "rgba(167,139,250,0.08)", next: "Pro ($79)",     nextPlan: "pro"     },
+  { plan: "free",    tier: "Tier 1", label: "Free",    color: "#71717a",  bg: "rgba(113,113,122,0.08)", next: "Growth ($29)", nextPlan: "growth" },
+  { plan: "starter", tier: "Tier 2", label: "Starter", color: "#60a5fa",  bg: "rgba(96,165,250,0.08)",  next: "Growth ($29)",  nextPlan: "growth"  },
+  { plan: "growth",  tier: "Tier 3", label: "Growth",  color: "#5b9bf5",  bg: "rgba(167,139,250,0.08)", next: "Pro ($39)",     nextPlan: "pro"     },
   { plan: "pro",     tier: "Tier 4", label: "Pro",     color: "#34d399",  bg: "rgba(52,211,153,0.08)",  next: "Elite",        nextPlan: "elite"   },
   { plan: "elite",   tier: "Tier 5", label: "Elite",   color: "#2e78ef",  bg: "rgba(46,120,239,0.08)",  next: null,           nextPlan: null      },
 ];
@@ -206,21 +206,21 @@ export default function AdminCRM() {
             <CardContent className="p-4">
               <p className="text-xs text-zinc-500 mb-1">T2</p>
               <p className="text-2xl font-bold text-blue-400">{clientsByPlan.starter}</p>
-              <p className="text-xs text-zinc-600 mt-0.5">$29/mo</p>
+              <p className="text-xs text-zinc-600 mt-0.5">legacy</p>
             </CardContent>
           </Card>
           <Card className="border border-card-border">
             <CardContent className="p-4">
               <p className="text-xs text-zinc-500 mb-1">T3</p>
               <p className="text-2xl font-bold text-violet-400">{clientsByPlan.growth}</p>
-              <p className="text-xs text-zinc-600 mt-0.5">$59/mo</p>
+              <p className="text-xs text-zinc-600 mt-0.5">$29/mo</p>
             </CardContent>
           </Card>
           <Card className="border border-card-border">
             <CardContent className="p-4">
               <p className="text-xs text-zinc-500 mb-1">T4</p>
               <p className="text-2xl font-bold text-emerald-400">{clientsByPlan.pro}</p>
-              <p className="text-xs text-zinc-600 mt-0.5">$79/mo</p>
+              <p className="text-xs text-zinc-600 mt-0.5">$39/mo</p>
             </CardContent>
           </Card>
           <Card className="border border-card-border">

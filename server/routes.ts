@@ -1549,7 +1549,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     storage.getEmailSequences().then(seqs => {
       seqs.filter(s => s.trigger === "join" && s.active).forEach(s => storage.enrollUserInSequence(user.id, s.id).catch(() => { }));
     }).catch(() => { });
-    const tierNames: Record<string, string> = { free: "Tier 1 (Free)", starter: "Tier 2 ($29)", growth: "Tier 3 ($59)", pro: "Tier 4 ($79)", elite: "Tier 5 (Elite)" };
+    const tierNames: Record<string, string> = { free: "Free", starter: "Starter (legacy)", growth: "Growth ($29)", pro: "Pro ($39)", elite: "Tier 5 (Elite)" };
     syncToOraviniCRM({ email: user.email, name: user.name, source: "client_signup", plan: user.plan, tierLabel: tierNames[user.plan || "free"] || user.plan, event: "new_signup" });
     const { password, ...safe } = user;
     res.json(safe);
@@ -8941,7 +8941,7 @@ Generate their personalised Instagram growth audit now. Be specific, honest, and
       const user = await storage.updateUser(p(req.params.id), { plan } as any);
       // Sync upgrade event to Oravini CRM
       if (existing && existing.plan !== plan) {
-        const tierNames: Record<string, string> = { free: "Tier 1 (Free)", starter: "Tier 2 ($29)", growth: "Tier 3 ($59)", pro: "Tier 4 ($79)", elite: "Tier 5 (Elite)" };
+        const tierNames: Record<string, string> = { free: "Free", starter: "Starter (legacy)", growth: "Growth ($29)", pro: "Pro ($39)", elite: "Tier 5 (Elite)" };
         syncToOraviniCRM({ email: user.email, name: user.name, source: "plan_upgrade", previousPlan: existing.plan, newPlan: plan, tierLabel: tierNames[plan] || plan, event: "upgraded" });
       }
       return res.json(user);

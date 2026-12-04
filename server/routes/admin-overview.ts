@@ -3,9 +3,9 @@ import { pool } from "../storage";
 
 const PLAN_PRICES: Record<string, number> = {
   free: 0,
-  starter: 49,
-  growth: 99,
-  pro: 199,
+  starter: 19,
+  growth: 49,
+  pro: 59,
   elite: 497,
 };
 
