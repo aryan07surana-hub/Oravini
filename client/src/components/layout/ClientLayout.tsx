@@ -23,6 +23,8 @@ import { useState, useEffect, useCallback } from "react";
 const oraviniLogoPath = "/oravini-logo.png";
 import LowCreditsBanner from "@/components/LowCreditsBanner";
 import UpgradeModal from "@/components/UpgradeModal";
+import { GlobalRecorderProvider, useGlobalRecorder, type RecMode } from "@/lib/globalRecorder";
+import { Circle, Monitor, Camera, Mic as MicIcon, MicOff, Eye } from "lucide-react";
 
 const GOLD = "#2e78ef";
 
@@ -209,6 +211,90 @@ const bottomNavItems = [
 ];
 
 
+// ── One-tap Record widget: compact popover with record options + Start,
+// plus the 3 most recent recordings. No page navigation needed.
+function RecordNavWidget() {
+  const rec = useGlobalRecorder();
+  const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState<RecMode>("screen_cam");
+  const [mic, setMic] = useState(true);
+  const { data: recordings } = useQuery<any[]>({ queryKey: ["/api/screen-recordings"], staleTime: 30000 });
+  const recent = (recordings || [])
+    .slice()
+    .sort((a: any, b: any) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
+    .slice(0, 3);
+  const active = rec.phase === "recording" || rec.phase === "paused";
+
+  const modes: { id: RecMode; icon: any; label: string }[] = [
+    { id: "screen", icon: Monitor, label: "Screen" },
+    { id: "screen_cam", icon: Film, label: "Screen + Camera" },
+    { id: "cam_only", icon: Camera, label: "Camera" },
+  ];
+
+  if (active) {
+    return (
+      <div className="mx-1 mb-3 px-3 py-2.5 rounded-lg flex items-center gap-2" style={{ background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.25)" }}>
+        <span className={`w-2 h-2 rounded-full ${rec.phase === "paused" ? "bg-yellow-400" : "bg-red-500 animate-pulse"}`} />
+        <span className="text-xs font-semibold text-red-500">Recording {Math.floor(rec.time / 60)}:{String(rec.time % 60).padStart(2, "0")}</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative mx-1 mb-3">
+      <button
+        onClick={() => setOpen(!open)}
+        data-testid="nav-record-button"
+        className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-sm font-bold text-white transition-all hover:opacity-90"
+        style={{ background: "linear-gradient(135deg, #ef4444, #dc2626)", boxShadow: "0 4px 14px rgba(239,68,68,0.3)" }}>
+        <Circle className="w-3 h-3 fill-current" /> Record
+      </button>
+      {open && (
+        <>
+          <div className="fixed inset-0 z-[60]" onClick={() => setOpen(false)} />
+          <div className="absolute left-0 right-0 top-full mt-2 z-[61] rounded-xl p-3 space-y-3 shadow-2xl"
+            style={{ background: "#ffffff", border: "1px solid rgba(11,30,75,0.1)" }}>
+            <div className="grid grid-cols-3 gap-1.5">
+              {modes.map(({ id, icon: Icon, label }) => (
+                <button key={id} onClick={() => setMode(id)}
+                  className={`flex flex-col items-center gap-1 px-1 py-2 rounded-lg text-[10px] font-semibold transition-all ${mode === id ? "text-white" : "text-zinc-600 hover:bg-zinc-100"}`}
+                  style={mode === id ? { background: GOLD } : { border: "1px solid rgba(11,30,75,0.1)" }}>
+                  <Icon className="w-4 h-4" />
+                  {label}
+                </button>
+              ))}
+            </div>
+            <button onClick={() => setMic(!mic)} className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-medium text-zinc-700 hover:bg-zinc-100">
+              {mic ? <MicIcon className="w-3.5 h-3.5" /> : <MicOff className="w-3.5 h-3.5 text-red-400" />}
+              Microphone {mic ? "on" : "off"}
+            </button>
+            <button
+              onClick={() => { setOpen(false); rec.start(mode, mic); }}
+              data-testid="nav-record-start"
+              className="w-full py-2 rounded-lg text-sm font-bold text-white transition-all hover:opacity-90"
+              style={{ background: "linear-gradient(135deg, #ef4444, #dc2626)" }}>
+              Start recording
+            </button>
+            {recent.length > 0 && (
+              <div className="pt-2" style={{ borderTop: "1px solid rgba(11,30,75,0.08)" }}>
+                <p className="px-1 pb-1 text-[9px] font-bold uppercase tracking-widest text-zinc-400">Recent</p>
+                {recent.map((r: any) => (
+                  <Link key={r.id} href="/oravini-recorder" onClick={() => setOpen(false)}
+                    className="flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs text-zinc-700 hover:bg-zinc-100 truncate">
+                    <Film className="w-3 h-3 flex-shrink-0 text-zinc-400" />
+                    <span className="flex-1 truncate">{r.title || "Untitled recording"}</span>
+                    {r.views != null && <span className="flex items-center gap-0.5 text-[9px] text-zinc-400"><Eye className="w-2.5 h-2.5" />{r.views}</span>}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 export default function ClientLayout({ children }: { children: React.ReactNode }) {
   useCalmLight();
   const { user } = useAuth();
@@ -241,7 +327,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
   const paymentsActive = location === "/payments" || location.startsWith("/payments/");
 
   return (
-    <>
+    <GlobalRecorderProvider>
       {!isAdmin && user?.email && (
         <WatermarkOverlay email={user.email} name={user.name} />
       )}
@@ -272,6 +358,9 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
           </div>
 
           <nav className="flex-1 p-4 overflow-y-auto">
+
+            {/* ── One-tap Record (Loom-style) ── */}
+            {!isAdmin && <RecordNavWidget />}
 
             {/* ── Main nav ── */}
             <div className="space-y-1">
@@ -448,6 +537,6 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
         {!isAdmin && <UpgradeModal />}
         {!isAdmin && <PlatformChatbot />}
       </div>
-    </>
+    </GlobalRecorderProvider>
   );
 }

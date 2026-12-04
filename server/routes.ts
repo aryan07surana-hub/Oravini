@@ -31,7 +31,7 @@ import { normalizeTheme } from "@shared/pageEngine";
 import { FUNNEL_SECTION_SCHEMAS, FunnelAiResponseError, parseAiJsonObject, cleanAiFunnelSections, sanitizeFunnelSections, validateFunnelSections } from "@shared/funnelSections";
 import { hashPassword } from "./auth";
 import { getTokenInfo, getConnectedIGAccount, getIGProfile, getIGMedia, getMediaInsights, syncPostByPermalink, exchangeForLongLivedToken, saveTokenToDB, sendInstagramDMForUser, getUserMetaCredentials, metaGet } from "./meta";
-import { insertUserSchema, insertDocumentSchema, insertProgressSchema, insertCallFeedbackSchema, insertTaskSchema, insertNotificationSchema, insertContentPostSchema, insertIncomeGoalSchema, insertUserFeedbackSchema, videoEvents, videoAbTests, videoInteractiveElements } from "@shared/schema";
+import { insertUserSchema, insertDocumentSchema, insertProgressSchema, insertCallFeedbackSchema, insertTaskSchema, insertNotificationSchema, insertContentPostSchema, insertIncomeGoalSchema, insertUserFeedbackSchema, videoEvents, videoAbTests, videoInteractiveElements, videoViewerSessions } from "@shared/schema";
 import { webinarFunnels, webinarFunnelRegistrations, WEBINAR_FUNNEL_STATUSES, meetingTypes } from "@shared/schema";
 import { parseYouTubeVideoId, slugifyWebinarTitle, WEBINAR_SLUG_RE, isValidDeckUrl, isValidCtaUrl } from "@shared/webinarFunnel";
 import { registerWebinarFunnelLiveRoutes } from "./webinarFunnelLive";
@@ -13979,6 +13979,42 @@ Return ONLY a valid JSON object with a "conditions" key (no markdown):
     } catch (err: any) { res.status(500).json({ message: err.message }); }
   });
 
+  // ── Per-viewer analytics (Loom-style "who watched, how much") ────────────
+  // Public: start a viewer session on the watch page; returns the session id.
+  app.post("/api/video/:id/view-session", async (req: Request, res: Response) => {
+    try {
+      const video = await storage.getVideoEvent(p(req.params.id));
+      if (!video) return res.status(404).json({ message: "Video not found" });
+      const visitorId = (typeof req.body?.visitorId === "string" && req.body.visitorId.trim()) ? req.body.visitorId.trim().slice(0, 120) : "Anonymous";
+      const referrer = typeof req.body?.referrer === "string" && req.body.referrer.trim() ? req.body.referrer.trim().slice(0, 300) : null;
+      const session = await storage.createViewerSession({
+        videoEventId: video.id,
+        visitorId,
+        watchedSeconds: 0,
+        completionPct: 0,
+        referrer,
+      });
+      res.status(201).json({ id: session.id });
+    } catch (err: any) { res.status(500).json({ message: err.message }); }
+  });
+
+  // Public: heartbeat — update watch progress for a viewer session.
+  app.patch("/api/video/:id/view-session/:sid", async (req: Request, res: Response) => {
+    try {
+      const videoId = p(req.params.id);
+      const sid = Number(req.params.sid);
+      if (!Number.isFinite(sid)) return res.status(400).json({ message: "Bad session id" });
+      const watchedSeconds = Math.max(0, Math.min(24 * 3600, Math.floor(Number(req.body?.watchedSeconds) || 0)));
+      const completionPct = Math.max(0, Math.min(100, Math.round(Number(req.body?.completionPct) || 0)));
+      const result = await db.update(videoViewerSessions)
+        .set({ watchedSeconds, completionPct, lastSeenAt: new Date() })
+        .where(and(eq(videoViewerSessions.id, sid), eq(videoViewerSessions.videoEventId, videoId)))
+        .returning({ id: videoViewerSessions.id });
+      if (!result.length) return res.status(404).json({ message: "Session not found" });
+      res.json({ ok: true });
+    } catch (err: any) { res.status(500).json({ message: err.message }); }
+  });
+
   // ── Video Chapters (management) ───────────────────────────────────────────
   app.get("/api/video-events/:id/chapters", requireAuth, async (req: Request, res: Response) => {
     try {
@@ -14395,7 +14431,9 @@ ${all.map((v: any) => `  <url>
     try {
       if (!req.file) return res.status(400).json({ message: "No file uploaded" });
       const user = req.user as any;
-      const fileUrl = `/uploads/${req.file.filename}`;
+      // saveMedia puts the file on Cloudinary when configured (durable) and
+      // falls back to local /uploads otherwise — same as webinar recordings.
+      const fileUrl = await saveMedia(req.file.path, req.file.filename);
       const title = (req.body.title as string) || `Screen Recording ${new Date().toLocaleString()}`;
       const description = (req.body.description as string) || null;
       const video = await storage.createVideoEvent({
@@ -14428,7 +14466,297 @@ ${all.map((v: any) => `  <url>
         oraviniWatermarkPosition: "bottom-right",
       });
       res.status(201).json(video);
+      runRecorderAiPipeline(video.id).catch(() => {});
     } catch (err: any) { res.status(500).json({ message: err.message }); }
+  });
+
+  // ── Zero-click AI pipeline: after every recording upload, run transcribe →
+  // captions → AI title/summary/chapters/action items → silence-trim
+  // suggestion, all without the owner clicking anything. Best-effort: every
+  // step logs and the pipeline never throws into the upload response.
+  async function runRecorderAiPipeline(videoId: string) {
+    const tmpFiles: string[] = [];
+    try {
+      const video = await storage.getVideoEvent(videoId);
+      if (!video || !video.videoUrl) return;
+      if (!process.env.GROQ_API_KEY) { console.warn("[recorder-ai] GROQ_API_KEY missing, skipping AI pipeline"); return; }
+
+      // 1. Resolve the source to a local file (/uploads directly, remote via download)
+      let filePath: string;
+      if (video.videoUrl.startsWith("/uploads/")) {
+        filePath = path.join(uploadsDir, path.basename(video.videoUrl));
+        if (!fs.existsSync(filePath)) return;
+      } else {
+        if (!/^https?:\/\//.test(video.videoUrl)) return;
+        const os = await import("os");
+        const dl = await fetch(video.videoUrl);
+        if (!dl.ok) return;
+        filePath = path.join(os.tmpdir(), `ai-src-${videoId}.webm`);
+        fs.writeFileSync(filePath, Buffer.from(await dl.arrayBuffer()));
+        tmpFiles.push(filePath);
+      }
+      if (fs.statSync(filePath).size > 25 * 1024 * 1024) { console.warn("[recorder-ai] over the 25MB Whisper cap, skipping"); return; }
+
+      // 2. Whisper transcription
+      const FormDataLib = (await import("form-data")).default;
+      const formData = new FormDataLib();
+      formData.append("file", fs.readFileSync(filePath), { filename: path.basename(filePath), contentType: "video/webm" });
+      formData.append("model", "whisper-large-v3");
+      formData.append("response_format", "verbose_json");
+      formData.append("timestamp_granularities[]", "word");
+      formData.append("timestamp_granularities[]", "segment");
+      const formBuffer = formData.getBuffer();
+      const whisperRes = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${process.env.GROQ_API_KEY}`, ...formData.getHeaders(), "Content-Length": String(formBuffer.length) },
+        body: formBuffer,
+      });
+      if (!whisperRes.ok) { console.error(`[recorder-ai] whisper failed: ${(await whisperRes.text()).slice(0, 200)}`); return; }
+      const data = (await whisperRes.json()) as any;
+      const transcript = { text: data.text || "", words: data.words || [], segments: data.segments || [], duration: data.duration || 0 };
+      if (!transcript.text.trim()) { console.warn("[recorder-ai] empty transcript (silent recording?), stopping pipeline"); return; }
+
+      // 3. Captions (.vtt) → captionUrl, so the watch page shows a transcript
+      try {
+        const vttTs = (sec: number) => {
+          const ms = Math.max(0, Math.round(sec * 1000));
+          const h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000), s = Math.floor((ms % 60000) / 1000);
+          return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}.${String(ms % 1000).padStart(3, "0")}`;
+        };
+        const vtt = ["WEBVTT", ""]
+          .concat(transcript.segments.map((s: any, i: number) => `${i + 1}\n${vttTs(Number(s.start) || 0)} --> ${vttTs(Number(s.end) || 0)}\n${String(s.text || "").trim()}\n`))
+          .join("\n");
+        if (transcript.segments.length) {
+          const vttName = `captions-${videoId}.vtt`;
+          fs.writeFileSync(path.join(uploadsDir, vttName), vtt);
+          await storage.updateVideoEvent(videoId, { captionUrl: `/uploads/${vttName}` });
+        }
+      } catch (e: any) { console.error(`[recorder-ai] caption save failed: ${e.message}`); }
+
+      // 4. AI title / summary / chapters / action items
+      const systemPrompt = `You are an expert at making screen recordings discoverable and useful. Given a transcript, generate:
+1. A punchy, clickable title (under 70 chars)
+2. A 2-3 sentence summary
+3. Chapter markers based on topic shifts (each chapter has a startSeconds, title, and brief description)
+4. Action items mentioned in the recording (0-5 short imperative bullets)
+5. 3-5 relevant tags
+Return JSON only — no markdown, no commentary. Format: {"title":"...","summary":"...","chapters":[{"startSeconds":0,"title":"...","description":"..."}],"actionItems":["..."],"tags":["..."]}`;
+      const userPrompt = `Transcript:\n${transcript.text.slice(0, 12000)}\n\nDuration: ${transcript.duration} seconds\n${transcript.segments.length ? `\nSegments:\n${transcript.segments.slice(0, 30).map((s: any) => `[${Number(s.start).toFixed(1)}s] ${s.text}`).join("\n")}` : ""}`;
+      let parsed: any = {};
+      try {
+        const response = await callAnthropic(systemPrompt, userPrompt, 2000);
+        const cleaned = response.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
+        parsed = JSON.parse(cleaned);
+      } catch (e: any) { console.error(`[recorder-ai] summary failed: ${e.message}`); }
+
+      // 5. Silence-trim suggestion from word gaps (>= 1s)
+      const silences: Array<{ start: number; end: number; duration: number }> = [];
+      for (let i = 1; i < transcript.words.length; i++) {
+        const gap = transcript.words[i].start - transcript.words[i - 1].end;
+        if (gap >= 1.0) silences.push({ start: transcript.words[i - 1].end, end: transcript.words[i].start, duration: gap });
+      }
+
+      // 6. Persist everything
+      const updates: any = {};
+      const summaryBits: string[] = [];
+      if (parsed.summary) summaryBits.push(String(parsed.summary));
+      if (Array.isArray(parsed.actionItems) && parsed.actionItems.length) {
+        summaryBits.push("Action items:\n" + parsed.actionItems.slice(0, 5).map((a: any) => `- ${String(a).slice(0, 140)}`).join("\n"));
+      }
+      if (summaryBits.length) updates.description = summaryBits.join("\n\n").slice(0, 4000);
+      if (parsed.title && /^Screen Recording \d/.test(video.title)) updates.title = String(parsed.title).slice(0, 200);
+      if (Array.isArray(parsed.tags) && parsed.tags.length) updates.tags = parsed.tags.slice(0, 5).map((t: any) => String(t).slice(0, 40));
+      if (!video.duration && transcript.duration) updates.duration = Math.round(transcript.duration);
+      if (silences.length) updates.editMetadata = JSON.stringify({ silenceTrimSuggestion: silences.slice(0, 100) });
+      if (Object.keys(updates).length) await storage.updateVideoEvent(videoId, updates);
+
+      if (Array.isArray(parsed.chapters)) {
+        for (const ch of parsed.chapters.slice(0, 12)) {
+          const startSeconds = Math.max(0, Math.round(Number(ch.startSeconds) || 0));
+          if (!ch.title) continue;
+          await storage.createVideoChapter({ videoEventId: videoId, title: String(ch.title).slice(0, 120), description: ch.description ? String(ch.description).slice(0, 300) : null, startSeconds }).catch(() => {});
+        }
+      }
+      console.log(`[recorder-ai] pipeline done for ${videoId}: title=${!!updates.title} chapters=${parsed.chapters?.length || 0} silences=${silences.length}`);
+    } catch (e: any) {
+      console.error(`[recorder-ai] pipeline failed for ${videoId}: ${e.message}`);
+    } finally {
+      for (const f of tmpFiles) fs.promises.unlink(f).catch(() => {});
+    }
+  }
+
+  // ── Loom-style instant share: create the recording row BEFORE the video
+  // finishes uploading, so the /watch-video/:id link works right away. The
+  // row starts with an empty videoUrl; the watch page shows "processing"
+  // until the upload lands via POST /api/screen-recordings/:id/upload.
+  app.post("/api/screen-recordings/draft", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const user = req.user as any;
+      const title = typeof req.body?.title === "string" && req.body.title.trim() ? req.body.title.trim().slice(0, 200) : `Screen Recording ${new Date().toLocaleString()}`;
+      const video = await storage.createVideoEvent({
+        userId: user.id,
+        title,
+        description: null,
+        videoUrl: "",
+        thumbnailUrl: null,
+        duration: null,
+        category: "Screen Recording",
+        tags: [],
+        isPublic: true,
+        allowDownload: true,
+        videoType: "screen_recording",
+        progressBarConfig: null,
+        leadGateEnabled: false,
+        brandColor: null,
+        logoUrl: null,
+        captionUrl: null,
+        resumeEnabled: false,
+        autoplayNextEnabled: false,
+        domainWhitelist: [],
+        expiresAt: null,
+        urgencyText: null,
+        urgencyEndsAt: null,
+        defaultPlaybackSpeed: 1.0,
+        allowSpeedControl: true,
+        allowQualityControl: true,
+        showOraviniWatermark: false,
+        oraviniWatermarkPosition: "bottom-right",
+      });
+      res.status(201).json(video);
+    } catch (err: any) { res.status(500).json({ message: err.message }); }
+  });
+
+  // Attach the actual video file to a draft created above.
+  app.post("/api/screen-recordings/:id/upload", requireAuth, videoUpload.single("video"), async (req: Request, res: Response) => {
+    try {
+      if (!req.file) return res.status(400).json({ message: "No file uploaded" });
+      const user = req.user as any;
+      const video = await storage.getVideoEvent(p(req.params.id));
+      if (!video || video.userId !== user.id || video.videoType !== "screen_recording") return res.status(404).json({ message: "Not found" });
+      const fileUrl = await saveMedia(req.file.path, req.file.filename);
+      const duration = req.body?.duration != null && Number.isFinite(Number(req.body.duration)) ? Math.round(Number(req.body.duration)) : video.duration;
+      const title = typeof req.body?.title === "string" && req.body.title.trim() ? req.body.title.trim().slice(0, 200) : video.title;
+      const description = typeof req.body?.description === "string" ? req.body.description.slice(0, 2000) : video.description;
+      const updated = await storage.updateVideoEvent(video.id, { videoUrl: fileUrl, duration, title, description });
+      res.json(updated);
+      runRecorderAiPipeline(video.id).catch(() => {});
+    } catch (err: any) { res.status(500).json({ message: err.message }); }
+  });
+
+  // ── Real trim/cut with export (Loom gap 1). Keeps the original, saves the
+  // trimmed result as a NEW recording in the library. Accepts either
+  // keepRanges: [{start,end}] or silences: [{start,end}] plus duration.
+  app.post("/api/screen-recordings/:id/trim", requireAuth, async (req: Request, res: Response) => {
+    const tmpFiles: string[] = [];
+    try {
+      const user = req.user as any;
+      const video = await storage.getVideoEvent(p(req.params.id));
+      if (!video || video.userId !== user.id) return res.status(404).json({ message: "Not found" });
+      if (!video.videoUrl) return res.status(400).json({ message: "Recording is still uploading" });
+      if (!ffmpegAvailable()) return res.status(503).json({ message: "Trim is unavailable on this server (ffmpeg missing)" });
+
+      const body = req.body || {};
+      let keep: { start: number; end: number }[] = [];
+      if (Array.isArray(body.keepRanges)) {
+        keep = body.keepRanges.map((r: any) => ({ start: Number(r.start), end: Number(r.end) }));
+      } else if (Array.isArray(body.silences)) {
+        const dur = Number(body.duration) || video.duration || 0;
+        if (!dur) return res.status(400).json({ message: "duration required to trim silences" });
+        let cursor = 0;
+        const sorted = [...body.silences].map((s: any) => ({ start: Number(s.start), end: Number(s.end) })).sort((a, b) => a.start - b.start);
+        for (const s of sorted) {
+          const st = Math.max(0, Math.min(dur, s.start));
+          const en = Math.max(0, Math.min(dur, s.end));
+          if (st > cursor) keep.push({ start: cursor, end: st });
+          cursor = Math.max(cursor, en);
+        }
+        if (cursor < dur) keep.push({ start: cursor, end: dur });
+      }
+      keep = keep.filter((r) => Number.isFinite(r.start) && Number.isFinite(r.end) && r.end - r.start >= 0.1).slice(0, 50);
+      if (!keep.length) return res.status(400).json({ message: "Nothing to keep after trim" });
+
+      const os = await import("os");
+      const { spawn } = await import("child_process");
+
+      // Resolve the source to a local file (download when it lives on Cloudinary).
+      let inputPath: string;
+      if (video.videoUrl.startsWith("/uploads/")) {
+        inputPath = path.join(uploadsDir, path.basename(video.videoUrl));
+        if (!fs.existsSync(inputPath)) return res.status(404).json({ message: "File not found on disk" });
+      } else {
+        const dl = await fetch(video.videoUrl);
+        if (!dl.ok) return res.status(502).json({ message: "Could not download source video" });
+        inputPath = path.join(os.tmpdir(), `trim-src-${Date.now()}.webm`);
+        fs.writeFileSync(inputPath, Buffer.from(await dl.arrayBuffer()));
+        tmpFiles.push(inputPath);
+      }
+      if (fs.statSync(inputPath).size > 500 * 1024 * 1024) return res.status(400).json({ message: "File too large to trim (max 500MB)" });
+
+      // Audio is optional (screen-only recordings may have no audio track).
+      const hasAudio = await new Promise<boolean>((resolve) => {
+        const pr = spawn(FFPROBE_PATH, ["-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", inputPath]);
+        let out = "";
+        pr.stdout.on("data", (d: Buffer) => { out += d.toString(); });
+        pr.on("close", () => resolve(out.trim().length > 0));
+        pr.on("error", () => resolve(false));
+      });
+
+      const outPath = path.join(os.tmpdir(), `trim-out-${Date.now()}.mp4`);
+      tmpFiles.push(outPath);
+      const parts: string[] = [];
+      const concatIns: string[] = [];
+      keep.forEach((r, i) => {
+        parts.push(`[0:v]trim=start=${r.start.toFixed(3)}:end=${r.end.toFixed(3)},setpts=PTS-STARTPTS[v${i}]`);
+        if (hasAudio) parts.push(`[0:a]atrim=start=${r.start.toFixed(3)}:end=${r.end.toFixed(3)},asetpts=PTS-STARTPTS[a${i}]`);
+        concatIns.push(hasAudio ? `[v${i}][a${i}]` : `[v${i}]`);
+      });
+      parts.push(`${concatIns.join("")}concat=n=${keep.length}:v=1:a=${hasAudio ? 1 : 0}[outv]${hasAudio ? "[outa]" : ""}`);
+      const args = ["-i", inputPath, "-filter_complex", parts.join(";"), "-map", "[outv]"];
+      if (hasAudio) args.push("-map", "[outa]");
+      args.push("-c:v", "libx264", "-preset", "veryfast", "-movflags", "faststart", "-y", outPath);
+      if (hasAudio) args.splice(args.length - 3, 0, "-c:a", "aac");
+      await new Promise<void>((resolve, reject) => {
+        const ff = spawn(FFMPEG_PATH, args);
+        let stderr = "";
+        ff.stderr.on("data", (d: Buffer) => { stderr += d.toString(); });
+        ff.on("close", (code) => (code === 0 ? resolve() : reject(new Error(`ffmpeg failed: ${stderr.slice(-300)}`))));
+        ff.on("error", (e) => reject(new Error(`ffmpeg could not be started: ${e.message}`)));
+      });
+
+      const url = await saveMedia(outPath, `trimmed-${Date.now()}.mp4`);
+      const trimmedDuration = Math.round(keep.reduce((s, r) => s + (r.end - r.start), 0));
+      const trimmed = await storage.createVideoEvent({
+        userId: user.id,
+        title: `${video.title} (trimmed)`.slice(0, 200),
+        description: video.description,
+        videoUrl: url,
+        thumbnailUrl: video.thumbnailUrl,
+        duration: trimmedDuration,
+        category: "Screen Recording",
+        tags: [],
+        isPublic: video.isPublic,
+        allowDownload: video.allowDownload,
+        videoType: "screen_recording",
+        progressBarConfig: null,
+        leadGateEnabled: false,
+        brandColor: null,
+        logoUrl: null,
+        captionUrl: null,
+        resumeEnabled: false,
+        autoplayNextEnabled: false,
+        domainWhitelist: [],
+        expiresAt: null,
+        urgencyText: null,
+        urgencyEndsAt: null,
+        defaultPlaybackSpeed: 1.0,
+        allowSpeedControl: true,
+        allowQualityControl: true,
+        showOraviniWatermark: false,
+        oraviniWatermarkPosition: "bottom-right",
+      });
+      res.status(201).json(trimmed);
+    } catch (err: any) { res.status(500).json({ message: err.message }); }
+    finally { for (const f of tmpFiles) fs.promises.unlink(f).catch(() => {}); }
   });
 
   app.delete("/api/screen-recordings/:id", requireAuth, async (req, res) => {
@@ -14448,13 +14776,26 @@ ${all.map((v: any) => `  <url>
 
   // ── AI: Transcribe a screen recording with Whisper ────────────────────────
   app.post("/api/screen-recordings/:id/transcribe", requireAuth, async (req, res) => {
+    const tmpFiles: string[] = [];
     try {
       const user = req.user as any;
       const video = await storage.getVideoEvent(p(req.params.id));
       if (!video || video.userId !== user.id) return res.status(404).json({ message: "Not found" });
-      if (!video.videoUrl.startsWith("/uploads/")) return res.status(400).json({ message: "Cannot transcribe external video" });
-      const filePath = path.join(uploadsDir, path.basename(video.videoUrl));
-      if (!fs.existsSync(filePath)) return res.status(404).json({ message: "File not found on disk" });
+      if (!video.videoUrl) return res.status(400).json({ message: "Recording is still uploading" });
+      // Resolve to a local file: /uploads directly, remote (Cloudinary) via download.
+      let filePath: string;
+      if (video.videoUrl.startsWith("/uploads/")) {
+        filePath = path.join(uploadsDir, path.basename(video.videoUrl));
+        if (!fs.existsSync(filePath)) return res.status(404).json({ message: "File not found on disk" });
+      } else {
+        if (!/^https?:\/\//.test(video.videoUrl)) return res.status(400).json({ message: "Cannot transcribe external video" });
+        const os = await import("os");
+        const dl = await fetch(video.videoUrl);
+        if (!dl.ok) return res.status(502).json({ message: "Could not download source video" });
+        filePath = path.join(os.tmpdir(), `transcribe-src-${Date.now()}.webm`);
+        fs.writeFileSync(filePath, Buffer.from(await dl.arrayBuffer()));
+        tmpFiles.push(filePath);
+      }
       const fileStat = fs.statSync(filePath);
       if (fileStat.size > 25 * 1024 * 1024) return res.status(400).json({ message: "File too large for transcription (max 25MB)" });
 
@@ -14478,7 +14819,6 @@ ${all.map((v: any) => `  <url>
         return res.status(502).json({ message: "Transcription failed", detail: err });
       }
       const data = await whisperRes.json() as any;
-      // Store transcript in description field as JSON for now (no schema change needed)
       const transcript = {
         text: data.text,
         words: data.words || [],
@@ -14486,10 +14826,26 @@ ${all.map((v: any) => `  <url>
         duration: data.duration || 0,
         language: data.language,
       };
-      // Persist as captionUrl-related metadata (we'll stash it in description's JSON or a tag-based field)
-      // For now, return it directly — client can call AI summary endpoint next
+      // Persist captions as a .vtt on the video so the public watch page can
+      // show a clickable transcript and real closed captions (Loom-style).
+      try {
+        const vttTs = (sec: number) => {
+          const ms = Math.max(0, Math.round(sec * 1000));
+          const h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000), s = Math.floor((ms % 60000) / 1000);
+          return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}.${String(ms % 1000).padStart(3, "0")}`;
+        };
+        const vtt = ["WEBVTT", ""]
+          .concat((data.segments || []).map((s: any, i: number) => `${i + 1}\n${vttTs(Number(s.start) || 0)} --> ${vttTs(Number(s.end) || 0)}\n${String(s.text || "").trim()}\n`))
+          .join("\n");
+        if ((data.segments || []).length) {
+          const vttName = `captions-${video.id}.vtt`;
+          fs.writeFileSync(path.join(uploadsDir, vttName), vtt);
+          await storage.updateVideoEvent(video.id, { captionUrl: `/uploads/${vttName}` });
+        }
+      } catch (e: any) { console.error(`[transcribe] caption save failed: ${e.message}`); }
       res.json({ ok: true, transcript });
     } catch (err: any) { res.status(500).json({ message: err.message }); }
+    finally { for (const f of tmpFiles) fs.promises.unlink(f).catch(() => {}); }
   });
 
   // ── AI: Generate title, summary, chapters from transcript ─────────────────
@@ -14715,9 +15071,12 @@ Return JSON only:
       const id = p(req.params.id);
       const { text, emoji, timestamp } = req.body;
       const user = (req.user as any);
-      const userName = user?.name || user?.email || "Anonymous";
+      // Logged-in users get their account name; public viewers pass a name.
+      const bodyName = typeof req.body?.name === "string" ? req.body.name.trim().slice(0, 60) : "";
+      const userName = user?.name || user?.email || bodyName || "Anonymous";
       const userId = user?.id || null;
       if (!text && !emoji) return res.status(400).json({ message: "text or emoji required" });
+      if (typeof text === "string" && text.length > 1000) return res.status(400).json({ message: "Comment too long (max 1000 chars)" });
       // Verify the video exists
       const video = await storage.getVideoEvent(id);
       if (!video) return res.status(404).json({ message: "Recording not found" });
