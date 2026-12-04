@@ -21,52 +21,52 @@ import { useMutation } from "@tanstack/react-query";
 const PLANS = [
   {
     slug: "free",
-    name: "Tier 1",
-    subtitle: "Free Community",
+    name: "Free",
+    subtitle: "Community",
     price: "Free",
     period: "",
-    credits: "5 credits / day",
+    credits: "100 credits / month",
     accentColor: "rgba(255,255,255,0.6)",
     cardBg: "rgba(255,255,255,0.03)",
     cardBorder: "rgba(255,255,255,0.08)",
-    features: ["Group chat community access", "Free resources & lead magnets", "5 AI credits per day", "Access to all AI tools", "Basic content ideas", "Partial audit preview"],
+    features: ["Group chat community access", "Free resources & lead magnets", "100 AI credits per month", "Access to all AI tools", "Basic content ideas", "Partial audit preview"],
   },
   {
     slug: "starter",
-    name: "Tier 2",
-    subtitle: "Starter",
-    price: "$29",
-    period: "/mo",
-    credits: "150 credits / month",
+    name: "Starter",
+    subtitle: "Starter plan, no longer sold",
+    price: "Legacy",
+    period: "",
+    credits: "100 credits / month",
     accentColor: "#5b9bf5",
     cardBg: "rgba(46,120,239,0.06)",
     cardBorder: "rgba(46,120,239,0.25)",
-    features: ["Everything in Tier 1", "150 AI credits per month", "Full audit access", "AI Content Ideas", "Carousel Studio", "Caption Studio", "Story Generator", "Lead Magnet Generator"],
+    features: ["Everything in Free", "100 AI credits per month", "Full audit access", "AI Content Ideas", "Carousel Studio", "Caption Studio", "Story Generator", "Lead Magnet Generator"],
   },
   {
     slug: "growth",
-    name: "Tier 3",
-    subtitle: "Growth",
-    price: "$59",
+    name: "Growth",
+    subtitle: "Daily creators",
+    price: "$29",
     period: "/mo",
-    credits: "350 credits / month",
+    credits: "400 credits / month",
     accentColor: "#2e78ef",
     cardBg: "rgba(46,120,239,0.07)",
     cardBorder: "rgba(46,120,239,0.35)",
     highlight: true,
-    features: ["Everything in Tier 2", "350 AI credits/month", "No watermarks", `Competitor Intelligence (${COMPETITOR_CREDIT_COSTS.deepAnalysis} credits)`, "AI Content Report (8 credits)", "Brand Kit Builder", "ICP Builder", "Audience Psychology Map", "Priority processing"],
+    features: ["Everything in Free", "400 AI credits/month", "No watermarks", `Competitor Intelligence (${COMPETITOR_CREDIT_COSTS.deepAnalysis} credits)`, "AI Content Report (8 credits)", "Brand Kit Builder", "ICP Builder", "Audience Psychology Map", "Priority processing"],
   },
   {
     slug: "pro",
-    name: "Tier 4",
-    subtitle: "Pro",
-    price: "$79",
+    name: "Pro",
+    subtitle: "Heavy users",
+    price: "$39",
     period: "/mo",
     credits: "700 credits / month",
     accentColor: "#34d399",
     cardBg: "rgba(52,211,153,0.05)",
     cardBorder: "rgba(52,211,153,0.22)",
-    features: ["Everything in Tier 3", "700 AI credits/month", "AI Video Editor", "DM Tracker", "SOP Generator", "AI Content Planner", "Direct team messaging"],
+    features: ["Everything in Growth", "700 AI credits/month", "AI Video Editor", "DM Tracker", "SOP Generator", "AI Content Planner", "Direct team messaging"],
   },
   {
     slug: "elite",
@@ -86,10 +86,6 @@ const PLAN_ORDER = ["free", "starter", "growth", "pro", "elite"];
 const PAID_PLANS = ["starter", "growth", "pro"];
 const GOLD = "#2e78ef";
 
-const WHOP_STARTER_URL = "https://whop.com/checkout/plan_MyQ8imbxSSYqE";
-const WHOP_GROWTH_URL = "https://whop.com/checkout/plan_czIrdl7ryaq6B";
-const WHOP_PRO_URL = "https://whop.com/checkout/plan_HjKg0jyCVzuG3";
-const PLATFORM_URL = "https://oravini.com";
 const WHOP_MANAGE_URL = "https://whop.com/manage-membership";
 
 /* ─── Exit Survey Questions ─── */
@@ -393,21 +389,7 @@ export default function PlanSettings() {
 
   const handleUpgrade = (targetSlug: string) => {
     if (targetSlug === "elite") { window.location.href = "/apply"; return; }
-    if (targetSlug === "starter") {
-      const returnUrl = `${PLATFORM_URL}/select-plan?whop_success=starter`;
-      window.location.href = `${WHOP_STARTER_URL}?redirect_uri=${encodeURIComponent(returnUrl)}`;
-      return;
-    }
-    if (targetSlug === "growth") {
-      const returnUrl = `${PLATFORM_URL}/select-plan?whop_success=growth`;
-      window.location.href = `${WHOP_GROWTH_URL}?redirect_uri=${encodeURIComponent(returnUrl)}`;
-      return;
-    }
-    if (targetSlug === "pro") {
-      const returnUrl = `${PLATFORM_URL}/select-plan?whop_success=pro`;
-      window.location.href = `${WHOP_PRO_URL}?redirect_uri=${encodeURIComponent(returnUrl)}`;
-      return;
-    }
+    if (targetSlug === "growth" || targetSlug === "pro") { window.location.href = `/select-plan?plan=${targetSlug}`; return; }
     toast({ title: "Coming soon! 🚀", description: "Elite tier is launching shortly." });
   };
 
