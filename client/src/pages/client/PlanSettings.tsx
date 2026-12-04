@@ -392,7 +392,7 @@ export default function PlanSettings() {
   const isPaidPlan = PAID_PLANS.includes(currentPlan);
 
   const handleUpgrade = (targetSlug: string) => {
-    if (targetSlug === "elite") { window.location.href = "/apply"; return; }
+    if (targetSlug === "elite") { window.location.href = "/work-with-us?src=plan_settings"; return; }
     if (targetSlug === "starter") {
       const returnUrl = `${PLATFORM_URL}/select-plan?whop_success=starter`;
       window.location.href = `${WHOP_STARTER_URL}?redirect_uri=${encodeURIComponent(returnUrl)}`;
