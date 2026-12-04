@@ -14,6 +14,7 @@ import { registerCoachLab } from "./coachLab";
 import { registerFacebookAuth } from "./facebookAuth";
 import { registerOAuthRoutes } from "./oauth";
 import { registerInstagramPublishingRoutes, startPublishingWorker } from "./instagramPublishingRoutes";
+import { registerPublishTargetRoutes } from "./publishTargets";
 import { registerInstagramUnifiedRoutes } from "./instagramUnifiedRoutes";
 import { registerDmOnboardingRoutes } from "./dmOnboarding";
 import { registerMetaAdsRoutes } from "./metaAdsRoutes";
@@ -1508,6 +1509,7 @@ async function runMigrations() {
   registerOAuthRoutes(app);
   await registerInstagramUnifiedRoutes(app, { query: (text, values) => pool.query(text, values) });
   await registerInstagramPublishingRoutes(app, { query: (text, values) => pool.query(text, values) });
+  await registerPublishTargetRoutes(app, { query: (text, values) => pool.query(text, values) });
   registerDmOnboardingRoutes(app);
   registerMetaAdsRoutes(app);
   registerMetaAdsManagerRoutes(app);
