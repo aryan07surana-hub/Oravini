@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { OraviniMark } from "@/components/OraviniLogo";
 import { CheckCircle2, Loader2 } from "lucide-react";
 
-const CALENDLY = "https://calendly.com/brandversee/30min";
+const CALENDLY = "https://calendly.com/aryan07surana/30min";
 const STAGES = ["Just starting", "Posting, little traction", "Growing steadily", "Already earning from my audience"];
 const REVENUE = ["Nothing yet", "Under $500/mo", "$500-$2,000/mo", "$2,000-$10,000/mo", "$10,000+/mo"];
 const BUDGET = ["Not sure yet", "Under $1,000", "$1,000-$3,000", "$3,000-$10,000", "$10,000+"];

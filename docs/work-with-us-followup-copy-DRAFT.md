@@ -10,7 +10,7 @@ Hi {{first_name}},
 
 Thanks for applying to work with Oravini. We read every application ourselves and only take on people we can help.
 
-The fastest way forward is a free 30 minute call. Pick a time here: https://calendly.com/brandversee/30min
+The fastest way forward is a free 30 minute call. Pick a time here: https://calendly.com/aryan07surana/30min
 
 If you already booked, you are set. We will see you then.
 
@@ -21,7 +21,7 @@ Subject: Still want that call, {{first_name}}?
 
 Hi {{first_name}},
 
-You applied yesterday to work with us but there is no call on the calendar yet. Pick a time that suits you: https://calendly.com/brandversee/30min
+You applied yesterday to work with us but there is no call on the calendar yet. Pick a time that suits you: https://calendly.com/aryan07surana/30min
 
 If now is not the right time, just ignore this. We will not send more.
 

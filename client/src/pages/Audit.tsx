@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
 
 const GOLD = "#2e78ef";
-const CALENDLY = "https://calendly.com/brandversee/30min";
+const CALENDLY = "https://calendly.com/aryan07surana/30min";
 
 const CONTENT_TYPES = [
   "Reels & Short Videos",

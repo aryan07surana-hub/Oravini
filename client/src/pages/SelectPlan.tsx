@@ -16,7 +16,7 @@ const PLATFORM_URL = "https://oravini.com";
 
 const GOLD = "#2e78ef";
 const GOLD_BRIGHT = "#5b9bf5";
-const CALENDLY = "https://calendly.com/brandversee/30min";
+const CALENDLY = "https://calendly.com/aryan07surana/30min";
 
 
 const PLANS = [

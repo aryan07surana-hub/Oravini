@@ -3,7 +3,7 @@ import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { OraviniMark } from "@/components/OraviniLogo";
 
-const CALENDLY = "https://calendly.com/brandversee/30min";
+const CALENDLY = "https://calendly.com/aryan07surana/30min";
 const SECONDS = 10;
 
 /** Shown once, right after onboarding: send new signups to book a call, with a clear way to continue instead. */

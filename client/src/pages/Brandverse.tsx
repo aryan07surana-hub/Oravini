@@ -34,7 +34,7 @@ const lab = (t: string) => { const m = t.match(/^(\S+)\s+(.*)$/); return m && EP
 
 const GOLD = "#2e78ef";
 const GOLD_BRIGHT = "#4f93ff";
-const CALENDLY = "https://calendly.com/brandversee/30min";
+const CALENDLY = "https://calendly.com/aryan07surana/30min";
 
 /* ───────────────────────────────────────────────────────────
    Scroll-in animation util
