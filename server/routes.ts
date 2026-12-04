@@ -14714,7 +14714,7 @@ Return JSON only — no markdown, no commentary. Format: {"title":"...","summary
       const args = ["-i", inputPath, "-filter_complex", parts.join(";"), "-map", "[outv]"];
       if (hasAudio) args.push("-map", "[outa]");
       args.push("-c:v", "libx264", "-preset", "veryfast", "-movflags", "faststart", "-y", outPath);
-      if (hasAudio) args.splice(args.length - 3, 0, "-c:a", "aac");
+      if (hasAudio) args.splice(args.length - 2, 0, "-c:a", "aac");
       await new Promise<void>((resolve, reject) => {
         const ff = spawn(FFMPEG_PATH, args);
         let stderr = "";
