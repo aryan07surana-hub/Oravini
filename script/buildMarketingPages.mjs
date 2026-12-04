@@ -20,9 +20,9 @@ import { createRequire } from "node:module";
 
 const SITE = "https://oravini.com";
 
-const HOME_TITLE = "Oravini — AI-Powered Brand Growth Platform";
+const HOME_TITLE = "Oravini: AI Platform for Creators and Personal Brands";
 const HOME_DESCRIPTION =
-  "Oravini is the all-in-one AI platform for creators and personal brands: AI content ideas, competitor intelligence, webinars, video hosting, funnels and Instagram DM automation, tracked and optimized in one place.";
+  "Plan content, study competitors, make carousels, host webinars and run your CRM in one AI platform built for creators and personal brands. Start free with Oravini.";
 
 const BLOG_INDEX_TITLE = "Oravini Blog: Instagram DM Automation, Webinars & Creator Growth";
 const BLOG_INDEX_DESCRIPTION =

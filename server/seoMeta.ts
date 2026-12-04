@@ -18,10 +18,10 @@ export const SITE_URL = "https://oravini.com";
 const DEFAULT_OG_IMAGE = `${SITE_URL}/oravini-logo.png`;
 
 const DEFAULT_DESCRIPTION =
-  "Oravini is the all-in-one AI platform for creators and personal brands: AI content ideas, competitor intelligence, webinars, video hosting, funnels and Instagram DM automation, tracked and optimized in one place.";
+  "Plan content, study competitors, make carousels, host webinars and run your CRM in one AI platform built for creators and personal brands. Start free with Oravini.";
 
 export const DEFAULT_META: SeoMeta = {
-  title: "Oravini — AI-Powered Brand Growth Platform",
+  title: "Oravini: AI Platform for Creators and Personal Brands",
   description: DEFAULT_DESCRIPTION,
   canonical: `${SITE_URL}/`,
   ogImage: DEFAULT_OG_IMAGE,
@@ -170,7 +170,7 @@ export const SEO_ROUTES: Record<string, SeoMeta> = {
   "/what-is-oravini": {
     title: "What Is Oravini? AI Growth Platform for Creators | Oravini",
     description:
-      "Oravini is an AI platform that helps creators and personal brands plan content, analyse competitors, host video and webinars, and manage leads. See what it does and who it is for.",
+      "Oravini is an AI platform for creators and personal brands. Plan content, analyse competitors, host webinars and manage leads. See who it is for.",
     canonical: `${SITE_URL}/what-is-oravini`,
     ogImage: DEFAULT_OG_IMAGE,
   },
@@ -182,7 +182,7 @@ export const SEO_ROUTES: Record<string, SeoMeta> = {
     ogImage: DEFAULT_OG_IMAGE,
   },
   "/ai-content-ideas-for-creators": {
-    title: "AI Content Ideas for Creators: Hooks, Topics, Calendar | Oravini",
+    title: "AI Content Ideas and Hooks for Creators | Oravini",
     description:
       "Get daily content ideas, hook formulas and a content calendar built around your niche and audience. Free plan available.",
     canonical: `${SITE_URL}/ai-content-ideas-for-creators`,
@@ -205,7 +205,7 @@ export const SEO_ROUTES: Record<string, SeoMeta> = {
   "/compare/oravini-vs-multiple-creator-tools": {
     title: "Oravini vs a Stack of Separate Creator Tools | Oravini",
     description:
-      "One platform versus five or six separate tools for content, competitor research, design, video, email and CRM. When each approach makes sense.",
+      "One platform versus a stack of separate tools for content, competitor research, design, video, email and CRM. When each approach makes sense.",
     canonical: `${SITE_URL}/compare/oravini-vs-multiple-creator-tools`,
     ogImage: DEFAULT_OG_IMAGE,
   },
