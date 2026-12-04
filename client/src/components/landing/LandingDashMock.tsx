@@ -45,53 +45,69 @@ const Card = ({ children, style }: { children: ReactNode; style?: React.CSSPrope
 const Lbl = ({ children }: { children: ReactNode }) => <span className="lbl">{children}</span>;
 
 /* ---------- views (p advances every 900ms) ---------- */
-// Followers loop: 0 -> 150K with an ease-out ramp, a hold, a quick smooth reset, repeat.
-const LOOP_UP = 5.5, LOOP_HOLD = 2.4, LOOP_DOWN = 1.0, LOOP_GAP = 0.4;
-const LOOP = LOOP_UP + LOOP_HOLD + LOOP_DOWN + LOOP_GAP;
+// Hero dashboard loop (sample data). One clean rising curve that draws in, then holds,
+// then fades and restarts. Payment toasts slide in on a fixed schedule.
+const LOOP_UP = 5.0, LOOP_END = 9.0, FADE = 0.45;
 const easeOutCubic = (p: number) => 1 - Math.pow(1 - p, 3);
-const easeInOutCubic = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
 const fmtK = (n: number) => (n < 1000 ? `${n}` : n < 100000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, "")}K` : `${Math.round(n / 1000)}K`);
+// Monotone growth curve: gentle start, steady climb. Used by both the line and the counter.
+const growth = (x: number) => 0.04 + 0.96 * (0.25 * x + 0.75 * Math.pow(x, 2.2));
+const CURVE = (() => {
+  const n = 40;
+  const pts = Array.from({ length: n }, (_, i) => [(i / (n - 1)) * 300, 62 - growth(i / (n - 1)) * 52] as [number, number]);
+  return pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+})();
+// Sample payment events (seconds into the loop, amount in USD).
+const PAYMENTS: { at: number; amt: number }[] = [{ at: 1.4, amt: 300 }, { at: 3.9, amt: 400 }, { at: 6.4, amt: 250 }];
+const TOAST_MS = 2.3;
+const MOCK_CSS = `
+@keyframes mockToastIn{0%{opacity:0;transform:translateX(26px) scale(.96)}12%{opacity:1;transform:none}86%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
+@keyframes mockFlame{0%,100%{transform:scale(1) rotate(-3deg)}35%{transform:scale(1.14,1.22) rotate(3deg)}65%{transform:scale(.94,1.06) rotate(-2deg)}}
+@keyframes mockDot{0%{box-shadow:0 0 0 0 rgba(46,120,239,.45)}100%{box-shadow:0 0 0 10px rgba(46,120,239,0)}}
+.mock-flame{display:inline-block;transform-origin:50% 90%;animation:mockFlame 1.1s ease-in-out infinite}
+.mock-toast{right:8px;top:-18px}
+@media (max-width:900px){.mock-toast{right:auto;left:14px;top:92px}}
+.mock-dot{animation:mockDot 1.4s ease-out infinite}
+.mock-sample{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#5b6675;background:#eef2f8;border:1px solid #dfe6f1;padding:3px 8px;border-radius:999px;white-space:nowrap}
+@media (prefers-reduced-motion: reduce){.mock-flame,.mock-toast{right:8px;top:-18px}
+@media (max-width:900px){.mock-toast{right:auto;left:14px;top:92px}}
+.mock-dot{animation:none}}
+`;
 
-function DashView({ p, t, reduced = false }: { p: number; t: number; reduced?: boolean }) {
-  const phase = reduced ? 0 : ((t % LOOP) + LOOP) % LOOP;
-  const upRaw = reduced ? 1 : Math.min(1, phase / LOOP_UP);
-  const downF = reduced ? 1 : phase < LOOP_UP + LOOP_HOLD ? 1 : phase < LOOP_UP + LOOP_HOLD + LOOP_DOWN ? 1 - easeInOutCubic((phase - LOOP_UP - LOOP_HOLD) / LOOP_DOWN) : 0;
-  const followers = Math.round(150000 * easeOutCubic(upRaw) * downF);
-  // Chart climbs from bottom-left to top-right with the counter: a strong
-  // overall rise with realistic small dips (roller-coaster growth). The left
-  // edge stays low, the right edge tracks the current value, and the whole
-  // curve sinks back to the baseline when the loop resets.
-  const frac = easeOutCubic(upRaw) * downF;
-  const hs = Array.from({ length: 30 }, (_, i) => {
-    const f = i / 29;
-    const base = 0.1 + 0.9 * Math.pow(f, 1.1);
-    const rough = (0.05 * Math.sin(i * 1.9 + 1.3) + 0.035 * Math.sin(i * 0.73 + 0.5)) * Math.min(1, f * 3);
-    const dips = 0.14 * Math.exp(-Math.pow((f - 0.38) / 0.07, 2)) + 0.1 * Math.exp(-Math.pow((f - 0.72) / 0.06, 2));
-    return 150000 * Math.max(0.015, base + rough - dips) * frac;
-  });
-  const pts2 = hs.map((v, i) => [(i / (hs.length - 1)) * 300, 56 - (v / 165000) * 44] as [number, number]);
-  const path = pts2.map(([x, y], i) => {
-    if (!i) return `M${x.toFixed(1)},${y.toFixed(1)}`;
-    const [px, py] = pts2[i - 1]; const cx = (px + x) / 2;
-    return `C${cx.toFixed(1)},${py.toFixed(1)} ${cx.toFixed(1)},${y.toFixed(1)} ${x.toFixed(1)},${y.toFixed(1)}`;
-  }).join(" ");
-  const last = pts2[pts2.length - 1];
-  const goal = reduced ? 66 : Math.round(58 + 10 * Math.sin(t / 7));
+function DashView({ p, t, reduced = false, leaving = false }: { p: number; t: number; reduced?: boolean; leaving?: boolean }) {
+  const phase = reduced ? LOOP_UP : t % LOOP_END;
+  const prog = Math.min(1, phase / LOOP_UP);
+  const x = reduced ? 1 : easeOutCubic(prog);
+  const g = growth(x);
+  const fade = reduced ? 1 : Math.min(1, phase / 0.3, (LOOP_END - phase) / FADE);
+  const followers = Math.round(150000 * g);
+  const earned = reduced ? 950 : PAYMENTS.reduce((sum, e) => sum + (phase >= e.at + 0.35 ? e.amt : phase > e.at ? e.amt * easeOutCubic((phase - e.at) / 0.35) : 0), 0);
+  const goal = reduced ? 68 : Math.round(60 + (earned / 950) * 8);
+  const active = reduced ? PAYMENTS[1] : PAYMENTS.find((e) => phase >= e.at && phase < e.at + TOAST_MS);
   const checksAt = [0.9, 1.7, 2.5];
-  const done = reduced ? 3 : phase < LOOP_UP + LOOP_HOLD + LOOP_DOWN ? checksAt.filter((c) => phase > c).length : 0;
-  const score = reduced ? 830 : Math.round(810 + 22 * Math.sin(t / 3.1));
-  const delta = 12;
+  const done = reduced ? 3 : checksAt.filter((c) => phase > c).length;
+  const score = reduced ? 830 : Math.round(800 + 30 * easeOutCubic(prog));
+  const dotX = x * 300, dotY = 62 - g * 52;
   return (
-    <>
+    <div style={{ position: "relative" }}>
+      <style>{MOCK_CSS}</style>
       <div className="app-grid">
         <Card>
           <Lbl>Followers</Lbl>
-          <div className="big" style={{ fontVariantNumeric: "tabular-nums" }}>{fmtK(followers)}<span className="delta">+{delta}%</span></div>
-          <svg width="100%" height="72" viewBox="0 0 300 72" preserveAspectRatio="none" style={{ marginTop: 10, overflow: "visible" }}>
-            <defs><linearGradient id="dmg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={BLUE} stopOpacity=".22" /><stop offset="1" stopColor={BLUE} stopOpacity="0" /></linearGradient></defs>
-            <path d={`${path} L${last[0]},72 L0,72 Z`} fill="url(#dmg)" />
-            <path d={path} fill="none" stroke={BLUE} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-          </svg>
+          <div className="big" style={{ fontVariantNumeric: "tabular-nums" }}>{fmtK(followers)}<span className="delta">+12%</span></div>
+          <div style={{ position: "relative", marginTop: 10, opacity: fade }}>
+            <svg width="100%" height="72" viewBox="0 0 300 72" preserveAspectRatio="none" style={{ overflow: "visible", display: "block" }}>
+              <defs>
+                <linearGradient id="dmg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={BLUE} stopOpacity=".24" /><stop offset="1" stopColor={BLUE} stopOpacity="0" /></linearGradient>
+                <clipPath id="dmclip"><rect x="0" y="-4" width={Math.max(0.1, dotX)} height="80" /></clipPath>
+              </defs>
+              <g clipPath="url(#dmclip)">
+                <path d={`${CURVE} L300,72 L0,72 Z`} fill="url(#dmg)" />
+                <path d={CURVE} fill="none" stroke={BLUE} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+              </g>
+            </svg>
+            <span className="mock-dot" style={{ position: "absolute", left: `${(dotX / 300) * 100}%`, top: dotY, width: 9, height: 9, marginLeft: -4.5, marginTop: -4.5, borderRadius: "50%", background: BLUE, border: "2px solid #fff" }} />
+          </div>
         </Card>
         <Card>
           <Lbl>Income goal</Lbl>
@@ -99,6 +115,7 @@ function DashView({ p, t, reduced = false }: { p: number; t: number; reduced?: b
             <svg width="52" height="52" viewBox="0 0 52 52"><circle className="ring-bg" cx="26" cy="26" r="21" fill="none" strokeWidth="6" /><circle className="ring-fg" cx="26" cy="26" r="21" fill="none" strokeWidth="6" strokeDasharray="132" strokeDashoffset={132 - (132 * goal) / 100} style={{ transition: "none" }} /></svg>
             <div><div className="big" style={{ fontSize: 19 }}>{goal}%</div><div style={{ fontSize: 11, color: "#8a94a3" }}>of $100K in 6 months</div></div>
           </div>
+          <div style={{ fontSize: 11, color: "#1f8f5f", fontWeight: 700, marginTop: 6, fontVariantNumeric: "tabular-nums" }}>+${fmt(Math.round(earned))} this week</div>
         </Card>
       </div>
       <div className="app-row">
@@ -109,9 +126,15 @@ function DashView({ p, t, reduced = false }: { p: number; t: number; reduced?: b
           ))}
         </Card>
         <Card><Lbl>Creator score</Lbl><div className="big" style={{ fontVariantNumeric: "tabular-nums" }}>{score}</div><div style={{ fontSize: 11, color: "#8a94a3" }}>Elite · top tier</div></Card>
-        <Card><Lbl>Streak</Lbl><div className="big">21 <Ic n="flame" s={18} c={BLUE} /></div><div style={{ fontSize: 11, color: "#8a94a3" }}>days posting</div></Card>
+        <Card><Lbl>Streak</Lbl><div className="big">21 <span className="mock-flame"><Ic n="flame" s={18} c={BLUE} /></span></div><div style={{ fontSize: 11, color: "#8a94a3" }}>days posting</div></Card>
       </div>
-    </>
+      {active && !leaving && (
+        <div key={active.at} role="status" className="mock-toast" style={{ position: "absolute", zIndex: 3, display: "flex", alignItems: "center", gap: 9, background: "#fff", border: "1px solid #dbe6f7", borderRadius: 12, padding: "8px 12px", boxShadow: "0 10px 26px rgba(46,120,239,.18)", animation: reduced ? undefined : `mockToastIn ${TOAST_MS}s ease both` }}>
+          <span style={{ width: 22, height: 22, borderRadius: "50%", background: "#e6f6ee", display: "grid", placeItems: "center", color: "#1f8f5f", fontWeight: 800, fontSize: 13 }}>$</span>
+          <span style={{ lineHeight: 1.25 }}><b style={{ fontSize: 13, color: "#101828" }}>${active.amt} received</b><br /><span style={{ fontSize: 10.5, color: "#5b6675" }}>Oravini Payments · sample</span></span>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -301,7 +324,8 @@ export function DashMock() {
   useEffect(() => {
     if (!vis) return;
     let raf = 0; const base = performance.now() - t0.current * 1000;
-    const loop = (n: number) => { t0.current = Math.max(0, (n - base) / 1000); setT(t0.current); raf = requestAnimationFrame(loop); };
+    let last = 0;
+    const loop = (n: number) => { if (n - last >= 33) { last = n; t0.current = Math.max(0, (n - base) / 1000); setT(t0.current); } raf = requestAnimationFrame(loop); };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
   }, [vis]);
@@ -316,7 +340,7 @@ export function DashMock() {
   const p = Math.floor((t - tabAt.current) / 0.9);
   const render = (i: number, pp: number, out: boolean) => {
     const V = TABS[i].V as any;
-    return <div key={TABS[i].id + (out ? "o" : "i")} style={{ position: out ? "absolute" : "relative", inset: out ? "0 0 auto 0" : undefined, animation: (out ? "mockOut" : "mockIn") + " .45s ease both", pointerEvents: out ? "none" : undefined }}><V p={pp} t={t} reduced={reduced} /></div>;
+    return <div key={TABS[i].id + (out ? "o" : "i")} style={{ position: out ? "absolute" : "relative", inset: out ? "0 0 auto 0" : undefined, animation: out ? "mockOut .16s ease both" : "mockIn .35s ease .14s both", pointerEvents: out ? "none" : undefined }}><V p={pp} t={t} reduced={reduced} leaving={out} /></div>;
   };
   return (
     <div className="app" ref={ref}>
@@ -333,7 +357,7 @@ export function DashMock() {
       <div className="app-main">
         <div className="app-top">
           <div className="app-greet">{tab === 0 ? "Good afternoon, Aryan" : T.label}<span>{T.sub}</span></div>
-          <div className="app-pillbtn">+ Create</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}><span className="mock-sample">Sample data</span><div className="app-pillbtn">+ Create</div></div>
         </div>
         <div className="mock-tabs">
           {TABS.map((x, i) => <button key={x.id} type="button" onClick={() => pick(i)} className={tab === i ? "on" : ""}>{x.label}</button>)}
