@@ -2,6 +2,7 @@ import WorkWithUsCta from "@/components/workWithUs/WorkWithUsCta";
 import PhoneInput from "@/components/PhoneInput";
 import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
+import { Turnstile } from "@/components/Turnstile";
 
 const GOLD = "#2e78ef";
 const CALENDLY = "https://calendly.com/aryan07surana/30min";
@@ -363,6 +364,7 @@ export default function Audit() {
   };
 
   const contactOk = contact.name.trim().length > 1 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact.email.trim()) && contact.phone.replace(/\D/g, "").length >= 7;
+  const [captcha, setCaptcha] = useState("");
   const submitAudit = async () => {
     setError("");
     setStep("processing");
@@ -370,7 +372,7 @@ export default function Audit() {
     try {
       const res = await fetch("/api/audit/submit", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ answers: form, contact: { name: contact.name.trim(), email: contact.email.trim(), phone: contact.phone.trim() }, igProfileData: igProfile }),
+        body: JSON.stringify({ answers: form, contact: { name: contact.name.trim(), email: contact.email.trim(), phone: contact.phone.trim() }, igProfileData: igProfile, turnstileToken: captcha }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || "Audit failed");
@@ -380,6 +382,7 @@ export default function Audit() {
       scrollTop();
     } catch (e: any) {
       setError(e.message || "Something went wrong. Please try again.");
+      setCaptcha("");
       setStep("contact");
     }
   };
@@ -756,6 +759,7 @@ export default function Audit() {
             <input style={{ ...input, marginBottom: 10 }} placeholder="Your name" value={contact.name} onChange={e => setContact(c => ({ ...c, name: e.target.value }))} data-testid="audit-name" />
             <input style={{ ...input, marginBottom: 10 }} type="email" placeholder="Email" value={contact.email} onChange={e => setContact(c => ({ ...c, email: e.target.value }))} data-testid="audit-email" />
             <div style={{ marginBottom: 14 }}><PhoneInput testid="audit-phone" value={contact.phone} onChange={v => setContact(c => ({ ...c, phone: v }))} /></div>
+            <Turnstile onToken={setCaptcha} className="mb-3" />
             {error && <p style={{ color: "#d92d20", fontSize: 13, marginBottom: 10 }}>{error}</p>}
             <div style={{ display: "flex", gap: 10 }}>
               <button style={backBtn} onClick={() => setStep("extra")}>← Back</button>

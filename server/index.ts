@@ -38,6 +38,7 @@ import { startWebinarFunnelReminderJob } from "./webinarFunnelEmail";
 import { startWebinarFunnelFollowupJob } from "./webinarFunnelFollowup";
 import { startSchedulingCronJobs } from "./schedulingCron";
 import { startRtmpServer } from "./rtmp";
+import { warnIfTurnstileDisabled } from "./turnstile";
 import { applySecurityMiddleware, getSecureSessionConfig, checkAccountLockout, recordFailedLogin, clearFailedLogins } from "./security";
 import { initAuditLog, initSessionManager, initSuspiciousLoginDetection, initWsAuth, registerCspReportingEndpoint, writeAuditLog, AuditActions, checkLoginDevice, sendSuspiciousLoginAlert } from "./security/index";
 
@@ -50,8 +51,13 @@ declare module "http" {
   }
 }
 
+// Required for Render/any reverse-proxy: makes req.secure, req.ip, req.protocol correct.
+// Set before the security middleware so rate limiters key on the real client IP.
+app.set("trust proxy", 1);
+
 // ─── Security Middleware (must be applied early) ────────────────────────────
 applySecurityMiddleware(app);
+warnIfTurnstileDisabled();
 
 app.use(
   express.json({
@@ -64,9 +70,6 @@ app.use(
 
 app.use(express.urlencoded({ extended: false, limit: "10mb" }));
 app.use(cookieParser());
-
-// Required for Render/any reverse-proxy: makes req.secure, req.ip, req.protocol correct
-app.set("trust proxy", 1);
 
 const PgSession = connectPgSimple(session);
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });

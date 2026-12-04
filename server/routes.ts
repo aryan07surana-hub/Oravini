@@ -61,6 +61,7 @@ import { aiChat as _aiChat, aiChatJson as _aiChatJson, aiVisionJson as _aiVision
 import { handleMetaWebhookEvent } from "./metaWebhookHandler";
 import { signYoutubeState, verifyYoutubeState, safeReturnPath, withQuery, DEFAULT_YOUTUBE_RETURN, YOUTUBE_OAUTH_SCOPES } from "./youtubeOAuthState";
 import { registerWebinarYoutubeRoutes } from "./webinarYoutube";
+import { verifyTurnstile } from "./turnstile";
 import { encryptToken as encryptSecret, decryptToken as decryptSecret } from "./security/tokenEncryption";
 
 const uploadsDir = path.resolve("uploads");
@@ -802,7 +803,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
 
   // Auth
   // ── Public self-registration ─────────────────────────────────────────────
-  app.post("/api/auth/register", async (req, res) => {
+  app.post("/api/auth/register", verifyTurnstile, async (req, res) => {
     try {
       const { name, email, password, referralCode } = req.body;
       if (!name || !email || !password) return res.status(400).json({ message: "Name, email and password are required" });
@@ -1050,7 +1051,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     res.json(safe);
   });
 
-  app.post("/api/auth/login", (req, res, next) => {
+  app.post("/api/auth/login", verifyTurnstile, (req, res, next) => {
     passport.authenticate("local", (err: any, user: any, info: any) => {
       if (err) return next(err);
       if (!user) return res.status(401).json({ message: info?.message || "Invalid credentials" });
