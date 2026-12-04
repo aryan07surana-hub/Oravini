@@ -208,6 +208,8 @@ export default function Landing() {
   <div className="wrap">
     <div className="hero-stage">
       <HeroVideo />
+      <div className="gl-s gl-s-l" aria-hidden="true"><b>+312%</b><small>Growth this month</small></div>
+      <div className="gl-s gl-s-r" aria-hidden="true"><small>New leads today</small><b>48</b></div>
       <DashMock />
     </div>
   </div>

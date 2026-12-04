@@ -11,7 +11,6 @@ import connectPgSimple from "connect-pg-simple";
 import { Pool } from "pg";
 import { registerRoutes } from "./routes";
 import { registerCoachLab } from "./coachLab";
-import { registerKingWebinar, ensureKingWebinarSchema } from "./kingWebinar";
 import { registerFacebookAuth } from "./facebookAuth";
 import { registerOAuthRoutes } from "./oauth";
 import { registerInstagramPublishingRoutes, startPublishingWorker } from "./instagramPublishingRoutes";
@@ -289,12 +288,6 @@ async function runMigrations() {
     console.warn("[migration] competitor watchlist base tables skipped:", e.message);
   }
 
-  try {
-    await ensureKingWebinarSchema();
-    console.log("[migration] king_webinar_registrations ensured");
-  } catch (e: any) {
-    console.warn("[migration] king_webinar_registrations skipped:", e.message);
-  }
 
   try {
     await pool.query(`
@@ -1512,7 +1505,6 @@ async function runMigrations() {
   registerFacebookAuth(app);
   await registerRoutes(httpServer, app);
   registerCoachLab(app);
-  registerKingWebinar(app);
   registerOAuthRoutes(app);
   await registerInstagramUnifiedRoutes(app, { query: (text, values) => pool.query(text, values) });
   await registerInstagramPublishingRoutes(app, { query: (text, values) => pool.query(text, values) });
