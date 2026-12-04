@@ -156,7 +156,7 @@ export default function Credits() {
 
   return (
     <div className="p-6 space-y-8 max-w-5xl mx-auto">
-      {(user as any)?.plan !== "elite" && <WorkWithUsCta source="credits" full />}
+      {(user as any)?.plan !== "elite" && (user as any)?.role !== "admin" && <WorkWithUsCta source="credits" full />}
 
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-3">
