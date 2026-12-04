@@ -6,13 +6,19 @@
  * wizard). It is HMAC-signed so the callback can't be tricked into storing a
  * token under someone else's account, and it expires after 15 minutes.
  */
-import { createHmac, timingSafeEqual } from "crypto";
+import { createHmac, timingSafeEqual, randomBytes } from "crypto";
 
 const MAX_AGE_MS = 15 * 60 * 1000;
 export const DEFAULT_YOUTUBE_RETURN = "/youtube-scheduler";
 
+const devSecret = randomBytes(32).toString("hex"); // per-process; never a shared literal
 function secret(): string {
-  return process.env.SESSION_SECRET || process.env.TOKEN_ENCRYPTION_KEY || "oravini-dev-youtube-oauth-state";
+  const s = process.env.SESSION_SECRET || process.env.TOKEN_ENCRYPTION_KEY;
+  if (s) return s;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("SESSION_SECRET (or TOKEN_ENCRYPTION_KEY) must be set in production");
+  }
+  return devSecret;
 }
 
 /**
