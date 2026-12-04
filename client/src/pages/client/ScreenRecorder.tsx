@@ -116,6 +116,7 @@ function CtaGatePanel({ recording }: { recording: any }) {
   const [busy, setBusy] = useState(false);
   const es = (() => { try { return JSON.parse(recording.endScreenConfig || "{}"); } catch { return {}; } })();
   const [endCfg, setEndCfg] = useState({ enabled: !!es.enabled, ctaText: es.ctaText || "", ctaUrl: es.ctaUrl || "", ctaButtonText: es.ctaButtonText || "", showReplay: es.showReplay !== false });
+  const [brand, setBrand] = useState({ color: recording.brandColor || "#2e78ef", logoUrl: recording.logoUrl || "", watermark: !!recording.showOraviniWatermark });
 
   useEffect(() => {
     fetch(`/api/video-events/${recording.id}/ctas`, { credentials: "include" })
@@ -176,6 +177,15 @@ function CtaGatePanel({ recording }: { recording: any }) {
     finally { setBusy(false); }
   };
 
+  const saveBrand = async () => {
+    setBusy(true);
+    try {
+      await saveSettings({ brandColor: brand.color, logoUrl: brand.logoUrl.trim() || null, showOraviniWatermark: brand.watermark });
+      toast({ title: "Branding saved", description: "Watch page now uses your color and logo." });
+    } catch { toast({ title: "Could not save branding", variant: "destructive" }); }
+    finally { setBusy(false); }
+  };
+
   const label = "text-[10px] uppercase tracking-wider";
   const labelStyle = { color: "rgba(255,255,255,0.4)" } as const;
   const box = { background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" } as const;
@@ -222,6 +232,26 @@ function CtaGatePanel({ recording }: { recording: any }) {
           </select>
           <Button onClick={addCta} disabled={busy || !form.text.trim()} size="sm"><Plus className="w-3.5 h-3.5 mr-1" /> Add</Button>
         </div>
+      </div>
+
+      {/* Branding */}
+      <div className="p-4 rounded-xl space-y-3" style={box}>
+        <div>
+          <h4 className="text-sm font-semibold text-white flex items-center gap-2"><Sparkles className="w-4 h-4" style={{ color: GOLD }} /> Watch-page branding</h4>
+          <p className="text-xs mt-1" style={{ color: "rgba(255,255,255,0.45)" }}>Your colors and logo on the share page, so viewers see your brand, not ours.</p>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-[auto_1fr_auto] gap-3 items-center">
+          <label className="flex items-center gap-2 text-xs" style={{ color: "rgba(255,255,255,0.6)" }}>
+            <input type="color" value={brand.color} onChange={(e) => setBrand({ ...brand, color: e.target.value })}
+              className="w-9 h-9 rounded cursor-pointer bg-transparent" style={{ border: "1px solid rgba(255,255,255,0.15)" }} />
+            Brand color
+          </label>
+          <Input value={brand.logoUrl} onChange={(e) => setBrand({ ...brand, logoUrl: e.target.value })} placeholder="Logo image URL (https://...)" />
+          <label className="flex items-center gap-2 text-xs px-1" style={{ color: "rgba(255,255,255,0.6)" }}>
+            <input type="checkbox" checked={brand.watermark} onChange={(e) => setBrand({ ...brand, watermark: e.target.checked })} /> Oravini badge
+          </label>
+        </div>
+        <Button onClick={saveBrand} disabled={busy} size="sm">{busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Save branding"}</Button>
       </div>
 
       {/* End screen */}

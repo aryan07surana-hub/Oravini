@@ -403,10 +403,16 @@ export default function WatchVideo() {
       {/* ── Header strip ── */}
       <div className="flex items-center justify-between px-5 py-3" style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
         <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-md flex items-center justify-center" style={{ background: `linear-gradient(135deg, ${brandColor}, #b8962f)` }}>
-            <Play className="w-3 h-3 text-black" />
-          </div>
-          <span className="text-[11px] font-black tracking-widest uppercase" style={{ color: brandColor }}>ORAVINI</span>
+          {video.logoUrl ? (
+            <img src={video.logoUrl} alt="" className="h-6 max-w-[140px] object-contain rounded" />
+          ) : (
+            <>
+              <div className="w-6 h-6 rounded-md flex items-center justify-center" style={{ background: `linear-gradient(135deg, ${brandColor}, #b8962f)` }}>
+                <Play className="w-3 h-3 text-black" />
+              </div>
+              <span className="text-[11px] font-black tracking-widest uppercase" style={{ color: brandColor }}>ORAVINI</span>
+            </>
+          )}
         </div>
         {video.views != null && (
           <div className="flex items-center gap-1.5 text-[10px] text-zinc-600">
