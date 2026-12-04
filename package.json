@@ -15,6 +15,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^0.80.0",
     "@distube/ytdl-core": "^4.16.12",
+    "@electric-sql/pglite": "^0.6.1",
     "@google/generative-ai": "^0.24.1",
     "@hookform/resolvers": "^3.10.0",
     "@jridgewell/trace-mapping": "^0.3.25",
@@ -156,7 +157,6 @@
     "bufferutil": "^4.0.8"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.1",
     "@types/cors": "^2.8.19",
     "@types/hpp": "^0.2.7"
   }
