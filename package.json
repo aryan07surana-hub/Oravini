@@ -156,6 +156,7 @@
     "bufferutil": "^4.0.8"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "@types/cors": "^2.8.19",
     "@types/hpp": "^0.2.7"
   }
