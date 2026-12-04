@@ -35,9 +35,11 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // Overridable by env in production. "king 123" was given with a space; the
 // no-space spelling is accepted too so a typo can't lock the owner out.
 const ADMIN_EMAIL = (process.env.KING_ADMIN_EMAIL || "king@gmail.com").trim().toLowerCase();
-const ADMIN_PASSWORDS = (
-  process.env.KING_ADMIN_PASSWORD ? [process.env.KING_ADMIN_PASSWORD] : ["king 123", "king123"]
-);
+// The built-in default password is only honoured outside production; in
+// production KING_ADMIN_PASSWORD must be set or admin sign-in is disabled.
+const ADMIN_PASSWORDS: string[] = process.env.KING_ADMIN_PASSWORD
+  ? [process.env.KING_ADMIN_PASSWORD]
+  : process.env.NODE_ENV === "production" ? [] : ["king 123", "king123"];
 
 /** Constant-time compare over SHA-256 digests (equal length, no length leak). */
 function secretMatches(given: string, allowed: string[]): boolean {
@@ -258,6 +260,9 @@ export function registerKingWebinar(app: Express): void {
     }
     const email = str((req.body ?? {}).email).trim().toLowerCase();
     const password = str((req.body ?? {}).password);
+    if (ADMIN_PASSWORDS.length === 0) {
+      return res.status(503).json({ message: "Admin sign-in is not configured." });
+    }
     const emailOk = secretMatches(email, [ADMIN_EMAIL]);
     const passOk = secretMatches(password, ADMIN_PASSWORDS);
     if (!emailOk || !passOk) {

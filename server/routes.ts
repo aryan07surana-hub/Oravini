@@ -874,7 +874,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     const ip = req.headers["x-forwarded-for"] as string || req.socket.remoteAddress || "";
     const ua = req.headers["user-agent"] || "";
     await storage.trackReferralClick(code, ip, ua).catch(() => { });
-    res.cookie("referral_code", code, { maxAge: 30 * 24 * 60 * 60 * 1000, httpOnly: false, sameSite: "lax" });
+    res.cookie("referral_code", code, { maxAge: 30 * 24 * 60 * 60 * 1000, httpOnly: false, sameSite: "lax", secure: process.env.NODE_ENV === "production" });
     res.json({ ok: true });
   });
 
@@ -7091,8 +7091,9 @@ Return ONLY JSON: { "script": "rewritten", "whatChanged": "2 sentences on key ch
     const mode = req.query["hub.mode"];
     const token = req.query["hub.verify_token"];
     const challenge = req.query["hub.challenge"];
-    const verifyToken = process.env.META_WEBHOOK_VERIFY_TOKEN || "brandverse_meta_verify_2024";
-    if (mode === "subscribe" && token === verifyToken) {
+    const verifyToken = process.env.META_WEBHOOK_VERIFY_TOKEN
+      || (process.env.NODE_ENV === "production" ? "" : "brandverse_meta_verify_2024");
+    if (verifyToken && mode === "subscribe" && token === verifyToken) {
       console.log("[Meta Webhook] Verified successfully");
       return res.status(200).send(challenge);
     }

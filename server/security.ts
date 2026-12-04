@@ -13,6 +13,7 @@
  */
 
 import type { Express, Request, Response, NextFunction } from "express";
+import { randomBytes } from "crypto";
 import helmet from "helmet";
 // @ts-ignore - no type declarations available
 import cors from "cors";
@@ -417,7 +418,9 @@ export function getSecureSessionConfig() {
   }
 
   return {
-    secret: secret || "dev-only-insecure-secret-change-me",
+    // No hardcoded fallback: in dev an unset secret gets a random per-process
+    // value (sessions reset on restart); production already threw above.
+    secret: secret || randomBytes(32).toString("hex"),
     resave: false,
     saveUninitialized: false,
     cookie: {
