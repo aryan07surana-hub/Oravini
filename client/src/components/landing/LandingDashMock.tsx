@@ -68,7 +68,7 @@ const MOCK_CSS = `
 .mock-toast{right:8px;top:-18px}
 @media (max-width:900px){.mock-toast{right:auto;left:14px;top:92px}}
 .mock-dot{animation:mockDot 1.4s ease-out infinite}
-.mock-sample{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#5b6675;background:#eef2f8;border:1px solid #dfe6f1;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.mock-sample{flex:none;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#5b6675;background:#eef2f8;border:1px solid #dfe6f1;padding:3px 8px;border-radius:999px;white-space:nowrap}
 @media (prefers-reduced-motion: reduce){.mock-flame,.mock-toast{right:8px;top:-18px}
 @media (max-width:900px){.mock-toast{right:auto;left:14px;top:92px}}
 .mock-dot{animation:none}}
@@ -90,7 +90,6 @@ function DashView({ p, t, reduced = false, leaving = false }: { p: number; t: nu
   const dotX = x * 300, dotY = 62 - g * 52;
   return (
     <div style={{ position: "relative" }}>
-      <style>{MOCK_CSS}</style>
       <div className="app-grid">
         <Card>
           <Lbl>Followers</Lbl>
@@ -344,6 +343,7 @@ export function DashMock() {
   };
   return (
     <div className="app" ref={ref}>
+      <style>{MOCK_CSS}</style>
       <div className="app-side">
         <div className="brand"><OraviniMark size={16} />oravini</div>
         {TABS.slice(0, 3).map((x, i) => (
