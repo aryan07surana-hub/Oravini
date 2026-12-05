@@ -285,6 +285,16 @@ function applySanitization(app: Express) {
 
 // ─── CSRF Protection (Origin/Referer Check for State-Changing Requests) ─────
 
+// The Chrome extension calls the API from a chrome-extension:// origin with a Bearer token (no cookies).
+// Allow that origin only for the token sign-in endpoint, or for requests that carry a Bearer header and no cookies,
+// so a cookie-authenticated browser session can never use this path to skip the origin check.
+export function isExtensionRequestAllowed(origin: string | undefined, path: string, authorization?: string, cookie?: string): boolean {
+  if (!origin || !origin.startsWith("chrome-extension://")) return false;
+  if (cookie) return false;
+  if (path === "/api/extension/token") return true;
+  return /^Bearer\s+\S+/i.test(authorization || "");
+}
+
 function applyCsrfProtection(app: Express) {
   app.use((req: Request, res: Response, next: NextFunction) => {
     // Only check state-changing methods
@@ -309,6 +319,9 @@ function applyCsrfProtection(app: Express) {
     // If origin header is present, validate it against the allow-list
     if (origin) {
       if (allowedOrigins.has(origin) || origin.startsWith("http://localhost")) {
+        return next();
+      }
+      if (isExtensionRequestAllowed(origin, req.path, req.get("authorization"), req.get("cookie"))) {
         return next();
       }
       // In production, reject mismatched origins
