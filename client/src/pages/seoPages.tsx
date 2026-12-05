@@ -29,7 +29,7 @@ const CTA = (
       Start free. <span style={{ color: GOLD }}>Scale when ready.</span>
     </h2>
     <p style={{ color: "rgba(16,24,40,0.67)", fontSize: 15, lineHeight: 1.7, margin: "14px 0 26px" }}>
-      Free plan includes 100 app credits every month. No card required.
+      Free plan available.
     </p>
     <a
       href="/login?tab=register"
@@ -869,7 +869,7 @@ export const WHAT_IS_ORAVINI: SeoPageConfig = {
     },
     {
       heading: "What it does",
-      body: "AI content ideas and a content calendar. Competitor content analysis. A carousel generator and Design Studio. Video hosting and VSL pages. Live and automated webinars with registration pages and email reminders. Instagram DM automation. A CRM and email tools. A community hub.",
+      body: "AI content ideas and a content calendar. Competitor content analysis. A carousel generator and Design Studio. Video hosting and VSL pages. Live and automated webinars with registration pages and email reminders. A CRM and email tools. A community hub.",
     },
     {
       heading: "How it works",
@@ -882,7 +882,6 @@ export const WHAT_IS_ORAVINI: SeoPageConfig = {
   ],
   faqs: [
     { q: "Is Oravini free?", a: "Yes. There is a free plan with a monthly AI credit allowance. Paid plans add more credits and tools. See the pricing section on the home page for current plans." },
-    { q: "Who makes Oravini?", a: "Oravini is built by founder Aryan Surana." },
     { q: "What are AI credits?", a: "Each AI action, such as a batch of content ideas, a carousel or a competitor analysis, uses a set number of credits from your monthly allowance. The cost of each tool is shown inside the app." },
     { q: "Does Oravini work for coaches and consultants?", a: "Yes. Creators, coaches and personal brands are the people Oravini is built for." },
   ],
@@ -1044,7 +1043,6 @@ export const FAQ_PAGE: SeoPageConfig = {
     { heading: "Is Oravini free?", body: "Yes. There is a free plan with a monthly AI credit allowance. Paid plans add more credits and tools. Current plans are in the pricing section on the home page." },
     { heading: "What are AI credits?", body: "Each AI action, such as a batch of content ideas, a carousel or a competitor analysis, uses a set number of credits from your monthly allowance. The cost of each tool is shown inside the app." },
     { heading: "Who is Oravini for?", body: "Creators, coaches, consultants and personal brands who publish on Instagram and YouTube and sell an offer." },
-    { heading: "Who makes Oravini?", body: "Oravini is built by founder Aryan Surana." },
     { heading: "Does Oravini work for coaches and consultants?", body: "Yes. Oravini is built for creators, coaches, consultants and personal brands who sell an offer." },
   ],
   faqs: [
@@ -1052,7 +1050,6 @@ export const FAQ_PAGE: SeoPageConfig = {
     { q: "What are AI credits?", a: "Each AI action uses a set number of credits from your monthly allowance. The cost of each tool is shown inside the app." },
     { q: "Who is Oravini for?", a: "Creators, coaches, consultants and personal brands who publish on Instagram and YouTube and sell an offer." },
     { q: "Does Oravini work for coaches and consultants?", a: "Yes. Oravini is built for creators, coaches, consultants and personal brands who sell an offer." },
-    { q: "Who makes Oravini?", a: "Oravini is built by founder Aryan Surana." },
   ],
   related: [
     { href: "/what-is-oravini", label: "What is Oravini?" },
@@ -1060,384 +1057,10 @@ export const FAQ_PAGE: SeoPageConfig = {
   ],
 };
 
-export const VS_METRICOOL: SeoPageConfig = {
-  "slug": "compare/oravini-vs-metricool",
-  "title": "Oravini vs Metricool: Which Is Better for Creators? | Oravini",
-  "description": "Oravini and Metricool compared for creators: competitor analysis, content planning, scheduling, and what each tool does and does not cover.",
-  "h1": "Oravini vs Metricool",
-  "intro": "Metricool is a social media scheduling and analytics tool with built-in competitor analysis. Oravini is an AI growth platform for creators that adds content strategy, carousel design, video and webinar hosting and a CRM. Pick Metricool if scheduling and cross-network analytics are the main job. Pick Oravini if you want strategy and selling tools in the same place.",
-  "sections": [
-    {
-      "heading": "Choose Metricool if",
-      "body": "You manage several brands or accounts and want scheduling plus reporting."
-    },
-    {
-      "heading": "Choose Oravini if",
-      "body": "You want help deciding what to post, and tools to turn attention into leads and sales."
-    },
-    {
-      "heading": "Use both",
-      "body": "Many creators schedule in a scheduler and plan in a strategy tool."
-    },
-    {
-      "heading": "About this comparison",
-      "body": "Information about the other product was checked in December 2026 from its public pricing page (https://metricool.com/pricing/). Plans change, so check the vendor's page for current details. Product names are trademarks of their owners. Oravini is not affiliated with them."
-    }
-  ],
-  "faqs": [
-    {
-      "q": "Is Metricool free?",
-      "a": "Yes, there is a free plan with limits. See Metricool's pricing page for the current terms."
-    },
-    {
-      "q": "Does Oravini replace Metricool?",
-      "a": "Not for multi-network scheduling and reporting. Oravini is built for strategy, video, webinars and leads, so many creators use both."
-    }
-  ],
-  "table": {
-    "head": [
-      "",
-      "Oravini",
-      "Metricool"
-    ],
-    "rows": [
-      [
-        "Core job",
-        "AI content strategy, competitor insight, design, video and webinars, CRM",
-        "Social scheduling, analytics and reporting"
-      ],
-      [
-        "Free plan",
-        "Yes, with monthly AI credits",
-        "Yes: 1 brand, up to 20 scheduled posts per month, analyse 5 competitor profiles, 30 days of analytics"
-      ],
-      [
-        "Competitor analysis",
-        "Hook analysis, gap detection, content DNA",
-        "Analyse competitor profiles (5 on the free plan, up to 100 on Starter)"
-      ],
-      [
-        "Scheduling and publishing",
-        "Basic scheduling for a few networks. Multi-network publishing and reporting is not its focus",
-        "Core feature"
-      ],
-      [
-        "Video, webinars, CRM",
-        "Included",
-        "Not its focus"
-      ]
-    ]
-  },
-  "related": [
-    {
-      "href": "/compare",
-      "label": "All Oravini comparisons"
-    },
-    {
-      "href": "/what-is-oravini",
-      "label": "What is Oravini?"
-    },
-    {
-      "href": "/#pricing",
-      "label": "See Oravini plans and pricing"
-    }
-  ]
-};
 
-export const VS_LATER: SeoPageConfig = {
-  "slug": "compare/oravini-vs-later",
-  "title": "Oravini vs Later: Content Strategy vs Social Scheduling | Oravini",
-  "description": "Compare Oravini and Later for creators: AI tools, scheduling, analytics, competitor benchmarking and selling tools.",
-  "h1": "Oravini vs Later",
-  "intro": "Later is a social media management platform built around scheduling and publishing to networks such as Instagram, TikTok, LinkedIn, YouTube and Pinterest, with analytics and AI content tools. Oravini focuses on AI-driven strategy for creators plus video, webinar and CRM tools. Choose Later for the publishing workflow and Oravini for strategy and conversion tools.",
-  "sections": [
-    {
-      "heading": "Choose Later if",
-      "body": "Publishing across many networks on a schedule is your main need and a paid plan fits your budget."
-    },
-    {
-      "heading": "Choose Oravini if",
-      "body": "You want a free starting point and tools beyond posting."
-    },
-    {
-      "heading": "Use both",
-      "body": "Yes. Plan and analyse in Oravini, publish from Later."
-    },
-    {
-      "heading": "About this comparison",
-      "body": "Information about the other product was checked in December 2026 from its public pricing page (https://later.com/pricing/). Plans change, so check the vendor's page for current details. Product names are trademarks of their owners. Oravini is not affiliated with them."
-    }
-  ],
-  "faqs": [
-    {
-      "q": "Does Later have a free plan?",
-      "a": "Its pricing page advertises a 14-day free trial. Check Later's site for current terms."
-    },
-    {
-      "q": "Can I use both?",
-      "a": "Yes. They do different jobs."
-    }
-  ],
-  "table": {
-    "head": [
-      "",
-      "Oravini",
-      "Later"
-    ],
-    "rows": [
-      [
-        "Core job",
-        "Strategy, build and sell",
-        "Schedule, publish and analyse across networks"
-      ],
-      [
-        "Trial or free plan",
-        "Free plan",
-        "14-day free trial on its pricing page. The entry plan allows up to 30 posts per profile and 5 AI credits per month"
-      ],
-      [
-        "Publishing",
-        "Basic scheduling for a few networks",
-        "Auto-publish to Instagram (business and creator), Facebook, TikTok (business), LinkedIn, Pinterest, YouTube, Threads and Snapchat"
-      ],
-      [
-        "Competitor benchmarking",
-        "Competitor hook, gap and content DNA analysis",
-        "Competitive benchmarking is listed on its top (Scale) plan"
-      ],
-      [
-        "Video hosting, webinars, CRM",
-        "Yes",
-        "Not its focus"
-      ]
-    ]
-  },
-  "related": [
-    {
-      "href": "/compare",
-      "label": "All Oravini comparisons"
-    },
-    {
-      "href": "/what-is-oravini",
-      "label": "What is Oravini?"
-    },
-    {
-      "href": "/#pricing",
-      "label": "See Oravini plans and pricing"
-    }
-  ]
-};
 
-export const VS_KAJABI_CREATOR: SeoPageConfig = {
-  "slug": "compare/oravini-vs-kajabi",
-  "title": "Oravini vs Kajabi: Creator Platforms Compared | Oravini",
-  "description": "Kajabi is a course and membership platform. Oravini is an AI growth platform with video, webinars and CRM. See which fits your stage.",
-  "h1": "Oravini vs Kajabi",
-  "intro": "Kajabi is an all-in-one platform for selling courses, coaching and memberships, with websites, email, funnels, community and payments. Oravini is an AI growth platform that helps creators plan content, study competitors and host webinars and video. Kajabi suits experts who need to host and sell products. Oravini suits creators building an audience and a pipeline.",
-  "sections": [
-    {
-      "heading": "Choose Kajabi if",
-      "body": "You sell courses or memberships and want hosting, payments and a website in one paid platform."
-    },
-    {
-      "heading": "Choose Oravini if",
-      "body": "You are growing an audience, want content strategy and competitor insight, and need webinars and VSLs. Oravini has a free plan. It is not a course and membership platform."
-    },
-    {
-      "heading": "About this comparison",
-      "body": "Information about the other product was checked in December 2026 from its public pricing page (https://kajabi.com/pricing). Plans change, so check the vendor's page for current details. Product names are trademarks of their owners. Oravini is not affiliated with them."
-    }
-  ],
-  "faqs": [
-    {
-      "q": "Is Oravini a Kajabi alternative?",
-      "a": "Partly. They overlap on community, email, CRM and video. Kajabi is stronger for delivering courses and memberships."
-    },
-    {
-      "q": "Which is cheaper to start?",
-      "a": "Oravini has a free plan. Kajabi starts at the price above after a 14-day trial."
-    }
-  ],
-  "table": {
-    "head": [
-      "",
-      "Oravini",
-      "Kajabi"
-    ],
-    "rows": [
-      [
-        "Core job",
-        "Audience growth, video and webinars, CRM",
-        "Host and sell courses, coaching and memberships"
-      ],
-      [
-        "Entry price",
-        "Free plan. See the pricing section",
-        "Basic is $179 a month billed monthly ($143 a month billed annually), with a 14-day free trial and 2,500 contacts"
-      ],
-      [
-        "Courses and memberships",
-        "Not built as a course platform",
-        "Core feature (5 products on Basic)"
-      ],
-      [
-        "Website, email, funnels",
-        "Pages and funnels, CRM and email tools",
-        "Included, with unlimited emails, landing pages and funnels"
-      ],
-      [
-        "Community",
-        "Yes",
-        "Yes (1 on Basic)"
-      ],
-      [
-        "AI content strategy and competitor analysis",
-        "Core",
-        "Not a core listed feature"
-      ]
-    ]
-  },
-  "related": [
-    {
-      "href": "/compare",
-      "label": "All Oravini comparisons"
-    },
-    {
-      "href": "/vs/kajabi",
-      "label": "Oravini vs Kajabi: the detailed comparison"
-    },
-    {
-      "href": "/#pricing",
-      "label": "See Oravini plans and pricing"
-    }
-  ]
-};
 
-export const VS_SYSTEME: SeoPageConfig = {
-  "slug": "compare/oravini-vs-systeme-io",
-  "title": "Oravini vs Systeme.io: Which Fits Your Creator Business? | Oravini",
-  "description": "Systeme.io is an all-in-one funnel, email and course tool with a free plan. Oravini adds AI content strategy and competitor analysis. Compare.",
-  "h1": "Oravini vs Systeme.io",
-  "intro": "Systeme.io is an all-in-one marketing platform for funnels, email, courses, affiliate programs and evergreen webinars, with a free plan. Oravini is built for creators growing an audience, with AI content strategy, competitor insight and video and webinar tools. Choose Systeme.io for funnels and selling at low cost. Choose Oravini for content strategy and audience growth.",
-  "sections": [
-    {
-      "heading": "Choose Systeme.io if",
-      "body": "You need funnels, courses and email automation on a tight budget."
-    },
-    {
-      "heading": "Choose Oravini if",
-      "body": "Your bottleneck is deciding what to post and understanding your niche."
-    },
-    {
-      "heading": "Use both",
-      "body": "Strategy in Oravini, funnels in Systeme.io."
-    },
-    {
-      "heading": "About this comparison",
-      "body": "Information about the other product was checked in December 2026 from its public pricing page (https://systeme.io/pricing). Plans change, so check the vendor's page for current details. Product names are trademarks of their owners. Oravini is not affiliated with them."
-    }
-  ],
-  "faqs": [
-    {
-      "q": "Do both have free plans?",
-      "a": "Yes, with different limits."
-    },
-    {
-      "q": "Does Systeme.io have webinars?",
-      "a": "Evergreen webinars are on its Webinar plan, according to its pricing page."
-    }
-  ],
-  "table": {
-    "head": [
-      "",
-      "Oravini",
-      "Systeme.io"
-    ],
-    "rows": [
-      [
-        "Core job",
-        "AI growth, video and webinars, CRM",
-        "Funnels, email, courses, affiliate programs, automation"
-      ],
-      [
-        "Free plan",
-        "Yes, with monthly AI credits",
-        "Yes: up to 2,000 contacts, 3 sales funnels, 1 course, unlimited email sends, no credit card required"
-      ],
-      [
-        "Paid entry",
-        "See the pricing section",
-        "Startup is $17 a month (5,000 contacts, 10 funnels). The Webinar plan is $47 a month and adds evergreen webinars"
-      ],
-      [
-        "Transaction fees",
-        "Not applicable",
-        "0% transaction fees"
-      ],
-      [
-        "AI content strategy and competitor analysis",
-        "Core",
-        "Not a core listed feature"
-      ]
-    ]
-  },
-  "related": [
-    {
-      "href": "/compare",
-      "label": "All Oravini comparisons"
-    },
-    {
-      "href": "/what-is-oravini",
-      "label": "What is Oravini?"
-    },
-    {
-      "href": "/#pricing",
-      "label": "See Oravini plans and pricing"
-    }
-  ]
-};
 
-export const COMPARE_HUB: SeoPageConfig = {
-  "slug": "compare",
-  "title": "Oravini Comparisons: Alternatives for Creators | Oravini",
-  "description": "How Oravini compares with Metricool, Later, Kajabi and Systeme.io, including where each is the better choice.",
-  "h1": "How Oravini compares",
-  "intro": "Oravini is an AI growth platform for creators. These pages compare it fairly with Metricool, Later, Kajabi and Systeme.io, including where each one is the better choice. Facts about the other products come from each vendor's public pricing page and are dated.",
-  "sections": [
-    {
-      "heading": "Pick a comparison",
-      "body": "Oravini vs Metricool (scheduling and analytics), Oravini vs Later (scheduling and publishing), Oravini vs Kajabi (courses and memberships), Oravini vs Systeme.io (funnels and email), and Oravini vs a stack of separate tools."
-    }
-  ],
-  "faqs": [
-    {
-      "q": "Are these comparisons independent?",
-      "a": "They are written by Oravini. We say where the other tool is the better pick and date the facts we use, but check each vendor's site for current details."
-    }
-  ],
-  "related": [
-    {
-      "href": "/compare/oravini-vs-metricool",
-      "label": "Oravini vs Metricool"
-    },
-    {
-      "href": "/compare/oravini-vs-later",
-      "label": "Oravini vs Later"
-    },
-    {
-      "href": "/compare/oravini-vs-kajabi",
-      "label": "Oravini vs Kajabi"
-    },
-    {
-      "href": "/compare/oravini-vs-systeme-io",
-      "label": "Oravini vs Systeme.io"
-    },
-    {
-      "href": "/compare/oravini-vs-multiple-creator-tools",
-      "label": "Oravini vs a stack of separate tools"
-    }
-  ]
-};
 
 export const SEO_PAGES: SeoPageConfig[] = [
   MANYCHAT_ALTERNATIVE,
@@ -1462,11 +1085,6 @@ export const SEO_PAGES: SeoPageConfig[] = [
   WEBINAR_VSL_HOSTING,
   COMPARE_STACK,
   FAQ_PAGE,
-  VS_METRICOOL,
-  VS_LATER,
-  VS_KAJABI_CREATOR,
-  VS_SYSTEME,
-  COMPARE_HUB,
 ];
 
 export function ManyChatAlternativePage() { return <SEOPage config={MANYCHAT_ALTERNATIVE} />; }
@@ -1491,8 +1109,3 @@ export function CarouselGeneratorPage() { return <SEOPage config={CAROUSEL_GENER
 export function WebinarVslHostingPage() { return <SEOPage config={WEBINAR_VSL_HOSTING} />; }
 export function CompareStackPage() { return <SEOPage config={COMPARE_STACK} />; }
 export function FaqPage() { return <SEOPage config={FAQ_PAGE} />; }
-export function VsMetricoolPage() { return <SEOPage config={VS_METRICOOL} />; }
-export function VsLaterPage() { return <SEOPage config={VS_LATER} />; }
-export function VsKajabiCreatorPage() { return <SEOPage config={VS_KAJABI_CREATOR} />; }
-export function VsSystemePage() { return <SEOPage config={VS_SYSTEME} />; }
-export function CompareHubPage() { return <SEOPage config={COMPARE_HUB} />; }
