@@ -17,8 +17,9 @@ import {
   Layers, MousePointer2, Type, ScrollText, Wand2,
   Languages, Subtitles, MessageSquare, Smile, Plus,
   ChevronUp, ChevronDown, GripVertical, Play as PlayIcon,
-  Trophy, Target, Activity, Zap, RefreshCw, BookOpen,
+  Trophy, Target, Activity, Zap, RefreshCw, BookOpen, FlipHorizontal2, Users,
 } from "lucide-react";
+import CamBubble, { type CamShape } from "@/components/recorder/CamBubble";
 
 const GOLD = "#2e78ef";
 const GOLD_BRIGHT = "#5b9bf5";
@@ -37,6 +38,7 @@ type Recording = {
   category?: string;
   tags?: string[];
   allowDownload?: boolean;
+  editMetadata?: string | null;
 };
 
 type Transcript = {
@@ -69,6 +71,219 @@ type SequenceClip = {
 };
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
+// ── Viewers panel: per-viewer analytics (who watched, watch-through) ────────
+function ViewersPanel({ recordingId }: { recordingId: string }) {
+  const { data: viewers, isLoading } = useQuery<any[]>({ queryKey: ["/api/video-events", recordingId, "viewers"] });
+  if (isLoading) return <div className="flex items-center justify-center py-12"><Loader2 className="w-5 h-5 animate-spin" style={{ color: GOLD }} /></div>;
+  if (!viewers || !viewers.length) {
+    return <div className="text-center py-12 text-sm" style={{ color: "rgba(255,255,255,0.4)" }}>No viewers yet. Share the link and watch this fill up.</div>;
+  }
+  return (
+    <div className="space-y-2">
+      <p className="text-xs mb-3" style={{ color: "rgba(255,255,255,0.4)" }}>{viewers.length} viewer session{viewers.length !== 1 ? "s" : ""}</p>
+      {viewers.map((v: any) => (
+        <div key={v.id} className="p-3 rounded-xl" style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.05)" }}>
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0"
+              style={{ background: `${GOLD}20`, color: GOLD }}>
+              {(v.visitorId || "?").slice(0, 1).toUpperCase()}
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold text-white truncate">{v.visitorId || "Anonymous"}</p>
+              <p className="text-[10px]" style={{ color: "rgba(255,255,255,0.35)" }}>
+                {v.lastSeenAt ? new Date(v.lastSeenAt).toLocaleString() : ""} · watched {fmtDuration(v.watchedSeconds || 0)}
+              </p>
+            </div>
+            <span className="text-xs font-bold flex-shrink-0" style={{ color: (v.completionPct || 0) >= 80 ? "#22c55e" : (v.completionPct || 0) >= 40 ? GOLD : "rgba(255,255,255,0.4)" }}>
+              {v.completionPct || 0}%
+            </span>
+          </div>
+          <div className="mt-2 h-1.5 rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.06)" }}>
+            <div className="h-full rounded-full" style={{ width: `${Math.min(100, v.completionPct || 0)}%`, background: (v.completionPct || 0) >= 80 ? "#22c55e" : GOLD }} />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ── CTA & Gate panel: email capture gate, watch-page CTAs, end screen ───────
+function CtaGatePanel({ recording }: { recording: any }) {
+  const { toast } = useToast();
+  const [gate, setGate] = useState(!!recording.leadGateEnabled);
+  const [ctas, setCtas] = useState<any[]>([]);
+  const [form, setForm] = useState({ text: "", url: "", appearAt: "0", style: "gold" });
+  const [busy, setBusy] = useState(false);
+  const es = (() => { try { return JSON.parse(recording.endScreenConfig || "{}"); } catch { return {}; } })();
+  const [endCfg, setEndCfg] = useState({ enabled: !!es.enabled, ctaText: es.ctaText || "", ctaUrl: es.ctaUrl || "", ctaButtonText: es.ctaButtonText || "", showReplay: es.showReplay !== false });
+  const [brand, setBrand] = useState({ color: recording.brandColor || "#2e78ef", logoUrl: recording.logoUrl || "", watermark: !!recording.showOraviniWatermark });
+
+  useEffect(() => {
+    fetch(`/api/video-events/${recording.id}/ctas`, { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : [])).then(setCtas).catch(() => {});
+  }, [recording.id]);
+
+  const saveSettings = async (patch: any) => {
+    const res = await apiRequest("PATCH", `/api/video-events/${recording.id}/settings`, patch);
+    if (!res.ok) throw new Error("save failed");
+  };
+
+  const toggleGate = async () => {
+    const next = !gate;
+    setGate(next);
+    try {
+      await saveSettings({ leadGateEnabled: next });
+      toast({ title: next ? "Email capture on" : "Email capture off", description: next ? "Viewers enter name + email before the video plays." : "Video plays right away." });
+    } catch { setGate(!next); toast({ title: "Could not update the gate", variant: "destructive" }); }
+  };
+
+  const addCta = async () => {
+    if (!form.text.trim()) return;
+    setBusy(true);
+    try {
+      const res = await apiRequest("POST", `/api/video-events/${recording.id}/ctas`, {
+        text: form.text.trim(), url: form.url.trim() || null,
+        appearAt: Math.max(0, Math.floor(Number(form.appearAt) || 0)), style: form.style,
+      });
+      const created = await res.json();
+      setCtas((c) => [...c, created]);
+      setForm({ text: "", url: "", appearAt: "0", style: "gold" });
+      toast({ title: "CTA added to the watch page" });
+    } catch { toast({ title: "Could not add CTA", variant: "destructive" }); }
+    finally { setBusy(false); }
+  };
+
+  const toggleCta = async (cta: any) => {
+    try {
+      const res = await apiRequest("PATCH", `/api/video-ctas/${cta.id}`, { isActive: !cta.isActive });
+      const updated = await res.json();
+      setCtas((cs) => cs.map((c) => (c.id === cta.id ? updated : c)));
+    } catch { toast({ title: "Could not update CTA", variant: "destructive" }); }
+  };
+
+  const deleteCta = async (cta: any) => {
+    try {
+      await apiRequest("DELETE", `/api/video-ctas/${cta.id}`);
+      setCtas((cs) => cs.filter((c) => c.id !== cta.id));
+    } catch { toast({ title: "Could not delete CTA", variant: "destructive" }); }
+  };
+
+  const saveEndScreen = async () => {
+    setBusy(true);
+    try {
+      await saveSettings({ endScreenConfig: JSON.stringify(endCfg) });
+      toast({ title: "End screen saved", description: "Shown when the video finishes on the watch page." });
+    } catch { toast({ title: "Could not save end screen", variant: "destructive" }); }
+    finally { setBusy(false); }
+  };
+
+  const saveBrand = async () => {
+    setBusy(true);
+    try {
+      await saveSettings({ brandColor: brand.color, logoUrl: brand.logoUrl.trim() || null, showOraviniWatermark: brand.watermark });
+      toast({ title: "Branding saved", description: "Watch page now uses your color and logo." });
+    } catch { toast({ title: "Could not save branding", variant: "destructive" }); }
+    finally { setBusy(false); }
+  };
+
+  const label = "text-[10px] uppercase tracking-wider";
+  const labelStyle = { color: "rgba(255,255,255,0.4)" } as const;
+  const box = { background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" } as const;
+
+  return (
+    <div className="space-y-5">
+      {/* Email capture gate */}
+      <div className="p-4 rounded-xl flex items-center justify-between gap-4" style={box}>
+        <div>
+          <h4 className="text-sm font-semibold text-white flex items-center gap-2"><Mail className="w-4 h-4" style={{ color: GOLD }} /> Email capture gate</h4>
+          <p className="text-xs mt-1" style={{ color: "rgba(255,255,255,0.45)" }}>Viewers enter their name + email before the video plays. Every view becomes a lead.</p>
+        </div>
+        <button onClick={toggleGate} className="px-4 py-2 rounded-lg text-xs font-bold shrink-0"
+          style={gate ? { background: `${GOLD}22`, color: GOLD, border: `1px solid ${GOLD}55` } : { background: "rgba(255,255,255,0.06)", color: "rgba(255,255,255,0.6)", border: "1px solid rgba(255,255,255,0.1)" }}>
+          {gate ? "On" : "Off"}
+        </button>
+      </div>
+
+      {/* CTAs */}
+      <div className="p-4 rounded-xl space-y-3" style={box}>
+        <div>
+          <h4 className="text-sm font-semibold text-white flex items-center gap-2"><MousePointer2 className="w-4 h-4" style={{ color: GOLD }} /> Watch-page CTA buttons</h4>
+          <p className="text-xs mt-1" style={{ color: "rgba(255,255,255,0.45)" }}>Buttons under the player that send viewers anywhere - book a call, buy, join.</p>
+        </div>
+        {ctas.map((cta) => (
+          <div key={cta.id} className="flex items-center gap-2 px-3 py-2 rounded-lg" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm text-white truncate">{cta.text}</p>
+              <p className="text-[11px] truncate" style={{ color: "rgba(255,255,255,0.4)" }}>{cta.url || "no link"}{cta.appearAt ? ` - from ${cta.appearAt}s` : ""} - {cta.clicks || 0} clicks</p>
+            </div>
+            <button onClick={() => toggleCta(cta)} className="text-[11px] px-2 py-1 rounded" style={cta.isActive ? { color: "#22c55e" } : { color: "rgba(255,255,255,0.35)" }}>{cta.isActive ? "Active" : "Hidden"}</button>
+            <button onClick={() => deleteCta(cta)} className="p-1" style={{ color: "rgba(255,255,255,0.35)" }}><Trash2 className="w-3.5 h-3.5" /></button>
+          </div>
+        ))}
+        <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_90px_100px_auto] gap-2">
+          <Input value={form.text} onChange={(e) => setForm({ ...form, text: e.target.value })} placeholder="CTA text (e.g. Book a free call)" />
+          <Input value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="https://..." />
+          <Input value={form.appearAt} onChange={(e) => setForm({ ...form, appearAt: e.target.value })} type="number" min="0" placeholder="sec" title="Show from second" />
+          <select value={form.style} onChange={(e) => setForm({ ...form, style: e.target.value })}
+            className="h-9 rounded-md px-2 text-sm" style={{ background: "#14141a", color: "rgba(255,255,255,0.8)", border: "1px solid rgba(255,255,255,0.1)" }}>
+            <option value="gold">Blue</option>
+            <option value="red">Red</option>
+            <option value="white">White</option>
+          </select>
+          <Button onClick={addCta} disabled={busy || !form.text.trim()} size="sm"><Plus className="w-3.5 h-3.5 mr-1" /> Add</Button>
+        </div>
+      </div>
+
+      {/* Branding */}
+      <div className="p-4 rounded-xl space-y-3" style={box}>
+        <div>
+          <h4 className="text-sm font-semibold text-white flex items-center gap-2"><Sparkles className="w-4 h-4" style={{ color: GOLD }} /> Watch-page branding</h4>
+          <p className="text-xs mt-1" style={{ color: "rgba(255,255,255,0.45)" }}>Your colors and logo on the share page, so viewers see your brand, not ours.</p>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-[auto_1fr_auto] gap-3 items-center">
+          <label className="flex items-center gap-2 text-xs" style={{ color: "rgba(255,255,255,0.6)" }}>
+            <input type="color" value={brand.color} onChange={(e) => setBrand({ ...brand, color: e.target.value })}
+              className="w-9 h-9 rounded cursor-pointer bg-transparent" style={{ border: "1px solid rgba(255,255,255,0.15)" }} />
+            Brand color
+          </label>
+          <Input value={brand.logoUrl} onChange={(e) => setBrand({ ...brand, logoUrl: e.target.value })} placeholder="Logo image URL (https://...)" />
+          <label className="flex items-center gap-2 text-xs px-1" style={{ color: "rgba(255,255,255,0.6)" }}>
+            <input type="checkbox" checked={brand.watermark} onChange={(e) => setBrand({ ...brand, watermark: e.target.checked })} /> Oravini badge
+          </label>
+        </div>
+        <Button onClick={saveBrand} disabled={busy} size="sm">{busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Save branding"}</Button>
+      </div>
+
+      {/* End screen */}
+      <div className="p-4 rounded-xl space-y-3" style={box}>
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <h4 className="text-sm font-semibold text-white flex items-center gap-2"><Film className="w-4 h-4" style={{ color: GOLD }} /> End screen</h4>
+            <p className="text-xs mt-1" style={{ color: "rgba(255,255,255,0.45)" }}>The moment the video ends, show your pitch and a button. No dead ends.</p>
+          </div>
+          <button onClick={() => setEndCfg({ ...endCfg, enabled: !endCfg.enabled })} className="px-4 py-2 rounded-lg text-xs font-bold shrink-0"
+            style={endCfg.enabled ? { background: `${GOLD}22`, color: GOLD, border: `1px solid ${GOLD}55` } : { background: "rgba(255,255,255,0.06)", color: "rgba(255,255,255,0.6)", border: "1px solid rgba(255,255,255,0.1)" }}>
+            {endCfg.enabled ? "On" : "Off"}
+          </button>
+        </div>
+        {endCfg.enabled && (
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+              <Input value={endCfg.ctaText} onChange={(e) => setEndCfg({ ...endCfg, ctaText: e.target.value })} placeholder="Headline (e.g. Want results like this?)" />
+              <Input value={endCfg.ctaUrl} onChange={(e) => setEndCfg({ ...endCfg, ctaUrl: e.target.value })} placeholder="Button link https://..." />
+              <Input value={endCfg.ctaButtonText} onChange={(e) => setEndCfg({ ...endCfg, ctaButtonText: e.target.value })} placeholder="Button text (e.g. Book a call)" />
+              <label className="flex items-center gap-2 text-xs px-1" style={{ color: "rgba(255,255,255,0.6)" }}>
+                <input type="checkbox" checked={endCfg.showReplay} onChange={(e) => setEndCfg({ ...endCfg, showReplay: e.target.checked })} /> Show replay button
+              </label>
+            </div>
+            <Button onClick={saveEndScreen} disabled={busy} size="sm">{busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Save end screen"}</Button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function fmtDuration(seconds: number): string {
   const h = Math.floor(seconds / 3600);
   const m = Math.floor((seconds % 3600) / 60);
@@ -406,7 +621,7 @@ function EditModal({ recording, onClose, onSave }: { recording: Recording; onClo
 function AIStudioModal({ recording, onClose }: { recording: Recording; onClose: () => void }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const [tab, setTab] = useState<"captions" | "summary" | "coach" | "translate" | "repurpose" | "trim">("summary");
+  const [tab, setTab] = useState<"captions" | "summary" | "coach" | "translate" | "repurpose" | "trim" | "viewers" | "share">("summary");
   const [transcript, setTranscript] = useState<Transcript | null>(null);
   const [transcribing, setTranscribing] = useState(false);
   const [aiSummary, setAiSummary] = useState<any>(null);
@@ -414,6 +629,30 @@ function AIStudioModal({ recording, onClose }: { recording: Recording; onClose: 
   const [translation, setTranslation] = useState<{ text: string; lang: string } | null>(null);
   const [targetLang, setTargetLang] = useState("Spanish");
   const [silences, setSilences] = useState<any[]>([]);
+  const [trimBusy, setTrimBusy] = useState(false);
+  const [trimStart, setTrimStart] = useState("");
+  const [trimEnd, setTrimEnd] = useState("");
+
+  // Prefill the silence-trim suggestion the automatic AI pipeline stored
+  useEffect(() => {
+    try {
+      const meta = recording.editMetadata ? JSON.parse(recording.editMetadata) : null;
+      if (meta?.silenceTrimSuggestion?.length) setSilences(meta.silenceTrimSuggestion);
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [recording.id]);
+
+  const applyTrim = async (payload: any) => {
+    setTrimBusy(true);
+    try {
+      const res = await apiRequest("POST", `/api/screen-recordings/${recording.id}/trim`, payload);
+      const created = await res.json();
+      queryClient.invalidateQueries({ queryKey: ["/api/screen-recordings"] });
+      toast({ title: "Trimmed copy created", description: `"${created.title}" is in your library.` });
+    } catch (e: any) {
+      toast({ title: "Trim failed", description: e?.message || "Unknown error", variant: "destructive" });
+    } finally { setTrimBusy(false); }
+  };
   const [repurposed, setRepurposed] = useState<any[]>([]);
   const [busy, setBusy] = useState(false);
 
@@ -511,6 +750,8 @@ function AIStudioModal({ recording, onClose }: { recording: Recording; onClose: 
     { id: "captions" as const, icon: Subtitles, label: "Captions" },
     { id: "coach" as const, icon: Trophy, label: "Performance Review" },
     { id: "trim" as const, icon: Scissors, label: "Smart Trim" },
+    { id: "viewers" as const, icon: Users, label: "Viewers" },
+    { id: "share" as const, icon: Share2, label: "CTA & Gate" },
     { id: "translate" as const, icon: Languages, label: "Translate" },
     { id: "repurpose" as const, icon: Sparkles, label: "Repurpose" },
   ];
@@ -731,15 +972,40 @@ function AIStudioModal({ recording, onClose }: { recording: Recording; onClose: 
             </div>
           )}
 
-          {transcript && tab === "trim" && (
+          {tab === "viewers" && <ViewersPanel recordingId={recording.id} />}
+
+          {tab === "share" && <CtaGatePanel recording={recording} />}
+
+          {tab === "trim" && (
             <div className="space-y-4">
+              {/* Manual trim to a range (works without a transcript) */}
+              <div className="p-4 rounded-xl space-y-3" style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.06)" }}>
+                <h4 className="text-sm font-semibold text-white">Trim to range</h4>
+                <div className="flex items-center gap-2">
+                  <Input value={trimStart} onChange={(e) => setTrimStart(e.target.value)} placeholder="Start (sec)" type="number" min="0"
+                    className="bg-transparent border-white/10 text-white placeholder:text-white/30 h-9 text-xs" />
+                  <span className="text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>→</span>
+                  <Input value={trimEnd} onChange={(e) => setTrimEnd(e.target.value)} placeholder="End (sec)" type="number" min="0"
+                    className="bg-transparent border-white/10 text-white placeholder:text-white/30 h-9 text-xs" />
+                  <Button size="sm" className="rounded-lg px-4" style={{ background: `${GOLD}20`, color: GOLD }}
+                    disabled={trimBusy || !(Number(trimEnd) > Number(trimStart))}
+                    onClick={() => applyTrim({ keepRanges: [{ start: Number(trimStart), end: Number(trimEnd) }] })}>
+                    {trimBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Trim"}
+                  </Button>
+                </div>
+                <p className="text-[10px]" style={{ color: "rgba(255,255,255,0.35)" }}>Creates a new trimmed copy in your library. The original stays untouched.</p>
+              </div>
+
               <div className="flex items-center justify-between">
                 <h4 className="text-sm font-semibold text-white">Smart Trim — Detected Silences</h4>
-                <Button onClick={detectSilences} disabled={busy} size="sm" className="rounded-lg" style={{ background: `${GOLD}15`, color: GOLD }}>
+                <Button onClick={detectSilences} disabled={busy || !transcript} size="sm" className="rounded-lg" style={{ background: `${GOLD}15`, color: GOLD }}>
                   {busy ? <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> : <Scissors className="w-3.5 h-3.5 mr-1.5" />}
                   Detect Silences
                 </Button>
               </div>
+              {!transcript && silences.length === 0 && (
+                <div className="text-center py-6 text-sm" style={{ color: "rgba(255,255,255,0.4)" }}>Waiting for the transcript to detect silences…</div>
+              )}
               {silences.length > 0 ? (
                 <>
                   <div className="p-4 rounded-xl" style={{ background: `${GOLD}08`, border: `1px solid ${GOLD}22` }}>
@@ -748,6 +1014,12 @@ function AIStudioModal({ recording, onClose }: { recording: Recording; onClose: 
                       Total: {fmtDuration(silences.reduce((sum, s) => sum + s.duration, 0))} could be trimmed
                     </div>
                   </div>
+                  <Button onClick={() => applyTrim({ silences, duration: transcript?.duration || recording.duration })} disabled={trimBusy}
+                    className="w-full rounded-xl py-2.5 text-sm font-bold"
+                    style={{ background: `linear-gradient(135deg, ${GOLD_BRIGHT}, ${GOLD})`, color: "#000" }}>
+                    {trimBusy ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Scissors className="w-4 h-4 mr-2" />}
+                    {trimBusy ? "Trimming… (can take a minute)" : "Trim these silences → new copy"}
+                  </Button>
                   <div className="space-y-1.5 max-h-[300px] overflow-y-auto">
                     {silences.map((s, i) => (
                       <div key={i} className="flex items-center gap-3 p-2 rounded-lg" style={{ background: "rgba(255,255,255,0.02)" }}>
@@ -1184,74 +1456,7 @@ function CommentsPanel({ recordingId, videoUrl, onClose }: { recordingId: string
   );
 }
 
-// ── Draggable Camera Bubble (live preview during recording) ──────────────────
-function DraggableCamBubble({
-  videoRef, position, onPositionChange, size, shape, dragging, setDragging,
-}: {
-  videoRef: React.RefObject<HTMLVideoElement>;
-  position: { x: number; y: number };
-  onPositionChange: (p: { x: number; y: number }) => void;
-  size: "sm" | "md" | "lg";
-  shape: "circle" | "square";
-  dragging: boolean;
-  setDragging: (d: boolean) => void;
-}) {
-  const sizeMap = { sm: 120, md: 168, lg: 220 };
-  const px = sizeMap[size];
-  const dragOffsetRef = useRef<{ dx: number; dy: number }>({ dx: 0, dy: 0 });
 
-  const handleMouseDown = (e: React.MouseEvent) => {
-    e.preventDefault();
-    const rect = (e.currentTarget as HTMLDivElement).getBoundingClientRect();
-    dragOffsetRef.current = {
-      dx: e.clientX - (rect.left + rect.width / 2),
-      dy: e.clientY - (rect.top + rect.height / 2),
-    };
-    setDragging(true);
-  };
-
-  useEffect(() => {
-    if (!dragging) return;
-    const onMove = (e: MouseEvent) => {
-      const cx = e.clientX - dragOffsetRef.current.dx;
-      const cy = e.clientY - dragOffsetRef.current.dy;
-      onPositionChange({
-        x: Math.max(0.05, Math.min(0.95, cx / window.innerWidth)),
-        y: Math.max(0.05, Math.min(0.95, cy / window.innerHeight)),
-      });
-    };
-    const onUp = () => setDragging(false);
-    window.addEventListener("mousemove", onMove);
-    window.addEventListener("mouseup", onUp);
-    return () => { window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp); };
-  }, [dragging, onPositionChange, setDragging]);
-
-  // Position is in normalized coordinates of the OUTPUT FRAME (which roughly equals the screen).
-  // For the on-screen preview we use the same fractions of the window.
-  const left = position.x * window.innerWidth - px / 2;
-  const top = position.y * window.innerHeight - px / 2;
-
-  return (
-    <div
-      onMouseDown={handleMouseDown}
-      className="fixed z-50 overflow-hidden shadow-2xl select-none"
-      style={{
-        left, top, width: px, height: px,
-        borderRadius: shape === "circle" ? "50%" : "18%",
-        border: `3px solid ${GOLD}`,
-        boxShadow: `0 8px 32px rgba(0,0,0,0.5), 0 0 0 ${dragging ? "4px" : "0px"} ${GOLD}55`,
-        cursor: dragging ? "grabbing" : "grab",
-        transition: dragging ? "none" : "box-shadow 0.2s",
-      }}>
-      <video ref={videoRef} autoPlay muted playsInline className="w-full h-full object-cover pointer-events-none" />
-      {/* Drag handle hint */}
-      <div className="absolute top-1.5 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full text-[9px] font-semibold pointer-events-none"
-        style={{ background: "rgba(0,0,0,0.6)", color: "#fff", opacity: dragging ? 1 : 0.7 }}>
-        {dragging ? "DRAGGING" : "DRAG ME"}
-      </div>
-    </div>
-  );
-}
 
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -1280,7 +1485,8 @@ export default function ScreenRecorder() {
   // Camera bubble customization (position is fraction 0-1 of output frame; size is fraction of output height; shape: circle or square)
   const [camPosition, setCamPosition] = useState<{ x: number; y: number }>({ x: 0.97, y: 0.97 }); // bottom-right by default
   const [camSize, setCamSize] = useState<"sm" | "md" | "lg">("md"); // 0.16 / 0.22 / 0.3 of height
-  const [camShape, setCamShape] = useState<"circle" | "square">("circle");
+  const [camShape, setCamShape] = useState<CamShape>("circle");
+  const [camMirror, setCamMirror] = useState(false);
   const [draggingCam, setDraggingCam] = useState(false);
 
   // Recording state
@@ -1294,6 +1500,12 @@ export default function ScreenRecorder() {
   const [recordingTitle, setRecordingTitle] = useState("");
   const [recordingDescription, setRecordingDescription] = useState("");
   const [isUploading, setIsUploading] = useState(false);
+  // Loom-style instant share: draft row + link the moment recording stops
+  const [draftId, setDraftId] = useState<string | null>(null);
+  const [instantShareUrl, setInstantShareUrl] = useState<string | null>(null);
+  const [instantLinkCopied, setInstantLinkCopied] = useState(false);
+  const [uploadState, setUploadState] = useState<"idle" | "uploading" | "done" | "error">("idle");
+  const recordingTimeRef = useRef(0);
 
   // Annotations
   const [annotationTool, setAnnotationTool] = useState<AnnotationTool>("none");
@@ -1339,7 +1551,8 @@ export default function ScreenRecorder() {
   const camEnabledRef = useRef(true);
   const camPositionRef = useRef<{ x: number; y: number }>({ x: 0.97, y: 0.97 });
   const camSizeRef = useRef<"sm" | "md" | "lg">("md");
-  const camShapeRef = useRef<"circle" | "square">("circle");
+  const camShapeRef = useRef<CamShape>("circle");
+  const camMirrorRef = useRef<boolean>(false);
 
   // ── Data ──────────────────────────────────────────────────────────────────
   const { data: recordings = [], isLoading } = useQuery<Recording[]>({
@@ -1359,6 +1572,7 @@ export default function ScreenRecorder() {
   useEffect(() => { camPositionRef.current = camPosition; }, [camPosition]);
   useEffect(() => { camSizeRef.current = camSize; }, [camSize]);
   useEffect(() => { camShapeRef.current = camShape; }, [camShape]);
+  useEffect(() => { camMirrorRef.current = camMirror; }, [camMirror]);
 
   const filteredRecordings = useMemo(() => {
     let list = [...recordings];
@@ -1735,29 +1949,70 @@ export default function ScreenRecorder() {
         if (recordingModeRef.current === "screen_cam" && camEnabledRef.current && camVid.readyState >= 2) {
           const sizeMap = { sm: 0.16, md: 0.22, lg: 0.30 } as const;
           const sizeFraction = sizeMap[camSizeRef.current];
+          const shape = camShapeRef.current;
+
+          // Cover-fit the camera into a target box, mirrored when enabled
+          const drawCamContent = (bx: number, by: number, bw: number, bh: number) => {
+            const camAspect = (camVid.videoWidth || 16) / (camVid.videoHeight || 9);
+            const boxAspect = bw / bh;
+            let sw = camVid.videoWidth, sh = camVid.videoHeight, sx = 0, sy = 0;
+            if (camAspect > boxAspect) { sw = sh * boxAspect; sx = (camVid.videoWidth - sw) / 2; }
+            else { sh = sw / boxAspect; sy = (camVid.videoHeight - sh) / 2; }
+            if (camMirrorRef.current) {
+              compCtx.save();
+              compCtx.translate(bx + bw / 2, 0);
+              compCtx.scale(-1, 1);
+              compCtx.drawImage(camVid, sx, sy, sw, sh, -bw / 2, by, bw, bh);
+              compCtx.restore();
+            } else {
+              compCtx.drawImage(camVid, sx, sy, sw, sh, bx, by, bw, bh);
+            }
+          };
+
+          if (shape === "full") {
+            // Full-width lower-third strip
+            const bh = Math.floor(outputHeight * (sizeFraction + 0.1));
+            const by = outputHeight - bh;
+            compCtx.save();
+            compCtx.shadowColor = "rgba(0,0,0,0.5)";
+            compCtx.shadowBlur = 24;
+            compCtx.fillStyle = "#000";
+            compCtx.fillRect(0, by, outputWidth, bh);
+            compCtx.restore();
+            compCtx.save();
+            compCtx.beginPath();
+            compCtx.rect(0, by, outputWidth, bh);
+            compCtx.clip();
+            drawCamContent(0, by, outputWidth, bh);
+            compCtx.restore();
+            const stripLine = Math.max(3, bh * 0.03);
+            compCtx.strokeStyle = "#2e78ef";
+            compCtx.lineWidth = stripLine;
+            compCtx.beginPath();
+            compCtx.moveTo(0, by + stripLine / 2);
+            compCtx.lineTo(outputWidth, by + stripLine / 2);
+            compCtx.stroke();
+          } else {
           const bubbleSize = Math.floor(outputHeight * sizeFraction);
           const margin = Math.floor(outputHeight * 0.025);
           // camPosition is normalized (0..1) representing the CENTER of the bubble in output coords
-          // Default 0.97/0.97 puts the bubble's right/bottom edges at 97% of the screen
           const cxB = Math.max(bubbleSize / 2 + margin, Math.min(outputWidth - bubbleSize / 2 - margin, camPositionRef.current.x * outputWidth));
           const cyB = Math.max(bubbleSize / 2 + margin, Math.min(outputHeight - bubbleSize / 2 - margin, camPositionRef.current.y * outputHeight));
           const bx = cxB - bubbleSize / 2;
           const by = cyB - bubbleSize / 2;
           const radius = bubbleSize / 2;
-          const cornerRadius = bubbleSize * 0.18; // for rounded square
+          const cornerRadius = shape === "rounded" ? bubbleSize * 0.18 : 0;
 
-          const drawShape = (path: () => void) => {
-            compCtx.beginPath();
-            path();
-            compCtx.closePath();
-          };
           const buildShapePath = () => {
-            if (camShapeRef.current === "circle") {
+            if (shape === "circle") {
               compCtx.beginPath();
               compCtx.arc(cxB, cyB, radius, 0, Math.PI * 2);
               compCtx.closePath();
+            } else if (shape === "square") {
+              compCtx.beginPath();
+              compCtx.rect(bx, by, bubbleSize, bubbleSize);
+              compCtx.closePath();
             } else {
-              // Rounded square
               const r = cornerRadius;
               compCtx.beginPath();
               compCtx.moveTo(bx + r, by);
@@ -1784,22 +2039,11 @@ export default function ScreenRecorder() {
           compCtx.fill();
           compCtx.restore();
 
-          // Camera content (cover-fit with shape clip)
+          // Camera content (cover-fit with shape clip, mirrored when enabled)
           compCtx.save();
           buildShapePath();
           compCtx.clip();
-
-          const camAspect = (camVid.videoWidth || 16) / (camVid.videoHeight || 9);
-          let sw = camVid.videoWidth, sh = camVid.videoHeight;
-          let sx = 0, sy = 0;
-          if (camAspect > 1) {
-            sw = sh;
-            sx = (camVid.videoWidth - sw) / 2;
-          } else if (camAspect < 1) {
-            sh = sw;
-            sy = (camVid.videoHeight - sh) / 2;
-          }
-          compCtx.drawImage(camVid, sx, sy, sw, sh, bx, by, bubbleSize, bubbleSize);
+          drawCamContent(bx, by, bubbleSize, bubbleSize);
           compCtx.restore();
 
           // Outer gold ring with subtle gradient
@@ -1809,13 +2053,14 @@ export default function ScreenRecorder() {
           ringGrad.addColorStop(1, "#2e78ef");
           compCtx.strokeStyle = ringGrad;
           compCtx.lineWidth = ringWidth;
-          if (camShapeRef.current === "circle") {
+          if (shape === "circle") {
             compCtx.beginPath();
             compCtx.arc(cxB, cyB, radius - ringWidth / 2, 0, Math.PI * 2);
             compCtx.stroke();
           } else {
             buildShapePath();
             compCtx.stroke();
+          }
           }
         }
 
@@ -1877,6 +2122,8 @@ export default function ScreenRecorder() {
         setRecordedBlob(blob);
         setPreviewUrl(URL.createObjectURL(blob));
         cleanupStreams();
+        // Loom-style: share link the instant recording stops, upload in background
+        startInstantShare(blob);
       };
 
       if (screenStream) {
@@ -1890,7 +2137,7 @@ export default function ScreenRecorder() {
       setIsRecording(true);
       setIsPaused(false);
       setRecordingTime(0);
-      timerRef.current = setInterval(() => setRecordingTime((t) => t + 1), 1000);
+      timerRef.current = setInterval(() => setRecordingTime((t) => { const n = t + 1; recordingTimeRef.current = n; return n; }), 1000);
 
       if (teleprompterEnabled && teleprompterScript) setShowTeleprompter(true);
     } catch (err: any) {
@@ -1936,17 +2183,82 @@ export default function ScreenRecorder() {
     camStreamRef.current = null;
   };
 
+  // Loom-style instant share: the moment recording stops, create the recording
+  // row, copy the /watch-video link, and upload the file in the background.
+  const startInstantShare = async (blob: Blob) => {
+    setDraftId(null);
+    setInstantShareUrl(null);
+    setInstantLinkCopied(false);
+    setUploadState("uploading");
+    let draft: any = null;
+    try {
+      const res = await apiRequest("POST", "/api/screen-recordings/draft", {});
+      draft = await res.json();
+    } catch {
+      setUploadState("error");
+      toast({ title: "Could not create the share link", description: "Use Save & Share below to try again.", variant: "destructive" });
+      return;
+    }
+    setDraftId(draft.id);
+    const url = `${window.location.origin}/watch-video/${draft.id}`;
+    setInstantShareUrl(url);
+    try {
+      await navigator.clipboard.writeText(url);
+      setInstantLinkCopied(true);
+      toast({ title: "Link copied!", description: "Share it now — your video keeps uploading in the background." });
+    } catch {
+      toast({ title: "Your share link is ready", description: url });
+    }
+    try {
+      const formData = new FormData();
+      formData.append("video", blob, `screen-recording-${Date.now()}.webm`);
+      formData.append("duration", String(recordingTimeRef.current));
+      const up = await fetch(`/api/screen-recordings/${draft.id}/upload`, { method: "POST", body: formData, credentials: "include" });
+      if (!up.ok) throw new Error("upload failed");
+      setUploadState("done");
+      queryClient.invalidateQueries({ queryKey: ["/api/screen-recordings"] });
+      toast({ title: "Recording ready", description: "AI titles, chapters and captions are being generated automatically." });
+    } catch {
+      setUploadState("error");
+      toast({ title: "Upload failed", description: "The link is saved — use Retry below.", variant: "destructive" });
+    }
+  };
+
   const discardRecording = () => {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
+    if (draftId) deleteMutation.mutate(draftId);
     setPreviewUrl(null);
     setRecordedBlob(null);
     setRecordingTitle("");
     setRecordingDescription("");
+    setDraftId(null);
+    setInstantShareUrl(null);
+    setInstantLinkCopied(false);
+    setUploadState("idle");
   };
 
   const saveRecording = () => {
     if (!recordedBlob) return;
     setIsUploading(true);
+    if (draftId) {
+      // Retry the background upload to the existing draft (keeps the shared link alive)
+      setUploadState("uploading");
+      const formData = new FormData();
+      formData.append("video", recordedBlob, `screen-recording-${Date.now()}.webm`);
+      formData.append("title", recordingTitle);
+      formData.append("description", recordingDescription);
+      formData.append("duration", String(recordingTimeRef.current));
+      fetch(`/api/screen-recordings/${draftId}/upload`, { method: "POST", body: formData, credentials: "include" })
+        .then((r) => {
+          if (!r.ok) throw new Error();
+          setUploadState("done");
+          queryClient.invalidateQueries({ queryKey: ["/api/screen-recordings"] });
+          toast({ title: "Recording ready", description: "AI titles, chapters and captions are being generated automatically." });
+        })
+        .catch(() => { setUploadState("error"); toast({ title: "Upload failed", variant: "destructive" }); })
+        .finally(() => setIsUploading(false));
+      return;
+    }
     uploadMutation.mutate(
       { blob: recordedBlob, title: recordingTitle, description: recordingDescription },
       { onSettled: () => setIsUploading(false) }
@@ -2364,7 +2676,7 @@ export default function ScreenRecorder() {
                               top: `calc(${camPosition.y * 100}% - ${camSize === "sm" ? 24 : camSize === "md" ? 36 : 48}px)`,
                               width: camSize === "sm" ? 48 : camSize === "md" ? 72 : 96,
                               height: camSize === "sm" ? 48 : camSize === "md" ? 72 : 96,
-                              borderRadius: camShape === "circle" ? "50%" : "18%",
+                              borderRadius: camShape === "circle" ? "50%" : camShape === "square" ? "4px" : "18%",
                               border: `2px solid ${GOLD}`,
                               background: `${GOLD}22`,
                               boxShadow: `0 4px 16px rgba(0,0,0,0.4)`,
@@ -2451,15 +2763,22 @@ export default function ScreenRecorder() {
                               {/* Shape */}
                               <div className="text-[10px] mb-1" style={{ color: "rgba(255,255,255,0.4)" }}>Shape</div>
                               <div className="flex items-center rounded-md overflow-hidden" style={{ border: "1px solid rgba(255,255,255,0.08)" }}>
-                                {(["circle", "square"] as const).map((s) => (
+                                {(["circle", "rounded", "square", "full"] as const).map((s) => (
                                   <button key={s} onClick={() => setCamShape(s)}
-                                    className="flex-1 py-1.5 text-xs font-semibold capitalize transition-all"
+                                    className="flex-1 py-1.5 text-[10px] font-semibold capitalize transition-all"
                                     style={{
                                       background: camShape === s ? `${GOLD}15` : "transparent",
                                       color: camShape === s ? GOLD : "rgba(255,255,255,0.5)",
-                                    }}>{s === "circle" ? "Circle" : "Rounded"}</button>
+                                    }}>{s === "full" ? "Full-width" : s}</button>
                                 ))}
                               </div>
+
+                              {/* Mirror */}
+                              <button onClick={() => setCamMirror(!camMirror)}
+                                className="w-full mt-2 flex items-center gap-2 px-2 py-1.5 rounded-md text-xs font-medium transition-all"
+                                style={{ background: camMirror ? `${GOLD}15` : "transparent", color: camMirror ? GOLD : "rgba(255,255,255,0.5)", border: "1px solid rgba(255,255,255,0.08)" }}>
+                                <FlipHorizontal2 className="w-3.5 h-3.5" /> Mirror my camera {camMirror ? "(on)" : "(off)"}
+                              </button>
                             </div>
                           </div>
                           <div className="mt-2 text-[10px]" style={{ color: "rgba(255,255,255,0.35)" }}>
@@ -2508,15 +2827,41 @@ export default function ScreenRecorder() {
                   )}
 
                   {camEnabled && recordingMode === "screen_cam" && (
-                    <DraggableCamBubble
+                    <CamBubble
                       videoRef={liveCamRef}
                       position={camPosition}
                       onPositionChange={setCamPosition}
                       size={camSize}
                       shape={camShape}
+                      mirror={camMirror}
                       dragging={draggingCam}
                       setDragging={setDraggingCam}
                     />
+                  )}
+
+                  {/* Live cam options while recording (switchable mid-recording) */}
+                  {camEnabled && recordingMode === "screen_cam" && (
+                    <div className="flex items-center justify-center gap-2 mb-4 flex-wrap">
+                      {(["circle", "rounded", "square", "full"] as const).map((s) => (
+                        <button key={s} onClick={() => setCamShape(s)}
+                          className="px-2 py-1 rounded text-[10px] font-semibold capitalize"
+                          style={{ background: camShape === s ? `${GOLD}20` : "rgba(255,255,255,0.05)", color: camShape === s ? GOLD : "rgba(255,255,255,0.5)" }}>
+                          {s === "full" ? "Full-width" : s}
+                        </button>
+                      ))}
+                      {(["sm", "md", "lg"] as const).map((s) => (
+                        <button key={s} onClick={() => setCamSize(s)}
+                          className="px-2 py-1 rounded text-[10px] font-bold uppercase"
+                          style={{ background: camSize === s ? `${GOLD}20` : "rgba(255,255,255,0.05)", color: camSize === s ? GOLD : "rgba(255,255,255,0.5)" }}>
+                          {s}
+                        </button>
+                      ))}
+                      <button onClick={() => setCamMirror(!camMirror)}
+                        className="px-2 py-1 rounded text-[10px] font-semibold flex items-center gap-1"
+                        style={{ background: camMirror ? `${GOLD}20` : "rgba(255,255,255,0.05)", color: camMirror ? GOLD : "rgba(255,255,255,0.5)" }}>
+                        <FlipHorizontal2 className="w-3 h-3" /> Mirror
+                      </button>
+                    </div>
                   )}
 
                   <div className="flex items-center justify-center gap-3">
@@ -2538,19 +2883,48 @@ export default function ScreenRecorder() {
                 <div className="rounded-2xl overflow-hidden" style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.06)" }}>
                   <video src={previewUrl} controls className="w-full max-h-[420px] bg-black" />
                   <div className="p-6 space-y-4">
+                    {/* Instant share link banner (Loom-style: link exists the moment you stop) */}
+                    {instantShareUrl && (
+                      <div className="p-4 rounded-xl space-y-2" style={{ background: "rgba(34,197,94,0.08)", border: "1px solid rgba(34,197,94,0.25)" }}>
+                        <div className="flex items-center gap-2">
+                          <Check className="w-4 h-4 flex-shrink-0" style={{ color: "#22c55e" }} />
+                          <span className="text-sm font-semibold" style={{ color: "#22c55e" }}>
+                            {instantLinkCopied ? "Link copied — share it now" : "Your share link is ready"}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <input readOnly value={instantShareUrl}
+                            className="flex-1 px-3 py-2 rounded-lg text-xs bg-transparent text-white/80"
+                            style={{ border: "1px solid rgba(255,255,255,0.1)" }}
+                            onFocus={(e) => e.target.select()} />
+                          <Button size="sm" className="rounded-lg px-3" style={{ background: `${GOLD}20`, color: GOLD }}
+                            onClick={() => { navigator.clipboard.writeText(instantShareUrl); setInstantLinkCopied(true); toast({ title: "Link copied!" }); }}>
+                            <Copy className="w-3.5 h-3.5" />
+                          </Button>
+                        </div>
+                        <p className="text-[11px]" style={{ color: "rgba(255,255,255,0.45)" }}>
+                          {uploadState === "uploading" && "Uploading in the background… viewers see a processing screen until it lands."}
+                          {uploadState === "done" && "Uploaded. AI captions, title and chapters are being generated automatically — no clicks needed."}
+                          {uploadState === "error" && "Upload failed. The link stays valid — hit Retry below."}
+                        </p>
+                      </div>
+                    )}
                     <div className="flex items-center gap-2 text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>
                       <Clock className="w-3 h-3" /> Duration: {fmtDuration(recordingTime)}
                       {recordedBlob && <><span>•</span> Size: {fmtFileSize(recordedBlob.size)}</>}
+                      {uploadState === "uploading" && <><span>•</span><Loader2 className="w-3 h-3 animate-spin" /> Uploading…</>}
                     </div>
                     <Input value={recordingTitle} onChange={(e) => setRecordingTitle(e.target.value)}
+                      onBlur={() => { if (draftId && recordingTitle.trim()) updateMutation.mutate({ id: draftId, title: recordingTitle.trim() }); }}
                       placeholder="Give your recording a title..."
                       className="bg-transparent border-white/10 text-white placeholder:text-white/30 text-lg font-semibold" />
                     <Textarea value={recordingDescription} onChange={(e) => setRecordingDescription(e.target.value)}
+                      onBlur={() => { if (draftId) updateMutation.mutate({ id: draftId, description: recordingDescription }); }}
                       placeholder="Add a description (optional)..." rows={2}
                       className="bg-transparent border-white/10 text-white placeholder:text-white/30 resize-none" />
                     <div className="p-3 rounded-xl flex items-center gap-2 text-xs" style={{ background: `${GOLD}05`, border: `1px solid ${GOLD}22`, color: "rgba(255,255,255,0.7)" }}>
                       <Sparkles className="w-3.5 h-3.5" style={{ color: GOLD }} />
-                      After saving, open AI Studio for auto-captions, summary, coaching feedback, and more.
+                      AI runs automatically after upload: captions, title, summary, chapters, action items and silence-trim suggestions.
                     </div>
                     <div className="flex flex-col sm:flex-row gap-3 pt-2">
                       <Button onClick={discardRecording} variant="outline" className="rounded-xl"
@@ -2562,11 +2936,13 @@ export default function ScreenRecorder() {
                         variant="outline" className="rounded-xl" style={{ borderColor: "rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.6)" }}>
                         <Download className="w-4 h-4 mr-2" /> Download
                       </Button>
-                      <Button onClick={saveRecording} disabled={isUploading} className="rounded-xl px-8"
-                        style={{ background: `linear-gradient(135deg, ${GOLD_BRIGHT}, ${GOLD})`, color: "#000" }}>
-                        {isUploading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
-                        {isUploading ? "Uploading..." : "Save & Share"}
-                      </Button>
+                      {(uploadState === "error" || !draftId) && (
+                        <Button onClick={saveRecording} disabled={isUploading || uploadState === "uploading"} className="rounded-xl px-8"
+                          style={{ background: `linear-gradient(135deg, ${GOLD_BRIGHT}, ${GOLD})`, color: "#000" }}>
+                          {isUploading || uploadState === "uploading" ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
+                          {isUploading || uploadState === "uploading" ? "Uploading..." : uploadState === "error" ? "Retry upload" : "Save & Share"}
+                        </Button>
+                      )}
                     </div>
                   </div>
                 </div>
