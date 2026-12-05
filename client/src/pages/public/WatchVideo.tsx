@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { useParams } from "wouter";
 import {
   Lock, Play, Clock, ChevronRight, AlertCircle, Download,
-  Loader2, Share2, Check, Copy, Eye,
+  Loader2, Share2, Check, Copy, Eye, MessageSquare, Subtitles, Send,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +13,150 @@ import {
 import { OraviniBadge, type WatermarkPosition } from "@/components/video-marketing/OraviniBadge";
 
 const GOLD = "#2e78ef";
+
+const REACTION_EMOJIS = ["👍", "❤️", "😂", "🎉", "👏", "🔥"];
+
+function fmtTs(sec: number) {
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
+
+// ── Loom-style viewer comments + emoji reactions on the public watch page ────
+function WatchComments({ videoId, videoRef, currentTime }: { videoId: string; videoRef: React.RefObject<HTMLVideoElement | null>; currentTime: number }) {
+  const [comments, setComments] = useState<any[]>([]);
+  const [name, setName] = useState(() => (typeof localStorage !== "undefined" && localStorage.getItem("oravini_viewer_name")) || "");
+  const [text, setText] = useState("");
+  const [posting, setPosting] = useState(false);
+
+  const load = useCallback(() => {
+    fetch(`/api/screen-recordings/${videoId}/comments`).then(r => r.json()).then(d => { if (Array.isArray(d)) setComments(d); }).catch(() => {});
+  }, [videoId]);
+  useEffect(() => { load(); }, [load]);
+
+  const post = async (payload: { text?: string; emoji?: string }) => {
+    if (posting) return;
+    setPosting(true);
+    try {
+      if (name.trim()) localStorage.setItem("oravini_viewer_name", name.trim());
+      const r = await fetch(`/api/screen-recordings/${videoId}/comments`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...payload, name: name.trim() || undefined, timestamp: Math.floor(currentTime) }),
+      });
+      if (r.ok) { setText(""); load(); }
+    } catch {} finally { setPosting(false); }
+  };
+
+  const seek = (t: number) => {
+    const v = videoRef.current;
+    if (v && typeof t === "number") { v.currentTime = t; v.play().catch(() => {}); }
+  };
+
+  return (
+    <div className="px-5 py-4 space-y-4" style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
+      {/* Reactions row */}
+      <div className="flex items-center gap-2 flex-wrap">
+        <span className="text-[10px] font-bold uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.25)" }}>React</span>
+        {REACTION_EMOJIS.map((e) => (
+          <button key={e} onClick={() => post({ emoji: e })}
+            className="px-2.5 py-1.5 rounded-lg text-base transition-all hover:scale-110"
+            style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)" }}>
+            {e}
+          </button>
+        ))}
+      </div>
+
+      {/* Comment form */}
+      <div className="space-y-2">
+        <div className="flex items-center gap-2">
+          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name"
+            className="bg-zinc-800/60 border-zinc-700/60 text-white h-9 text-xs max-w-[180px]" />
+          <span className="text-[10px]" style={{ color: `${GOLD}90` }}>at {fmtTs(currentTime)}</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <Input value={text} onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter" && text.trim()) post({ text: text.trim() }); }}
+            placeholder="Add a comment at this moment..."
+            className="bg-zinc-800/60 border-zinc-700/60 text-white h-10 text-sm flex-1" />
+          <Button onClick={() => text.trim() && post({ text: text.trim() })} disabled={posting || !text.trim()}
+            className="h-10 px-4 rounded-lg text-xs font-bold" style={{ background: GOLD, color: "#000" }}>
+            {posting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
+          </Button>
+        </div>
+      </div>
+
+      {/* Comment list */}
+      {comments.length > 0 && (
+        <div className="space-y-2 pt-1">
+          <p className="text-[10px] font-bold uppercase tracking-widest flex items-center gap-1.5" style={{ color: "rgba(255,255,255,0.25)" }}>
+            <MessageSquare className="w-3 h-3" /> {comments.length} comment{comments.length !== 1 ? "s" : ""}
+          </p>
+          {comments.map((c: any) => (
+            <div key={c.id} className="flex items-start gap-2.5 p-2.5 rounded-xl" style={{ background: "rgba(255,255,255,0.03)" }}>
+              <div className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0"
+                style={{ background: `${GOLD}20`, color: GOLD }}>
+                {(c.userName || "?").slice(0, 1).toUpperCase()}
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-xs font-semibold text-white">{c.userName || "Anonymous"}</span>
+                  <button onClick={() => seek(c.timestamp)}
+                    className="text-[10px] font-mono px-1.5 py-0.5 rounded hover:opacity-80"
+                    style={{ background: `${GOLD}15`, color: GOLD }}>
+                    {fmtTs(c.timestamp || 0)}
+                  </button>
+                </div>
+                {c.text && <p className="text-sm mt-0.5 leading-relaxed" style={{ color: "rgba(255,255,255,0.8)" }}>{c.text}</p>}
+              </div>
+              {c.emoji && <span className="text-lg flex-shrink-0">{c.emoji}</span>}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Transcript panel (from the auto-generated .vtt captions) ─────────────────
+function TranscriptPanel({ vttUrl, videoRef, currentTime }: { vttUrl: string; videoRef: React.RefObject<HTMLVideoElement | null>; currentTime: number }) {
+  const [cues, setCues] = useState<{ start: number; end: number; text: string }[]>([]);
+  useEffect(() => {
+    fetch(vttUrl).then(r => r.text()).then((vtt) => {
+      const out: { start: number; end: number; text: string }[] = [];
+      const blocks = vtt.split(/\n\s*\n/);
+      for (const b of blocks) {
+        const m = b.match(/(\d+):(\d+):(\d+)\.(\d+)\s*-->\s*(\d+):(\d+):(\d+)\.(\d+)\s*\n([\s\S]+)/);
+        if (!m) continue;
+        const start = (+m[1]) * 3600 + (+m[2]) * 60 + (+m[3]) + (+m[4]) / 1000;
+        const end = (+m[5]) * 3600 + (+m[6]) * 60 + (+m[7]) + (+m[8]) / 1000;
+        out.push({ start, end, text: m[9].trim() });
+      }
+      setCues(out);
+    }).catch(() => {});
+  }, [vttUrl]);
+
+  if (!cues.length) return null;
+  return (
+    <div className="px-5 py-4" style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
+      <p className="text-[10px] font-bold uppercase tracking-widest mb-3 flex items-center gap-1.5" style={{ color: "rgba(255,255,255,0.25)" }}>
+        <Subtitles className="w-3 h-3" /> Transcript
+      </p>
+      <div className="space-y-1 max-h-64 overflow-y-auto pr-1">
+        {cues.map((c, i) => {
+          const active = currentTime >= c.start && currentTime < c.end;
+          return (
+            <button key={i} onClick={() => { const v = videoRef.current; if (v) { v.currentTime = c.start; v.play().catch(() => {}); } }}
+              className="w-full flex items-start gap-3 px-2 py-1.5 rounded-lg text-left transition-all hover:bg-white/[0.04]"
+              style={active ? { background: `${GOLD}14` } : undefined}>
+              <span className="text-[10px] font-mono mt-0.5 flex-shrink-0" style={{ color: active ? GOLD : "rgba(255,255,255,0.3)" }}>{fmtTs(c.start)}</span>
+              <span className="text-xs leading-relaxed" style={{ color: active ? "#fff" : "rgba(255,255,255,0.6)" }}>{c.text}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 function getEmbedUrl(url: string): string {
   const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&?/\s]+)/);
@@ -103,8 +247,10 @@ export default function WatchVideo() {
   const [gateError, setGateError] = useState("");
   const [chapters, setChapters] = useState<any[]>([]);
   const [ctas, setCtas] = useState<any[]>([]);
+  const [ended, setEnded] = useState(false);
   const [viewTracked, setViewTracked] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const viewSessionRef = useRef<number | null>(null);
   const [interactive, setInteractive] = useState<InteractiveElement[]>([]);
   const [currentTime, setCurrentTime] = useState(0);
   const [passedTurnstileIds, setPassedTurnstileIds] = useState<Set<string>>(new Set());
@@ -145,11 +291,54 @@ export default function WatchVideo() {
     }
   }, [interactiveState.type]);
 
+  // Per-viewer analytics: start a named session on first play, heartbeat every 5s
+  const startViewSession = useCallback(() => {
+    if (!videoId || viewSessionRef.current) return;
+    let visitor = "";
+    try {
+      visitor = localStorage.getItem("oravini_viewer_name") || "";
+      if (!visitor) {
+        let gid = localStorage.getItem("oravini_guest_id");
+        if (!gid) { gid = Math.random().toString(36).slice(2, 8); localStorage.setItem("oravini_guest_id", gid); }
+        visitor = `Guest-${gid}`;
+      }
+    } catch { visitor = "Anonymous"; }
+    fetch(`/api/video/${videoId}/view-session`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ visitorId: visitor, referrer: document.referrer || null }),
+    }).then(r => r.ok ? r.json() : null).then(d => { if (d?.id) viewSessionRef.current = d.id; }).catch(() => {});
+  }, [videoId]);
+
+  useEffect(() => {
+    const iv = setInterval(() => {
+      const v = videoRef.current;
+      if (!v || !viewSessionRef.current || !videoId || !v.duration) return;
+      fetch(`/api/video/${videoId}/view-session/${viewSessionRef.current}`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          watchedSeconds: Math.floor(v.currentTime),
+          completionPct: Math.min(100, Math.round((v.currentTime / v.duration) * 100)),
+        }),
+      }).catch(() => {});
+    }, 5000);
+    return () => clearInterval(iv);
+  }, [videoId]);
+
   const trackView = useCallback(() => {
     if (!videoId || viewTracked) return;
     setViewTracked(true);
     fetch(`/api/video-events/${videoId}/view`, { method: "POST" }).catch(() => {});
-  }, [videoId, viewTracked]);
+    startViewSession();
+  }, [videoId, viewTracked, startViewSession]);
+
+  // Loom-style instant share: a fresh link shows "processing" while the upload lands
+  useEffect(() => {
+    if (!video || video.videoUrl) return;
+    const iv = setInterval(() => {
+      fetch(`/api/video/${videoId}/public`).then(r => r.json()).then(d => { if (d && d.videoUrl) setVideo(d); }).catch(() => {});
+    }, 4000);
+    return () => clearInterval(iv);
+  }, [video, videoId]);
 
   const handleGate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -183,6 +372,14 @@ export default function WatchVideo() {
 
   if (!video) return null;
 
+  if (!video.videoUrl) return (
+    <div className="flex flex-col items-center justify-center min-h-screen gap-3" style={{ background: "#040406" }}>
+      <Loader2 className="w-8 h-8 animate-spin" style={{ color: GOLD }} />
+      <p className="text-zinc-300 text-sm font-semibold">{video.title || "Recording"}</p>
+      <p className="text-zinc-500 text-xs">This recording is being processed — it usually lands within a minute. This page updates itself.</p>
+    </div>
+  );
+
   const isExpired = video.expiresAt && new Date(video.expiresAt) < new Date();
   if (isExpired) return (
     <div className="flex flex-col items-center justify-center min-h-screen gap-3" style={{ background: "#040406" }}>
@@ -196,6 +393,7 @@ export default function WatchVideo() {
   const hasChapters = chapters.length > 0;
   const showWatermark = video.showOraviniWatermark !== false;
   const brandColor = video.brandColor || GOLD;
+  const endScreen = (() => { try { const c = JSON.parse(video.endScreenConfig || "{}"); return c && c.enabled ? c : null; } catch { return null; } })();
   const pageUrl = typeof window !== "undefined" ? window.location.href : "";
 
   return (
@@ -205,10 +403,16 @@ export default function WatchVideo() {
       {/* ── Header strip ── */}
       <div className="flex items-center justify-between px-5 py-3" style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
         <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-md flex items-center justify-center" style={{ background: `linear-gradient(135deg, ${brandColor}, #b8962f)` }}>
-            <Play className="w-3 h-3 text-black" />
-          </div>
-          <span className="text-[11px] font-black tracking-widest uppercase" style={{ color: brandColor }}>ORAVINI</span>
+          {video.logoUrl ? (
+            <img src={video.logoUrl} alt="" className="h-6 max-w-[140px] object-contain rounded" />
+          ) : (
+            <>
+              <div className="w-6 h-6 rounded-md flex items-center justify-center" style={{ background: `linear-gradient(135deg, ${brandColor}, #b8962f)` }}>
+                <Play className="w-3 h-3 text-black" />
+              </div>
+              <span className="text-[11px] font-black tracking-widest uppercase" style={{ color: brandColor }}>ORAVINI</span>
+            </>
+          )}
         </div>
         {video.views != null && (
           <div className="flex items-center gap-1.5 text-[10px] text-zinc-600">
@@ -257,9 +461,12 @@ export default function WatchVideo() {
                   allowFullScreen title={video.title} onLoad={trackView} />
               ) : direct ? (
                 <video ref={videoRef} src={video.videoUrl} className="absolute inset-0 w-full h-full"
-                  controls playsInline onPlay={trackView}
+                  controls playsInline onPlay={trackView} onEnded={() => setEnded(true)}
                   poster={video.thumbnailUrl || undefined}
-                  controlsList={video.allowDownload ? undefined : "nodownload"} />
+                  controlsList={video.allowDownload ? undefined : "nodownload"}
+                  crossOrigin="anonymous">
+                  {video.captionUrl && <track kind="captions" src={video.captionUrl} label="English" default />}
+                </video>
               ) : (
                 <iframe src={video.videoUrl} className="absolute inset-0 w-full h-full"
                   allow="autoplay; fullscreen" allowFullScreen title={video.title} onLoad={trackView} />
@@ -267,6 +474,29 @@ export default function WatchVideo() {
 
               <OraviniBadge position={(video.oraviniWatermarkPosition || "bottom-right") as WatermarkPosition}
                 show={showWatermark} variant="player" />
+
+              {ended && endScreen && (
+                <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-5 text-center px-6"
+                  style={{ background: "rgba(0,0,0,0.9)", backdropFilter: "blur(6px)" }}>
+                  {endScreen.ctaText && <h3 className="text-xl md:text-2xl font-bold text-white max-w-lg">{endScreen.ctaText}</h3>}
+                  <div className="flex items-center gap-3 flex-wrap justify-center">
+                    {endScreen.ctaUrl && (
+                      <a href={endScreen.ctaUrl} target="_blank" rel="noopener noreferrer"
+                        className="px-6 py-3 rounded-xl font-bold text-sm text-white"
+                        style={{ background: brandColor }}>
+                        {endScreen.ctaButtonText || "Learn more"}
+                      </a>
+                    )}
+                    {endScreen.showReplay !== false && (
+                      <button onClick={() => { const v = videoRef.current; if (v) { v.currentTime = 0; v.play().catch(() => {}); } setEnded(false); }}
+                        className="px-6 py-3 rounded-xl font-semibold text-sm"
+                        style={{ border: "1px solid rgba(255,255,255,0.25)", color: "rgba(255,255,255,0.85)" }}>
+                        Watch again
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
 
               {interactiveState.type === "playing" && interactiveState.annotations?.map((el: any) => (
                 <AnnotationOverlay key={el.id} element={el} brandColor={brandColor} videoId={videoId} />
@@ -316,6 +546,14 @@ export default function WatchVideo() {
                 )}
               </div>
             </div>
+
+            {/* Transcript + viewer comments/reactions (screen recordings) */}
+            {video.videoType === "screen_recording" && video.captionUrl && (
+              <TranscriptPanel vttUrl={video.captionUrl} videoRef={videoRef} currentTime={currentTime} />
+            )}
+            {video.videoType === "screen_recording" && (
+              <WatchComments videoId={videoId!} videoRef={videoRef} currentTime={currentTime} />
+            )}
 
             {/* Active CTAs */}
             {ctas.filter((c: any) => c.isActive).map((cta: any) => (
