@@ -29,7 +29,7 @@ const CTA = (
       Start free. <span style={{ color: GOLD }}>Scale when ready.</span>
     </h2>
     <p style={{ color: "rgba(16,24,40,0.67)", fontSize: 15, lineHeight: 1.7, margin: "14px 0 26px" }}>
-      Free plan includes 100 app credits every month. No card required.
+      Free plan available.
     </p>
     <a
       href="/login?tab=register"
@@ -852,6 +852,216 @@ export const COMMENT_TO_DM: SeoPageConfig = {
   ],
 };
 
+const PRICING_LINK = { href: "/#pricing", label: "See Oravini plans and pricing" };
+
+export const WHAT_IS_ORAVINI: SeoPageConfig = {
+  slug: "what-is-oravini",
+  title: "What Is Oravini? AI Growth Platform for Creators | Oravini",
+  description:
+    "Oravini is an AI platform for creators and personal brands. Plan content, analyse competitors, host webinars and manage leads. See who it is for.",
+  h1: "What is Oravini?",
+  intro:
+    "Oravini is an AI-powered growth platform for creators, coaches and personal brands. It combines content ideation, competitor content analysis, carousel and design tools, video and webinar hosting, email and CRM under one login. Usage is paid through monthly AI credits, and there is a free plan.",
+  sections: [
+    {
+      heading: "Who Oravini is for",
+      body: "Creators, coaches, consultants and personal brands who publish on Instagram and YouTube and sell an offer such as a course, coaching, a community or a service.",
+    },
+    {
+      heading: "What it does",
+      body: "AI content ideas and a content calendar. Competitor content analysis. A carousel generator and Design Studio. Video hosting and VSL pages. Live and automated webinars with registration pages and email reminders. A CRM and email tools. A community hub.",
+    },
+    {
+      heading: "How it works",
+      body: "You answer an onboarding quiz about your niche, audience, goals and offer. You can run competitor analysis on the top accounts in your niche, get a content plan and the tools to carry it out, then track results and adjust.",
+    },
+    {
+      heading: "What it is not",
+      body: "Oravini is software, not a done-for-you agency, and it does not guarantee growth. Results depend on your content, your offer and how consistently you publish.",
+    },
+  ],
+  faqs: [
+    { q: "Is Oravini free?", a: "Yes. There is a free plan with a monthly AI credit allowance. Paid plans add more credits and tools. See the pricing section on the home page for current plans." },
+    { q: "What are AI credits?", a: "Each AI action, such as a batch of content ideas, a carousel or a competitor analysis, uses a set number of credits from your monthly allowance. The cost of each tool is shown inside the app." },
+    { q: "Does Oravini work for coaches and consultants?", a: "Yes. Creators, coaches and personal brands are the people Oravini is built for." },
+  ],
+  related: [
+    PRICING_LINK,
+    { href: "/competitor-analysis-for-creators", label: "Competitor content analysis for creators" },
+    { href: "/ai-content-ideas-for-creators", label: "AI content ideas for creators" },
+    { href: "/webinar-and-vsl-hosting", label: "Webinar and VSL hosting" },
+    { href: "/faq", label: "Oravini FAQ" },
+  ],
+};
+
+export const COMPETITOR_ANALYSIS: SeoPageConfig = {
+  slug: "competitor-analysis-for-creators",
+  title: "Competitor Content Analysis for Creators | Oravini",
+  description:
+    "Find what top creators in your niche post, which hooks work and where the gaps are. Oravini turns competitor content into a plan you can act on.",
+  h1: "How to analyse competitor content as a creator",
+  intro:
+    "Competitor content analysis means studying what the top accounts in your niche post, which hooks and formats earn engagement, and which topics they miss, then using that to plan your own content. Oravini automates the scanning and summarises hooks, patterns and gaps so you spend your time creating.",
+  sections: [
+    { heading: "1. Pick 5 to 10 accounts", body: "Mix larger accounts, accounts about your size and rising accounts. Five to ten is enough to see patterns without drowning in data." },
+    { heading: "2. Log what each post does", body: "For every post, note the hook line, the format (reel, carousel or story), the topic, the length, the call to action and the engagement." },
+    { heading: "3. Find the patterns", body: "Look for hook structures that repeat, topics that recur, and formats that beat that account's own average." },
+    { heading: "4. Find the gaps", body: "Look for questions in the comments that go unanswered and topics only one account covers. Those are openings." },
+    { heading: "5. Turn it into a plan", body: "Pick three content pillars, build a hook list from the patterns you found, and set a weekly posting cadence you can keep." },
+    { heading: "How Oravini helps", body: "Oravini includes competitor hook analysis, engagement pattern mapping, content gap detection, content DNA analysis and a watchlist for the accounts you follow. Availability and credit costs are shown in the app." },
+  ],
+  faqs: [
+    { q: "How many competitors should I track?", a: "Five to ten is enough to see patterns." },
+    { q: "Is copying competitors okay?", a: "Study their structure and angle. Never copy wording or visuals." },
+    { q: "How often should I redo the analysis?", a: "Monthly is a good rhythm for most creators." },
+  ],
+  related: [
+    { href: "/ai-content-ideas-for-creators", label: "AI content ideas built around your niche" },
+    { href: "/what-is-oravini", label: "What is Oravini?" },
+    PRICING_LINK,
+  ],
+};
+
+export const AI_CONTENT_IDEAS: SeoPageConfig = {
+  slug: "ai-content-ideas-for-creators",
+  title: "AI Content Ideas and Hooks for Creators | Oravini",
+  description:
+    "Get daily content ideas, hook formulas and a content calendar built around your niche and audience. Free plan available.",
+  h1: "AI content ideas built around your niche",
+  intro:
+    "Oravini generates content ideas from your niche, audience and goals. It produces daily ideas, hook formulas and a content calendar, so you know what to post and why. Ideas are drafts: edit them into your own voice before you publish.",
+  sections: [
+    { heading: "How the ideas are generated", body: "Ideas start from your onboarding profile: your niche, audience, goals and offer." },
+    { heading: "What a good idea looks like", body: "A hook, an angle, a format and a call to action. If an idea is missing one of those, it is a topic, not yet a post." },
+    { heading: "Build three to five content pillars", body: "Pick topics tied to your offer, so every post moves someone closer to buying. Rotate through the pillars instead of posting whatever comes to mind." },
+    { heading: "Set a weekly rhythm", body: "A common starting point is a few reels, a couple of carousels and daily stories. Adjust it to the time you really have." },
+  ],
+  faqs: [
+    { q: "Will AI ideas sound like everyone else's?", a: "Only if you post them unedited. Add your own story, data and opinion." },
+    { q: "Which platforms is this for?", a: "Oravini's content tools are built around Instagram and YouTube workflows." },
+  ],
+  related: [
+    { href: "/competitor-analysis-for-creators", label: "Competitor content analysis for creators" },
+    { href: "/instagram-carousel-generator", label: "Instagram carousel generator" },
+    PRICING_LINK,
+  ],
+};
+
+export const CAROUSEL_GENERATOR: SeoPageConfig = {
+  slug: "instagram-carousel-generator",
+  title: "Instagram Carousel Generator for Creators | Oravini",
+  description:
+    "Turn an idea into a ready-to-post carousel with slide copy and design. Part of Oravini's free-to-start creator toolkit.",
+  h1: "Instagram carousel generator",
+  intro:
+    "Oravini's carousel generator turns a topic into slide-by-slide copy and a designed carousel that you can edit and export. It works alongside the hook and idea tools, and the free plan includes basic carousel generation.",
+  sections: [
+    { heading: "Anatomy of a good carousel", body: "A hook slide that earns the swipe, one idea per slide, a proof slide, and a closing call to action slide. For the feed, 1080 by 1350 pixels (4:5) or 1080 by 1440 (3:4) both work well." },
+    { heading: "Export format", body: "Oravini exports carousel slides as 1080 by 1080 PNG images. Each exported slide carries a small 'oravini' mark." },
+    { heading: "Editing in Design Studio", body: "Change the copy, add designs and adjust the look of each slide before you export." },
+    { heading: "Keep it consistent", body: "Use the same brand colours and fonts on every slide and every carousel, so your posts are recognisable in the feed." },
+  ],
+  faqs: [
+    { q: "What size should an Instagram carousel be?", a: "For the feed, 1080 by 1350 pixels (4:5) or 1080 by 1440 (3:4) both work well. Oravini exports slides as 1080 by 1080 PNG images." },
+    { q: "Can I edit the result?", a: "Yes. The AI writes the first version and you edit the copy and design in Design Studio." },
+    { q: "Is there a watermark?", a: "Yes. Exported slides include a small 'oravini' mark." },
+  ],
+  related: [
+    { href: "/ai-content-ideas-for-creators", label: "AI content ideas for creators" },
+    { href: "/what-is-oravini", label: "What is Oravini?" },
+    PRICING_LINK,
+  ],
+};
+
+export const WEBINAR_VSL_HOSTING: SeoPageConfig = {
+  slug: "webinar-and-vsl-hosting",
+  title: "Webinar and VSL Hosting for Creators | Oravini",
+  description:
+    "Host live or automated webinars, deploy VSLs with a custom progress bar, and track viewers in a built-in CRM.",
+  h1: "Webinar and VSL hosting for creators and coaches",
+  intro:
+    "Oravini's video marketing suite lets you host live or automated webinars and deploy video sales letters (VSLs) with a custom progress bar. You can see who watched and for how long. Registration pages and an email reminder one hour before the start are built in. Availability depends on your plan, so see pricing.",
+  sections: [
+    { heading: "Live webinars", body: "Automatic registration pages, a reminder email one hour before the start, an attendee CRM and recordings for replays." },
+    { heading: "VSL engine", body: "Deploy a video sales letter with a progress bar you control, add an email opt-in gate at a chosen timestamp, and see watch-through analytics. Embed by link or iframe." },
+    { heading: "AI Clip Finder", body: "Extracts high-value clips from long videos." },
+    { heading: "Video library", body: "Import videos by URL, file, Google Drive or embed. Videos can be password protected or set to expire." },
+  ],
+  faqs: [
+    { q: "What is a VSL?", a: "A video sales letter: a sales pitch delivered as a video on a page." },
+    { q: "Do I need a separate webinar tool?", a: "Not for the features listed on this page. Registration, the live session, replays and attendee tracking are in Oravini." },
+  ],
+  related: [
+    { href: "/webinar-platform", label: "Webinar platform: the full feature tour" },
+    { href: "/automated-webinar-platform", label: "Automated webinars" },
+    PRICING_LINK,
+  ],
+};
+
+export const COMPARE_STACK: SeoPageConfig = {
+  slug: "compare/oravini-vs-multiple-creator-tools",
+  title: "Oravini vs a Stack of Separate Creator Tools | Oravini",
+  description:
+    "One platform versus a stack of separate tools for content, competitor research, design, video, email and CRM. When each approach makes sense.",
+  h1: "One platform or a stack of separate tools?",
+  intro:
+    "Most creators use separate tools for content planning, design, competitor research, video hosting, email and CRM. An all-in-one platform like Oravini means fewer logins and invoices and keeps your data in one place, while specialist tools can go deeper in a single area. Choose based on how many jobs you need done and how deep each one must go.",
+  sections: [
+    { heading: "When a stack of tools is better", body: "You need very deep features in one area, or you are already built around a tool you rely on." },
+    { heading: "When Oravini fits", body: "You are a solo creator or a small team that wants one place and one bill for content, research, video, webinars and leads." },
+  ],
+  table: {
+    head: ["Job", "Oravini", "Separate specialist tools"],
+    rows: [
+      ["Content ideas", "Built in, based on your niche", "A separate tool or prompt workflow"],
+      ["Competitor research", "Built in", "A separate analytics tool"],
+      ["Carousels and design", "Built in", "A separate design tool"],
+      ["Video and webinars", "Built in", "A separate video or webinar tool"],
+      ["Email and CRM", "Built in", "A separate email or CRM tool"],
+      ["Community", "Built in", "A separate tool"],
+      ["Logins and invoices", "One", "One per tool"],
+    ],
+  },
+  faqs: [
+    { q: "Does Oravini replace every specialist tool?", a: "No. It covers the common creator jobs in one place. If you need deep, specialised features in one area, a specialist tool can be the better choice." },
+  ],
+  related: [
+    { href: "/what-is-oravini", label: "What is Oravini?" },
+    PRICING_LINK,
+  ],
+};
+
+export const FAQ_PAGE: SeoPageConfig = {
+  slug: "faq",
+  title: "Oravini FAQ: Pricing, Credits, Features | Oravini",
+  description:
+    "Answers to common questions about Oravini: the free plan, AI credits, who it is for and what it includes.",
+  h1: "Oravini frequently asked questions",
+  intro:
+    "Short answers to the questions people ask most about Oravini, the AI growth platform for creators and personal brands.",
+  sections: [
+    { heading: "Is Oravini free?", body: "Yes. There is a free plan with a monthly AI credit allowance. Paid plans add more credits and tools. Current plans are in the pricing section on the home page." },
+    { heading: "What are AI credits?", body: "Each AI action, such as a batch of content ideas, a carousel or a competitor analysis, uses a set number of credits from your monthly allowance. The cost of each tool is shown inside the app." },
+    { heading: "Who is Oravini for?", body: "Creators, coaches, consultants and personal brands who publish on Instagram and YouTube and sell an offer." },
+    { heading: "Does Oravini work for coaches and consultants?", body: "Yes. Oravini is built for creators, coaches, consultants and personal brands who sell an offer." },
+  ],
+  faqs: [
+    { q: "Is Oravini free?", a: "Yes. There is a free plan with a monthly AI credit allowance. Paid plans add more credits and tools." },
+    { q: "What are AI credits?", a: "Each AI action uses a set number of credits from your monthly allowance. The cost of each tool is shown inside the app." },
+    { q: "Who is Oravini for?", a: "Creators, coaches, consultants and personal brands who publish on Instagram and YouTube and sell an offer." },
+    { q: "Does Oravini work for coaches and consultants?", a: "Yes. Oravini is built for creators, coaches, consultants and personal brands who sell an offer." },
+  ],
+  related: [
+    { href: "/what-is-oravini", label: "What is Oravini?" },
+    PRICING_LINK,
+  ],
+};
+
+
+
+
+
+
 export const SEO_PAGES: SeoPageConfig[] = [
   MANYCHAT_ALTERNATIVE,
   VS_MANYCHAT,
@@ -868,6 +1078,13 @@ export const SEO_PAGES: SeoPageConfig[] = [
   VS_WEBINARJAM,
   AUTOMATED_WEBINAR,
   COMMENT_TO_DM,
+  WHAT_IS_ORAVINI,
+  COMPETITOR_ANALYSIS,
+  AI_CONTENT_IDEAS,
+  CAROUSEL_GENERATOR,
+  WEBINAR_VSL_HOSTING,
+  COMPARE_STACK,
+  FAQ_PAGE,
 ];
 
 export function ManyChatAlternativePage() { return <SEOPage config={MANYCHAT_ALTERNATIVE} />; }
@@ -885,3 +1102,10 @@ export function VsKajabiPage() { return <SEOPage config={VS_KAJABI} />; }
 export function VsWebinarjamPage() { return <SEOPage config={VS_WEBINARJAM} />; }
 export function AutomatedWebinarPage() { return <SEOPage config={AUTOMATED_WEBINAR} />; }
 export function CommentToDmPage() { return <SEOPage config={COMMENT_TO_DM} />; }
+export function WhatIsOraviniPage() { return <SEOPage config={WHAT_IS_ORAVINI} />; }
+export function CompetitorAnalysisPage() { return <SEOPage config={COMPETITOR_ANALYSIS} />; }
+export function AiContentIdeasPage() { return <SEOPage config={AI_CONTENT_IDEAS} />; }
+export function CarouselGeneratorPage() { return <SEOPage config={CAROUSEL_GENERATOR} />; }
+export function WebinarVslHostingPage() { return <SEOPage config={WEBINAR_VSL_HOSTING} />; }
+export function CompareStackPage() { return <SEOPage config={COMPARE_STACK} />; }
+export function FaqPage() { return <SEOPage config={FAQ_PAGE} />; }
