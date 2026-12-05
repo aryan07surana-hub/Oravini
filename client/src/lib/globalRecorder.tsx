@@ -1,3 +1,4 @@
+import { getCameraStream, cameraErrorMessage } from "@/lib/cameraAccess";
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -96,15 +97,25 @@ export function GlobalRecorderProvider({ children }: { children: React.ReactNode
         streams.push(screenStream);
       }
       if (chosenMode !== "screen") {
-        camStream = await navigator.mediaDevices.getUserMedia({
-          video: { width: { ideal: 1280 }, height: { ideal: 720 } },
-          audio: false,
-        });
-        streams.push(camStream);
-        camStreamRef.current = camStream;
-        if (liveCamRef.current) {
-          liveCamRef.current.srcObject = camStream;
-          liveCamRef.current.play().catch(() => {});
+        try {
+          camStream = await getCameraStream({
+            video: { width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: false,
+          });
+          streams.push(camStream);
+          camStreamRef.current = camStream;
+          if (liveCamRef.current) {
+            liveCamRef.current.srcObject = camStream;
+            liveCamRef.current.play().catch(() => {});
+          }
+        } catch (camErr: any) {
+          if (chosenMode === "screen_cam" && screenStream) {
+            // Screen is already shared: keep going without the camera instead of failing the whole recording.
+            toast({ title: "Camera unavailable, recording screen only", description: cameraErrorMessage(camErr) });
+            camStream = null;
+          } else {
+            throw camErr;
+          }
         }
       }
       let micStream: MediaStream | null = null;
@@ -261,7 +272,7 @@ export function GlobalRecorderProvider({ children }: { children: React.ReactNode
       cleanup();
       setPhase("idle");
       if (err?.name !== "NotAllowedError") {
-        toast({ title: "Could not start recording", description: err?.message || "Unknown error", variant: "destructive" });
+        toast({ title: "Could not start recording", description: cameraErrorMessage(err), variant: "destructive" });
       }
     }
   }, [cleanup, queryClient, toast]);
