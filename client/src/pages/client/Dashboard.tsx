@@ -1176,10 +1176,10 @@ function GrowthMilestones({ streak, monthActions }: { streak: number; monthActio
    TIER DISPLAY + NEXT TIER BENEFITS
 ───────────────────────────────────────────── */
 export const TIER_DISPLAY: Record<string, { name: string; color: string }> = {
-  free:    { name: "Tier 1 · Free",    color: "#71717a" },
-  starter: { name: "Tier 2 · Starter", color: "#5b9bf5" },
-  growth:  { name: "Tier 3 · Growth",  color: "#2e78ef" },
-  pro:     { name: "Tier 4 · Pro",     color: "#34d399" },
+  free:    { name: "Free",    color: "#71717a" },
+  starter: { name: "Starter (legacy)", color: "#5b9bf5" },
+  growth:  { name: "Growth",  color: "#2e78ef" },
+  pro:     { name: "Pro",     color: "#34d399" },
   elite:   { name: "Tier 5 · Elite",   color: "#2e78ef" },
 };
 
@@ -1188,27 +1188,27 @@ const NEXT_TIER_INFO: Record<string, {
   perks: { icon: any; title: string; desc: string }[];
 }> = {
   free: {
-    nextName: "Tier 2 · Starter", nextPrice: "$29/mo",
+    nextName: "Growth", nextPrice: "$29/mo",
     color: "#5b9bf5", bg: "rgba(46,120,239,0.07)", border: "rgba(46,120,239,0.2)",
     perks: [
-      { icon: Zap,       title: "30× more usage",          desc: "Move from 5 daily credits to 150 monthly — finally enough room to actually build." },
+      { icon: Zap,       title: "4× more usage",          desc: "Move from 100 free monthly credits to 400 — finally enough room to actually build." },
       { icon: ScanSearch,title: "Faster iteration",         desc: "Test more hooks, captions and ideas every week without hitting a daily wall." },
       { icon: Layers,    title: "Real creative output",     desc: "Ship enough content consistently to see real growth — not just one or two posts." },
       { icon: Target,    title: "Bigger experiments",       desc: "Run full content campaigns instead of small tests — bigger swings, bigger wins." },
     ],
   },
   starter: {
-    nextName: "Tier 3 · Growth", nextPrice: "$59/mo",
+    nextName: "Growth", nextPrice: "$29/mo",
     color: "#2e78ef", bg: "rgba(46,120,239,0.07)", border: "rgba(46,120,239,0.2)",
     perks: [
-      { icon: Zap,       title: "More than 2× the volume", desc: "350 monthly credits — produce content at full capacity instead of rationing." },
+      { icon: Zap,       title: "More than 2× the volume", desc: "400 monthly credits — produce content at full capacity instead of rationing." },
       { icon: Users,     title: "Sharper market edge",     desc: "Spend more time researching what's working before you commit creative effort." },
       { icon: Brain,     title: "Deeper audience clarity", desc: "Run the analysis you need to make every post hit harder, not just more often." },
       { icon: Palette,   title: "Stronger brand presence", desc: "Build a recognisable identity that compounds with every piece you publish." },
     ],
   },
   growth: {
-    nextName: "Tier 4 · Pro", nextPrice: "$79/mo",
+    nextName: "Pro", nextPrice: "$39/mo",
     color: "#34d399", bg: "rgba(52,211,153,0.07)", border: "rgba(52,211,153,0.2)",
     perks: [
       { icon: Zap,       title: "Near-unlimited capacity", desc: "700 monthly credits — enough to run your entire content engine without slowing down." },
@@ -1880,8 +1880,8 @@ function TierHeroBanner({
               <div className="h-full rounded-2xl p-5 cursor-pointer hover:opacity-90 transition-opacity flex flex-col justify-between" style={{ background: "linear-gradient(135deg, rgba(129,140,248,0.12) 0%, rgba(46,120,239,0.05) 100%)", border: "1px solid rgba(129,140,248,0.25)" }}>
                 <div>
                   <p className="text-[9px] font-bold uppercase tracking-[0.18em] mb-2" style={{ color: "#5b9bf5" }}>Unlock more</p>
-                  <p className="text-base font-black text-white mb-1.5">Upgrade to Starter</p>
-                  <p className="text-xs text-zinc-500 leading-relaxed">30× more credits, advanced tools, and real creative output.</p>
+                  <p className="text-base font-black text-white mb-1.5">Upgrade to Growth</p>
+                  <p className="text-xs text-zinc-500 leading-relaxed">4× more credits, advanced tools, and real creative output.</p>
                 </div>
                 <div className="flex items-center gap-1.5 mt-4 text-xs font-bold" style={{ color: "#5b9bf5" }}>
                   <Zap className="w-3.5 h-3.5" /> From $29/mo →
@@ -1945,10 +1945,10 @@ function TierHeroBanner({
                 <div>
                   <p className="text-[9px] font-bold uppercase tracking-[0.18em] mb-2" style={{ color: GOLD }}>Level up</p>
                   <p className="text-base font-black text-white mb-1.5">Upgrade to Growth</p>
-                  <p className="text-xs text-zinc-500 leading-relaxed">2× more credits, niche benchmarks, and deeper analytics.</p>
+                  <p className="text-xs text-zinc-500 leading-relaxed">Up to 400 credits, niche benchmarks, and deeper analytics.</p>
                 </div>
                 <div className="flex items-center gap-1.5 mt-4 text-xs font-bold" style={{ color: GOLD }}>
-                  <TrendingUp className="w-3.5 h-3.5" /> From $59/mo →
+                  <TrendingUp className="w-3.5 h-3.5" /> From $29/mo →
                 </div>
               </div>
             </Link>
@@ -2006,7 +2006,7 @@ function TierHeroBanner({
                   <p className="text-xs text-zinc-500 leading-relaxed">700 credits, video tools, and personalised AI coaching.</p>
                 </div>
                 <div className="flex items-center gap-1.5 mt-4 text-xs font-bold" style={{ color: "#34d399" }}>
-                  <Rocket className="w-3.5 h-3.5" /> From $79/mo →
+                  <Rocket className="w-3.5 h-3.5" /> From $39/mo →
                 </div>
               </div>
             </Link>
@@ -2466,7 +2466,7 @@ export default function ClientDashboard() {
                     <span style={{ fontSize: 13, fontWeight: 800, color: "#fff" }}>
                       {(user as any)?.plan === "pro"
                         ? "Video Marketing is included free with Pro"
-                        : "Add Video Marketing to your Growth plan for +$39/mo"}
+                        : "Add Video Marketing to your Growth plan for +$20/mo"}
                     </span>
                     {(user as any)?.plan === "pro" && (
                       <span style={{

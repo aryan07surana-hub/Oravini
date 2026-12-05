@@ -61,7 +61,7 @@ export default function VideoMarketingAddon() {
   const eligible = isPro || isGrowth;
 
   // Pro/Elite: Video Marketing is included free. Growth: paid add-on.
-  const addonPrice  = isPro ? "Included" : "$39";
+  const addonPrice  = isPro ? "Included" : "$20";
   const addonSaving = isPro ? "Free with Pro" : null;
   const whopUrl     = WHOP_VM_GROWTH_URL;
   const planLabel   = plan.charAt(0).toUpperCase() + plan.slice(1);
@@ -185,7 +185,7 @@ export default function VideoMarketingAddon() {
             <Crown style={{ width: 36, height: 36, color: GOLD, margin: "0 auto 14px" }} />
             <h2 style={{ fontSize: 22, fontWeight: 800, marginBottom: 10 }}>Upgrade to Growth or Pro first</h2>
             <p style={{ fontSize: 14, color: "rgba(255,255,255,0.4)", lineHeight: 1.7, marginBottom: 20 }}>
-              Video Marketing is included free on Pro, or available as an add-on on Growth (+$39/mo).
+              Video Marketing is included free on Pro, or available as an add-on on Growth (+$20/mo).
               You're currently on <strong style={{ color: "#fff" }}>{planLabel}</strong>.
             </p>
             <Link href="/select-plan">

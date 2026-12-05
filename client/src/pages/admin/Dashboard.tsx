@@ -412,7 +412,7 @@ export default function AdminDashboard() {
               </div>
               <Progress value={mrrPct} className="h-3" />
               <p className="text-[10px] text-muted-foreground">
-                Based on plan-confirmed paying users × plan price. Tier pricing: Starter $49 · Growth $99 · Pro $199 · Elite $497
+                Based on plan-confirmed paying users × plan price. Estimate uses what existing subscribers pay on their legacy Whop plans (Starter $19, Growth $49, Pro $59). New plans are Growth $29, Pro $39, Growth + Video $49.
               </p>
             </div>
           </CardContent>

@@ -22,8 +22,8 @@ const TRIGGER_LABELS: Record<string, { label: string; color: string; desc: strin
 };
 
 const SEGMENT_LABELS: Record<string, string> = {
-  all: "All Members", free: "Tier 1 — Free", starter: "Tier 2 — Starter",
-  growth: "Tier 3 — Growth", pro: "Tier 4 — Pro", elite: "Elite",
+  all: "All Members", free: "Free", starter: "Starter (legacy)",
+  growth: "Growth", pro: "Pro", elite: "Elite",
 };
 
 function StatCard({ icon: Icon, label, value, sub }: { icon: any; label: string; value: string | number; sub?: string }) {

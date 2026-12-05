@@ -15,10 +15,10 @@ import { useLocation } from "wouter";
 const GOLD = "#2e78ef";
 
 const PLAN_LABELS: Record<string, string> = {
-  free: "Tier 1 — Free",
-  starter: "Tier 2 — $29/mo",
-  growth: "Tier 3 — $59/mo",
-  pro: "Tier 4 — $79/mo",
+  free: "Free",
+  starter: "Starter (legacy plan)",
+  growth: "Growth",
+  pro: "Pro",
   elite: "Tier 5 — Elite",
 };
 
@@ -118,10 +118,10 @@ export default function Credits() {
   const { data, isLoading } = useQuery<any>({ queryKey: ["/api/credits"] });
 
   const total = data ? data.balance.monthlyCredits + data.balance.bonusCredits : 0;
-  const planAllowance = PLAN_MONTHLY[plan] ?? 20;
+  const planAllowance = (typeof data?.planAllowance === "number" ? data.planAllowance : undefined) ?? PLAN_MONTHLY[plan] ?? 20;
   const monthlyUsed = Math.max(0, planAllowance - (data?.balance.monthlyCredits ?? planAllowance));
   const usedPercent = planAllowance > 0 ? Math.min(100, Math.round((monthlyUsed / planAllowance) * 100)) : 0;
-  const periodLabel = plan === "free" ? "today" : "this month";
+  const periodLabel = "this month";
 
   const formatTxType = (type: string) => {
     const map: Record<string, string> = {
@@ -206,7 +206,7 @@ export default function Credits() {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {[
-            { icon: "🔄", title: plan === "free" ? "Daily Reset" : "Monthly Reset", desc: plan === "free" ? "Free plan credits reset every day. Unused credits don't roll over." : "Your plan credits reset every month automatically. Unused credits don't roll over." },
+            { icon: "🔄", title: "Monthly Reset", desc: "Your plan credits reset every month automatically. Unused credits don't roll over." },
             { icon: "⚡", title: "Per Tool Use", desc: "Each time you use an AI tool, credits are deducted based on how heavy the task is." },
             { icon: "🎁", title: "Bonus Credits", desc: "Earn bonus credits through referrals. These stack on top of your monthly allowance." },
             { icon: "👑", title: "Elite = Unlimited", desc: "Elite tier users have unlimited credits — no cap, no restrictions on any tool." },
@@ -230,10 +230,10 @@ export default function Credits() {
             <span>Best For</span>
           </div>
           {[
-            { plan: "Free",    price: "$0",    credits: 20,    uses: "4-5",   best: "Trying it out",       color: "#71717a", current: plan === "free" },
-            { plan: "Starter", price: "$29/mo", credits: 100,  uses: "15-20", best: "Consistent creators", color: "#5b9bf5", current: plan === "starter" },
-            { plan: "Growth",  price: "$59/mo", credits: 250,  uses: "35-50", best: "Daily creators",      color: GOLD,      current: plan === "growth" },
-            { plan: "Pro",     price: "$79/mo", credits: 500,  uses: "70-100",best: "Heavy users",         color: "#34d399", current: plan === "pro" },
+            { plan: "Free",    price: "$0",     credits: 100,  uses: "15-20",  best: "Trying it out",       color: "#71717a", current: plan === "free" },
+            { plan: "Growth",  price: "$29/mo", credits: 400,  uses: "65-80", best: "Daily creators",      color: GOLD,      current: plan === "growth" },
+            { plan: "Pro",     price: "$39/mo", credits: 700,  uses: "115-140",best: "Heavy users",         color: "#34d399", current: plan === "pro" },
+            { plan: "Growth + Video", price: "$49/mo", credits: 1000, uses: "165-200", best: "Video and webinars", color: "#818cf8", current: false },
             { plan: "Elite",   price: "Custom", credits: 99999, uses: "∞",    best: "Done-with-you",       color: GOLD,      current: plan === "elite" },
           ].map(({ plan: p, price, credits, uses, best, color, current }) => (
             <div key={p} className={`grid grid-cols-5 text-center text-xs px-4 py-3 border-b border-zinc-800/50 last:border-0 ${current ? "bg-zinc-800/40" : ""}`}>
@@ -333,10 +333,10 @@ export default function Credits() {
             <p className="text-white font-bold">Need more credits?</p>
             <p className="text-zinc-400 text-sm mt-0.5">
               {plan === "free"
-                ? "Upgrade to Starter for 100 credits/month — 5× more than free."
+                ? "Upgrade to Growth for 400 credits/month — 4× more than free."
                 : plan === "starter"
-                ? "Upgrade to Growth for 250 credits/month — 2.5× more than Starter."
-                : "Upgrade to Pro for 500 credits/month — 2× more than Growth."}
+                ? "Upgrade to Growth for 400 credits/month."
+                : "Upgrade to Pro for 700 credits/month — almost 2× more than Growth."}
             </p>
           </div>
           <Button className="text-black font-bold shrink-0" style={{ background: GOLD }}

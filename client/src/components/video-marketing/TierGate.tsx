@@ -112,7 +112,7 @@ const PRICING_TIERS = [
         route: "/video-marketing-addon",
     },
     {
-        name: "Pro", price: "$59", period: "/mo", accent: "#34d399",
+        name: "Pro", price: "$39", period: "/mo", accent: "#34d399",
         bg: "rgba(52,211,153,0.05)", border: "rgba(52,211,153,0.22)", highlight: true,
         tag: "Recommended",
         features: ["Unlimited live webinars", "VSL Engine + custom progress bar", "AI Clip Finder", "Full attendee CRM", "White-label video pages", "Unlimited video storage", "500 AI credits / month", "Private support chat"],
@@ -120,7 +120,7 @@ const PRICING_TIERS = [
         route: "/select-plan",
     },
     {
-        name: "Elite", price: "$99", period: "/mo", accent: "#7db4ff",
+        name: "Elite", price: "Custom", period: "", accent: "#7db4ff",
         bg: "rgba(168,85,247,0.05)", border: "rgba(168,85,247,0.22)", highlight: false,
         tag: "White Glove",
         features: ["Everything in Pro", "Unlimited AI credits", "1-on-1 strategy sessions", "Done-for-you content audits", "Priority video rendering", "White-label platform branding"],

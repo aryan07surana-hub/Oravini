@@ -18,7 +18,7 @@ const PLAN_COLORS: Record<string, string> = {
 };
 
 const PLAN_LABELS: Record<string, string> = {
-  free: "Free", starter: "Starter ($29)", growth: "Growth ($59)", pro: "Pro ($79)", elite: "Elite ($149)",
+  free: "Free", starter: "Starter (legacy)", growth: "Growth ($29)", pro: "Pro ($39)", elite: "Elite",
 };
 
 const CHART_COLORS = ["#2e78ef", "#60a5fa", "#5b9bf5", "#34d399", "#38bdf8", "#fb923c"];
@@ -260,7 +260,7 @@ export default function AdminAnalytics() {
               ) : (
                 <ResponsiveContainer width="100%" height={220}>
                   <BarChart data={planBreakdown.filter((r: any) => r.plan !== "free").map((r: any) => {
-                    const prices: Record<string, number> = { starter: 29, growth: 59, pro: 79, elite: 149 };
+                    const prices: Record<string, number> = { starter: 19, growth: 49, pro: 59, elite: 149 };
                     return { name: PLAN_LABELS[r.plan] || r.plan, revenue: r.count * (prices[r.plan] || 0), color: PLAN_COLORS[r.plan] };
                   })} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
                     <XAxis dataKey="name" tick={{ fontSize: 10, fill: "#71717a" }} tickLine={false} axisLine={false} />
