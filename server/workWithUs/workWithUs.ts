@@ -16,7 +16,7 @@ export const WWU_REVENUE = ["Nothing yet", "Under $500/mo", "$500-$2,000/mo", "$
 export const WWU_BUDGET = ["Not sure yet", "Under $1,000", "$1,000-$3,000", "$3,000-$10,000", "$10,000+"] as const;
 export const WWU_TIMELINE = ["As soon as possible", "Within a month", "In 1-3 months", "Just exploring"] as const;
 export const WWU_STATUSES = ["new", "contacted", "call_booked", "won", "lost"] as const;
-export const WWU_SOURCES = ["direct", "audit_teaser", "audit_report", "onboarding", "select_plan", "dashboard", "pricing", "other"] as const;
+export const WWU_SOURCES = ["direct", "audit_teaser", "audit_report", "onboarding", "select_plan", "dashboard", "pricing", "plan_settings", "credits", "low_credits", "sidebar", "other"] as const;
 export const WWU_LIMIT = 6, WWU_WINDOW_MS = 3600_000;
 
 const clean = (v: unknown, max: number) => String(v ?? "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").replace(/\s+/g, " ").trim().slice(0, max);

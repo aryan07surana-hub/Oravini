@@ -71,6 +71,15 @@ export default function LowCreditsBanner() {
             Upgrade
           </button>
         </Link>
+        <Link href="/work-with-us?src=low_credits">
+          <button
+            data-testid="low-credits-banner-wwu"
+            className="text-[11px] font-semibold px-2 py-1.5 transition-colors"
+            style={{ color: GOLD }}
+          >
+            Work with us
+          </button>
+        </Link>
         <Link href="/credits">
           <button
             data-testid="low-credits-banner-topup"

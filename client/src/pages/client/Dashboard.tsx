@@ -2418,6 +2418,8 @@ export default function ClientDashboard() {
             </div>
           </div>
 
+          {(user as any)?.plan !== "elite" && (user as any)?.role !== "admin" && <WorkWithUsCta source="dashboard" full />}
+
           {/* ── MORE INSIGHTS (collapsed by default) ── */}
           <button
             onClick={() => setShowMoreInsights(v => !v)}
@@ -2431,7 +2433,6 @@ export default function ClientDashboard() {
           {showMoreInsights && (<>
 
           {/* ── VIDEO MARKETING ADD-ON UPGRADE BANNER ── */}
-          <WorkWithUsCta source="dashboard" />
           {!vmBannerDismissed && (
             (user as any)?.plan === "pro" || (user as any)?.plan === "growth"
           ) && (

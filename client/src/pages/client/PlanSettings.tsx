@@ -17,6 +17,7 @@ import { Link } from "wouter";
 import { useTimezone, TIMEZONES, LANGUAGES } from "@/hooks/use-timezone";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useMutation } from "@tanstack/react-query";
+import WorkWithUsCta from "@/components/workWithUs/WorkWithUsCta";
 
 const PLANS = [
   {
@@ -392,7 +393,7 @@ export default function PlanSettings() {
   const isPaidPlan = PAID_PLANS.includes(currentPlan);
 
   const handleUpgrade = (targetSlug: string) => {
-    if (targetSlug === "elite") { window.location.href = "/apply"; return; }
+    if (targetSlug === "elite") { window.location.href = "/work-with-us?src=plan_settings"; return; }
     if (targetSlug === "starter") {
       const returnUrl = `${PLATFORM_URL}/select-plan?whop_success=starter`;
       window.location.href = `${WHOP_STARTER_URL}?redirect_uri=${encodeURIComponent(returnUrl)}`;
@@ -445,6 +446,8 @@ export default function PlanSettings() {
             <p className="text-xs text-muted-foreground">Manage your account and subscription</p>
           </div>
         </div>
+
+        {currentPlan !== "elite" && currentPlan !== "admin" && (user as any)?.role !== "admin" && <div className="mb-6"><WorkWithUsCta source="plan_settings" full /></div>}
 
         {/* Current Plan Card */}
         <div

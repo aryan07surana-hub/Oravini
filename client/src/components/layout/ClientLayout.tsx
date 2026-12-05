@@ -282,6 +282,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
                 }),
                 ...((user as any)?.plan === "elite" ? [{ href: "/progress", label: "Project Tracker", icon: TrendingUp }] : []),
                 ...((user as any)?.plan === "elite" ? [{ href: "/crm", label: "CRM", icon: Database }] : []),
+                ...((user as any)?.plan !== "elite" && !isAdmin ? [{ href: "/work-with-us?src=sidebar", label: "Work with us", icon: Users }] : []),
               ].map(({ href, label, icon: Icon, group }: any) => {
                 const active = href === "/tracking"
                   ? (location === "/tracking" || location.startsWith("/tracking/content"))
