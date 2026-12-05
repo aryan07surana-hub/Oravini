@@ -1,6 +1,7 @@
 import { useCalmLight } from "@/hooks/use-calm-light";
 import { useEffect, useState } from "react";
 import PhoneInput from "@/components/PhoneInput";
+import { Turnstile } from "@/components/Turnstile";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { OraviniMark } from "@/components/OraviniLogo";
@@ -34,6 +35,7 @@ export default function WorkWithUs() {
   const [f, setF] = useState<{ name?: string; email?: string; phone?: string; goal: string; stage: string; revenue: string; budget: string; timeline: string; tried: string; links: string }>({ goal: "", stage: "", revenue: "", budget: "", timeline: "", tried: "", links: "" });
   const [secs, setSecs] = useState(4);
   const [err, setErr] = useState(""); const [busy, setBusy] = useState(false); const [done, setDone] = useState(false);
+  const [captcha, setCaptcha] = useState(""); const [captchaReset, setCaptchaReset] = useState(0);
   const val = (k: "name" | "email" | "phone") => f[k] ?? me?.[k] ?? "";
   const set = (k: keyof typeof f) => (e: any) => setF({ ...f, [k]: e.target.value });
 
@@ -49,12 +51,12 @@ export default function WorkWithUs() {
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setErr(""); setBusy(true);
     try {
-      const body = { ...f, name: val("name"), email: val("email"), phone: val("phone"), source };
+      const body = { ...f, name: val("name"), email: val("email"), phone: val("phone"), source, turnstileToken: captcha };
       const r = await fetch("/api/work-with-us", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify(body) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.message || "Something went wrong. Please try again.");
       setDone(true); window.scrollTo?.(0, 0);
-    } catch (e: any) { setErr(e.message); } finally { setBusy(false); }
+    } catch (e: any) { setErr(e.message); setCaptchaReset(n => n + 1); } finally { setBusy(false); }
   }
 
   return (
@@ -96,6 +98,7 @@ export default function WorkWithUs() {
               <div><div className={label}>When do you want to start?</div><Choice testid="wwu-timeline" value={f.timeline} setValue={v => setF({ ...f, timeline: v })} options={TIMELINE} /></div>
               <div><label className={label} htmlFor="wwu-tried">What have you tried so far?</label><textarea id="wwu-tried" data-testid="wwu-tried" rows={2} className={field} value={f.tried} onChange={set("tried")} /></div>
               <div><label className={label} htmlFor="wwu-links">Your Instagram, YouTube or website</label><input id="wwu-links" data-testid="wwu-links" className={field} value={f.links} onChange={set("links")} placeholder="@yourhandle or a link" /></div>
+              <Turnstile onToken={setCaptcha} resetKey={captchaReset} />
               {err && <p className="text-sm text-red-600" role="alert" data-testid="wwu-error">{err}</p>}
               <button type="submit" disabled={busy} data-testid="wwu-submit" className="w-full rounded-lg font-semibold py-3 disabled:opacity-60" style={{ background: "#2e78ef", color: "#ffffff" }}>
                 {busy ? <Loader2 className="animate-spin inline" size={16} /> : "Send my application"}

@@ -7,6 +7,7 @@
  */
 import type { Express, Request, Response, NextFunction } from "express";
 import { normalizeEmail, normalizePhone, validEmail } from "../auditFlow/content";
+import { verifyTurnstile } from "../turnstile";
 
 type Query = (text: string, values?: any[]) => Promise<{ rows: any[]; rowCount: number | null }>;
 type Deps = { query: Query; onApplication?: (a: { name: string; email: string; phone: string; source: string; goal?: string; stage?: string; revenue?: string; budget?: string; timeline?: string; links?: string; origin?: string }) => void; now?: () => number };
@@ -47,7 +48,7 @@ export async function registerWorkWithUsRoutes(app: Express, deps: Deps) {
   const limited = (ip: string) => { const t = now(); const a = (hits.get(ip) || []).filter(x => t - x < WWU_WINDOW_MS); a.push(t); hits.set(ip, a); if (hits.size > 5000) hits.clear(); return a.length > WWU_LIMIT; };
   const admin = (req: Request, res: Response, next: NextFunction) => req.isAuthenticated?.() && (req.user as any)?.role === "admin" ? next() : res.status(403).json({ message: "Forbidden" });
 
-  app.post("/api/work-with-us", async (req: Request, res: Response) => {
+  app.post("/api/work-with-us", verifyTurnstile, async (req: Request, res: Response) => {
     try {
       const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "").split(",")[0].trim();
       if (limited(ip)) return res.status(429).json({ message: "Too many applications from this connection. Try again later." });

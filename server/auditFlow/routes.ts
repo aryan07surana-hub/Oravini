@@ -6,6 +6,7 @@
  * The full report is never sent to anonymous callers.
  */
 import type { Express, Request, Response, NextFunction } from "express";
+import { verifyTurnstile } from "../turnstile";
 import { normalizeEmail, parseReport, parseSubmission, normalizeProfile, reportPrompts, teaserOf, templateReport, type Report } from "./content";
 
 type Query = (text: string, values?: any[]) => Promise<{ rows: any[]; rowCount: number | null }>;
@@ -19,7 +20,7 @@ export async function registerAuditRoutes(app: Express, deps: Deps) {
   const authed = (req: Request, res: Response, next: NextFunction) => req.isAuthenticated?.() ? next() : res.status(401).json({ message: "login_required" });
   const admin = (req: Request, res: Response, next: NextFunction) => req.isAuthenticated?.() && (req.user as any)?.role === "admin" ? next() : res.status(403).json({ message: "Forbidden" });
 
-  app.post("/api/audit/submit", async (req: Request, res: Response) => {
+  app.post("/api/audit/submit", verifyTurnstile, async (req: Request, res: Response) => {
     try {
       const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "").split(",")[0].trim();
       if (limited(ip)) return res.status(429).json({ message: "Too many audits from this connection. Try again later." });

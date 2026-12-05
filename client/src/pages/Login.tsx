@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Eye, EyeOff, Lock, Mail, ArrowLeft, User, Phone } from "lucide-react";
 import { SiGoogle, SiFacebook } from "react-icons/si";
+import { Turnstile } from "@/components/Turnstile";
 const oraviniLogoPath = "/oravini-logo.png";
 
 const GOLD = "#2e78ef";
@@ -81,6 +82,8 @@ export default function Login() {
   const [tab, setTab] = useState<Tab>(tabParam === "register" ? "register" : "login");
   const [googleHint, setGoogleHint] = useState(false);
   const [fbHint, setFbHint] = useState(false);
+  const [loginCaptcha, setLoginCaptcha] = useState(""); const [loginCaptchaReset, setLoginCaptchaReset] = useState(0);
+  const [regCaptcha, setRegCaptcha] = useState(""); const [regCaptchaReset, setRegCaptchaReset] = useState(0);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -144,7 +147,8 @@ export default function Login() {
   };
 
   const login = useMutation({
-    mutationFn: () => apiRequest("POST", "/api/auth/login", { email, password }),
+    mutationFn: () => apiRequest("POST", "/api/auth/login", { email, password, turnstileToken: loginCaptcha }),
+    onSettled: () => setLoginCaptchaReset(n => n + 1),
     onSuccess: redirectAfterAuth,
     onError: (err: any) => {
       if (err.message === "NO_ACCOUNT") {
@@ -177,8 +181,9 @@ export default function Login() {
       if (urlRef && !refCookie) {
         fetch(`/api/referral/track?code=${encodeURIComponent(urlRef)}`).catch(() => {});
       }
-      return apiRequest("POST", "/api/auth/register", { name: regName.trim(), email: regEmail.trim(), phone: regPhone.trim(), password: regPassword, ...(referralCode ? { referralCode } : {}) });
+      return apiRequest("POST", "/api/auth/register", { name: regName.trim(), email: regEmail.trim(), phone: regPhone.trim(), password: regPassword, turnstileToken: regCaptcha, ...(referralCode ? { referralCode } : {}) });
     },
+    onSettled: () => setRegCaptchaReset(n => n + 1),
     onSuccess: redirectAfterAuth,
     onError: (err: any) => toast({ title: "Registration failed", description: err.message, variant: "destructive" }),
   });
@@ -368,6 +373,7 @@ export default function Login() {
                     </button>
                   </div>
                 </div>
+                <Turnstile onToken={setLoginCaptcha} resetKey={loginCaptchaReset} />
                 <Button type="submit" data-testid="button-login" className="w-full h-11 font-semibold border-0" style={{ background: "linear-gradient(135deg, #2e78ef, #1d5fd6)", color: "#ffffff" }} disabled={login.isPending}>
                   {login.isPending ? <span className="flex items-center gap-2"><span className="w-4 h-4 border-2 border-black/20 border-t-black/60 rounded-full animate-spin" />Signing in...</span> : "Sign In →"}
                 </Button>
@@ -434,6 +440,7 @@ export default function Login() {
                   </div>
                   {regConfirm && regConfirm !== regPassword && <p style={{ fontSize: 11, color: "rgba(239,68,68,0.8)" }}>Passwords do not match</p>}
                 </div>
+                <Turnstile onToken={setRegCaptcha} resetKey={regCaptchaReset} />
                 <Button type="submit" data-testid="button-register" className="w-full h-11 font-semibold border-0 mt-2" style={{ background: "linear-gradient(135deg, #2e78ef, #1d5fd6)", color: "#ffffff" }} disabled={register.isPending}>
                   {register.isPending ? <span className="flex items-center gap-2"><span className="w-4 h-4 border-2 border-black/20 border-t-black/60 rounded-full animate-spin" />Creating account...</span> : "Create Account & Start Audit →"}
                 </Button>

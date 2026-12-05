@@ -68,7 +68,7 @@ function isProduction(): boolean {
 function applyHelmet(app: Express) {
   const baseCspDirectives = {
     defaultSrc: ["'self'"],
-    scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://accounts.google.com", "https://www.facebook.com", "https://connect.facebook.net"],
+    scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://accounts.google.com", "https://www.facebook.com", "https://connect.facebook.net", "https://challenges.cloudflare.com"],
     styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
     imgSrc: ["'self'", "data:", "blob:", "https:", "http:"],
     mediaSrc: ["'self'", "blob:", "https://oravini-media.pages.dev", "https://res.cloudinary.com"],
@@ -82,6 +82,8 @@ function applyHelmet(app: Express) {
       // Oravini's own embed player (/embed/:id), so funnel pages served from
       // custom domains can iframe hosted videos
       "https://oravini.com", "https://www.oravini.com",
+      // Cloudflare Turnstile widget (auth + lead forms)
+      "https://challenges.cloudflare.com",
     ],
     objectSrc: ["'none'"],
     baseUri: ["'self'"],
@@ -194,20 +196,29 @@ function applyRateLimiting(app: Express) {
     },
   });
 
-  // Strict rate limit for auth endpoints: 10 attempts per 15 minutes
-  const authLimiter = rateLimit({
+  // Strict per-IP rate limit for auth endpoints: 10 attempts per 15 minutes.
+  // Separate instances so login and signup have independent budgets. Keyed on
+  // req.ip (IPv6-normalized), which relies on "trust proxy" being set for Render.
+  // (This runs before body parsing, so req.body is not available here.)
+  const authLimiter = (opts: { skipSuccessfulRequests?: boolean } = {}) => rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 10,
     standardHeaders: true,
     legacyHeaders: false,
     message: { message: "Too many authentication attempts. Please try again in 15 minutes." },
-    keyGenerator: (req) => {
-      // Rate limit by IP + email combo to prevent distributed attacks.
-      // Use ipKeyGenerator helper for IPv6-safe IP normalization.
-      const email = req.body?.email || "";
-      const ip = ipKeyGenerator(req.ip ?? "");
-      return `${ip}-${email}`;
-    },
+    keyGenerator: (req) => ipKeyGenerator(req.ip ?? ""),
+    ...opts,
+  });
+
+  // Public lead forms (Work With Us, audit): 5 POSTs per hour per IP each.
+  const leadFormLimiter = () => rateLimit({
+    windowMs: 60 * 60 * 1000,
+    max: 5,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { message: "Too many submissions from this connection. Please try again later." },
+    keyGenerator: (req) => ipKeyGenerator(req.ip ?? ""),
+    skip: (req) => req.method !== "POST",
   });
 
   // Rate limit for password reset / OTP: 5 per 15 minutes
@@ -229,8 +240,10 @@ function applyRateLimiting(app: Express) {
   });
 
   app.use("/api", globalLimiter);
-  app.use("/api/auth/login", authLimiter);
-  app.use("/api/auth/register", authLimiter);
+  app.use("/api/auth/login", authLimiter({ skipSuccessfulRequests: true }));
+  app.use("/api/auth/register", authLimiter());
+  app.use("/api/work-with-us", leadFormLimiter());
+  app.use("/api/audit/submit", leadFormLimiter());
   app.use("/api/auth/send-otp", otpLimiter);
   app.use("/api/auth/verify-otp", otpLimiter);
   app.use("/api/auth/forgot-password", otpLimiter);
