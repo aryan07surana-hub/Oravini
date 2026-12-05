@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Oravini Screen Recorder",
+  "short_name": "Oravini",
+  "version": "1.0.0",
+  "description": "Record your screen, tab or window with camera and mic. Get a shareable Oravini link the moment you stop.",
+  "minimum_chrome_version": "116",
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "action": {
+    "default_title": "Oravini Screen Recorder",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png" }
+  },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": ["storage", "tabs", "activeTab", "tabCapture", "desktopCapture", "offscreen", "clipboardWrite"],
+  "host_permissions": [
+    "https://oravini.com/*",
+    "https://www.oravini.com/*"
+  ],
+  "optional_host_permissions": ["https://*/*", "http://localhost/*", "http://127.0.0.1/*"],
+  "content_scripts": [
+    { "matches": ["http://*/*", "https://*/*"], "js": ["content.js"], "run_at": "document_idle", "all_frames": false }
+  ],
+  "web_accessible_resources": [
+    { "resources": ["camera.html", "camera.js"], "matches": ["http://*/*", "https://*/*"] }
+  ]
+}

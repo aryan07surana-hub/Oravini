@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Oravini</title><link rel="stylesheet" href="popup.css"></head>
+<body>
+<header><img src="icons/icon32.png" alt=""><strong>Oravini</strong><span class="sp"></span><span id="who" class="who"></span><button id="gear" class="ghost" title="Settings">⚙</button></header>
+<div id="err" class="notice err" hidden></div>
+
+<!-- signed out -->
+<form id="login" hidden>
+  <p class="lead">Sign in with your Oravini account to record and share.</p>
+  <label class="col"><span>Email</span><input id="email" type="email" autocomplete="username" required></label>
+  <label class="col"><span>Password</span><input id="password" type="password" autocomplete="current-password" required></label>
+  <button class="primary" id="loginBtn" type="submit">Sign in</button>
+</form>
+
+<!-- signed in: mirrors the web recorder's sidebar popover -->
+<section id="main" hidden>
+  <div class="modes" id="modes">
+    <button data-v="screen"><i>🖥</i>Screen</button>
+    <button data-v="screen_cam"><i>🎥</i>Screen + Camera</button>
+    <button data-v="cam_only"><i>📷</i>Camera</button>
+  </div>
+  <div class="seg small" id="source"><button data-v="tab">Tab</button><button data-v="window">Window</button><button data-v="screen">Screen</button></div>
+  <label class="row"><span id="micLabel">Microphone on</span><input type="checkbox" id="mic"></label>
+  <div id="bubbleOpts">
+    <h2>Camera bubble</h2>
+    <div class="seg" id="shape"><button data-v="circle">Circle</button><button data-v="rounded">Rounded</button><button data-v="square">Square</button><button data-v="full">Full</button></div>
+    <div class="seg" id="size"><button data-v="sm">S</button><button data-v="md">M</button><button data-v="lg">L</button></div>
+    <label class="row"><span>Mirror camera</span><input type="checkbox" id="mirror"></label>
+  </div>
+  <button id="start" class="primary">● Start recording</button>
+  <div id="live" hidden><p>Recording in progress — use the controls on the page.</p><button id="stopbtn" class="primary">■ Stop &amp; copy link</button></div>
+</section>
+
+<section id="settings" hidden>
+  <label class="col"><span>Countdown</span><select id="countdown"><option value="0">Off</option><option value="3">3 seconds</option><option value="5">5 seconds</option></select></label>
+  <label class="col"><span>Oravini API address</span><input id="baseUrl" type="url" placeholder="https://oravini.com"></label>
+  <div class="two"><button id="save" class="ghost solid">Save</button><button id="signout" class="ghost solid" hidden>Sign out</button></div>
+</section>
+
+<h2 id="recentH" hidden>Recent recordings</h2>
+<ul id="list"></ul>
+<footer><a id="library" href="#">Open library ↗</a></footer>
+<script type="module" src="popup.js"></script>
+</body></html>
