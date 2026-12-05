@@ -56,11 +56,6 @@ export const PRERENDERED_ROUTES: Record<string, string> = {
   "/webinar-and-vsl-hosting": "webinar-and-vsl-hosting.html",
   "/compare/oravini-vs-multiple-creator-tools": "compare-oravini-vs-multiple-creator-tools.html",
   "/faq": "faq.html",
-  "/compare/oravini-vs-metricool": "compare-oravini-vs-metricool.html",
-  "/compare/oravini-vs-later": "compare-oravini-vs-later.html",
-  "/compare/oravini-vs-kajabi": "compare-oravini-vs-kajabi.html",
-  "/compare/oravini-vs-systeme-io": "compare-oravini-vs-systeme-io.html",
-  "/compare": "compare.html",
   ...Object.fromEntries(BLOG_POSTS.map((p) => [`/blog/${p.slug}`, `blog-${p.slug}.html`])),
 };
 
@@ -214,41 +209,6 @@ export const SEO_ROUTES: Record<string, SeoMeta> = {
     description:
       "Answers to common questions about Oravini: the free plan, AI credits, who it is for and what it includes.",
     canonical: `${SITE_URL}/faq`,
-    ogImage: DEFAULT_OG_IMAGE,
-  },
-  "/compare/oravini-vs-metricool": {
-    title: "Oravini vs Metricool: Which Is Better for Creators? | Oravini",
-    description:
-      "Oravini and Metricool compared for creators: competitor analysis, content planning, scheduling, and what each tool does and does not cover.",
-    canonical: `${SITE_URL}/compare/oravini-vs-metricool`,
-    ogImage: DEFAULT_OG_IMAGE,
-  },
-  "/compare/oravini-vs-later": {
-    title: "Oravini vs Later: Content Strategy vs Social Scheduling | Oravini",
-    description:
-      "Compare Oravini and Later for creators: AI tools, scheduling, analytics, competitor benchmarking and selling tools.",
-    canonical: `${SITE_URL}/compare/oravini-vs-later`,
-    ogImage: DEFAULT_OG_IMAGE,
-  },
-  "/compare/oravini-vs-kajabi": {
-    title: "Oravini vs Kajabi: Creator Platforms Compared | Oravini",
-    description:
-      "Kajabi is a course and membership platform. Oravini is an AI growth platform with video, webinars and CRM. See which fits your stage.",
-    canonical: `${SITE_URL}/compare/oravini-vs-kajabi`,
-    ogImage: DEFAULT_OG_IMAGE,
-  },
-  "/compare/oravini-vs-systeme-io": {
-    title: "Oravini vs Systeme.io: Which Fits Your Creator Business? | Oravini",
-    description:
-      "Systeme.io is an all-in-one funnel, email and course tool with a free plan. Oravini adds AI content strategy and competitor analysis. Compare.",
-    canonical: `${SITE_URL}/compare/oravini-vs-systeme-io`,
-    ogImage: DEFAULT_OG_IMAGE,
-  },
-  "/compare": {
-    title: "Oravini Comparisons: Alternatives for Creators | Oravini",
-    description:
-      "How Oravini compares with Metricool, Later, Kajabi and Systeme.io, including where each is the better choice.",
-    canonical: `${SITE_URL}/compare`,
     ogImage: DEFAULT_OG_IMAGE,
   },
   "/comment-to-dm-automation": {

@@ -44,7 +44,6 @@ import {
   VsChatfuelPage, VsKajabiPage, VsWebinarjamPage,
   WhatIsOraviniPage, CompetitorAnalysisPage, AiContentIdeasPage, CarouselGeneratorPage,
   WebinarVslHostingPage, CompareStackPage, FaqPage,
-  VsMetricoolPage, VsLaterPage, VsKajabiCreatorPage, VsSystemePage, CompareHubPage,
 } from "@/pages/seoPages";
 import { BlogIndexPage, BlogPostPage } from "@/pages/blogPages";
 import VideoMarketingLanding from "@/pages/VideoMarketingLanding";
@@ -407,11 +406,6 @@ function AppRoutes() {
       <Route path="/webinar-and-vsl-hosting" component={WebinarVslHostingPage} />
       <Route path="/compare/oravini-vs-multiple-creator-tools" component={CompareStackPage} />
       <Route path="/faq" component={FaqPage} />
-      <Route path="/compare/oravini-vs-metricool" component={VsMetricoolPage} />
-      <Route path="/compare/oravini-vs-later" component={VsLaterPage} />
-      <Route path="/compare/oravini-vs-kajabi" component={VsKajabiCreatorPage} />
-      <Route path="/compare/oravini-vs-systeme-io" component={VsSystemePage} />
-      <Route path="/compare" component={CompareHubPage} />
       <Route path="/webinar-platform-for-coaches" component={WebinarCoachesPage} />
       <Route path="/webinar-platform-for-course-creators" component={WebinarCourseCreatorsPage} />
       <Route path="/vs/chatfuel" component={VsChatfuelPage} />
