@@ -2,6 +2,7 @@ import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { getCameraStream, cameraErrorMessage } from "@/lib/cameraAccess";
 import ClientLayout from "@/components/layout/ClientLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -1698,10 +1699,18 @@ export default function ScreenRecorder() {
             },
             audio: false,
           };
-          camStream = await navigator.mediaDevices.getUserMedia(camConstraints);
+          // Release the settings-panel preview first: two open handles on one camera is what triggers "Timeout starting video source" on many devices.
+          camStreamRef.current?.getTracks().forEach((t) => t.stop());
+          camStreamRef.current = null;
+          if (camPreviewRef.current) camPreviewRef.current.srcObject = null;
+          camStream = await getCameraStream(camConstraints);
           camStreamRef.current = camStream;
           if (liveCamRef.current) liveCamRef.current.srcObject = camStream;
-        } catch { /* */ }
+        } catch (camErr: any) {
+          if (recordingMode === "cam_only") throw camErr;
+          camStream = null;
+          toast({ title: "Camera unavailable, recording screen only", description: cameraErrorMessage(camErr) });
+        }
       }
 
       if (micEnabled) {
@@ -2141,7 +2150,7 @@ export default function ScreenRecorder() {
 
       if (teleprompterEnabled && teleprompterScript) setShowTeleprompter(true);
     } catch (err: any) {
-      if (err.name !== "NotAllowedError") toast({ title: "Recording failed", description: err.message, variant: "destructive" });
+      if (err.name !== "NotAllowedError" || recordingMode === "cam_only") toast({ title: "Recording failed", description: cameraErrorMessage(err), variant: "destructive" });
     }
   }, [recordingMode, micEnabled, teleprompterEnabled, teleprompterScript, quality, frameRate, toast]);
 
@@ -2360,10 +2369,10 @@ export default function ScreenRecorder() {
   useEffect(() => {
     if (isRecording) return;
     if ((recordingMode === "cam_only" || (recordingMode === "screen_cam" && camEnabled)) && camPreviewRef.current) {
-      navigator.mediaDevices.getUserMedia({ video: true }).then((s) => {
+      getCameraStream({ video: true }).then((s) => {
         if (camPreviewRef.current) camPreviewRef.current.srcObject = s;
         camStreamRef.current = s;
-      }).catch(() => { });
+      }).catch((e) => { toast({ title: "Camera not available", description: cameraErrorMessage(e), variant: "destructive" }); });
     } else {
       camStreamRef.current?.getTracks().forEach((t) => t.stop());
     }
