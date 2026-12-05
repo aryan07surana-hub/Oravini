@@ -49,10 +49,11 @@ function badge(text, color = "#2563EB") {
 }
 
 // ───────── start ─────────
-async function startRecording({ tabId }) {
+async function startRecording({ tabId, mode: modeOverride }) {
   const cur = await getState();
   if (cur.status !== "idle") throw new Error("Already recording");
   const settings = await getSettings();
+  if (modeOverride) settings.mode = modeOverride;
   const tab = tabId ? await chrome.tabs.get(tabId) : (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
   if (!tab) throw new Error("No active tab");
 
@@ -62,7 +63,12 @@ async function startRecording({ tabId }) {
   if (settings.mode !== "cam_only") {
     if (settings.source === "tab") {
       if (/^(chrome|edge|about|chrome-extension):/.test(tab.url || "")) throw new Error("This page can't be captured. Open a normal website tab or pick Window/Screen.");
-      streamId = await chrome.tabCapture.getMediaStreamId({ targetTabId: tab.id });
+      try { streamId = await chrome.tabCapture.getMediaStreamId({ targetTabId: tab.id }); }
+      catch (e) { // started from the on-page launcher: no activeTab grant, so fall back to the window/screen picker
+        settings.source = "screen";
+        streamId = await new Promise((resolve) => chrome.desktopCapture.chooseDesktopMedia(["screen", "window", "audio"], tab, (id) => resolve(id || null)));
+        if (!streamId) throw new Error("CANCELLED");
+      }
     } else {
       const types = settings.source === "window" ? ["window"] : ["screen"];
       streamId = await new Promise((resolve) => chrome.desktopCapture.chooseDesktopMedia([...types, "audio"], tab, (id) => resolve(id || null)));
@@ -154,7 +160,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg.target === "offscreen") return; // not for us
   (async () => {
     switch (msg.type) {
-      case "start": await startRecording({ tabId: msg.tabId }); return { ok: true };
+      case "start": await startRecording({ tabId: msg.tabId ?? sender.tab?.id, mode: msg.mode }); return { ok: true };
       case "pause": await pause(); return { ok: true };
       case "resume": await resume(); return { ok: true };
       case "stop": return stopRecording();
