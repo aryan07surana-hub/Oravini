@@ -879,7 +879,7 @@ export default function AIContentCoach() {
   const [buildingPackage, setBuildingPackage] = useState(false);
   const pendingVersionId = useRef<string | null>(null);
 
-  const { data: coachHistoryRaw } = useQuery<any[]>({ queryKey: ["/api/ai/history?tool=coach"] });
+  const { data: coachHistoryRaw, isLoading: historyLoading } = useQuery<any[]>({ queryKey: ["/api/ai/history?tool=coach"] });
   const coachHistory = coachHistoryRaw ?? [];
 
   const { data: coachProfile, refetch: refetchProfile } = useQuery<any>({
@@ -1420,12 +1420,14 @@ export default function AIContentCoach() {
                 className="w-full flex items-center justify-between text-[10px] font-semibold text-zinc-500 uppercase tracking-wider hover:text-zinc-300 transition-colors mb-1"
                 data-testid="toggle-coach-history"
               >
-                <span className="flex items-center gap-1.5"><Clock className="w-3 h-3" />Sessions ({coachHistory.length})</span>
+                <span className="flex items-center gap-1.5"><Clock className="w-3 h-3" />Sessions ({historyLoading ? "…" : coachHistory.length})</span>
                 {showSessionHistory ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
               </button>
               {showSessionHistory && (
                 <div className="space-y-1 max-h-48 overflow-y-auto mt-1">
-                  {coachHistory.length === 0 ? (
+                  {historyLoading ? (
+                    <p role="status" data-testid="coach-history-loading" className="text-[10px] text-zinc-600 text-center py-3">Loading sessions…</p>
+                  ) : coachHistory.length === 0 ? (
                     <p className="text-[10px] text-zinc-600 text-center py-3">No saved sessions yet</p>
                   ) : (
                     coachHistory.map((item: any) => (
