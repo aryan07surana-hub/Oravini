@@ -598,7 +598,7 @@ export default function Onboarding() {
         display: "flex", alignItems: "center", justifyContent: "space-between",
       }}>
         <span style={{ color: GOLD, fontSize: 11, fontWeight: 700, letterSpacing: "0.25em", textTransform: "uppercase" }}>ORAVINI</span>
-        <span style={{ color: GOLD, fontSize: 13, fontWeight: 800 }} data-testid="onboarding-progress-pct">{Math.round(pct)}%</span>
+        
       </div>
 
       {/* Progress bar */}
