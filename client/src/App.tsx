@@ -227,6 +227,7 @@ import AdminAuditLeads from "@/pages/admin/AdminAuditLeads";
 import AuditReport from "@/pages/client/AuditReport";
 import AdminWorkWithUs from "@/pages/admin/AdminWorkWithUs";
 import WorkWithUs from "@/pages/WorkWithUs";
+import ThankYou from "@/pages/ThankYou";
 import AdminMetaAdsManager from "@/pages/admin/AdminMetaAdsManager";
 import ProjectTracker from "@/pages/admin/ProjectTracker";
 import AdminFeedback from "@/pages/admin/AdminFeedback";
@@ -420,6 +421,7 @@ function AppRoutes() {
       <Route path="/work-with-us/apply" component={WorkWithUs} />
       <Route path="/audit" component={Audit} />
       <Route path="/select-plan" component={SelectPlan} />
+      <Route path="/thank-you" component={ThankYou} />
       <Route path="/verify-phone" component={VerifyPhone} />
       <Route path="/onboarding" component={Onboarding} />
       <Route path="/add-phone" component={AddPhone} />
