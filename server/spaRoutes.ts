@@ -134,6 +134,7 @@ export const SPA_ROUTES: string[] = [
   "/reschedule/:bookingId",
   "/screen-recorder",
   "/select-plan",
+  "/thank-you",
   "/send-dm",
   "/sessions",
   "/settings/connections",

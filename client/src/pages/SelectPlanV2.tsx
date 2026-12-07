@@ -11,9 +11,9 @@ export default function SelectPlanV2(){
  const [working,setWorking]=useState(false);
  const [error,setError]=useState<string|null>(null);
  useEffect(()=>{if(!isLoading&&!user)navigate('/login');},[isLoading,user,navigate]);
- async function finish(updated?:any){
+ async function finish(updated?:any,paid=false){
   setWorking(true);setError(null);
-  try{const account=updated??await confirmCurrentPlan(apiRequest);queryClient.setQueryData(['/api/auth/me'],account);navigate('/work-with-us?src=select_plan&from=plan');}
+  try{const account=updated??await confirmCurrentPlan(apiRequest);queryClient.setQueryData(['/api/auth/me'],account);navigate(paid?'/thank-you':'/work-with-us?src=select_plan&from=plan');}
   finally{setWorking(false);}
  }
  if(isLoading||!user)return <div style={{padding:40,color:'#101828',background:'#ffffff',minHeight:'100vh'}} role="status">Loading your account...</div>;
@@ -29,6 +29,6 @@ export default function SelectPlanV2(){
    {existing&&<button type="button" disabled={working} onClick={()=>{void finish().catch(()=>setError('We could not open your dashboard. Please try again.'));}} style={{marginTop:12,padding:'12px 18px',borderRadius:10,border:'1px solid #bcd3f7',background:'#eff5fd',color:'#2e78ef',cursor:working?'wait':'pointer'}}> {working?'Opening dashboard...':'Continue with my current plan →'}</button>}
    {error&&<p role="alert">{error}</p>}
   </div>
-  <Pricing onSelectFree={async()=>{const updated=await confirmFreePlan(apiRequest);await finish(updated);}} onPaymentVerified={async()=>{await finish();}}/>
+  <Pricing onSelectFree={async()=>{const updated=await confirmFreePlan(apiRequest);await finish(updated);}} onPaymentVerified={async()=>{await finish(undefined,true);}}/>
  </div>;
 }
