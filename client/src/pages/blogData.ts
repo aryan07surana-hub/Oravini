@@ -13,6 +13,11 @@ export interface BlogLink {
   label: string;
 }
 
+export interface BlogFaq {
+  q: string;
+  a: string;
+}
+
 export interface BlogPost {
   slug: string; // /blog/<slug>
   title: string; // <title> and og:title
@@ -22,6 +27,7 @@ export interface BlogPost {
   readingTime: string;
   intro: string;
   sections: BlogSection[];
+  faq?: BlogFaq[]; // visible FAQ, also emitted as FAQPage JSON-LD when present
   related: BlogLink[]; // internal links shown at the end of the post
 }
 
@@ -361,6 +367,298 @@ export const BLOG_POSTS: BlogPost[] = [
       { href: "/blog/how-to-make-money-with-webinars", label: "How to make money with webinars" },
       { href: "/blog/how-to-structure-a-webinar-that-sells", label: "How to structure a webinar that sells" },
       { href: "/comment-to-dm-automation", label: "Send your webinar link by comment-to-DM" },
+    ],
+  },
+  {
+    slug: "how-to-analyze-competitor-content-instagram",
+    title: "How to Analyze Competitor Content on Instagram (Step by Step) | Oravini Blog",
+    description:
+      "A 60-90 minute method to study competitor reels and carousels, find the hooks and gaps worth using, and turn it into a 4-week plan. No paid tools needed.",
+    h1: "How to analyze competitor content on Instagram",
+    datePublished: "2026-12-05",
+    readingTime: "8 min read",
+    intro:
+      "Competitor content analysis on Instagram means pulling 5 to 10 accounts in your niche, logging their last 20 posts by hook, format and topic, and finding the patterns and the gaps. Plan on 60 to 90 minutes with a spreadsheet. You are not copying anyone. You are finding which angles already earn attention and which questions nobody answers well. Most creators skip this and guess. Here is the method I use.",
+    sections: [
+      {
+        heading: "Step 1: Pick the right 8 accounts",
+        paragraphs: [
+          "Do not pick only the biggest names. Their audiences were built years ago, and their content works partly because of who they are. Pick three groups:",
+          "\u2022 3 accounts clearly bigger than you in your exact niche",
+          "\u2022 3 accounts about your size who post consistently",
+          "\u2022 2 accounts smaller than you that are growing fast",
+          "The fast-growing small accounts teach you the most. They have no famous name carrying the content, so what works for them is easier to copy as a structure.",
+          "Go narrow. \"Fitness\" is not a niche. \"Strength training for women over 40\" is. An account only counts as a competitor if the same person could be choosing between it and you.",
+          "Hypothetical illustration: you coach strength training for women over 40. A huge general fitness account is not your competitor. A coach who trains women over 40 with a different method is.",
+        ],
+      },
+      {
+        heading: "Step 2: Log the last 20 posts for each",
+        paragraphs: [
+          "Make a sheet with these columns: link, format (reel, carousel, single image), hook (the first line or first 2 seconds, word for word), topic, call to action, likes, comments, views for reels.",
+          "Twenty posts per account gives you 160 rows. That sounds like a lot. It goes faster if you only copy the hook and the numbers. Skip captions.",
+          "Compare each post only to that account's own average, never to other accounts.",
+          "Hypothetical illustration: a post with 2,000 likes on an account that averages 300 is a winner. A post with 2,000 likes on an account that averages 5,000 is a miss.",
+        ],
+      },
+      {
+        heading: "Step 3: Mark the winners and read the hooks",
+        paragraphs: [
+          "Mark the top 3 posts per account by performance against its own average. Then read only the hooks, in a list, out loud. Hearing them makes repeated structures obvious.",
+          "These structures show up often:",
+          "\u2022 A number plus a result (\"3 changes that fixed my ...\")",
+          "\u2022 A mistake (\"Stop doing this if you want ...\")",
+          "\u2022 A before/after",
+          "\u2022 A direct question to a specific person (\"If you're a coach with under 5K followers ...\")",
+          "Write down the 5 structures that show up most among winners. That is your hook list. Reuse the structure, never the words.",
+          "Hypothetical illustration: in the women-over-40 strength niche, you might find three winners that open with a mistake and two that open with a before/after. That tells you to test mistake hooks first.",
+        ],
+      },
+      {
+        heading: "Step 4: Find the gaps",
+        paragraphs: [
+          "Gaps are where you win. Look for three things:",
+          "\u2022 Topics only one account covers. If nobody else touches it and it performs, there is room.",
+          "\u2022 Unanswered questions in comments. Open the top posts and read the comments. Every \"how do I...\" with no reply is a post idea.",
+          "\u2022 Formats nobody uses. If everyone posts reels and nobody posts carousels on a topic people save, that is an opening.",
+          "Keep a list titled \"Questions people ask that nobody answers well\". It is the most valuable output of the whole exercise.",
+          "Hypothetical illustration: five accounts post workout reels, but a top post has a comment asking how to adjust a lift for sore knees and nobody replied. That is a carousel or reel only you answer.",
+        ],
+      },
+      {
+        heading: "Step 5: Turn it into a 4-week plan",
+        paragraphs: [
+          "Choose 3 content pillars: topics you can speak about with real experience that tie to what you sell. Then fill a calendar. Each week, post once per pillar using a winning hook structure, plus one post from your gaps list. That is 4 posts a week and 16 posts over four weeks, each with a reason behind it.",
+          "Review monthly. Repeat the analysis with fresh posts. Accounts and trends move.",
+        ],
+      },
+      {
+        heading: "What not to do",
+        paragraphs: [
+          "\u2022 Do not copy captions, scripts or visuals. It is weak strategy and it can be plagiarism.",
+          "\u2022 Do not track 50 accounts. Past 10, you stop reading closely.",
+          "\u2022 Do not judge by follower count. Judge by performance against each account's own average.",
+          "\u2022 Do not treat public numbers as the full picture. You can see likes and comments, not reach, saves or conversions.",
+        ],
+      },
+      {
+        heading: "Doing it faster",
+        paragraphs: [
+          "The spreadsheet method works and costs nothing. If you would rather not log posts by hand, Oravini's competitor analysis pulls hooks, engagement patterns and content gaps for accounts in your niche, so you spend your hour deciding what to post. The free plan includes monthly AI credits to try it.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "How many competitors should I analyze?",
+        a: "Five to ten. Fewer than five hides patterns. More than ten stops you reading closely.",
+      },
+      {
+        q: "How often should I redo it?",
+        a: "Monthly, with the newest 20 posts per account.",
+      },
+      {
+        q: "Is it okay to use competitors' ideas?",
+        a: "Study structure and angle. Write your own words, with your own story and proof.",
+      },
+      {
+        q: "What if I have no competitors?",
+        a: "You have adjacent accounts. Use creators who serve the same audience with a different offer.",
+      },
+      {
+        q: "Can I do this without paid tools?",
+        a: "Yes. A spreadsheet and an hour is enough. Tools only save time.",
+      },
+    ],
+    related: [
+      { href: "/competitor-analysis-for-creators", label: "Competitor content analysis for creators" },
+      { href: "/ai-content-ideas-for-creators", label: "AI content ideas for creators" },
+      { href: "/instagram-carousel-generator", label: "Instagram carousel generator" },
+    ],
+  },
+  {
+    slug: "instagram-carousel-structure-that-gets-saves",
+    title: "The Instagram Carousel Structure That Gets Saved (Slide-by-Slide Template) | Oravini Blog",
+    description:
+      "A simple 8-slide carousel structure, slide by slide, with a hook checklist, size basics and mistakes to avoid.",
+    h1: "The Instagram carousel structure that gets saved",
+    datePublished: "2026-12-05",
+    readingTime: "7 min read",
+    intro:
+      "A carousel gets saved when it teaches one useful thing completely and people want to come back to it. The structure I use is a hook slide that promises a specific result, one idea per slide, a proof or example slide, and a last slide with one clear next step. Eight slides is a good default. I make carousels for my own accounts and for creators I work with. This is the template I keep coming back to, and the reason each slide exists.",
+    sections: [
+      {
+        heading: "The 8-slide structure",
+        paragraphs: [
+          "Slide 1, the hook. This slide decides whether people keep swiping. It must promise a specific result for a specific person. Weak: \"Content tips\". Better: \"5 hooks to use if your reels get under 500 views\". Use one short line, large text and high contrast.",
+          "Slide 2, the problem. Describe your reader's situation so clearly they think \"that's me\". One or two sentences. Hypothetical example: \"You post every day, your reels get a few hundred views, and you can't tell what to change.\"",
+          "Slides 3 to 6, one idea per slide. Give each slide a short heading and one to three lines. If a slide needs a paragraph, split it. Number the slides so people can see their progress.",
+          "Slide 7, proof or example. Show something real: a before and after, a screenshot, or a result you can stand behind. This slide makes the rest believable.",
+          "Slide 8, the next step. Ask for one action only: \"Save this\", \"Send it to a friend who needs it\", or \"Comment the word X and I'll send the template\". Pick one. When you ask for several things, people usually do none of them.",
+        ],
+      },
+      {
+        heading: "Size and design basics",
+        paragraphs: [
+          "\u2022 Use 1080 x 1350 pixels (4:5), or 1080 x 1440 (3:4) if you post directly in the app, since the profile grid shows tiles at 3:4. It takes up more of the feed than a square.",
+          "\u2022 Make body text large enough to read on a phone without zooming. If you squint at your own slide, it is too small.",
+          "\u2022 Use two fonts at most and two or three colours, the same on every slide.",
+          "\u2022 Leave margins. Text near the edge can get cropped in grid view.",
+          "\u2022 Put the main point in the top half. Interface elements can cover the bottom.",
+        ],
+      },
+      {
+        heading: "Writing the hook: a quick checklist",
+        paragraphs: [
+          "Check slide 1 against these before you publish:",
+          "\u2022 Does it name who it is for?",
+          "\u2022 Does it promise one specific result?",
+          "\u2022 Can someone understand it in two seconds?",
+          "\u2022 Would you stop scrolling for it?",
+          "If any answer is no, rewrite it. Write five versions and pick the best one. These ten minutes are worth more than polishing the design.",
+        ],
+      },
+      {
+        heading: "Why saves matter, and what we do not know",
+        paragraphs: [
+          "A save tells you the content was useful enough to return to. That makes educational carousels a sensible bet for reaching people who may later buy from you. Instagram does not publish a formula for how it ranks posts, so treat any claim about exactly how saves affect reach as a guess. Test it on your own account and track your own results.",
+        ],
+      },
+      {
+        heading: "Mistakes that kill carousels",
+        paragraphs: [
+          "1. Too many ideas on one slide.",
+          "2. A vague hook (\"Some thoughts on content\").",
+          "3. Advice with no example.",
+          "4. A cluttered last slide with three asks.",
+          "5. A style that changes from slide to slide.",
+          "6. Generic tips anyone could write. Add your own story, a number from your own work, or an honest mistake.",
+        ],
+      },
+      {
+        heading: "Making them faster",
+        paragraphs: [
+          "Once you have the structure, the slow part is writing the copy and laying out the slides. Oravini's carousel generator turns a topic into slide copy and a designed carousel you can edit and export. The free plan includes basic carousel generation. Edit the result so it sounds like you before you post.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "What size should an Instagram carousel be?",
+        a: "Use 1080 x 1350 pixels (4:5), or 1080 x 1440 (3:4) when posting directly in the app. Both work well.",
+      },
+      {
+        q: "How many slides should a carousel have?",
+        a: "Eight is a good default. Use as many as the idea needs and no filler.",
+      },
+      {
+        q: "What should the first slide say?",
+        a: "Who it is for and the specific result it delivers.",
+      },
+      {
+        q: "Can AI write my carousel?",
+        a: "It can draft the copy and layout. Add your own examples and edit it so it sounds like you.",
+      },
+      {
+        q: "How often should I post carousels?",
+        a: "Post at a pace you can sustain. One strong carousel a week is better than five rushed ones.",
+      },
+    ],
+    related: [
+      { href: "/instagram-carousel-generator", label: "Instagram carousel generator" },
+      { href: "/ai-content-ideas-for-creators", label: "AI content ideas for creators" },
+      { href: "/blog/how-to-analyze-competitor-content-instagram", label: "How to analyze competitor content on Instagram" },
+    ],
+  },
+  {
+    slug: "what-is-a-vsl-and-when-to-use-one",
+    title: "What Is a VSL? How Video Sales Letters Work and When to Use One | Oravini Blog",
+    description:
+      "A VSL is a sales pitch delivered as a video on a page. Learn the structure, when to use one instead of a webinar or sales page, and how to test it.",
+    h1: "What is a VSL (video sales letter)?",
+    datePublished: "2026-12-05",
+    readingTime: "6 min read",
+    intro:
+      "A VSL, or video sales letter, is a sales pitch delivered as a video on a web page. The page usually has no other navigation and ends in a button to buy or book a call. It replaces or supports a long written sales page. Use one when your offer needs explaining, you have a clear story to tell and the price justifies a few minutes of attention.",
+    sections: [
+      {
+        heading: "How a VSL page works",
+        paragraphs: [
+          "The page has three parts: a headline, the video and a call to action. The button often appears only after a set point in the video, so the viewer hears the pitch first. Some VSLs ask for an email address partway through. The page exists for one decision: watch, then act.",
+        ],
+      },
+      {
+        heading: "The structure of a good VSL",
+        paragraphs: [
+          "1. Hook (first 15 seconds): name the problem and who it is for.",
+          "2. Story: show why you understand the problem. Your own experience beats generic claims.",
+          "3. The idea: explain the approach you teach and why it works.",
+          "4. Proof: use real client results, examples or a demonstration. Only use results you can document.",
+          "5. The offer: say what they get, what it costs and what happens next.",
+          "6. Risk and objections: state guarantee terms, but only if you truly offer a guarantee. Say who the offer is not for.",
+          "7. Call to action: give one clear step and repeat it at the end.",
+          "Length depends on price and complexity. A low-priced product might need a few minutes. A high-priced service often needs longer. Test two lengths against each other instead of guessing.",
+        ],
+      },
+      {
+        heading: "VSL vs webinar vs sales page",
+        paragraphs: [
+          "\u2022 VSL: shorter, one-way and the easiest to run on autopilot. Best when the offer is simple to explain and your traffic is cold.",
+          "\u2022 Webinar: longer, teaches first and can include live questions. Best for higher-priced offers where trust takes time. An automated webinar is a recorded one that runs on a schedule.",
+          "\u2022 Written sales page: best for people who prefer to skim and compare details. It works well alongside a VSL.",
+          "Many businesses combine them: a VSL on the page, with text below for readers.",
+        ],
+      },
+      {
+        heading: "When a VSL is a bad idea",
+        paragraphs: [
+          "\u2022 You have no proof yet. A pitch without evidence is a weak pitch.",
+          "\u2022 Your offer is hard to explain in a few minutes.",
+          "\u2022 You have no traffic. A VSL converts attention. It does not create it.",
+          "\u2022 You are not ready to track results. Without data you cannot improve it.",
+        ],
+      },
+      {
+        heading: "What to measure",
+        paragraphs: [
+          "\u2022 Play rate: how many visitors press play.",
+          "\u2022 Watch-through: how far people watch, and where they drop off.",
+          "\u2022 Click rate on the button.",
+          "\u2022 Conversion to purchase or booked call.",
+          "Drop-off points show you which part of the script to fix. A big drop in the first 30 seconds usually points to the hook. A big drop at the offer usually points to the price or how you frame it.",
+          "Hypothetical example, with made-up numbers to show how to read the data, not benchmarks: say 1,000 people visit the page and 400 press play. If most of those 400 leave before the story ends, fix the hook and story before touching the offer. If most reach the offer and then leave, work on the offer.",
+        ],
+      },
+      {
+        heading: "Doing it in Oravini",
+        paragraphs: [
+          "Oravini's video marketing suite lets you deploy a VSL with a custom progress bar and gate an email opt-in at any timestamp. It shows watch-through analytics per video and lets you embed the video by link or iframe. It also hosts live and automated webinars with registration pages and reminders. Availability depends on your plan, so see pricing.",
+        ],
+      },
+    ],
+    faq: [
+      { q: "What does VSL stand for?", a: "Video sales letter." },
+      {
+        q: "How long should a VSL be?",
+        a: "As long as it takes to make the case for your price. Test two lengths.",
+      },
+      {
+        q: "Do VSLs still work?",
+        a: "Coaches, course creators and software companies use them. Results depend on offer, traffic and script, so measure your own.",
+      },
+      {
+        q: "VSL or webinar?",
+        a: "Use a VSL for simpler offers and cold traffic. Use a webinar for higher-priced offers that need trust.",
+      },
+      {
+        q: "Do I need expensive equipment?",
+        a: "No. Clear audio and a clear script matter more than camera quality.",
+      },
+    ],
+    related: [
+      { href: "/webinar-and-vsl-hosting", label: "Webinar and VSL hosting" },
+      { href: "/blog/how-to-make-money-with-webinars", label: "How to make money with webinars" },
+      { href: "/blog/how-to-structure-a-webinar-that-sells", label: "How to structure a webinar that sells" },
     ],
   },
 ];

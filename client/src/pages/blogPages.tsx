@@ -115,6 +115,18 @@ function PostBody({ post }: { post: BlogPost }) {
         </section>
       ))}
 
+      {post.faq && post.faq.length > 0 && (
+        <section style={{ marginBottom: 38 }}>
+          <h2 style={{ fontSize: 24, fontWeight: 800, letterSpacing: "-0.01em", margin: "0 0 12px" }}>FAQ</h2>
+          {post.faq.map((f) => (
+            <div key={f.q} style={{ marginBottom: 18 }}>
+              <h3 style={{ fontSize: 16, fontWeight: 700, margin: "0 0 6px" }}>{f.q}</h3>
+              <p style={{ fontSize: 15, color: "rgba(16,24,40,0.67)", lineHeight: 1.85, margin: 0 }}>{f.a}</p>
+            </div>
+          ))}
+        </section>
+      )}
+
       <section style={{ marginTop: 52, padding: "24px 26px", border: "1px solid rgba(16,24,40,0.08)", borderRadius: 16, background: "rgba(16,24,40,0.02)" }}>
         <div style={{ fontSize: 12, letterSpacing: "0.2em", color: GOLD, textTransform: "uppercase", marginBottom: 14 }}>Keep reading</div>
         {post.related.map((r) => (
