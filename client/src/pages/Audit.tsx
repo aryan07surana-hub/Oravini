@@ -1,5 +1,4 @@
 import WorkWithUsCta from "@/components/workWithUs/WorkWithUsCta";
-import { ReelTeaser } from "@/components/audit/ReelAnalysis";
 import PhoneInput from "@/components/PhoneInput";
 import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
@@ -823,155 +822,26 @@ export default function Audit() {
           </div>
         )}
 
-        {/* ── REPORT ────────────────────────────────────────────────── */}
+        {/* ── GATE: no result is shown before signup + onboarding ──────── */}
         {step === "report" && report && (
-          <div style={{ maxWidth: 600, margin: "0 auto" }}>
-
-            {/* Score card */}
-            <div style={{ background: "#ffffff", border: `1px solid ${GOLD}30`, borderRadius: 20, padding: "36px", marginBottom: 14, textAlign: "center" }}>
-              <div style={{ display: "inline-block", background: `${GOLD}14`, border: `1px solid ${GOLD}35`, borderRadius: 100, padding: "4px 14px", marginBottom: 18 }}>
-                <span style={{ fontSize: 11, fontWeight: 700, color: GOLD, letterSpacing: "0.08em", textTransform: "uppercase" as const }}>Your AI Audit is Ready</span>
-              </div>
-              <h2 style={{ fontSize: "clamp(20px, 4vw, 26px)", fontWeight: 900, color: "#101828", marginBottom: 24, lineHeight: 1.2 }}>{report.headline}</h2>
-              <ScoreDial score={report.overallScore} label={report.scoreLabel} />
-              {/* Real IG stats */}
-              {report.profile && (
-                <div style={{ display: "flex", gap: 10, marginTop: 20, paddingTop: 16, borderTop: "1px solid rgba(16,24,40,0.07)" }}>
-                  <MetricPill label="Followers" value={report.profile.followers ? fmtNum(report.profile.followers) : "–"} />
-                  <MetricPill label="Following" value={report.profile.following ? fmtNum(report.profile.following) : "–"} />
-                  <MetricPill label="Posts" value={report.profile.posts ? fmtNum(report.profile.posts) : "–"} />
-                  {report.profile.followers > 0 && report.profile.following > 0 && (
-                    <MetricPill
-                      label="F/F Ratio"
-                      value={ffFmt(report.profile.followers, report.profile.following)}
-                      note={report.profile.followers > report.profile.following ? "Great" : "Needs work"}
-                      color={report.profile.followers > report.profile.following ? "#4ade80" : GOLD}
-                    />
-                  )}
-                </div>
-              )}
-              <p style={{ fontSize: 14, color: "rgba(16,24,40,0.67)", marginTop: 20, lineHeight: 1.7, maxWidth: 420, margin: "20px auto 0" }}>
-                {report.topInsight}
-              </p>
+          <div style={{ ...card, textAlign: "center" }} data-testid="audit-gate">
+            <div style={{ fontSize: 44, marginBottom: 8 }}>🔒</div>
+            <div style={{ display: "inline-block", background: `${GOLD}14`, border: `1px solid ${GOLD}35`, borderRadius: 100, padding: "4px 14px", marginBottom: 16 }}>
+              <span style={{ fontSize: 11, fontWeight: 700, color: GOLD, letterSpacing: "0.08em", textTransform: "uppercase" as const }}>Your audit is ready</span>
             </div>
-
-            {/* Profile Analysis (if IG data) */}
-            {report.profileAnalysis && (
-              <div style={{ background: "#ffffff", border: "1px solid rgba(16,24,40,0.08)", borderRadius: 20, padding: "28px", marginBottom: 14 }}>
-                <h3 style={{ fontSize: 15, fontWeight: 800, color: "#101828", marginBottom: 14 }}>📊 Profile Analysis</h3>
-                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                  {Array.isArray(report.profileAnalysis)
-                    ? report.profileAnalysis.map((item: string, i: number) => (
-                      <div key={i} style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "10px 14px", background: "rgba(16,24,40,0.02)", borderRadius: 10, border: "1px solid rgba(16,24,40,0.06)" }}>
-                        <span style={{ color: GOLD, fontSize: 13, flexShrink: 0, marginTop: 1 }}>→</span>
-                        <span style={{ fontSize: 14, color: "rgba(16,24,40,0.84)", lineHeight: 1.5 }}>{item}</span>
-                      </div>
-                    ))
-                    : <p style={{ fontSize: 14, color: "rgba(16,24,40,0.82)", lineHeight: 1.6 }}>{report.profileAnalysis}</p>
-                  }
-                </div>
-              </div>
-            )}
-
-            <ReelTeaser t={report.reels} />
-
-            {/* Strengths */}
-            <div style={{ background: "#ffffff", border: "1px solid rgba(16,24,40,0.08)", borderRadius: 20, padding: "28px", marginBottom: 14 }}>
-              <h3 style={{ fontSize: 15, fontWeight: 800, color: "#101828", marginBottom: 14 }}>✅ What You're Doing Right</h3>
-              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                {report.strengths?.map((s: string, i: number) => (
-                  <div key={i} style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
-                    <span style={{ color: "#4ade80", fontSize: 13, flexShrink: 0, marginTop: 1 }}>✓</span>
-                    <span style={{ fontSize: 14, color: "rgba(16,24,40,0.82)", lineHeight: 1.5 }}>{s}</span>
-                  </div>
-                ))}
-              </div>
+            <h2 style={{ fontSize: "clamp(22px, 4vw, 28px)", fontWeight: 900, color: "#101828", marginBottom: 12, lineHeight: 1.2 }}>Create your free account to see it</h2>
+            <p style={{ fontSize: 14.5, color: "rgba(16,24,40,0.67)", lineHeight: 1.65, maxWidth: 400, margin: "0 auto 24px" }}>
+              We analysed your profile and your recent reels. Sign up, answer a few quick questions so we can tailor it to you, and your full report opens straight away.
+            </p>
+            <div style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 340, margin: "0 auto" }}>
+              <Link href="/login?tab=register&redirect=/audit/report">
+                <button style={{ display: "block", width: "100%", background: GOLD, color: "#ffffff", fontWeight: 800, fontSize: 15, padding: "14px 24px", borderRadius: 10, cursor: "pointer", border: "none" }}>Sign up to unlock my audit →</button>
+              </Link>
+              <Link href="/login?redirect=/audit/report">
+                <button style={{ display: "block", width: "100%", background: "rgba(16,24,40,0.05)", border: "1px solid rgba(16,24,40,0.12)", color: "rgba(16,24,40,0.82)", fontWeight: 600, fontSize: 14, padding: "12px 24px", borderRadius: 10, cursor: "pointer" }}>Already have an account? Log in</button>
+              </Link>
             </div>
-
-            {/* Weaknesses */}
-            {report.weaknesses && report.weaknesses.length > 0 && (
-              <div style={{ background: "#ffffff", border: "1px solid rgba(239,68,68,0.2)", borderRadius: 20, padding: "28px", marginBottom: 14 }}>
-                <h3 style={{ fontSize: 15, fontWeight: 800, color: "#101828", marginBottom: 14 }}>⚠️ What's Holding You Back</h3>
-                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                  {report.weaknesses.map((w: string, i: number) => (
-                    <div key={i} style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
-                      <span style={{ color: "#f87171", fontSize: 13, flexShrink: 0, marginTop: 1 }}>✗</span>
-                      <span style={{ fontSize: 14, color: "rgba(16,24,40,0.82)", lineHeight: 1.5 }}>{w}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Engagement Analysis */}
-            {report.engagementAnalysis && (
-              <div style={{ background: "#ffffff", border: "1px solid rgba(16,24,40,0.08)", borderRadius: 20, padding: "28px", marginBottom: 14 }}>
-                <h3 style={{ fontSize: 15, fontWeight: 800, color: "#101828", marginBottom: 14 }}>📊 Engagement Quality</h3>
-                <p style={{ fontSize: 14, color: "rgba(16,24,40,0.82)", lineHeight: 1.6, margin: 0 }}>{report.engagementAnalysis}</p>
-              </div>
-            )}
-
-            {/* Growth Opportunities */}
-            <div style={{ background: "#ffffff", border: `1px solid ${GOLD}25`, borderRadius: 20, padding: "28px", marginBottom: 14 }}>
-              <h3 style={{ fontSize: 15, fontWeight: 800, color: "#101828", marginBottom: 6 }}>🚀 Your Top Growth Opportunities</h3>
-              <p style={{ fontSize: 12, color: "rgba(16,24,40,0.47)", marginBottom: 16 }}>Specific to your profile — act on these first.</p>
-              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                {report.growthOpportunities?.map((w: string, i: number) => (
-                  <div key={i} style={{ display: "flex", gap: 12, alignItems: "flex-start", padding: "12px 14px", background: `${GOLD}08`, border: `1px solid ${GOLD}20`, borderRadius: 12 }}>
-                    <span style={{ color: GOLD, fontSize: 14, flexShrink: 0, fontWeight: 800, marginTop: 1 }}>{i + 1}</span>
-                    <span style={{ fontSize: 14, color: "rgba(16,24,40,0.9)", lineHeight: 1.5 }}>{w}</span>
-                  </div>
-                )) ?? report.quickWins?.map((w: string, i: number) => (
-                  <div key={i} style={{ display: "flex", gap: 12, alignItems: "flex-start", padding: "12px 14px", background: `${GOLD}08`, border: `1px solid ${GOLD}20`, borderRadius: 12 }}>
-                    <span style={{ color: GOLD, fontSize: 14, flexShrink: 0, fontWeight: 800, marginTop: 1 }}>{i + 1}</span>
-                    <span style={{ fontSize: 14, color: "rgba(16,24,40,0.9)", lineHeight: 1.5 }}>{w}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Locked: Full roadmap + deep audit */}
-            <div style={{ background: "#ffffff", border: `1px solid ${GOLD}35`, borderRadius: 20, padding: "32px", textAlign: "center", position: "relative", overflow: "hidden", marginBottom: 14 }}>
-              <div style={{ position: "absolute", inset: 0, background: "rgba(255,255,255,0.7)", backdropFilter: "blur(4px)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1, borderRadius: 20 }}>
-                <div style={{ textAlign: "center", padding: "0 28px", width: "100%" }}>
-                  <div style={{ fontSize: 28, marginBottom: 10 }}>🔒</div>
-                  <h3 style={{ fontSize: 19, fontWeight: 900, color: "#101828", marginBottom: 8 }}>Unlock Your Full Report</h3>
-                  <p style={{ fontSize: 13, color: "rgba(16,24,40,0.67)", marginBottom: 20, lineHeight: 1.6, maxWidth: 320, margin: "0 auto 20px" }}>
-                    {report.upgradeTeaser}
-                  </p>
-                  <div style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 340, margin: "0 auto" }}>
-                    <Link href="/login?tab=register&redirect=/audit/report">
-                      <button style={{ display: "block", width: "100%", background: GOLD, color: "#ffffff", fontWeight: 800, fontSize: 15, padding: "14px 24px", borderRadius: 10, cursor: "pointer", border: "none" }}>
-                        Sign Up to View Full Report →
-                      </button>
-                    </Link>
-                    <Link href="/login?redirect=/audit/report">
-                      <button style={{ display: "block", width: "100%", background: "rgba(16,24,40,0.05)", border: "1px solid rgba(16,24,40,0.12)", color: "rgba(16,24,40,0.82)", fontWeight: 600, fontSize: 14, padding: "12px 24px", borderRadius: 10, cursor: "pointer" }}>
-                        Already have an account? Login
-                      </button>
-                    </Link>
-                  </div>
-                </div>
-              </div>
-              {/* What the account unlocks */}
-              <h3 style={{ fontSize: 15, fontWeight: 800, color: "#101828", marginBottom: 14 }}>🗺️ Your 90-Day Growth Roadmap</h3>
-              <div style={{ display: "flex", flexDirection: "column", gap: 10, filter: "blur(5px)", pointerEvents: "none", userSelect: "none" }} data-testid="locked-preview">
-                {(report.roadmapPhases || []).map((p: any) => (
-                  <div key={p.phase} style={{ background: "rgba(16,24,40,0.04)", borderRadius: 10, padding: "12px 16px", textAlign: "left" }}>
-                    <span style={{ color: GOLD, fontSize: 12, fontWeight: 700 }}>{p.phase}: </span><span style={{ color: "rgba(16,24,40,0.72)", fontSize: 13 }}>{p.focus}</span>
-                  </div>
-                ))}
-              </div>
-              <ul style={{ textAlign: "left", fontSize: 13, color: "rgba(16,24,40,0.7)", marginTop: 16, paddingLeft: 18, lineHeight: 1.8 }}>
-                {(report.lockedSections || []).map((x: string) => <li key={x}>{x}</li>)}
-              </ul>
-            </div>
-
-            <WorkWithUsCta source="audit_teaser" />
-
-            <div style={{ textAlign: "center", padding: "0 20px" }}>
-              <p style={{ fontSize: 12, color: "rgba(16,24,40,0.2)" }}>Create a free account with the same email ({contact.email}) to see your full report.</p>
-            </div>
+            <p style={{ fontSize: 12, color: "rgba(16,24,40,0.4)", marginTop: 18 }}>Use the same email ({contact.email}) so we can find your audit.</p>
           </div>
         )}
       </div>

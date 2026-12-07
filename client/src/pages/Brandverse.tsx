@@ -1003,6 +1003,7 @@ function FAQ() {
 export default function Brandverse() {
   const [, nav] = useLocation();
   const [showStrategy, setShowStrategy] = useState(false);
+  const fromPlan = new URLSearchParams(window.location.search).get("from") === "plan";
   useScrollAnim();
   useEffect(() => { window.scrollTo(0, 0); }, []);
   const openStrategy = () => setShowStrategy(true);
@@ -1027,6 +1028,7 @@ export default function Brandverse() {
             <OraviniMark size={30} />
           </button>
           <div style={{ display: "flex", gap: 12 }}>
+            {fromPlan && <button onClick={() => nav("/dashboard")} data-testid="wwu-skip" style={{ background: GOLD, border: "none", borderRadius: 8, color: "#fff", fontSize: 13, fontWeight: 700, padding: "8px 16px", cursor: "pointer" }}>Skip to my dashboard →</button>}
             <button onClick={() => nav("/login")} style={{ background: "none", border: "1px solid rgba(16,24,40,0.15)", borderRadius: 8, color: "rgba(16,24,40,0.82)", fontSize: 13, fontWeight: 600, padding: "8px 18px", cursor: "pointer" }}
               onMouseEnter={e => { e.currentTarget.style.borderColor = `${GOLD}55`; e.currentTarget.style.color = GOLD; }}
               onMouseLeave={e => { e.currentTarget.style.borderColor = "rgba(16,24,40,0.15)"; e.currentTarget.style.color = "rgba(16,24,40,0.82)"; }}>
