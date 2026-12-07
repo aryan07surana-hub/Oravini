@@ -8437,7 +8437,14 @@ Return JSON:
   });
 
   // Audit funnel v2 (answers + contact -> teaser; full report after account creation; admin list).
+  // Recent posts for the reel analysis: one Apify call per handle, cached 24h and de-duplicated in flight.
+  const auditReelItems = async (handle: string): Promise<any[]> => {
+    const h = normalizeHandle(handle);
+    if (!h) return [];
+    return (await scrapeProfilePosts(`https://www.instagram.com/${h}/`, h, { meter: newApifyMeter("audit-reels"), limit: 45 })).items;
+  };
   await registerAuditRoutes(app, {
+    fetchReels: auditReelItems,
     query: (text, values) => pool.query(text, values),
     ai: (system, user, maxTokens) => _aiChatJson(system, user, { maxTokens, temperature: 0.6, feature: "audit" }),
     onLead: (l) => { syncToOraviniCRM({ email: l.email, name: l.name, phone: l.phone, source: "audit", platform: "Instagram", niche: l.niche, auditScore: l.score }); },
@@ -8707,6 +8714,7 @@ Generate their personalised Instagram growth audit now. Be specific, honest, and
         const data = await r.json();
         if (!Array.isArray(data) || data.length === 0) return res.json({ found: false, username: clean });
         const p = data[0];
+        if (!p.isPrivate) void auditReelItems(p.username || clean).catch(() => {});
         return res.json({
           found: true,
           username: p.username || clean,

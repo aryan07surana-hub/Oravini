@@ -1,4 +1,5 @@
 import WorkWithUsCta from "@/components/workWithUs/WorkWithUsCta";
+import { ReelTeaser } from "@/components/audit/ReelAnalysis";
 import PhoneInput from "@/components/PhoneInput";
 import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
@@ -239,29 +240,77 @@ function ScanningScreen({ username, profileData }: { username: string; profileDa
   );
 }
 
-function ProcessingScreen() {
-  const [idx, setIdx] = useState(0);
-  const msgs = [
-    "Analysing your Instagram profile…",
-    "Benchmarking against top creators in your niche…",
-    "Calculating your engagement rate…",
-    "Mapping audience psychology…",
-    "Running competitor gap analysis…",
-    "Estimating your revenue potential…",
-    "Building your personalised roadmap…",
-    "Almost ready…",
+function ProcessingScreen({ profile, done }: { profile: IgProfile | null; done: boolean }) {
+  const [t, setT] = useState(0);
+  useEffect(() => { const start = Date.now(); const i = setInterval(() => setT((Date.now() - start) / 1000), 100); return () => clearInterval(i); }, []);
+  const has = !!profile?.found;
+  const user = profile?.username ? `@${profile.username}` : "your profile";
+  // Paced for ~20 seconds: eases toward ~90% by 20s, jumps to 100% when the audit is ready.
+  const pct = done ? 100 : Math.min(96, 100 * (1 - Math.exp(-t / 8.5)));
+  const stages: { at: number; text: string; done: string }[] = [
+    { at: 0, text: `Connecting to ${user}`, done: "Profile connected" },
+    { at: 3, text: has ? "Pulling your latest reels" : "Reading your answers", done: has ? "Reels collected" : "Answers read" },
+    { at: 7, text: "Reading views, likes and comments", done: "Performance mapped" },
+    { at: 11, text: "Finding the hooks that win", done: "Winning patterns found" },
+    { at: 14, text: "Benchmarking against your niche", done: "Niche benchmark done" },
+    { at: 17, text: "Writing your 90-day plan", done: "Plan written" },
   ];
-  useEffect(() => {
-    const t = setInterval(() => setIdx(i => Math.min(i + 1, msgs.length - 1)), 3500);
-    return () => clearInterval(t);
-  }, []);
+  const cur = done ? stages.length : stages.filter(x => t >= x.at).length - 1;
+  const facts = [
+    has && profile?.followers ? `${fmtNum(profile.followers)} followers to analyse` : null,
+    has && profile?.posts ? `${fmtNum(profile.posts)} posts on the grid` : null,
+    "Checking which hooks hold attention",
+    "Comparing your best and worst reels",
+    "Looking for your repeatable winners",
+  ].filter(Boolean) as string[];
+  const fact = facts[Math.floor(t / 3.5) % facts.length];
   return (
-    <div style={{ textAlign: "center", padding: "60px 0" }}>
-      <div style={{ width: 80, height: 80, borderRadius: "50%", border: `3px solid ${GOLD}30`, borderTop: `3px solid ${GOLD}`, margin: "0 auto 32px", animation: "spin 1.2s linear infinite" }} />
+    <div style={{ textAlign: "center", padding: "36px 0 28px" }} data-testid="audit-processing">
+      <style>{`
+        @keyframes oraPulse { 0%{transform:scale(1);opacity:.55} 100%{transform:scale(1.7);opacity:0} }
+        @keyframes oraTile { 0%,100%{opacity:.25;transform:scale(.96)} 50%{opacity:1;transform:scale(1)} }
+        @keyframes oraScan { 0%{top:-4%} 100%{top:100%} }
+        @keyframes oraPop { 0%{transform:scale(.4);opacity:0} 100%{transform:scale(1);opacity:1} }
+        @keyframes oraShine { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+      `}</style>
+      <div style={{ position: "relative", width: 96, height: 96, margin: "0 auto 22px" }}>
+        {[0, 0.8].map(d => <span key={d} style={{ position: "absolute", inset: 0, borderRadius: "50%", border: `2px solid ${GOLD}`, animation: `oraPulse 2.2s ${d}s ease-out infinite` }} />)}
+        {profile?.profilePic
+          ? <img src={profile.profilePic} alt="" referrerPolicy="no-referrer" style={{ position: "relative", width: 96, height: 96, borderRadius: "50%", objectFit: "cover", border: `3px solid ${GOLD}` }} />
+          : <div style={{ position: "relative", width: 96, height: 96, borderRadius: "50%", background: `linear-gradient(135deg, ${GOLD}, #1d5fd6)`, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: 36, fontWeight: 900 }}>O</div>}
+      </div>
+      <h3 style={{ fontSize: 22, fontWeight: 800, color: "#101828", marginBottom: 4 }}>{done ? "Your audit is ready" : `Auditing ${user}`}</h3>
+      <p style={{ fontSize: 13, color: "rgba(16,24,40,0.5)", marginBottom: 18, minHeight: 18 }}>{done ? "Opening your results…" : fact}</p>
+
+      {/* reel scanner */}
+      <div style={{ position: "relative", display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: 6, maxWidth: 360, margin: "0 auto 18px", padding: 8, borderRadius: 14, background: "rgba(46,120,239,0.05)", border: `1px solid ${GOLD}25`, overflow: "hidden" }}>
+        {Array.from({ length: 12 }).map((_, i) => (
+          <div key={i} style={{ aspectRatio: "9 / 12", borderRadius: 6, background: `linear-gradient(160deg, ${GOLD}55, ${GOLD}18)`, animation: done ? undefined : `oraTile 2.4s ${(i % 6) * 0.18 + Math.floor(i / 6) * 0.5}s ease-in-out infinite`, opacity: done ? 1 : undefined }} />
+        ))}
+        {!done && <div style={{ position: "absolute", left: 0, right: 0, height: 3, background: `linear-gradient(90deg, transparent, ${GOLD}, transparent)`, boxShadow: `0 0 12px ${GOLD}`, animation: "oraScan 2s linear infinite" }} />}
+      </div>
+
+      {/* progress bar */}
+      <div style={{ maxWidth: 360, margin: "0 auto 6px", height: 10, borderRadius: 8, background: "rgba(16,24,40,0.08)", overflow: "hidden" }}>
+        <div style={{ width: `${pct}%`, height: "100%", borderRadius: 8, transition: "width .25s linear", background: `linear-gradient(90deg, ${GOLD}, #6ea8ff, ${GOLD})`, backgroundSize: "200% 100%", animation: "oraShine 2.2s linear infinite" }} />
+      </div>
+      <p style={{ fontSize: 12, fontWeight: 700, color: GOLD, marginBottom: 18 }}>{Math.round(pct)}%</p>
+
+      {/* checklist */}
+      <div style={{ display: "flex", flexDirection: "column", gap: 9, maxWidth: 300, margin: "0 auto", textAlign: "left" }}>
+        {stages.map((st, i) => {
+          const isDone = i < cur, active = i === cur;
+          if (i > cur) return null;
+          return (
+            <div key={st.text} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13.5, animation: "oraPop .35s ease" }}>
+              <span style={{ width: 18, height: 18, borderRadius: "50%", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: isDone ? "#16a34a" : "transparent", border: isDone ? "none" : `2px solid ${GOLD}`, borderTopColor: active ? "transparent" : GOLD, color: "#fff", fontSize: 11, fontWeight: 900, animation: active ? "spin 0.9s linear infinite" : undefined }}>{isDone ? "✓" : ""}</span>
+              <span style={{ color: isDone ? "rgba(16,24,40,0.55)" : "#101828", fontWeight: active ? 700 : 500 }}>{isDone ? st.done : st.text}</span>
+            </div>
+          );
+        })}
+      </div>
       <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-      <h3 style={{ fontSize: 22, fontWeight: 800, color: "#101828", marginBottom: 12 }}>Generating Your Audit</h3>
-      <p style={{ fontSize: 14, color: GOLD, fontWeight: 600, minHeight: 22 }}>{msgs[idx]}</p>
-      <p style={{ fontSize: 12, color: "rgba(16,24,40,0.42)", marginTop: 14 }}>This usually takes 20–40 seconds</p>
+      <p style={{ fontSize: 12, color: "rgba(16,24,40,0.4)", marginTop: 20 }}>About 20 seconds</p>
     </div>
   );
 }
@@ -312,6 +361,7 @@ export default function Audit() {
   const [contact, setContact] = useState({ name: "", email: "", phone: "" });
   const [igProfile, setIgProfile] = useState<IgProfile | null>(null);
   const [report, setReport] = useState<any>(null);
+  const [auditDone, setAuditDone] = useState(false);
   const [error, setError] = useState("");
   const topRef = useRef<HTMLDivElement>(null);
 
@@ -365,6 +415,7 @@ export default function Audit() {
   const contactOk = contact.name.trim().length > 1 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact.email.trim()) && contact.phone.replace(/\D/g, "").length >= 7;
   const submitAudit = async () => {
     setError("");
+    setAuditDone(false);
     setStep("processing");
     scrollTop();
     try {
@@ -376,6 +427,8 @@ export default function Audit() {
       if (!res.ok) throw new Error(data.message || "Audit failed");
       try { sessionStorage.setItem("oravini.audit.contact", JSON.stringify({ name: contact.name.trim(), email: contact.email.trim(), phone: contact.phone.trim() })); } catch {}
       setReport(data.teaser);
+      setAuditDone(true);
+      await new Promise(r => setTimeout(r, 900));
       setStep("report");
       scrollTop();
     } catch (e: any) {
@@ -766,7 +819,7 @@ export default function Audit() {
 
         {step === "processing" && (
           <div style={card}>
-            <ProcessingScreen />
+            <ProcessingScreen profile={igProfile} done={auditDone} />
           </div>
         )}
 
@@ -819,6 +872,8 @@ export default function Audit() {
                 </div>
               </div>
             )}
+
+            <ReelTeaser t={report.reels} />
 
             {/* Strengths */}
             <div style={{ background: "#ffffff", border: "1px solid rgba(16,24,40,0.08)", borderRadius: 20, padding: "28px", marginBottom: 14 }}>

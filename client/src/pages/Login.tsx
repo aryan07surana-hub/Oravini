@@ -180,7 +180,12 @@ export default function Login() {
       return apiRequest("POST", "/api/auth/register", { name: regName.trim(), email: regEmail.trim(), phone: regPhone.trim(), password: regPassword, ...(referralCode ? { referralCode } : {}) });
     },
     onSuccess: redirectAfterAuth,
-    onError: (err: any) => toast({ title: "Registration failed", description: err.message, variant: "destructive" }),
+    onError: (err: any) => {
+      const msg = String(err?.message || "");
+      const breach = msg.match(/appeared in ([\d,]+) data breach/i);
+      if (breach) toast({ title: "Let's pick a stronger password", description: `That one has shown up in ${breach[1]} known data leaks, so it isn't safe to use. Try a longer, unique one, like three random words.`, variant: "destructive" });
+      else toast({ title: "We couldn't create your account", description: msg || "Something went wrong. Please try again.", variant: "destructive" });
+    },
   });
 
   const sendResetCode = useMutation({
