@@ -32,10 +32,9 @@ export default function ThankYou() {
         <div className="ty-a" style={{ width: 64, height: 64, margin: "0 auto 18px", borderRadius: "50%", border: `3px solid ${BLUE}`, display: "grid", placeItems: "center" }}>
           <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke={BLUE} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
         </div>
-        <h1 className="ty-a" style={{ fontSize: "clamp(28px,6vw,40px)", fontWeight: 900, lineHeight: 1.15, margin: "0 0 10px", animationDelay: ".08s" }}>
+        <h1 className="ty-a" style={{ fontSize: "clamp(28px,6vw,40px)", fontWeight: 900, lineHeight: 1.15, margin: "0 0 28px", animationDelay: ".08s" }}>
           Congratulations! You are in the Oravini Pro users and welcome to the members club.
         </h1>
-        <p className="ty-a" style={{ fontSize: 18, fontWeight: 600, margin: "0 0 28px", color: BLUE, animationDelay: ".14s" }}>Thanks for investing in your business.</p>
 
         <div className="ty-a" data-testid="thank-you-video" style={{ animationDelay: ".26s", position: "relative", width: "100%", aspectRatio: "16 / 9", borderRadius: 18, overflow: "hidden", border: "1px solid rgba(16,24,40,0.1)", background: "#f6f8fb" }}>
           {THANK_YOU_VIDEO?.kind === "file" && (
