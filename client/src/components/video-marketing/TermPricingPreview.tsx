@@ -87,6 +87,9 @@ export default function TermPricingPreview({showInternalNotes=false,onSelectFree
 .buy{border:1px solid var(--line);background:#f4f7fc;color:var(--faint);border-radius:12px;padding:14px 8px;font-size:13px;font-weight:600;cursor:not-allowed;width:100%;margin-top:auto}
 .buy.buy-live{background:var(--grad);color:#fff;border-color:#17369b;font-weight:700;cursor:pointer;box-shadow:0 10px 24px -10px rgba(23,54,155,.8);transition:filter .2s,box-shadow .2s}
 .buy.buy-live:hover{filter:brightness(1.12);box-shadow:0 14px 30px -10px rgba(23,54,155,.9)}
+/* One emphasised action: only the featured plan keeps the filled gradient; the other Buy buttons are outlined. */
+.price-card:not(.featured) .buy.buy-live{background:#fff;color:var(--indigo);border:1.5px solid var(--indigo);box-shadow:none}
+.price-card:not(.featured) .buy.buy-live:hover{filter:none;background:#f3f8ff;box-shadow:none}
 .buy.buy-live:disabled{opacity:.6;cursor:wait}
 .elite-card{position:relative;isolation:isolate;overflow:hidden;margin-top:24px;padding:28px 22px 26px;border-radius:26px;color:#fff;cursor:pointer;display:grid;gap:22px;background:radial-gradient(120% 90% at 100% 0,rgba(125,170,255,.55) 0,transparent 55%),radial-gradient(90% 80% at 0 100%,rgba(120,90,255,.35) 0,transparent 60%),linear-gradient(135deg,#0a1646 0,#17369b 48%,#2e78ef 100%);box-shadow:0 30px 70px -30px rgba(23,54,155,.85),inset 0 0 0 1px rgba(255,255,255,.16);transition:transform .3s ease,box-shadow .3s ease}
 .elite-card:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:38px 38px;-webkit-mask-image:radial-gradient(ellipse at 80% 0,#000 10%,transparent 70%);mask-image:radial-gradient(ellipse at 80% 0,#000 10%,transparent 70%)}

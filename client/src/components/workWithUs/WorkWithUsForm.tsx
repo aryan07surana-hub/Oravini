@@ -33,7 +33,7 @@ const CSS = `
 .wf-err{font-size:12.5px;color:#d12a30;margin:6px 0 0;font-weight:600;animation:wfIn .3s both}
 .wf-chips{display:flex;flex-wrap:wrap;gap:9px}
 .wf-chip{border:1.5px solid #d6dff0;background:#fff;color:#101828;border-radius:99px;padding:10px 15px;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;font-family:inherit}
-.wf-chip:hover{border-color:#2563d9;transform:translateY(-1px)}.wf-chip[aria-pressed=true]{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 10px 22px -10px rgba(23,54,155,.8)}
+.wf-chip:hover{border-color:#2563d9;transform:translateY(-1px)}.wf-chip[aria-pressed=true]{background:#eaf1ff;border-color:#17369b;color:#17369b}
 .wf-chip:focus-visible,.wf-btn:focus-visible{outline:3px solid #2563d9;outline-offset:2px}
 .wf-nav{display:flex;gap:12px;margin-top:26px}
 @media(max-width:639px){.wf-navslot{min-height:80px}.wf-navslot.pin .wf-nav{position:fixed;left:0;right:0;bottom:0;z-index:50;margin:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:#fff;box-shadow:0 -1px 0 #e3eaf7}}
