@@ -36,7 +36,7 @@ const CSS = `
 .wf-chip:hover{border-color:#2563d9;transform:translateY(-1px)}.wf-chip[aria-pressed=true]{background:#eaf1ff;border-color:#17369b;color:#17369b}
 .wf-chip:focus-visible,.wf-btn:focus-visible{outline:3px solid #2563d9;outline-offset:2px}
 .wf-nav{display:flex;gap:12px;margin-top:26px}
-@media(max-width:639px){.wf-navslot{min-height:80px}.wf-navslot.pin .wf-nav{position:fixed;left:0;right:0;bottom:0;z-index:50;margin:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:#fff;box-shadow:0 -1px 0 #e3eaf7}}
+@media(max-width:639px){.wf-navslot{min-height:80px}.wf-navslot.pin .wf-nav{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:#fff;box-shadow:0 -1px 0 #e3eaf7}}
 .wf-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:13px;padding:14px 22px;font-size:15px;font-weight:800;cursor:pointer;border:none;font-family:inherit;transition:transform .2s,box-shadow .2s,filter .2s}
 .wf-btn.pri{flex:1;background:var(--grad);color:#fff;box-shadow:0 14px 30px -12px rgba(23,54,155,.8)}.wf-btn.pri:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-2px)}.wf-btn:disabled{opacity:.65;cursor:wait}
 .wf-btn.sec{background:#fff;color:#17369b;border:1.5px solid #d6dff0}.wf-btn.sec:hover{border-color:#17369b}
