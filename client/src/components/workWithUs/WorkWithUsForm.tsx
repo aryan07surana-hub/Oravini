@@ -33,9 +33,10 @@ const CSS = `
 .wf-err{font-size:12.5px;color:#d12a30;margin:6px 0 0;font-weight:600;animation:wfIn .3s both}
 .wf-chips{display:flex;flex-wrap:wrap;gap:9px}
 .wf-chip{border:1.5px solid #d6dff0;background:#fff;color:#101828;border-radius:99px;padding:10px 15px;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;font-family:inherit}
-.wf-chip:hover{border-color:#2563d9;transform:translateY(-1px)}.wf-chip[aria-pressed=true]{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 10px 22px -10px rgba(23,54,155,.8)}
+.wf-chip:hover{border-color:#2563d9;transform:translateY(-1px)}.wf-chip[aria-pressed=true]{background:#eaf1ff;border-color:#17369b;color:#17369b}
 .wf-chip:focus-visible,.wf-btn:focus-visible{outline:3px solid #2563d9;outline-offset:2px}
 .wf-nav{display:flex;gap:12px;margin-top:26px}
+@media(max-width:639px){.wf-navslot{min-height:80px}.wf-navslot.pin .wf-nav{position:fixed;left:0;right:0;bottom:0;z-index:50;margin:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:#fff;box-shadow:0 -1px 0 #e3eaf7}}
 .wf-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:13px;padding:14px 22px;font-size:15px;font-weight:800;cursor:pointer;border:none;font-family:inherit;transition:transform .2s,box-shadow .2s,filter .2s}
 .wf-btn.pri{flex:1;background:var(--grad);color:#fff;box-shadow:0 14px 30px -12px rgba(23,54,155,.8)}.wf-btn.pri:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-2px)}.wf-btn:disabled{opacity:.65;cursor:wait}
 .wf-btn.sec{background:#fff;color:#17369b;border:1.5px solid #d6dff0}.wf-btn.sec:hover{border-color:#17369b}
@@ -63,6 +64,16 @@ export default function WorkWithUsForm({ embedded = false }: { embedded?: boolea
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [secs, setSecs] = useState(5), [err, setErr] = useState(""), [busy, setBusy] = useState(false), [done, setDone] = useState(false);
   const top = useRef<HTMLDivElement>(null);
+  // Mobile: while the Continue/Back row sits below the fold, show it pinned to the bottom of the screen (layout only).
+  const navSlot = useRef<HTMLDivElement>(null);
+  const [pin, setPin] = useState(false);
+  useEffect(() => {
+    const el = navSlot.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setPin(!e.isIntersecting && e.boundingClientRect.top > 0), { threshold: 0 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [done, step]);
   const val = (k: "name" | "email" | "phone") => f[k] ?? me?.[k] ?? "";
   const set = (k: keyof F) => (e: any) => setF({ ...f, [k]: e.target.value });
   const T = embedded ? "h3" : "h2";
@@ -163,11 +174,13 @@ export default function WorkWithUsForm({ embedded = false }: { embedded?: boolea
             )}
           </div>
           {err && <p className="wf-err" role="alert" data-testid="wwu-error">{err}</p>}
+          <div className={"wf-navslot" + (pin ? " pin" : "")} ref={navSlot}>
           <div className="wf-nav">
             {step > 0 && <button type="button" className="wf-btn sec" onClick={() => go(step - 1)}><ArrowLeft size={16} />Back</button>}
             {step < STEPS.length - 1
               ? <button key="next" type="button" className="wf-btn pri" onClick={next} data-testid="wwu-next">Continue<ArrowRight size={16} /></button>
               : <button key="submit" type="submit" disabled={busy} data-testid="wwu-submit" className="wf-btn pri">{busy ? <Loader2 className="animate-spin" size={16} /> : "Send my application"}</button>}
+          </div>
           </div>
           <p className="wf-fine">We use your details only to contact you about working together.</p>
         </form>

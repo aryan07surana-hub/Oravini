@@ -437,6 +437,7 @@ function OtherBox({ prompt, placeholder, value, onChange }: {
 export default function Onboarding() {
   const { user, isLoading } = useAuth();
   const [step, setStep] = useState(0);
+  const [win, setWin] = useState(false); // "Your profile is ready" screen shown after the survey saves
 
   const [awareness, setAwareness]             = useState("");
   const [fields, setFields]                   = useState<string[]>([]);
@@ -508,8 +509,8 @@ export default function Onboarding() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
       queryClient.invalidateQueries({ queryKey: ["/api/user/onboarding-status"] });
-      if (afterOnboarding) return navigate(afterOnboarding);
-      navigate("/select-plan");
+      setWin(true);
+      window.scrollTo({ top: 0 });
     },
     onError: (e: any) => {
       toast({ title: "Something went wrong", description: e?.message || "Please try again.", variant: "destructive" });
@@ -519,7 +520,36 @@ export default function Onboarding() {
   // ── Early returns AFTER all hooks ─────────────────────────────────────────
   if (isLoading) return null;
   if (!user) return <Redirect to="/login" />;
-  if ((user as any).surveyCompleted) return <Redirect to={afterOnboarding || "/select-plan"} />;
+  if ((user as any).surveyCompleted && !win) return <Redirect to={afterOnboarding || "/select-plan"} />;
+
+  if (win) {
+    return (
+      <div data-testid="onboarding-win" style={{
+        minHeight: "100vh", background: "#ffffff", display: "flex", flexDirection: "column",
+        alignItems: "center", justifyContent: "center", padding: "32px 24px", textAlign: "center",
+        fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif", color: "#101828",
+      }}>
+        <style>{`@keyframes oraWinPop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}@keyframes oraWinUp{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}@media (prefers-reduced-motion:reduce){.ora-win-i,.ora-win-t{animation:none!important}}`}</style>
+        <div className="ora-win-i" style={{ width: 84, height: 84, borderRadius: "50%", border: `4px solid ${GOLD}`, display: "grid", placeItems: "center", animation: "oraWinPop .6s cubic-bezier(.34,1.56,.64,1) both" }}>
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+        </div>
+        <div className="ora-win-t" style={{ animation: "oraWinUp .5s .25s ease both" }}>
+          <h1 style={{ fontSize: 28, fontWeight: 900, margin: "24px 0 8px" }}>Your profile is ready</h1>
+          <p style={{ fontSize: 15, lineHeight: 1.6, color: "rgba(16,24,40,0.6)", maxWidth: 360, margin: "0 auto 28px" }}>
+            Thanks{effName ? `, ${effName.split(" ")[0]}` : ""}. Your answers will shape the strategy and tools we set up for you.
+          </p>
+          <button
+            type="button"
+            data-testid="button-onboarding-win-continue"
+            onClick={() => navigate(afterOnboarding || "/select-plan")}
+            style={{ width: "100%", maxWidth: 360, padding: "15px 24px", borderRadius: 12, border: "none", background: GOLD, color: "#ffffff", fontSize: 15, fontWeight: 800, cursor: "pointer", letterSpacing: "0.03em" }}
+          >
+            {afterOnboarding ? "View my report →" : "Choose my plan →"}
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const total = STEPS.length;
 
@@ -541,7 +571,7 @@ export default function Onboarding() {
       case 10: return !!weeklyTime;
       case 11: return platforms.length > 0;
       case 12: return true; // socialLink is optional
-      case 13: return heardAbout.length > 0 && !(heardAbout.includes("Other") && !otherHeard.trim());
+      case 13: return !(heardAbout.includes("Other") && !otherHeard.trim()); // optional: may be left empty
       case 14: return effName.length > 1 && effPhone.replace(/\D/g, "").length >= 7;
       default: return false;
     }
@@ -567,6 +597,14 @@ export default function Onboarding() {
     (step === 4 && descriptor === "Other" && !otherDescriptor.trim()) ||
     (step === 13 && heardAbout.includes("Other") && !otherHeard.trim());
 
+  // Optional steps can be skipped: whatever was typed or picked there is cleared so nothing half-filled is saved.
+  const skipOptional = () => {
+    if (step === 12) { setInstagramLink(""); setYoutubeLink(""); }
+    if (step === 13) { setHeardAbout([]); setOtherHeard(""); }
+    setStep(s => s + 1);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const handleNext = () => {
     if (!canAdvance()) return;
     if (step < total - 1) {
@@ -581,7 +619,7 @@ export default function Onboarding() {
   // Nothing about how many questions remain is shown to the user.
   const third = total / 3;
   const answered = saveMut.isPending ? total : step;
-  const pct = answered >= total ? 100 : answered <= third ? Math.max(4, (answered / third) * 50) : answered <= 2 * third ? 50 + ((answered - third) / third) * 25 : 75 + ((answered - 2 * third) / third) * 25;
+  const pct = answered >= total ? 100 : answered <= third ? 12 + (answered / third) * 38 : answered <= 2 * third ? 50 + ((answered - third) / third) * 25 : 75 + ((answered - 2 * third) / third) * 25;
   const current = STEPS[step];
   const ok = canAdvance();
 
@@ -864,6 +902,20 @@ export default function Onboarding() {
                 ? "Continue →"
                 : "See Pricing →"}
           </button>
+          {(step === 12 || step === 13) && !saveMut.isPending && (
+            <button
+              type="button"
+              data-testid="button-onboarding-skip"
+              onClick={skipOptional}
+              style={{
+                width: "100%", marginTop: 6, padding: "10px",
+                background: "transparent", border: "none",
+                color: "rgba(16,24,40,0.55)", fontSize: 13, fontWeight: 600, cursor: "pointer", textDecoration: "underline",
+              }}
+            >
+              Skip for now
+            </button>
+          )}
           {step > 0 && (
             <button
               type="button"

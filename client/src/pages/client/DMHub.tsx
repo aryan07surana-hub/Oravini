@@ -877,7 +877,7 @@ function SequenceDialog({ open, onClose, existing, userId }: any) {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <Label className="text-xs text-muted-foreground">Sequence Steps</Label>
-              <Button variant="outline" size="sm" onClick={addStep} className="gap-1 h-7 text-xs">
+              <Button variant="outline" size="sm" onClick={addStep} className="gap-1 h-10 sm:h-7 text-xs">
                 <Plus className="w-3 h-3" />Add Step
               </Button>
             </div>

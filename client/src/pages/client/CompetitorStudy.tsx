@@ -3731,19 +3731,19 @@ function IntelligenceFeedSection() {
                   </div>
 
                   <div className="flex flex-col gap-2 flex-shrink-0">
-                    <Button size="sm" variant="outline" className="text-[10px] h-7 px-2 border-primary/30 text-primary hover:bg-primary/10"
+                    <Button size="sm" variant="outline" className="text-[10px] h-10 sm:h-7 px-3 sm:px-2 border-primary/30 text-primary hover:bg-primary/10"
                       disabled={isAnalyzing}
                       onClick={() => analyzeMut.mutate(post.id)}>
                       {isAnalyzing ? <Loader2 className="w-3 h-3 animate-spin" /> : <Brain className="w-3 h-3" />}
                       <span className="ml-1">Analyze</span>
                     </Button>
-                    <Button size="sm" variant="outline" className="text-[10px] h-7 px-2 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10"
+                    <Button size="sm" variant="outline" className="text-[10px] h-10 sm:h-7 px-3 sm:px-2 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10"
                       disabled={isGenerating}
                       onClick={() => ideasMut.mutate(post.id)}>
                       {isGenerating ? <Loader2 className="w-3 h-3 animate-spin" /> : <Lightbulb className="w-3 h-3" />}
                       <span className="ml-1">Ideas · {COMPETITOR_CREDIT_COSTS.feedIdeas}cr</span>
                     </Button>
-                    <Button size="sm" variant="outline" className="text-[10px] h-7 px-2 border-orange-500/30 text-orange-400 hover:bg-orange-500/10"
+                    <Button size="sm" variant="outline" className="text-[10px] h-10 sm:h-7 px-3 sm:px-2 border-orange-500/30 text-orange-400 hover:bg-orange-500/10"
                       disabled={isWriting}
                       onClick={() => script
                         ? setExpandedScript(prev => { const n = { ...prev }; delete n[post.id]; return n; })
