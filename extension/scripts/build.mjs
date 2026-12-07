@@ -35,4 +35,11 @@ const cd = Buffer.concat(central), end = Buffer.alloc(22);
 end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(files.length, 8); end.writeUInt16LE(files.length, 10); end.writeUInt32LE(cd.length, 12); end.writeUInt32LE(offset, 16);
 const zipPath = path.join(root, `oravini-extension-${manifest.version}.zip`);
 fs.writeFileSync(zipPath, Buffer.concat([...parts, cd, end]));
+// `--web`: also publish the zip for the web app's "Get the Oravini recorder" panel (client/public/downloads).
+if (process.argv.includes("--web")) {
+  const out = path.resolve(root, "..", "client", "public", "downloads");
+  fs.mkdirSync(out, { recursive: true });
+  fs.copyFileSync(zipPath, path.join(out, "oravini-recorder.zip"));
+  console.log(`copied to ${path.join(out, "oravini-recorder.zip")}`);
+}
 console.log(`dist/ ready (load unpacked): ${dist}\nstore zip: ${zipPath} (${files.length} files)`);

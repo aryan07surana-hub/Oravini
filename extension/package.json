@@ -1,2 +1,3 @@
 { "name": "oravini-extension", "private": true, "version": "1.0.0", "type": "module",
-  "scripts": { "build": "node scripts/build.mjs", "icons": "python3 scripts/make-icons.py" } }
+  "scripts": { "build": "node scripts/build.mjs",
+    "build:web": "node scripts/build.mjs --web", "icons": "python3 scripts/make-icons.py" } }

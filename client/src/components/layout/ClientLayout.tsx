@@ -24,7 +24,8 @@ const oraviniLogoPath = "/oravini-logo.png";
 import LowCreditsBanner from "@/components/LowCreditsBanner";
 import UpgradeModal from "@/components/UpgradeModal";
 import { GlobalRecorderProvider, useGlobalRecorder, type RecMode } from "@/lib/globalRecorder";
-import { Circle, Monitor, Camera, Mic as MicIcon, MicOff, Eye } from "lucide-react";
+import { Circle, Monitor, Camera, Mic as MicIcon, MicOff, Eye, Globe } from "lucide-react";
+import GetRecorderDialog from "@/components/recorder/GetRecorderDialog";
 
 const GOLD = "#2e78ef";
 
@@ -216,6 +217,7 @@ const bottomNavItems = [
 function RecordNavWidget() {
   const rec = useGlobalRecorder();
   const [open, setOpen] = useState(false);
+  const [getOpen, setGetOpen] = useState(false);
   const [mode, setMode] = useState<RecMode>("screen_cam");
   const [mic, setMic] = useState(true);
   const { data: recordings } = useQuery<any[]>({ queryKey: ["/api/screen-recordings"], staleTime: 30000 });
@@ -275,6 +277,10 @@ function RecordNavWidget() {
               style={{ background: "linear-gradient(135deg, #ef4444, #dc2626)" }}>
               Start recording
             </button>
+            <button onClick={() => { setOpen(false); setGetOpen(true); }} data-testid="nav-get-recorder"
+              className="w-full flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg text-[11px] font-semibold text-blue-700 hover:bg-blue-50">
+              <Globe className="w-3 h-3" /> Get the Oravini recorder
+            </button>
             {recent.length > 0 && (
               <div className="pt-2" style={{ borderTop: "1px solid rgba(11,30,75,0.08)" }}>
                 <p className="px-1 pb-1 text-[9px] font-bold uppercase tracking-widest text-zinc-400">Recent</p>
@@ -291,6 +297,7 @@ function RecordNavWidget() {
           </div>
         </>
       )}
+      <GetRecorderDialog open={getOpen} onOpenChange={setGetOpen} />
     </div>
   );
 }
