@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Redirect, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { OraviniMark } from "@/components/OraviniLogo";
@@ -12,6 +13,7 @@ const NEXT = "/work-with-us?src=select_plan&from=plan";
 export default function ThankYou() {
   const { user, isLoading } = useAuth();
   const [, navigate] = useLocation();
+  const [videoFailed, setVideoFailed] = useState(false); // file missing or blocked: show the placeholder instead
   if (isLoading) return null;
   if (!user) return <Redirect to="/login" />;
   // Only for buyers: anyone on a free plan who lands here goes to their dashboard.
@@ -37,13 +39,13 @@ export default function ThankYou() {
         </h1>
 
         <div className="ty-a" data-testid="thank-you-video" style={{ animationDelay: ".26s", position: "relative", width: "100%", aspectRatio: "16 / 9", borderRadius: 18, overflow: "hidden", border: "1px solid rgba(16,24,40,0.1)", background: "#f6f8fb" }}>
-          {THANK_YOU_VIDEO?.kind === "file" && (
-            <video src={THANK_YOU_VIDEO.src} controls playsInline preload="metadata" style={{ width: "100%", height: "100%", display: "block", background: "#000" }} />
+          {THANK_YOU_VIDEO?.kind === "file" && !videoFailed && (
+            <video src={THANK_YOU_VIDEO.src} poster={THANK_YOU_VIDEO.poster} controls playsInline preload="metadata" onError={() => setVideoFailed(true)} data-testid="thank-you-player" style={{ width: "100%", height: "100%", display: "block", background: "#000" }} />
           )}
           {THANK_YOU_VIDEO?.kind === "embed" && (
             <iframe src={THANK_YOU_VIDEO.src} title="A thank-you message from the Oravini team" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowFullScreen style={{ width: "100%", height: "100%", border: 0, display: "block" }} />
           )}
-          {!THANK_YOU_VIDEO && (
+          {(!THANK_YOU_VIDEO || (THANK_YOU_VIDEO.kind === "file" && videoFailed)) && (
             <div data-testid="thank-you-video-empty" style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12, padding: 20 }}>
               <div style={{ width: 56, height: 56, borderRadius: "50%", border: `2px solid ${BLUE}`, display: "grid", placeItems: "center" }}>
                 <svg width="22" height="22" viewBox="0 0 24 24" fill={BLUE} aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
