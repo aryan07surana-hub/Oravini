@@ -297,6 +297,8 @@ function AuthOnly({ component: Component }: any) {
   const { user, isLoading } = useAuth();
   if (isLoading) return <div className="flex items-center justify-center min-h-screen bg-white"><div className="w-6 h-6 rounded-full border-2 animate-spin" style={{ borderColor: "#2e78ef", borderTopColor: "transparent" }} /></div>;
   if (!user) return <Redirect to="/login?redirect=/audit/report" />;
+  // New signups answer the 15 onboarding questions first, then land on their report.
+  if ((user as any).role !== "admin" && !(user as any).surveyCompleted) return <Redirect to="/onboarding?next=/audit/report" />;
   return <Component />;
 }
 
@@ -414,7 +416,8 @@ function AppRoutes() {
       <Route path="/blog" component={BlogIndexPage} />
       <Route path="/blog/:slug">{(params) => <BlogPostPage slug={params.slug} />}</Route>
       <Route path="/apply" component={Apply} />
-      <Route path="/work-with-us" component={WorkWithUs} />
+      <Route path="/work-with-us" component={Brandverse} />
+      <Route path="/work-with-us/apply" component={WorkWithUs} />
       <Route path="/audit" component={Audit} />
       <Route path="/select-plan" component={SelectPlan} />
       <Route path="/verify-phone" component={VerifyPhone} />

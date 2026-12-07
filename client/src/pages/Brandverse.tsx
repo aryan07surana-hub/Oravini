@@ -2,6 +2,7 @@ import { OraviniMark } from "@/components/OraviniLogo";
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { LaunchVideo } from "@/components/landing/LandingShowcase";
+import WorkWithUsForm from "@/components/workWithUs/WorkWithUsForm";
 const oraviniLogoPath = "/oravini-logo.png";
 
 const EP: Record<string, string> = {
@@ -646,7 +647,7 @@ function Chatbot({ onBookStrategy }: { onBookStrategy: () => void }) {
         >
           {/* Header */}
           <div style={{ padding: "16px 18px", borderBottom: `1px solid ${GOLD}18`, display: "flex", alignItems: "center", gap: 12, background: "linear-gradient(180deg, rgba(46,120,239,0.06), transparent)" }}>
-            <div style={{ width: 36, height: 36, borderRadius: 10, background: `linear-gradient(135deg, ${GOLD_BRIGHT}, ${GOLD})`, display: "flex", alignItems: "center", justifyContent: "center", color: "#ffffff", fontWeight: 900, fontSize: 16 }}>O</div>
+            <div style={{ width: 36, height: 36, borderRadius: 10, background: "#fff", border: `1px solid ${GOLD}30`, display: "flex", alignItems: "center", justifyContent: "center" }}><OraviniMark size={20} /></div>
             <div style={{ flex: 1 }}>
               <div style={{ fontSize: 14, fontWeight: 800, color: "#101828" }}>Oravini Assistant</div>
               <div style={{ fontSize: 11, color: GOLD, display: "flex", alignItems: "center", gap: 6 }}>
@@ -1002,6 +1003,7 @@ function FAQ() {
 export default function Brandverse() {
   const [, nav] = useLocation();
   const [showStrategy, setShowStrategy] = useState(false);
+  const fromPlan = new URLSearchParams(window.location.search).get("from") === "plan";
   useScrollAnim();
   useEffect(() => { window.scrollTo(0, 0); }, []);
   const openStrategy = () => setShowStrategy(true);
@@ -1026,6 +1028,7 @@ export default function Brandverse() {
             <OraviniMark size={30} />
           </button>
           <div style={{ display: "flex", gap: 12 }}>
+            {fromPlan && <button onClick={() => nav("/dashboard")} data-testid="wwu-skip" style={{ background: GOLD, border: "none", borderRadius: 8, color: "#fff", fontSize: 13, fontWeight: 700, padding: "8px 16px", cursor: "pointer" }}>Skip to my dashboard →</button>}
             <button onClick={() => nav("/login")} style={{ background: "none", border: "1px solid rgba(16,24,40,0.15)", borderRadius: 8, color: "rgba(16,24,40,0.82)", fontSize: 13, fontWeight: 600, padding: "8px 18px", cursor: "pointer" }}
               onMouseEnter={e => { e.currentTarget.style.borderColor = `${GOLD}55`; e.currentTarget.style.color = GOLD; }}
               onMouseLeave={e => { e.currentTarget.style.borderColor = "rgba(16,24,40,0.15)"; e.currentTarget.style.color = "rgba(16,24,40,0.82)"; }}>
@@ -1410,7 +1413,25 @@ export default function Brandverse() {
               Get My Free Audit First →
             </button>
           </div>
+          <p style={{ marginTop: 22, fontSize: 14, color: "rgba(16,24,40,0.55)" }}>Prefer to write to us first? <a href="#apply" onClick={e => { e.preventDefault(); document.getElementById("apply")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} style={{ color: GOLD, fontWeight: 700, textDecoration: "underline" }} data-testid="wwu-apply-link">Send a short application</a></p>
         </Anim>
+      </section>
+
+      {/* ── Application (end of page) ─────────────────────────── */}
+      <section id="apply" style={{ padding: "90px 24px 110px", background: "linear-gradient(180deg, #ffffff 0%, rgba(46,120,239,0.05) 100%)", borderTop: "1px solid rgba(46,120,239,0.08)" }}>
+        <div style={{ maxWidth: 760, margin: "0 auto" }}>
+          <Anim>
+            <div style={{ textAlign: "center", marginBottom: 34 }}>
+              <div style={{ fontSize: 11, letterSpacing: "0.35em", color: GOLD, textTransform: "uppercase", marginBottom: 14 }}>Apply to work with us</div>
+              <h2 style={{ fontSize: "clamp(28px, 4.5vw, 46px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.03em", margin: 0 }}>Tell us where you are.<br /><span style={{ color: GOLD }}>We'll map the rest.</span></h2>
+            </div>
+          </Anim>
+          <Anim delay={100}>
+            <div style={{ background: "#fff", borderRadius: 24, padding: "clamp(20px, 4vw, 40px)", border: "1px solid rgba(46,120,239,0.14)", boxShadow: "0 30px 70px -30px rgba(46,120,239,0.35)" }}>
+              <WorkWithUsForm embedded />
+            </div>
+          </Anim>
+        </div>
       </section>
 
       {/* Footer */}

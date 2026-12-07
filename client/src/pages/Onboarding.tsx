@@ -461,6 +461,8 @@ export default function Onboarding() {
   const [contactPhone, setContactPhone]       = useState<string | null>(null);
 
   const [, navigate] = useLocation();
+  // Audit signups come here first and are sent on to their full report afterwards.
+  const afterOnboarding = new URLSearchParams(window.location.search).get("next") === "/audit/report" ? "/audit/report" : null;
   const { toast } = useToast();
   const effName = (contactName ?? (user as any)?.name ?? "").trim();
   const effPhone = (contactPhone ?? (user as any)?.phone ?? "").trim();
@@ -506,9 +508,8 @@ export default function Onboarding() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
       queryClient.invalidateQueries({ queryKey: ["/api/user/onboarding-status"] });
-      // Once per browser: offer the booking call before plan selection.
-      let seen = false; try { seen = localStorage.getItem("oravini_book_call_seen") === "1"; localStorage.setItem("oravini_book_call_seen", "1"); } catch {}
-      navigate(seen ? "/select-plan" : "/book-a-call?next=/select-plan");
+      if (afterOnboarding) return navigate(afterOnboarding);
+      navigate("/select-plan");
     },
     onError: (e: any) => {
       toast({ title: "Something went wrong", description: e?.message || "Please try again.", variant: "destructive" });
@@ -518,7 +519,7 @@ export default function Onboarding() {
   // ── Early returns AFTER all hooks ─────────────────────────────────────────
   if (isLoading) return null;
   if (!user) return <Redirect to="/login" />;
-  if ((user as any).surveyCompleted) return <Redirect to="/select-plan" />;
+  if ((user as any).surveyCompleted) return <Redirect to={afterOnboarding || "/select-plan"} />;
 
   const total = STEPS.length;
 
@@ -576,7 +577,11 @@ export default function Onboarding() {
     }
   };
 
-  const pct = ((step + 1) / total) * 100;
+  // Milestone progress: the first third of the questions fills half the bar, the next third reaches 75%, the last third 100%.
+  // Nothing about how many questions remain is shown to the user.
+  const third = total / 3;
+  const answered = saveMut.isPending ? total : step;
+  const pct = answered >= total ? 100 : answered <= third ? Math.max(4, (answered / third) * 50) : answered <= 2 * third ? 50 + ((answered - third) / third) * 25 : 75 + ((answered - 2 * third) / third) * 25;
   const current = STEPS[step];
   const ok = canAdvance();
 
@@ -593,29 +598,22 @@ export default function Onboarding() {
         display: "flex", alignItems: "center", justifyContent: "space-between",
       }}>
         <span style={{ color: GOLD, fontSize: 11, fontWeight: 700, letterSpacing: "0.25em", textTransform: "uppercase" }}>ORAVINI</span>
-        <span style={{ color: "rgba(16,24,40,0.25)", fontSize: 12 }}>{step + 1} of {total}</span>
+        
       </div>
 
       {/* Progress bar */}
       <div style={{ width: "100%", maxWidth: 600, padding: "14px 24px 0" }}>
-        <div style={{ width: "100%", height: 3, background: "rgba(16,24,40,0.07)", borderRadius: 2, overflow: "hidden" }}>
-          <div style={{ width: `${pct}%`, height: "100%", background: GOLD, borderRadius: 2, transition: "width 0.4s ease" }} />
+        <div style={{ position: "relative", width: "100%", height: 8, background: "rgba(16,24,40,0.07)", borderRadius: 8, overflow: "hidden" }} role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
+          <div style={{ width: `${pct}%`, height: "100%", borderRadius: 8, transition: "width 0.7s cubic-bezier(.22,1,.36,1)", background: `linear-gradient(90deg, ${GOLD}, #6ea8ff, ${GOLD})`, backgroundSize: "200% 100%", animation: "oraBarShine 2.4s linear infinite" }} />
+          {[50, 75].map(m => <span key={m} style={{ position: "absolute", top: 0, bottom: 0, left: `${m}%`, width: 2, background: "rgba(255,255,255,0.9)" }} />)}
         </div>
+        <style>{`@keyframes oraBarShine { 0%{background-position:200% 0} 100%{background-position:-200% 0} }`}</style>
       </div>
 
       {/* Content */}
       <div style={{ width: "100%", maxWidth: 600, padding: "32px 24px 150px", flex: 1 }}>
         {/* Header */}
         <div style={{ marginBottom: 24 }}>
-          <div style={{
-            display: "inline-flex", alignItems: "center", gap: 6,
-            background: `${GOLD}12`, border: `1px solid ${GOLD}30`,
-            borderRadius: 100, padding: "4px 12px", marginBottom: 14,
-          }}>
-            <span style={{ color: GOLD, fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase" }}>
-              Quick Setup · {total - step} question{total - step !== 1 ? "s" : ""} left
-            </span>
-          </div>
           <h1 style={{ fontSize: 22, fontWeight: 900, lineHeight: 1.2, margin: "0 0 6px", color: "#101828" }}>
             {current.title}
           </h1>

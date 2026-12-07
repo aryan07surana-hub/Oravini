@@ -13,7 +13,7 @@ export default function SelectPlanV2(){
  useEffect(()=>{if(!isLoading&&!user)navigate('/login');},[isLoading,user,navigate]);
  async function finish(updated?:any){
   setWorking(true);setError(null);
-  try{const account=updated??await confirmCurrentPlan(apiRequest);queryClient.setQueryData(['/api/auth/me'],account);navigate('/dashboard');}
+  try{const account=updated??await confirmCurrentPlan(apiRequest);queryClient.setQueryData(['/api/auth/me'],account);navigate('/work-with-us?src=select_plan&from=plan');}
   finally{setWorking(false);}
  }
  if(isLoading||!user)return <div style={{padding:40,color:'#101828',background:'#ffffff',minHeight:'100vh'}} role="status">Loading your account...</div>;

@@ -102,3 +102,36 @@ test("prompt asks for plain words and forbids invented facts about other account
   const p = reportPrompts((parseSubmission(sub()) as any).answers, null);
   assert.match(p.system, /plain everyday words/); assert.match(p.system, /NO data about the competitor/); assert.match(p.system, /plainSummary/);
 });
+
+import { toReels, analyseReels, reelTeaser, parseReelAI, reelPromptBlock } from "../server/auditFlow/reels";
+const fakeItems = () => Array.from({ length: 12 }, (_, i) => ({ type: "Video", shortCode: `C${i}`, url: `https://www.instagram.com/reel/C${i}/`, displayUrl: "https://cdn.example.com/t.jpg", videoPlayCount: i < 3 ? 90000 - i * 1000 : 3000 + i * 100, likesCount: 100 + i, commentsCount: i, videoDuration: i % 2 ? 20 : 55, caption: i % 3 === 0 ? `Why do reels flop? tip ${i} #a #b` : `Here is my story number ${i}`, timestamp: new Date(Date.UTC(2026, 10, 30 - i * 2)).toISOString() }));
+test("reel analysis: real numbers, cohorts, teaser locks the rest", () => {
+  const reels = toReels([...fakeItems(), { type: "Image", shortCode: "IMG" }, { error: "x" }], 30);
+  assert.equal(reels.length, 12); assert.equal(reels[0].shortCode, "C0");
+  const s: any = analyseReels(reels, 10000); assert.equal(s.count, 12); assert.equal(s.best.length, 3); assert.equal(s.best[0].shortCode, "C0");
+  assert.ok(s.reelsPerWeek > 3); assert.ok(s.engagementRate > 0); assert.ok(s.working.length && s.notWorking.length);
+  assert.equal(analyseReels(reels.slice(0, 2)), null);
+  const ai = parseReelAI({ summary: "I looked at your last 12 reels.", working: ["a $500 thing"], notWorking: ["b"], notes: { C0: "hit", NOPE: "invented" }, nextReels: ["x"] }, reels);
+  assert.deepEqual(Object.keys(ai!.notes), ["C0"]); assert.ok(!/\$/.test(ai!.working[0]));
+  const t = reelTeaser({ stats: s, reels, ai }); assert.equal(t.best.length, 3); assert.equal(t.worst.length, 2); assert.equal(t.lockedCount, 7); assert.equal((t as any).reels, undefined);
+  assert.match(reelPromptBlock(reels, s), /REEL DATA/);
+});
+test("submit: reels fetched within budget feed the report; failure falls back without reels", async () => {
+  const mk = (fetchReels: any) => { const app = express(); app.use(express.json()); return registerAuditRoutes(app, { query: async () => ({ rows: [], rowCount: 0 }), ai: async () => JSON.stringify({ ...good(), reelInsights: { summary: "I looked at your last 12 reels.", working: ["w"], notWorking: ["n"], notes: {}, nextReels: ["r"] } }), fetchReels }).then(() => app); };
+  for (const [fr, expectReels] of [[async () => fakeItems(), true], [async () => { throw new Error("apify down"); }, false]] as any) {
+    const app: any = await mk(fr); const srv = app.listen(0); const port = (srv.address() as any).port;
+    const b: any = sub(); b.igProfileData = { found: true, username: "tester", followers: 5000, following: 100, posts: 50, bio: "x" };
+    const r = await fetch(`http://127.0.0.1:${port}/api/audit/submit`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) }); const j: any = await r.json(); srv.close();
+    assert.equal(r.status, 200); assert.equal(!!j.teaser.reels, expectReels); if (expectReels) assert.equal(j.teaser.reels.count, 12);
+  }
+});
+test("image proxy only accepts Instagram CDN https urls and caches the bytes", async () => {
+  const { isIgImageUrl, cacheImage, proxiedImage } = await import("../server/auditFlow/imageProxy");
+  assert.equal(isIgImageUrl("https://scontent-x.cdninstagram.com/v/a.jpg"), true);
+  for (const bad of ["http://scontent.cdninstagram.com/a.jpg", "https://evil.com/a.jpg", "https://cdninstagram.com.evil.com/a.jpg", "https://169.254.169.254/x", "javascript:1"]) assert.equal(isIgImageUrl(bad), false, bad);
+  assert.equal(proxiedImage("https://evil.com/a.jpg"), null);
+  let calls = 0; const url = "https://scontent-t.cdninstagram.com/v/" + Date.now() + ".jpg";
+  const f: any = async () => { calls++; return new Response(new Uint8Array([1, 2, 3]), { headers: { "content-type": "image/jpeg" } }); };
+  assert.equal(await cacheImage(url, f), true); assert.equal(await cacheImage(url, f), true); assert.equal(calls, 1);
+  assert.equal(await cacheImage(url + "x", (async () => new Response("no", { headers: { "content-type": "text/html" } })) as any), false);
+});

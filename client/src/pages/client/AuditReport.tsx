@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import ClientLayout from "@/components/layout/ClientLayout";
 import { Loader2 } from "lucide-react";
+import { ReelFull, igImg } from "@/components/audit/ReelAnalysis";
 import WorkWithUsCta from "@/components/workWithUs/WorkWithUsCta";
 
 const box = "rounded-xl border border-border bg-card p-5 space-y-3";
@@ -39,7 +40,10 @@ export default function AuditReport() {
     <ClientLayout>
       <div className="max-w-3xl mx-auto p-6 space-y-5" data-testid="audit-full">
         <div className={box}>
-          <div className="text-xs uppercase tracking-wide text-primary font-semibold">Your full audit</div>
+          <div className="flex items-center gap-3" data-testid="audit-header">
+            {data.profile?.profilePic ? <img src={igImg(data.profile.profilePic) || undefined} alt="" className="h-14 w-14 rounded-full object-cover border-2 border-primary" onError={e => { e.currentTarget.style.display = "none"; }} /> : null}
+            <div><div className="text-xs uppercase tracking-wide text-primary font-semibold">Your full audit</div>{data.profile?.username && <div className="text-sm text-muted-foreground">@{data.profile.username}</div>}</div>
+          </div>
           <h1 className="text-2xl font-bold">{r.headline}</h1>
           <div className="flex items-center gap-4"><div className="text-4xl font-black" data-testid="audit-score">{r.overallScore}</div><div className="text-sm text-muted-foreground">/ 100 · {r.scoreLabel}</div></div>
           <p className="text-sm">{r.topInsight}</p>
@@ -51,6 +55,7 @@ export default function AuditReport() {
             <List items={r.plainSummary} />
           </div>
         )}
+        <ReelFull a={r.reelAnalysis} />
         <nav className="text-xs text-muted-foreground flex flex-wrap gap-x-4 gap-y-1" aria-label="Report sections">
           {["Profile analysis", "Strategy", "Monetisation", "90-day roadmap", "30-day plan", "Next steps"].map(x => <span key={x}>{x}</span>)}
         </nav>
