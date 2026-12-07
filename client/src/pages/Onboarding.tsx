@@ -645,7 +645,6 @@ export default function Onboarding() {
           <div style={{ width: `${pct}%`, height: "100%", borderRadius: 8, transition: "width 0.7s cubic-bezier(.22,1,.36,1)", background: `linear-gradient(90deg, ${GOLD}, #6ea8ff, ${GOLD})`, backgroundSize: "200% 100%", animation: "oraBarShine 2.4s linear infinite" }} />
           {[50, 75].map(m => <span key={m} style={{ position: "absolute", top: 0, bottom: 0, left: `${m}%`, width: 2, background: "rgba(255,255,255,0.9)" }} />)}
         </div>
-        <div data-testid="onboarding-step-label" style={{ marginTop: 8, fontSize: 12, fontWeight: 600, color: "rgba(16,24,40,0.55)" }}>Step {Math.min(step + 1, total)} of {total}</div>
         <style>{`@keyframes oraBarShine { 0%{background-position:200% 0} 100%{background-position:-200% 0} }`}</style>
       </div>
 
