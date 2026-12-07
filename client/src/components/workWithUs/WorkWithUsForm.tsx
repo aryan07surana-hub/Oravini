@@ -26,9 +26,9 @@ const CSS = `
 .wf h3.wf-t{font-size:clamp(22px,4vw,28px);font-weight:800;letter-spacing:-.02em;margin:14px 0 4px}.wf p.wf-s{font-size:14px;color:#5b6575;margin:0 0 20px;line-height:1.5}
 .wf-pane{animation:wfIn .45s cubic-bezier(.16,1,.3,1) both}.wf-pane.back{animation-name:wfInB}
 @keyframes wfIn{from{opacity:0;transform:translateX(26px)}}@keyframes wfInB{from{opacity:0;transform:translateX(-26px)}}
-.wf-grid{display:grid;gap:16px}@media(min-width:640px){.wf-grid.two{grid-template-columns:1fr 1fr}}
+.wf-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}@media(min-width:640px){.wf-grid.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .wf label,.wf .wf-l{display:block;font-size:13px;font-weight:700;margin-bottom:7px;color:#101828}.wf .opt{font-weight:500;color:#8a94a3}
-.wf-in{width:100%;border:1.5px solid #d6dff0;border-radius:12px;background:#fff;padding:13px 14px;font-size:15px;color:#101828;outline:none;transition:border-color .2s,box-shadow .2s;font-family:inherit}
+.wf-in{box-sizing:border-box;min-width:0;max-width:100%;width:100%;border:1.5px solid #d6dff0;border-radius:12px;background:#fff;padding:13px 14px;font-size:15px;color:#101828;outline:none;transition:border-color .2s,box-shadow .2s;font-family:inherit}
 .wf-in:focus{border-color:#2563d9;box-shadow:0 0 0 4px rgba(37,99,217,.14)}.wf-in.bad{border-color:#e5484d;box-shadow:0 0 0 4px rgba(229,72,77,.1)}
 .wf-err{font-size:12.5px;color:#d12a30;margin:6px 0 0;font-weight:600;animation:wfIn .3s both}
 .wf-chips{display:flex;flex-wrap:wrap;gap:9px}
