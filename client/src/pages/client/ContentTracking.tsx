@@ -383,10 +383,10 @@ function CalendarPanel({ posts }: { posts: any[] }) {
       <div className="flex items-center justify-between">
         <h3 className="font-semibold text-foreground">{format(currentMonth, "MMMM yyyy")}</h3>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => setCurrentMonth(m => subMonths(m, 1))}>
+          <Button variant="outline" size="icon" aria-label="Previous month" className="h-8 w-8" onClick={() => setCurrentMonth(m => subMonths(m, 1))}>
             <ChevronLeft className="w-4 h-4" />
           </Button>
-          <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => setCurrentMonth(m => addMonths(m, 1))}>
+          <Button variant="outline" size="icon" aria-label="Next month" className="h-8 w-8" onClick={() => setCurrentMonth(m => addMonths(m, 1))}>
             <ChevronRight className="w-4 h-4" />
           </Button>
         </div>

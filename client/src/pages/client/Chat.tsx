@@ -249,7 +249,7 @@ export default function ClientChat() {
           <AiRefineButton text={message} onAccept={setMessage} context="chat message to a branding agency" />
           <form onSubmit={handleSend} className="flex gap-2 items-center">
             <input ref={fileInputRef} type="file" accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.txt" className="hidden" onChange={handleFileUpload} data-testid="client-file-input" />
-            <Button type="button" variant="outline" size="icon" className="h-10 w-10 flex-shrink-0" onClick={() => fileInputRef.current?.click()} disabled={uploading || !adminId} data-testid="client-button-attach">
+            <Button type="button" variant="outline" size="icon" aria-label="Attach file" className="h-10 w-10 flex-shrink-0" onClick={() => fileInputRef.current?.click()} disabled={uploading || !adminId} data-testid="client-button-attach">
               <Paperclip className="w-4 h-4" />
             </Button>
             <Input
@@ -260,7 +260,7 @@ export default function ClientChat() {
               className="flex-1 h-10"
               disabled={!adminId || uploading}
             />
-            <Button type="submit" size="icon" data-testid="button-send" disabled={!message.trim() || !adminId || sendMsg.isPending || uploading} className="h-10 w-10 flex-shrink-0">
+            <Button type="submit" size="icon" aria-label="Send message" data-testid="button-send" disabled={!message.trim() || !adminId || sendMsg.isPending || uploading} className="h-10 w-10 flex-shrink-0">
               <Send className="w-4 h-4" />
             </Button>
           </form>
