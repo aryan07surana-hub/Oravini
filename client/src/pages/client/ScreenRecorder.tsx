@@ -4,6 +4,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { getCameraStream, cameraErrorMessage } from "@/lib/cameraAccess";
 import ClientLayout from "@/components/layout/ClientLayout";
+import InstallExtensionBanner from "@/components/recorder/InstallExtensionBanner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -2419,6 +2420,7 @@ export default function ScreenRecorder() {
   return (
     <ClientLayout>
       <div className="min-h-screen" style={{ background: "#040406" }}>
+        <InstallExtensionBanner />
         {/* Overlays during recording */}
         {showCountdown && <CountdownOverlay count={3} onDone={() => { setShowCountdown(false); actuallyStartRecording(); }} />}
         <CursorHighlight enabled={isRecording && cursorHighlight} />
