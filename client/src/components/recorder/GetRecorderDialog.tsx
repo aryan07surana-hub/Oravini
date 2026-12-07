@@ -1,11 +1,13 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Download, Globe } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { RECORDER_STORE_URL, RECORDER_ZIP_URL, RECORDER_VERSION, OS_LABEL, OS_NOTES, detectOS, isChromium } from "@/lib/recorderExtension";
+import { RECORDER_STORE_URL, RECORDER_ZIP_URL, RECORDER_VERSION, OS_LABEL, OS_NOTES, detectOS, isChromium, type DesktopOS } from "@/lib/recorderExtension";
 
 // "Get the Oravini recorder": OS-aware download + install guide for the Chrome extension (Mac and Windows, one build).
 export default function GetRecorderDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
-  const os = useMemo(() => detectOS(), []);
+  // Both OS options are always shown; the user agent only picks the default (Mac if it can't tell).
+  const detected = useMemo(() => detectOS(), []);
+  const [os, setOs] = useState<DesktopOS>(detected === "windows" ? "windows" : "mac");
   const chromium = useMemo(() => isChromium(), []);
   const notes = OS_NOTES[os];
   const steps = [
@@ -21,15 +23,24 @@ export default function GetRecorderDialog({ open, onOpenChange }: { open: boolea
         <DialogHeader>
           <DialogTitle className="text-zinc-900">Get the Oravini recorder</DialogTitle>
           <DialogDescription className="text-zinc-600">
-            A Chrome extension for {os === "other" ? "Mac and Windows" : OS_LABEL[os]}: record any tab, window or screen from one click and get your share link the moment you stop. It's a browser extension, not a desktop app.
+            A Chrome extension for Mac and Windows: record any tab, window or screen from one click and get your share link the moment you stop. It's a browser extension, not a desktop app.
           </DialogDescription>
         </DialogHeader>
 
         {!chromium && (
           <p className="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800" data-testid="get-recorder-browser-note">
-            You're not in Chrome. Open this page in Chrome (or Edge/Brave) on your {os === "other" ? "computer" : OS_LABEL[os]} to install it.
+            You're not in Chrome. Open this page in Chrome (or Edge/Brave) on your computer to install it.
           </p>
         )}
+
+        <div role="tablist" aria-label="Operating system" className="grid grid-cols-2 gap-1 rounded-lg bg-zinc-100 p-1">
+          {(["mac", "windows"] as const).map((o) => (
+            <button key={o} role="tab" aria-selected={os === o} data-testid={`get-recorder-tab-${o}`} onClick={() => setOs(o)}
+              className={`rounded-md px-3 py-1.5 text-sm font-semibold transition-colors ${os === o ? "bg-white text-blue-700 shadow-sm" : "text-zinc-500 hover:text-zinc-800"}`}>
+              {OS_LABEL[o]}{detected === o && <span className="ml-1 text-[10px] font-medium text-zinc-400">(your computer)</span>}
+            </button>
+          ))}
+        </div>
 
         <div className="space-y-2">
           {RECORDER_STORE_URL && (
