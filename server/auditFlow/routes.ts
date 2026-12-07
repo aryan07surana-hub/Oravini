@@ -6,6 +6,7 @@
  * The full report is never sent to anonymous callers.
  */
 import type { Express, Request, Response, NextFunction } from "express";
+import { registerAuditImageRoute, warmImages } from "./imageProxy";
 import { analyseReels, parseReelAI, reelPromptBlock, toReels } from "./reels";
 import { normalizeEmail, parseReport, parseSubmission, normalizeProfile, reportPrompts, teaserOf, templateReport, type Report } from "./content";
 
@@ -18,6 +19,7 @@ const within = <T,>(p: Promise<T>, ms: number): Promise<T | null> => new Promise
 
 export async function registerAuditRoutes(app: Express, deps: Deps) {
   const { query } = deps, now = deps.now || Date.now;
+  registerAuditImageRoute(app);
   const hits = new Map<string, number[]>();
   const limited = (ip: string) => { const t = now(); const a = (hits.get(ip) || []).filter(x => t - x < WINDOW_MS); a.push(t); hits.set(ip, a); if (hits.size > 5000) hits.clear(); return a.length > SUBMIT_LIMIT; };
   const authed = (req: Request, res: Response, next: NextFunction) => req.isAuthenticated?.() ? next() : res.status(401).json({ message: "login_required" });
@@ -35,6 +37,7 @@ export async function registerAuditRoutes(app: Express, deps: Deps) {
       // Reels: usually already cached because scan-ig started the scrape while the visitor filled in the form.
       const handle = ig?.username || m?.[1] || "";
       const reels = handle && deps.fetchReels && ig && !ig.isPrivate ? toReels((await within(deps.fetchReels(handle), REELS_WAIT_MS)) || []) : [];
+      warmImages([ig?.profilePic, ...reels.map(r => r.thumb)]);
       const stats = analyseReels(reels, ig?.followers || 0);
       let report: Report;
       try {

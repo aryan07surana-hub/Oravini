@@ -15,6 +15,7 @@ import fs from "fs";
 import { sql, eq, desc, asc, and, inArray } from "drizzle-orm";
 import { storage, pool, db } from "./storage";
 import { registerAuditRoutes } from "./auditFlow/routes";
+import { warmImages } from "./auditFlow/imageProxy";
 import { registerWorkWithUsRoutes } from "./workWithUs/workWithUs";
 import { normalizePhone } from "./auditFlow/content";
 import { resolveOnboardingContact } from "./onboardingContact";
@@ -8441,7 +8442,9 @@ Return JSON:
   const auditReelItems = async (handle: string): Promise<any[]> => {
     const h = normalizeHandle(handle);
     if (!h) return [];
-    return (await scrapeProfilePosts(`https://www.instagram.com/${h}/`, h, { meter: newApifyMeter("audit-reels"), limit: 45 })).items;
+    const items = (await scrapeProfilePosts(`https://www.instagram.com/${h}/`, h, { meter: newApifyMeter("audit-reels"), limit: 45 })).items;
+    warmImages(items.map((p: any) => p.displayUrl || p.thumbnailUrl)); // cache thumbnails now: Instagram URLs expire
+    return items;
   };
   await registerAuditRoutes(app, {
     fetchReels: auditReelItems,
@@ -8714,6 +8717,7 @@ Generate their personalised Instagram growth audit now. Be specific, honest, and
         const data = await r.json();
         if (!Array.isArray(data) || data.length === 0) return res.json({ found: false, username: clean });
         const p = data[0];
+        warmImages([p.profilePicUrl]);
         if (!p.isPrivate) void auditReelItems(p.username || clean).catch(() => {});
         return res.json({
           found: true,

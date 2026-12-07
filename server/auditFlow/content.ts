@@ -59,11 +59,11 @@ export function ffRatio(followers: number, following: number): string {
   return r >= 100 ? `${compactNumber(Math.round(r))}x` : `${+r.toFixed(1)}x`;
 }
 
-export type Profile = { username: string; fullName: string; followers: number; following: number; posts: number; bio: string; verified: boolean; isPrivate: boolean };
+export type Profile = { username: string; fullName: string; followers: number; following: number; posts: number; bio: string; verified: boolean; isPrivate: boolean; profilePic: string | null };
 export function normalizeProfile(p: any, fallbackUser: string): Profile | null {
   if (!p || typeof p !== "object" || p.found === false) return null;
   const num = (v: any) => Math.max(0, Math.min(2e10, Number(v) || 0));
-  return { username: clean(p.username || fallbackUser, 60), fullName: clean(p.fullName || p.full_name, 100), followers: num(p.followers ?? p.followersCount), following: num(p.following ?? p.followsCount), posts: num(p.posts ?? p.postsCount), bio: clean(p.bio || p.biography, 400), verified: !!p.verified, isPrivate: !!p.isPrivate };
+  return { username: clean(p.username || fallbackUser, 60), fullName: clean(p.fullName || p.full_name, 100), followers: num(p.followers ?? p.followersCount), following: num(p.following ?? p.followsCount), posts: num(p.posts ?? p.postsCount), bio: clean(p.bio || p.biography, 400), verified: !!p.verified, isPrivate: !!p.isPrivate, profilePic: typeof (p.profilePic || p.profilePicUrl) === "string" && /^https:\/\//.test(p.profilePic || p.profilePicUrl) ? String(p.profilePic || p.profilePicUrl).slice(0, 1500) : null };
 }
 export const tierOf = (f: number) => f < 1000 ? "nano (<1K)" : f < 10000 ? "micro (1K-10K)" : f < 100000 ? "mid-tier (10K-100K)" : f < 1000000 ? "macro (100K-1M)" : "mega (1M+)";
 

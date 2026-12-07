@@ -1,4 +1,6 @@
 import WorkWithUsCta from "@/components/workWithUs/WorkWithUsCta";
+import { igImg } from "@/components/audit/ReelAnalysis";
+import { OraviniMark } from "@/components/OraviniLogo";
 import PhoneInput from "@/components/PhoneInput";
 import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
@@ -149,7 +151,7 @@ function ScanningScreen({ username, profileData }: { username: string; profileDa
         {showProfile && profileData?.profilePic ? (
           <>
             <img 
-              src={profileData.profilePic} 
+              src={igImg(profileData.profilePic) || undefined} 
               alt={username}
               style={{ 
                 width: 100, 
@@ -275,8 +277,8 @@ function ProcessingScreen({ profile, done }: { profile: IgProfile | null; done: 
       <div style={{ position: "relative", width: 96, height: 96, margin: "0 auto 22px" }}>
         {[0, 0.8].map(d => <span key={d} style={{ position: "absolute", inset: 0, borderRadius: "50%", border: `2px solid ${GOLD}`, animation: `oraPulse 2.2s ${d}s ease-out infinite` }} />)}
         {profile?.profilePic
-          ? <img src={profile.profilePic} alt="" referrerPolicy="no-referrer" style={{ position: "relative", width: 96, height: 96, borderRadius: "50%", objectFit: "cover", border: `3px solid ${GOLD}` }} />
-          : <div style={{ position: "relative", width: 96, height: 96, borderRadius: "50%", background: `linear-gradient(135deg, ${GOLD}, #1d5fd6)`, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: 36, fontWeight: 900 }}>O</div>}
+          ? <img src={igImg(profile.profilePic) || undefined} alt="" onError={e => { e.currentTarget.style.display = "none"; }} style={{ position: "relative", width: 96, height: 96, borderRadius: "50%", objectFit: "cover", border: `3px solid ${GOLD}` }} />
+          : <div style={{ position: "relative", width: 96, height: 96, borderRadius: "50%", background: "#fff", border: `3px solid ${GOLD}`, display: "flex", alignItems: "center", justifyContent: "center" }}><OraviniMark size={40} /></div>}
       </div>
       <h3 style={{ fontSize: 22, fontWeight: 800, color: "#101828", marginBottom: 4 }}>{done ? "Your audit is ready" : `Auditing ${user}`}</h3>
       <p style={{ fontSize: 13, color: "rgba(16,24,40,0.5)", marginBottom: 18, minHeight: 18 }}>{done ? "Opening your results…" : fact}</p>
@@ -466,7 +468,7 @@ export default function Audit() {
         <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 24px", height: 62, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <Link href="/">
             <div style={{ display: "flex", alignItems: "center", gap: 9, cursor: "pointer" }}>
-              <div style={{ width: 30, height: 30, borderRadius: 7, background: `linear-gradient(135deg, ${GOLD} 0%, #1d5fd6 100%)`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15, fontWeight: 900, color: "#ffffff" }}>O</div>
+              <OraviniMark size={26} />
               <span style={{ fontSize: 16, fontWeight: 700, color: "#101828" }}>Oravini</span>
             </div>
           </Link>
@@ -695,7 +697,7 @@ export default function Audit() {
                   
                   <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 18, position: "relative" }}>
                     {igProfile.profilePic
-                      ? <img src={igProfile.profilePic} alt={igProfile.username} style={{ width: 72, height: 72, borderRadius: "50%", objectFit: "cover", border: `3px solid ${GOLD}`, boxShadow: `0 4px 12px ${GOLD}30` }} />
+                      ? <img src={igImg(igProfile.profilePic) || undefined} alt={igProfile.username} style={{ width: 72, height: 72, borderRadius: "50%", objectFit: "cover", border: `3px solid ${GOLD}`, boxShadow: `0 4px 12px ${GOLD}30` }} />
                       : <div style={{ width: 72, height: 72, borderRadius: "50%", background: `${GOLD}18`, border: `3px solid ${GOLD}40`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28 }}>📷</div>
                     }
                     <div style={{ flex: 1 }}>
