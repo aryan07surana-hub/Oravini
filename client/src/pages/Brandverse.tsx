@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { LaunchVideo } from "@/components/landing/LandingShowcase";
 import WorkWithUsForm from "@/components/workWithUs/WorkWithUsForm";
+import { WwuRevenue, WwuTemplates } from "@/components/workWithUs/WwuSections";
 const oraviniLogoPath = "/oravini-logo.png";
 
 const EP: Record<string, string> = {
@@ -1416,6 +1417,9 @@ export default function Brandverse() {
           <p style={{ marginTop: 22, fontSize: 14, color: "rgba(16,24,40,0.55)" }}>Prefer to write to us first? <a href="#apply" onClick={e => { e.preventDefault(); document.getElementById("apply")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} style={{ color: GOLD, fontWeight: 700, textDecoration: "underline" }} data-testid="wwu-apply-link">Send a short application</a></p>
         </Anim>
       </section>
+
+      <WwuRevenue />
+      <WwuTemplates />
 
       {/* ── Application (end of page) ─────────────────────────── */}
       <section id="apply" style={{ padding: "90px 24px 110px", background: "linear-gradient(180deg, #ffffff 0%, rgba(46,120,239,0.05) 100%)", borderTop: "1px solid rgba(46,120,239,0.08)" }}>

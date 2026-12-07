@@ -4,6 +4,7 @@ import { Link } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { ToolGrid, FeatureRows, Faq } from "@/components/landing/LandingMore";
 import { LandingShowcase } from "@/components/landing/LandingShowcase";
+import { CommunityDuo } from "@/components/landing/LandingCommunity";
 import { LandingFlows } from "@/components/landing/LandingFlows";
 import { OraviniMark } from "@/components/OraviniLogo";
 import TermPricingPreview from "@/components/video-marketing/TermPricingPreview";
@@ -376,29 +377,7 @@ export default function Landing() {
       <h2>Stop guessing. Start growing.</h2>
       <p>Every creator in Oravini gets a system built around their niche, plus people who actually help.</p>
     </div>
-    <div className="duo">
-      <div className="tile">
-        <div className="tile-stage">
-          <div className="pulse">
-            <div className="mock"><span className="avatar"></span><div>Alex M. just hit 50K using AI Ideas<small>2h ago · Community</small></div></div>
-            <div className="mock"><span className="avatar" style={{"background":"linear-gradient(135deg,#88c0fd,#2566d6)"}}></span><div>Sarah K.'s webinar crossed 1,000 signups<small>5h ago · Wins</small></div></div>
-            <div className="mock"><span className="avatar" style={{"background":"linear-gradient(135deg,#dbe8fb,#88c0fd)"}}></span><div>Weekly content review starts in 1h<small>Pinned · Announcements</small></div></div>
-          </div>
-        </div>
-        <div className="tile-cap">A community that actually builds</div>
-        <div className="tile-sub">Share wins, get feedback, and grow alongside creators doing the work.</div>
-      </div>
-      <div className="tile">
-        <div className="tile-stage">
-          <div className="mock support-chat">
-            <div className="q">Should I post this hook at 6pm or 9pm?</div>
-            <div className="ans"><span className="who">Oravini team</span>9pm, your audience peaks after 8:30. Check your Growth Tracker heatmap.</div>
-          </div>
-        </div>
-        <div className="tile-cap">A direct line to the team</div>
-        <div className="tile-sub">Real people answering strategy questions inside the platform. Not a ticket system.</div>
-      </div>
-    </div>
+    <CommunityDuo />
   </div>
 </section>
 
