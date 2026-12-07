@@ -437,6 +437,7 @@ html.calm-light body, html.calm-light { font-family: Inter, "Open Sans", ui-sans
 .oravini-landing .btn{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;padding:12px 22px;border-radius:999px;text-decoration:none}
 .oravini-landing .btn-blue{background:linear-gradient(180deg,var(--blue-bright) 0%,var(--blue-strong) 100%);color:#fff;
     box-shadow:0 6px 16px -6px rgba(46,120,239,.5), inset 0 1px 0 rgba(255,255,255,.35)}
+.oravini-landing .hero-link{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:14.5px;color:var(--ink);text-decoration:none;padding:12px 6px;opacity:.78;transition:opacity .2s}.oravini-landing .hero-link:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}.oravini-landing .hero-cta .hero-link{width:auto}
 .oravini-landing .btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .oravini-landing .btn-navy{background:linear-gradient(180deg,#13295e 0%,#0b1e4b 100%);color:#fff;
     box-shadow:0 6px 16px -6px rgba(11,30,75,.55), inset 0 1px 0 rgba(255,255,255,.18)}

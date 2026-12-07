@@ -203,7 +203,7 @@ export default function Landing() {
     <p>One place to create, analyze, and grow, with AI built in. From your first post to your next 100K.</p>
     <div className="hero-cta">
       <Link href="/audit" className="btn btn-blue">Get started <span>→</span></Link>
-      <a className="btn btn-ghost" href="#dash"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>See the dashboard</a>
+      <a className="hero-link" href="#dash"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>See the dashboard</a>
     </div>
   </div>
   <div className="wrap">
