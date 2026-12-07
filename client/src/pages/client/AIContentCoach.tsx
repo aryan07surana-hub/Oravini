@@ -222,7 +222,7 @@ function IssueCard({ issue, onFix, onApply, fixing }: { issue: any; onFix: ()=>v
               <Check className="w-3 h-3 mr-1"/>{applied?"Applied to script":"Apply fix"}
             </Button>
           )}
-          <Button size="sm" onClick={onFix} disabled={fixing} className="h-6 text-[10px] px-2 bg-primary/20 hover:bg-primary/30 text-primary border border-primary/30">
+          <Button size="sm" onClick={onFix} disabled={fixing} className="h-10 sm:h-6 text-[10px] px-3 sm:px-2 bg-primary/20 hover:bg-primary/30 text-primary border border-primary/30">
             {fixing?<Loader2 className="w-3 h-3 animate-spin"/>:<Wand2 className="w-3 h-3"/>}
             <span className="ml-1">{fixing?"Fixing…":"Fix This Line"}</span>
           </Button>
@@ -1521,7 +1521,7 @@ export default function AIContentCoach() {
                         <p className="text-[11px] truncate" style={{ color:"#5b6675" }} title={hookScore?.weakness}>{hookScoring ? "Scoring your opening line…" : hookScore?.weakness || "Type your first line to score it live"}</p>
                       </div>
                       {hookScore && hookScore.score < 75 && !hookScoring && (
-                        <Button size="sm" onClick={improveHook} disabled={improvingHook} data-testid="btn-improve-hook" className="h-8 px-3 rounded-full text-[11px] font-semibold shrink-0" style={{ background:"#2e78ef", color:"#fff" }}>
+                        <Button size="sm" onClick={improveHook} disabled={improvingHook} data-testid="btn-improve-hook" className="h-10 sm:h-8 px-3 rounded-full text-[11px] font-semibold shrink-0" style={{ background:"#2e78ef", color:"#fff" }}>
                           {improvingHook?<Loader2 className="w-3 h-3 animate-spin"/>:<Wand2 className="w-3 h-3 mr-1"/>}{improvingHook?"":"Improve hook"}
                         </Button>
                       )}

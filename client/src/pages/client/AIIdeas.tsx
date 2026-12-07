@@ -1081,7 +1081,7 @@ function PlatformSchedulePanel({ platform }: { platform: "twitter" | "linkedin" 
             </p>
           </div>
           {isConnected && (
-            <Button variant="ghost" size="sm" onClick={handleDisconnect} disabled={isDisconnecting} className="text-muted-foreground hover:text-red-400 text-xs h-7 px-2">
+            <Button variant="ghost" size="sm" onClick={handleDisconnect} disabled={isDisconnecting} className="text-muted-foreground hover:text-red-400 text-xs h-10 sm:h-7 px-3 sm:px-2">
               Disconnect
             </Button>
           )}
@@ -2094,7 +2094,7 @@ export default function AIIdeas() {
                   </Badge>
                 )}
               </div>
-              <Button variant="outline" size="sm" onClick={handleGenerate} data-testid="button-regenerate" className="text-xs h-8">
+              <Button variant="outline" size="sm" onClick={handleGenerate} data-testid="button-regenerate" className="text-xs h-10 sm:h-8">
                 <RefreshCw className="w-3 h-3 mr-1.5" />
                 Generate more
               </Button>
