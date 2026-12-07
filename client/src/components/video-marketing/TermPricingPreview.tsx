@@ -95,6 +95,18 @@ export default function TermPricingPreview({showInternalNotes=false,onSelectFree
 .elite-list{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 25px;font-size:13px;line-height:1.7;color:rgba(255,255,255,.9);margin-bottom:30px}
 .elite-list span:before{content:"✓";color:#fff;margin-right:8px;font-weight:700}
 .elite-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:#fff;color:var(--blue-deep);font-size:14px;font-weight:700;border-radius:99px;padding:15px 30px;box-shadow:0 10px 24px -10px rgba(0,0,0,.4);transition:transform .2s}
+.elite-card{cursor:pointer;transition:transform .25s ease,box-shadow .25s ease;animation:eliteFloat 5s ease-in-out infinite}
+.elite-card:hover{transform:translateY(-6px) scale(1.01);box-shadow:0 30px 70px rgba(29,95,214,.45)}
+.elite-card:after{content:"";position:absolute;top:0;bottom:0;width:38%;left:-45%;z-index:-1;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);transform:skewX(-18deg);animation:eliteSheen 4.5s ease-in-out infinite}
+.elite-badge{animation:elitePulse 2.2s ease-in-out infinite}
+.elite-link{position:static;animation:eliteBtn 2.4s ease-in-out infinite;transition:transform .2s ease,box-shadow .2s ease}
+.elite-link:before{content:"";position:absolute;inset:0;z-index:2}
+.elite-link:hover,.elite-card:hover .elite-link{transform:translateX(4px) scale(1.05);box-shadow:0 14px 34px rgba(0,0,0,.28)}
+@keyframes eliteFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes eliteSheen{0%,55%{left:-45%}100%{left:130%}}
+@keyframes elitePulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.45)}50%{box-shadow:0 0 0 8px rgba(255,255,255,0)}}
+@keyframes eliteBtn{0%,100%{box-shadow:0 8px 22px rgba(0,0,0,.18)}50%{box-shadow:0 8px 30px rgba(255,255,255,.55)}}
+@media (prefers-reduced-motion:reduce){.elite-card,.elite-card:after,.elite-badge,.elite-link{animation:none}}
 .elite-link:hover{transform:translateY(-1px)}
 .elite-link:focus-visible{outline:3px solid #fff;outline-offset:5px}
 .elite-note{max-width:650px;margin:20px auto 0;font-size:11px;line-height:1.8;color:rgba(255,255,255,.7)}

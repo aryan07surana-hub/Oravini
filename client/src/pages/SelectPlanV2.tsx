@@ -23,7 +23,7 @@ export default function SelectPlanV2(){
  const bookModal=showBook&&<div role="dialog" aria-modal="true" aria-labelledby="book-title" data-testid="book-with-us" style={{position:'fixed',inset:0,zIndex:1000,background:'rgba(16,24,40,.55)',backdropFilter:'blur(4px)',display:'flex',alignItems:'center',justifyContent:'center',padding:20}}>
   <div style={{background:'#fff',borderRadius:24,padding:'44px 36px',maxWidth:480,width:'100%',textAlign:'center',boxShadow:'0 30px 80px rgba(16,24,40,.35)'}}>
    <div style={{fontSize:44,marginBottom:10}}>🚀</div>
-   <h2 id="book-title" style={{fontSize:30,fontWeight:900,margin:'0 0 12px',color:'#101828'}}>Book with us</h2>
+   <h2 id="book-title" style={{fontSize:30,fontWeight:900,margin:'0 0 12px',color:'#101828'}}>Work with us</h2>
    <p style={{fontSize:17,lineHeight:1.5,color:'#475467',margin:'0 0 28px'}}>We help you scale your audience and scale your content.</p>
    <a href={bookUrl} target="_blank" rel="noopener noreferrer" onClick={()=>setTimeout(()=>navigate('/dashboard'),300)} style={{display:'block',background:'linear-gradient(135deg,#2e78ef,#1d5fd6)',color:'#fff',fontWeight:800,fontSize:17,padding:'16px 24px',borderRadius:14,textDecoration:'none',boxShadow:'0 10px 30px rgba(46,120,239,.35)'}}>Book a free call →</a>
    <button type="button" onClick={()=>navigate('/dashboard')} style={{marginTop:14,background:'none',border:'none',color:'#667085',fontSize:14,cursor:'pointer'}}>Maybe later, take me to my dashboard</button>
