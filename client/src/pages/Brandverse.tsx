@@ -2,6 +2,7 @@ import { OraviniMark } from "@/components/OraviniLogo";
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { LaunchVideo } from "@/components/landing/LandingShowcase";
+import WorkWithUsForm from "@/components/workWithUs/WorkWithUsForm";
 const oraviniLogoPath = "/oravini-logo.png";
 
 const EP: Record<string, string> = {
@@ -1410,8 +1411,25 @@ export default function Brandverse() {
               Get My Free Audit First →
             </button>
           </div>
-          <p style={{ marginTop: 22, fontSize: 14, color: "rgba(16,24,40,0.55)" }}>Prefer to write to us first? <a href="/work-with-us/apply?src=pricing" style={{ color: GOLD, fontWeight: 700, textDecoration: "underline" }} data-testid="wwu-apply-link">Send a short application</a></p>
+          <p style={{ marginTop: 22, fontSize: 14, color: "rgba(16,24,40,0.55)" }}>Prefer to write to us first? <a href="#apply" onClick={e => { e.preventDefault(); document.getElementById("apply")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} style={{ color: GOLD, fontWeight: 700, textDecoration: "underline" }} data-testid="wwu-apply-link">Send a short application</a></p>
         </Anim>
+      </section>
+
+      {/* ── Application (end of page) ─────────────────────────── */}
+      <section id="apply" style={{ padding: "90px 24px 110px", background: "linear-gradient(180deg, #ffffff 0%, rgba(46,120,239,0.05) 100%)", borderTop: "1px solid rgba(46,120,239,0.08)" }}>
+        <div style={{ maxWidth: 760, margin: "0 auto" }}>
+          <Anim>
+            <div style={{ textAlign: "center", marginBottom: 34 }}>
+              <div style={{ fontSize: 11, letterSpacing: "0.35em", color: GOLD, textTransform: "uppercase", marginBottom: 14 }}>Apply to work with us</div>
+              <h2 style={{ fontSize: "clamp(28px, 4.5vw, 46px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.03em", margin: 0 }}>Tell us where you are.<br /><span style={{ color: GOLD }}>We'll map the rest.</span></h2>
+            </div>
+          </Anim>
+          <Anim delay={100}>
+            <div style={{ background: "#fff", borderRadius: 24, padding: "clamp(20px, 4vw, 40px)", border: "1px solid rgba(46,120,239,0.14)", boxShadow: "0 30px 70px -30px rgba(46,120,239,0.35)" }}>
+              <WorkWithUsForm embedded />
+            </div>
+          </Anim>
+        </div>
       </section>
 
       {/* Footer */}
