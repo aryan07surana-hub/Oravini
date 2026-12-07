@@ -12,6 +12,7 @@ export const SPA_ROUTES: string[] = [
   "/book-a-call",
   "/add-phone",
   "/work-with-us",
+  "/work-with-us/apply",
   "/admin",
   "/admin/ai-ideas",
   "/admin/ai-video-planner",

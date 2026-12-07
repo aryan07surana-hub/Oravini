@@ -416,7 +416,8 @@ function AppRoutes() {
       <Route path="/blog" component={BlogIndexPage} />
       <Route path="/blog/:slug">{(params) => <BlogPostPage slug={params.slug} />}</Route>
       <Route path="/apply" component={Apply} />
-      <Route path="/work-with-us" component={WorkWithUs} />
+      <Route path="/work-with-us" component={Brandverse} />
+      <Route path="/work-with-us/apply" component={WorkWithUs} />
       <Route path="/audit" component={Audit} />
       <Route path="/select-plan" component={SelectPlan} />
       <Route path="/verify-phone" component={VerifyPhone} />

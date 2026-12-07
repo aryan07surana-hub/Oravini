@@ -24,17 +24,19 @@ export default function TermPricingPreview({showInternalNotes=false,onSelectFree
   fetch("/api/billing/v2/reconcile",{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:pid})})
    .then(async r=>{const j=await r.json().catch(()=>({}));const verified=j.result==="fulfilled"||j.result==="already-fulfilled";setNotice(verified?"Payment verified. Your prepaid plan is active.":j.result==="existing-term"?"You already have an active prepaid term. Your payment is kept for review; contact support.":"We could not verify this payment yet. If you were charged, contact support.");if(verified&&onPaymentVerified){try{await onPaymentVerified();}catch{setNotice("Payment verified. We could not open your dashboard. Reload this page to continue with your current plan.");}}})
    .catch(()=>setNotice("We could not verify this payment yet."));},[status?.fulfillmentOpen]);
+ // Warm the connection to Whop so the hand-off after the checkout is created is as quick as possible.
+ useEffect(()=>{for(const h of ["https://whop.com","https://checkout.whop.com"]){if(document.querySelector(`link[rel=preconnect][href="${h}"]`))continue;const l=document.createElement("link");l.rel="preconnect";l.href=h;document.head.appendChild(l);}},[]);
  const final=!!(status?.checkoutOpen&&status.offers);
  async function selectFree(){if(!status?.freeEnrollmentEnabled||!onSelectFree)return;setBusy("free");setNotice(null);try{await onSelectFree();}catch{setNotice("We could not confirm the 100-credit Free plan. Your current account and plan are unchanged. Please try again.");}finally{setBusy(null);}}
- async function buy(planId:string,termMonths:number){setBusy(planId);setNotice(null);
+ async function buy(planId:string,termMonths:number){setBusy(planId);setNotice(null);let leaving=false;
   try{const r=await fetch("/api/billing/v2/checkout",{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify({planId,termMonths})});
    const j=await r.json().catch(()=>({}));
    if(r.status===401){location.href="/login";return;}
-   if(r.ok&&typeof j.purchaseUrl==="string"&&/^https:\/\/([a-z0-9-]+\.)*whop\.com\//i.test(j.purchaseUrl)){location.href=j.purchaseUrl;return;}
+   if(r.ok&&typeof j.purchaseUrl==="string"&&/^https:\/\/([a-z0-9-]+\.)*whop\.com\//i.test(j.purchaseUrl)){leaving=true;location.assign(j.purchaseUrl);return;}
    setNotice(j.message==="existing-term"?`You already have an active prepaid term until ${new Date(j.endsAt).toLocaleDateString()}. A new term can start after it ends.`:j.message==="legacy-subscriber-migration-required"?"Your current subscription stays as it is. Contact support to move to prepaid terms.":"Checkout is not available right now.");
-  }catch{setNotice("Checkout is not available right now.");}finally{setBusy(null);}}
+  }catch{setNotice("Checkout is not available right now.");}finally{if(!leaving)setBusy(null);}}
  const [selectedTerms,setSelectedTerms]=useState<Record<string,number>>(()=>Object.fromEntries(TERM_PLANS.map(plan=>[plan.id,(plan.terms as readonly number[]).includes(initial)?initial:1])));
- return <main className="pricing-shell"><style>{`
+ return <main className="pricing-shell">{busy!==null&&busy!=="free"&&<div role="status" aria-live="polite" data-testid="checkout-handoff" style={{position:"fixed",inset:0,zIndex:2000,background:"rgba(255,255,255,.94)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:14,fontFamily:"Inter,system-ui,sans-serif",color:"#101828"}}><div style={{width:44,height:44,borderRadius:"50%",border:"4px solid #dbe8ff",borderTopColor:"#2e78ef",animation:"hoSpin .7s linear infinite"}}/><strong style={{fontSize:18}}>Opening secure checkout…</strong><span style={{fontSize:13,color:"#667085"}}>Taking you to Whop</span><style>{"@keyframes hoSpin{to{transform:rotate(360deg)}}"}</style></div>}<style>{`
 .pricing-shell *{box-sizing:border-box}
 .pricing-shell{--blue:#2e78ef;--blue-deep:#1d4ba8;--ink:#101828;--sub:#5b6575;--faint:#8a94a3;--line:#e3e9f3;--tint:#eff5fd;background:#fff;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,sans-serif;max-width:1248px;margin:0 auto;padding:68px 24px 56px;-webkit-font-smoothing:antialiased}
 .eyebrow{display:inline-flex;align-items:center;gap:7px;color:var(--blue);background:var(--tint);border-radius:99px;padding:6px 12px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}

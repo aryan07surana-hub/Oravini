@@ -1410,6 +1410,7 @@ export default function Brandverse() {
               Get My Free Audit First →
             </button>
           </div>
+          <p style={{ marginTop: 22, fontSize: 14, color: "rgba(16,24,40,0.55)" }}>Prefer to write to us first? <a href="/work-with-us/apply?src=pricing" style={{ color: GOLD, fontWeight: 700, textDecoration: "underline" }} data-testid="wwu-apply-link">Send a short application</a></p>
         </Anim>
       </section>
 
