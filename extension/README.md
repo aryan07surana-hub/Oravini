@@ -15,7 +15,7 @@ The extension talks only to these endpoints (server side is built in a separate 
 
 | Step | Request | Notes |
 |---|---|---|
-| Sign in | `POST /api/extension/token` `{email, password}` | Response must contain `token` (`accessToken` / `access_token` also accepted). Stored in `chrome.storage.local`. |
+| Sign in | `POST /api/extension/token` `{email, password}` | Response (verified against `server/routes.ts` on main): `{ token, expiresAt, user }`; 30-day stateless token, stored in `chrome.storage.local`. |
 | List | `GET /api/screen-recordings` | `Authorization: Bearer <token>` |
 | Instant link | `POST /api/screen-recordings/draft` `{title}` -> `{id}` | Bearer. Added in web-recorder PR #117. Link = `<base>/watch-video/<id>`. |
 | Upload | `POST /api/screen-recordings/:id/upload` multipart `video`, `title`, `duration` | Bearer. Added in PR #117. Fills the draft behind the link. |

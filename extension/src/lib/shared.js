@@ -28,7 +28,7 @@ export const watchUrl = (baseUrl, id) => `${baseUrl.replace(/\/+$/, "")}/watch-v
 
 // ───────── Bearer-token auth (chrome-extension:// origins can't use the site's cookies) ─────────
 // Contract (built server-side in a separate PR):
-//   POST /api/extension/token  { email, password }  ->  { token }   (we also accept accessToken / access_token)
+//   POST /api/extension/token  { email, password }  ->  { token, expiresAt, user:{id,name,email} }   (verified against origin/main server/routes.ts)
 //   then every /api/screen-recordings request carries  Authorization: Bearer <token>
 export async function getToken() { const { auth } = await chrome.storage.local.get("auth"); return auth?.token || null; }
 export async function getAuth() { const { auth } = await chrome.storage.local.get("auth"); return auth || null; }
@@ -43,7 +43,7 @@ export async function login(email, password) {
   const data = await r.json().catch(() => ({}));
   const token = data.token || data.accessToken || data.access_token;
   if (!r.ok || !token) throw new Error(data.message || (r.status === 401 ? "Wrong email or password." : `Sign-in failed (${r.status}).`));
-  await chrome.storage.local.set({ auth: { token, email } });
+  await chrome.storage.local.set({ auth: { token, email: data.user?.email || email, expiresAt: data.expiresAt || null } });
   return true;
 }
 
