@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import ClientLayout from "@/components/layout/ClientLayout";
 import { Loader2 } from "lucide-react";
+import { ReelFull } from "@/components/audit/ReelAnalysis";
 import WorkWithUsCta from "@/components/workWithUs/WorkWithUsCta";
 
 const box = "rounded-xl border border-border bg-card p-5 space-y-3";
@@ -51,6 +52,7 @@ export default function AuditReport() {
             <List items={r.plainSummary} />
           </div>
         )}
+        <ReelFull a={r.reelAnalysis} />
         <nav className="text-xs text-muted-foreground flex flex-wrap gap-x-4 gap-y-1" aria-label="Report sections">
           {["Profile analysis", "Strategy", "Monetisation", "90-day roadmap", "30-day plan", "Next steps"].map(x => <span key={x}>{x}</span>)}
         </nav>

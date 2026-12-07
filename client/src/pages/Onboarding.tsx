@@ -461,6 +461,8 @@ export default function Onboarding() {
   const [contactPhone, setContactPhone]       = useState<string | null>(null);
 
   const [, navigate] = useLocation();
+  // Audit signups come here first and are sent on to their full report afterwards.
+  const afterOnboarding = new URLSearchParams(window.location.search).get("next") === "/audit/report" ? "/audit/report" : null;
   const { toast } = useToast();
   const effName = (contactName ?? (user as any)?.name ?? "").trim();
   const effPhone = (contactPhone ?? (user as any)?.phone ?? "").trim();
@@ -508,6 +510,7 @@ export default function Onboarding() {
       queryClient.invalidateQueries({ queryKey: ["/api/user/onboarding-status"] });
       // Once per browser: offer the booking call before plan selection.
       let seen = false; try { seen = localStorage.getItem("oravini_book_call_seen") === "1"; localStorage.setItem("oravini_book_call_seen", "1"); } catch {}
+      if (afterOnboarding) return navigate(afterOnboarding);
       navigate(seen ? "/select-plan" : "/book-a-call?next=/select-plan");
     },
     onError: (e: any) => {
@@ -518,7 +521,7 @@ export default function Onboarding() {
   // ── Early returns AFTER all hooks ─────────────────────────────────────────
   if (isLoading) return null;
   if (!user) return <Redirect to="/login" />;
-  if ((user as any).surveyCompleted) return <Redirect to="/select-plan" />;
+  if ((user as any).surveyCompleted) return <Redirect to={afterOnboarding || "/select-plan"} />;
 
   const total = STEPS.length;
 
