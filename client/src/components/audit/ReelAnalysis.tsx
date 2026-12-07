@@ -5,6 +5,9 @@ const fmt = (n: number) => (n >= 1e6 ? `${+(n / 1e6).toFixed(1)}M` : n >= 1e3 ? 
 const card: React.CSSProperties = { background: "#fff", border: "1px solid rgba(16,24,40,0.08)", borderRadius: 20, padding: 24, marginBottom: 14 };
 const h3: React.CSSProperties = { fontSize: 15, fontWeight: 800, color: "#101828", marginBottom: 12 };
 
+/** Instagram image URLs expire and block hotlinking, so they are served through our cached proxy. */
+export const igImg = (u?: string | null) => (u && /^https:\/\/[^/]*(cdninstagram\.com|fbcdn\.net)\//.test(u) ? `/api/audit/img?u=${encodeURIComponent(u)}` : u || null);
+
 type ReelLite = { shortCode: string; url: string; thumb: string | null; views: number; likes: number; comments: number; hook: string; durationSec: number | null };
 
 export function ReelCard({ reel, tone, note }: { reel: ReelLite; tone: "good" | "bad" | "neutral"; note?: string }) {
@@ -13,7 +16,7 @@ export function ReelCard({ reel, tone, note }: { reel: ReelLite; tone: "good" | 
   return (
     <a href={reel.url} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none", color: "inherit", display: "block" }} data-testid={`reel-${reel.shortCode}`}>
       <div style={{ position: "relative", aspectRatio: "9 / 16", borderRadius: 14, overflow: "hidden", border: `2px solid ${ring}`, background: "linear-gradient(160deg,#dbe8ff,#f1f5ff)" }}>
-        {reel.thumb && !broken && <img src={reel.thumb} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(true)} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />}
+        {reel.thumb && !broken && <img src={igImg(reel.thumb) || undefined} alt={reel.hook ? `Reel: ${reel.hook}` : "Instagram reel"} loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(true)} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />}
         {(!reel.thumb || broken) && <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 30, opacity: 0.55 }}>▶</div>}
         <div style={{ position: "absolute", left: 6, bottom: 6, background: "rgba(16,24,40,0.82)", color: "#fff", borderRadius: 8, padding: "3px 8px", fontSize: 12, fontWeight: 800 }}>▶ {fmt(reel.views)}</div>
         {reel.durationSec != null && <div style={{ position: "absolute", right: 6, top: 6, background: "rgba(16,24,40,0.7)", color: "#fff", borderRadius: 8, padding: "2px 6px", fontSize: 10, fontWeight: 700 }}>{reel.durationSec}s</div>}

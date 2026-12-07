@@ -125,3 +125,13 @@ test("submit: reels fetched within budget feed the report; failure falls back wi
     assert.equal(r.status, 200); assert.equal(!!j.teaser.reels, expectReels); if (expectReels) assert.equal(j.teaser.reels.count, 12);
   }
 });
+test("image proxy only accepts Instagram CDN https urls and caches the bytes", async () => {
+  const { isIgImageUrl, cacheImage, proxiedImage } = await import("../server/auditFlow/imageProxy");
+  assert.equal(isIgImageUrl("https://scontent-x.cdninstagram.com/v/a.jpg"), true);
+  for (const bad of ["http://scontent.cdninstagram.com/a.jpg", "https://evil.com/a.jpg", "https://cdninstagram.com.evil.com/a.jpg", "https://169.254.169.254/x", "javascript:1"]) assert.equal(isIgImageUrl(bad), false, bad);
+  assert.equal(proxiedImage("https://evil.com/a.jpg"), null);
+  let calls = 0; const url = "https://scontent-t.cdninstagram.com/v/" + Date.now() + ".jpg";
+  const f: any = async () => { calls++; return new Response(new Uint8Array([1, 2, 3]), { headers: { "content-type": "image/jpeg" } }); };
+  assert.equal(await cacheImage(url, f), true); assert.equal(await cacheImage(url, f), true); assert.equal(calls, 1);
+  assert.equal(await cacheImage(url + "x", (async () => new Response("no", { headers: { "content-type": "text/html" } })) as any), false);
+});

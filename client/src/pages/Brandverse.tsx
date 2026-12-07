@@ -647,7 +647,7 @@ function Chatbot({ onBookStrategy }: { onBookStrategy: () => void }) {
         >
           {/* Header */}
           <div style={{ padding: "16px 18px", borderBottom: `1px solid ${GOLD}18`, display: "flex", alignItems: "center", gap: 12, background: "linear-gradient(180deg, rgba(46,120,239,0.06), transparent)" }}>
-            <div style={{ width: 36, height: 36, borderRadius: 10, background: `linear-gradient(135deg, ${GOLD_BRIGHT}, ${GOLD})`, display: "flex", alignItems: "center", justifyContent: "center", color: "#ffffff", fontWeight: 900, fontSize: 16 }}>O</div>
+            <div style={{ width: 36, height: 36, borderRadius: 10, background: "#fff", border: `1px solid ${GOLD}30`, display: "flex", alignItems: "center", justifyContent: "center" }}><OraviniMark size={20} /></div>
             <div style={{ flex: 1 }}>
               <div style={{ fontSize: 14, fontWeight: 800, color: "#101828" }}>Oravini Assistant</div>
               <div style={{ fontSize: 11, color: GOLD, display: "flex", alignItems: "center", gap: 6 }}>
@@ -1003,6 +1003,7 @@ function FAQ() {
 export default function Brandverse() {
   const [, nav] = useLocation();
   const [showStrategy, setShowStrategy] = useState(false);
+  const fromPlan = new URLSearchParams(window.location.search).get("from") === "plan";
   useScrollAnim();
   useEffect(() => { window.scrollTo(0, 0); }, []);
   const openStrategy = () => setShowStrategy(true);
@@ -1027,6 +1028,7 @@ export default function Brandverse() {
             <OraviniMark size={30} />
           </button>
           <div style={{ display: "flex", gap: 12 }}>
+            {fromPlan && <button onClick={() => nav("/dashboard")} data-testid="wwu-skip" style={{ background: GOLD, border: "none", borderRadius: 8, color: "#fff", fontSize: 13, fontWeight: 700, padding: "8px 16px", cursor: "pointer" }}>Skip to my dashboard →</button>}
             <button onClick={() => nav("/login")} style={{ background: "none", border: "1px solid rgba(16,24,40,0.15)", borderRadius: 8, color: "rgba(16,24,40,0.82)", fontSize: 13, fontWeight: 600, padding: "8px 18px", cursor: "pointer" }}
               onMouseEnter={e => { e.currentTarget.style.borderColor = `${GOLD}55`; e.currentTarget.style.color = GOLD; }}
               onMouseLeave={e => { e.currentTarget.style.borderColor = "rgba(16,24,40,0.15)"; e.currentTarget.style.color = "rgba(16,24,40,0.82)"; }}>
