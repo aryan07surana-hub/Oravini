@@ -1,3 +1,4 @@
+import { PREVIEWS, TOOL_PREVIEW_CSS, useToolInView } from "./LandingToolPreviews";
 import { Radio, MessageCircle, Sparkles, CalendarDays, Video, Target, BarChart2, LayoutGrid, Scissors, Palette, Layers, Users, Bot, Film } from "lucide-react";
 
 /* More platform content for the landing page. Blue and white only.
@@ -77,10 +78,21 @@ const TOOLS = [
   { i: Film, t: "Video Editor", d: "Trim, caption and export short videos without leaving the platform." },
 ];
 
+function ToolCard({ t, i }: { t: (typeof TOOLS)[number]; i: number }) {
+  const { ref, run, seen, delay } = useToolInView(i);
+  const P = PREVIEWS[t.t];
+  return (
+    <div ref={ref} className={"tool" + (seen ? " seen" : "") + (run ? " run" : "")} style={{ ["--rd" as any]: delay }}>
+      <div className="tp" aria-hidden="true">{P && <P />}</div>
+      <div className="hd"><div className="ti"><t.i size={18} strokeWidth={2} /></div><h3>{t.t}</h3></div><p>{t.d}</p>
+    </div>
+  );
+}
+
 export function ToolGrid() {
   return (
     <section id="tools" style={{ background: "#f7fafe", borderTop: "1px solid var(--line)", borderBottom: "1px solid var(--line)" }}>
-      <style>{CSS}</style>
+      <style>{CSS + TOOL_PREVIEW_CSS}</style>
       <div className="wrap">
         <div className="sec-head center">
           <span className="eyebrow"><span className="dot"></span>The full toolkit</span>
@@ -88,9 +100,7 @@ export function ToolGrid() {
           <p>Your ideas, posts, leads and webinars all share the same data, so nothing gets copied between apps.</p>
         </div>
         <div className="tools-grid">
-          {TOOLS.map(t => (
-            <div className="tool" key={t.t}><div className="ti"><t.i size={20} strokeWidth={2} /></div><h3>{t.t}</h3><p>{t.d}</p></div>
-          ))}
+          {TOOLS.map((t, i) => <ToolCard key={t.t} t={t} i={i} />)}
         </div>
       </div>
     </section>

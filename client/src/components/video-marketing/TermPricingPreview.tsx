@@ -92,6 +92,8 @@ export default function TermPricingPreview({showInternalNotes=false,onSelectFree
 .elite-card:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:38px 38px;-webkit-mask-image:radial-gradient(ellipse at 80% 0,#000 10%,transparent 70%);mask-image:radial-gradient(ellipse at 80% 0,#000 10%,transparent 70%)}
 .elite-card:after{content:"";position:absolute;top:-20%;bottom:-20%;width:34%;left:-50%;z-index:-1;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.2),transparent);transform:skewX(-18deg);animation:eliteSheen 6s ease-in-out infinite}
 .elite-card:hover{transform:translateY(-4px);box-shadow:0 40px 80px -30px rgba(23,54,155,.95),inset 0 0 0 1px rgba(255,255,255,.3)}
+/* the landing page styles ".oravini-landing section" with higher specificity, so pin the card padding */
+.pricing-shell section.elite-card{padding:28px 22px 26px}
 .elite-top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
 .elite-logo{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.96);box-shadow:0 8px 22px -8px rgba(0,0,0,.45)}
 .elite-badge{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:99px;padding:7px 13px;font-size:10px;letter-spacing:.12em;font-weight:700;text-transform:uppercase;animation:elitePulse 2.6s ease-in-out infinite}
@@ -109,7 +111,7 @@ export default function TermPricingPreview({showInternalNotes=false,onSelectFree
 .elite-card:hover .elite-arrow{transform:translateX(5px)}
 .elite-link:focus-visible{outline:3px solid #fff;outline-offset:4px}
 .elite-note{font-size:12px;line-height:1.7;color:rgba(255,255,255,.72);margin:0}
-@media(min-width:820px){.elite-card{grid-template-columns:1.35fr 1fr;align-items:center;gap:44px;padding:48px 52px}.elite-cta{padding:26px;border-radius:20px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2)}}
+@media(min-width:820px){.elite-card{grid-template-columns:1.35fr 1fr;align-items:center;gap:44px}.pricing-shell section.elite-card{padding:48px 52px}.elite-cta{padding:26px;border-radius:20px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2)}}
 @keyframes eliteSheen{0%,50%{left:-50%}100%{left:140%}}
 @keyframes elitePulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.4)}50%{box-shadow:0 0 0 8px rgba(255,255,255,0)}}
 @keyframes eliteBtn{0%,100%{box-shadow:0 14px 34px -10px rgba(0,0,0,.5)}50%{box-shadow:0 14px 38px -6px rgba(180,210,255,.7)}}
