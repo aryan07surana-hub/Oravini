@@ -541,7 +541,7 @@ export default function Onboarding() {
       case 10: return !!weeklyTime;
       case 11: return platforms.length > 0;
       case 12: return true; // socialLink is optional
-      case 13: return heardAbout.length > 0 && !(heardAbout.includes("Other") && !otherHeard.trim());
+      case 13: return !(heardAbout.includes("Other") && !otherHeard.trim()); // optional: may be left empty
       case 14: return effName.length > 1 && effPhone.replace(/\D/g, "").length >= 7;
       default: return false;
     }
@@ -566,6 +566,14 @@ export default function Onboarding() {
     (step === 2 && struggles.includes("Other") && !otherStruggle.trim()) ||
     (step === 4 && descriptor === "Other" && !otherDescriptor.trim()) ||
     (step === 13 && heardAbout.includes("Other") && !otherHeard.trim());
+
+  // Optional steps can be skipped: whatever was typed or picked there is cleared so nothing half-filled is saved.
+  const skipOptional = () => {
+    if (step === 12) { setInstagramLink(""); setYoutubeLink(""); }
+    if (step === 13) { setHeardAbout([]); setOtherHeard(""); }
+    setStep(s => s + 1);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   const handleNext = () => {
     if (!canAdvance()) return;
@@ -864,6 +872,20 @@ export default function Onboarding() {
                 ? "Continue →"
                 : "See Pricing →"}
           </button>
+          {(step === 12 || step === 13) && !saveMut.isPending && (
+            <button
+              type="button"
+              data-testid="button-onboarding-skip"
+              onClick={skipOptional}
+              style={{
+                width: "100%", marginTop: 6, padding: "10px",
+                background: "transparent", border: "none",
+                color: "rgba(16,24,40,0.55)", fontSize: 13, fontWeight: 600, cursor: "pointer", textDecoration: "underline",
+              }}
+            >
+              Skip for now
+            </button>
+          )}
           {step > 0 && (
             <button
               type="button"
