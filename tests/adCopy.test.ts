@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import {
   AD_COPY_CHARGE_CREDITS,
   AD_COPY_LIMITS,
+  AD_COPY_DAILY_CAP,
+  createDailyCap,
   validateAdCopyInput,
   parseAdCopyResult,
   clampText,
@@ -26,16 +28,17 @@ function makeDeps(over: Partial<AdCopyDeps> = {}) {
     generateJson: async () => JSON.stringify(good),
     deductCredits: async () => { calls.deduct++; return { success: true, balance: {} as any }; },
     refundCredits: async () => { calls.refund++; },
+    dailyCap: createDailyCap(),
     ...over,
   };
   return { deps, calls };
 }
 
 async function run(handler: any, body: any, user: any = { id: "u1", plan: "pro", role: "user" }) {
-  let status = 200; let json: any;
-  const res: any = { status(c: number) { status = c; return res; }, json(b: any) { json = b; return res; } };
+  let status = 200; let json: any; const headers: Record<string, string> = {};
+  const res: any = { status(c: number) { status = c; return res; }, json(b: any) { json = b; return res; }, setHeader(k: string, v: string) { headers[k] = v; } };
   await handler({ body, user } as any, res);
-  return { status, json };
+  return { status, json, headers };
 }
 
 const validBody = { product: "Standing desk", audience: "Remote workers", goal: "Website visits" };
@@ -179,4 +182,83 @@ test("wiring check: with an injected charge of 2 the deduction uses the 402 shap
   await run(createAdCopyHandler(failing.deps, 2), validBody);
   assert.equal(failing.calls.deduct, 1);
   assert.equal(failing.calls.refund, 1);
+});
+
+// ── daily cap ─────────────────────────────────────────────────────────────
+test("daily cap constant is 20", () => {
+  assert.equal(AD_COPY_DAILY_CAP, 20);
+});
+
+test("under the cap: 20 requests succeed, the 21st gets 429 with a clear message and Retry-After", async () => {
+  const { deps, calls } = makeDeps();
+  const handler = createAdCopyHandler(deps);
+  for (let i = 0; i < AD_COPY_DAILY_CAP; i++) assert.equal((await run(handler, validBody)).status, 200);
+  const r = await run(handler, validBody);
+  assert.equal(r.status, 429);
+  assert.match(r.json.message, /Daily limit reached/);
+  assert.equal(r.json.dailyLimitReached, true);
+  assert.ok(Number(r.headers["Retry-After"]) > 0);
+  assert.equal(calls.deduct, 0); // still no deduction when capped
+});
+
+test("cap is per user", async () => {
+  const { deps } = makeDeps();
+  const handler = createAdCopyHandler(deps);
+  for (let i = 0; i < AD_COPY_DAILY_CAP; i++) await run(handler, validBody);
+  assert.equal((await run(handler, validBody)).status, 429);
+  assert.equal((await run(handler, validBody, { id: "u2", plan: "pro", role: "user" })).status, 200);
+});
+
+test("admins follow the same cap", async () => {
+  const { deps } = makeDeps();
+  const handler = createAdCopyHandler(deps);
+  const admin = { id: "a1", plan: "elite", role: "admin" };
+  for (let i = 0; i < AD_COPY_DAILY_CAP; i++) await run(handler, validBody, admin);
+  assert.equal((await run(handler, validBody, admin)).status, 429);
+});
+
+test("failed generations (500, 502) and invalid requests (400) do not count", async () => {
+  let mode: "throw" | "bad" | "ok" = "throw";
+  const { deps } = makeDeps({ generateJson: async () => { if (mode === "throw") throw new Error("down"); return mode === "bad" ? "{}" : JSON.stringify(good); } });
+  const handler = createAdCopyHandler(deps);
+  for (let i = 0; i < 15; i++) assert.equal((await run(handler, validBody)).status, 500);
+  mode = "bad";
+  for (let i = 0; i < 15; i++) assert.equal((await run(handler, validBody)).status, 502);
+  for (let i = 0; i < 15; i++) assert.equal((await run(handler, { product: "x" })).status, 400);
+  mode = "ok";
+  for (let i = 0; i < AD_COPY_DAILY_CAP; i++) assert.equal((await run(handler, validBody)).status, 200);
+  assert.equal((await run(handler, validBody)).status, 429);
+});
+
+test("concurrent requests cannot exceed the cap", async () => {
+  const { deps } = makeDeps({ generateJson: async () => { await new Promise((r) => setTimeout(r, 5)); return JSON.stringify(good); } });
+  const handler = createAdCopyHandler(deps);
+  const rs = await Promise.all(Array.from({ length: AD_COPY_DAILY_CAP + 5 }, () => run(handler, validBody)));
+  assert.equal(rs.filter((r) => r.status === 200).length, AD_COPY_DAILY_CAP);
+  assert.equal(rs.filter((r) => r.status === 429).length, 5);
+});
+
+test("day rollover (UTC) resets the counter", async () => {
+  let t = new Date("2026-12-08T23:59:00Z");
+  const { deps } = makeDeps({ dailyCap: createDailyCap(AD_COPY_DAILY_CAP, () => t) });
+  const handler = createAdCopyHandler(deps);
+  for (let i = 0; i < AD_COPY_DAILY_CAP; i++) await run(handler, validBody);
+  const capped = await run(handler, validBody);
+  assert.equal(capped.status, 429);
+  assert.equal(capped.headers["Retry-After"], "60");
+  t = new Date("2026-12-09T00:00:01Z");
+  assert.equal((await run(handler, validBody)).status, 200);
+});
+
+test("a release after rollover does not reduce the new day's count", () => {
+  let t = new Date("2026-12-08T23:59:59Z");
+  const cap = createDailyCap(2, () => t);
+  assert.equal(cap.tryReserve("u"), true);
+  t = new Date("2026-12-09T00:00:01Z");
+  assert.equal(cap.tryReserve("u"), true); // new day: 1
+  cap.release("u"); // 0 for the new day
+  cap.release("u"); // no-op below zero
+  assert.equal(cap.tryReserve("u"), true);
+  assert.equal(cap.tryReserve("u"), true);
+  assert.equal(cap.tryReserve("u"), false);
 });

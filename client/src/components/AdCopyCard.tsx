@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, ApiError } from "@/lib/queryClient";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -60,7 +60,12 @@ export default function AdCopyCard() {
   const generate = useMutation<AdCopyResult>({
     mutationFn: () => apiRequest("POST", "/api/ads/generate-copy", { product, audience, goal }),
     onMutate: () => setError(null),
-    onError: (e: any) => setError(e?.message || "Could not generate ad copy."),
+    onError: (e: any) =>
+      setError(
+        e instanceof ApiError && e.status === 429
+          ? "You've reached today's ad copy limit. It resets at midnight UTC, so please try again tomorrow."
+          : e?.message || "Could not generate ad copy."
+      ),
   });
 
   const ready = product.trim() && audience.trim() && goal.trim();

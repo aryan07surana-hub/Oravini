@@ -10,6 +10,9 @@ import { aiChatJson } from "../aiService";
  */
 export const AD_COPY_CHARGE_CREDITS = 0;
 
+/** Max successful generations per user per UTC calendar day while the credit charge is disabled. */
+export const AD_COPY_DAILY_CAP = 20;
+
 // Meta-style field limits enforced on the model output.
 export const AD_COPY_LIMITS = {
   primaryText: 125,
@@ -144,11 +147,54 @@ export function buildAdCopyPrompts(input: AdCopyInput, brandVoiceBlock: string):
   return { system, user: lines.join("\n") };
 }
 
+export interface DailyCap {
+  /** Reserve one slot for the user today. Returns false when the cap is reached. */
+  tryReserve(userId: string): boolean;
+  /** Give back a slot reserved today (a failed generation does not count). */
+  release(userId: string): void;
+  /** Seconds until the next UTC midnight. */
+  secondsUntilReset(): number;
+}
+
+const utcDay = (d: Date) => d.toISOString().slice(0, 10);
+
+/**
+ * In-process per-user counter keyed by UTC calendar day.
+ * Resets on server restart and is per instance (not shared across processes).
+ */
+export function createDailyCap(limit: number = AD_COPY_DAILY_CAP, now: () => Date = () => new Date()): DailyCap {
+  const counts = new Map<string, { day: string; count: number }>();
+  return {
+    tryReserve(userId) {
+      const day = utcDay(now());
+      if (counts.size > 10000) for (const [k, v] of counts) if (v.day !== day) counts.delete(k);
+      const e = counts.get(userId);
+      if (!e || e.day !== day) { counts.set(userId, { day, count: 1 }); return limit > 0; }
+      if (e.count >= limit) return false;
+      e.count++;
+      return true;
+    },
+    release(userId) {
+      const e = counts.get(userId);
+      if (e && e.day === utcDay(now()) && e.count > 0) e.count--;
+    },
+    secondsUntilReset() {
+      const n = now();
+      const next = Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + 1);
+      return Math.max(1, Math.ceil((next - n.getTime()) / 1000));
+    },
+  };
+}
+
+const defaultCap = createDailyCap();
+
 export interface AdCopyDeps {
   getBrandVoiceProfile: (userId: string) => Promise<BrandVoiceLike | undefined | null>;
   generateJson: (system: string, user: string) => Promise<string>;
   deductCredits: typeof storage.deductCredits;
   refundCredits: typeof storage.refundCredits;
+  /** Daily generation cap; defaults to the shared in-process one. */
+  dailyCap?: DailyCap;
 }
 
 const defaultDeps: AdCopyDeps = {
@@ -168,32 +214,45 @@ export function createAdCopyHandler(deps: AdCopyDeps = defaultDeps, chargeCredit
       const user = req.user as any;
       let charged = false;
 
-      // Credit charge: skipped entirely while AD_COPY_CHARGE_CREDITS is 0.
-      if (chargeCredits > 0 && user.role !== "admin") {
-        const credit = await deps.deductCredits(user.id, chargeCredits, "ai_ad_copy", "AI ad copy generation", user.plan || "free");
-        if (!credit.success) return res.status(402).json({ message: credit.message, insufficientCredits: true, balance: credit.balance });
-        charged = true;
+      // Daily cap (admins included). Reserved before the model call, released if generation fails.
+      const cap = deps.dailyCap ?? defaultCap;
+      if (!cap.tryReserve(user.id)) {
+        res.setHeader("Retry-After", String(cap.secondsUntilReset()));
+        return res.status(429).json({ message: `Daily limit reached: ${AD_COPY_DAILY_CAP} ad copy generations per day. It resets at midnight UTC.`, dailyLimitReached: true });
       }
-      const refund = async () => {
-        if (charged) await deps.refundCredits(user.id, chargeCredits, "ai_ad_copy", "Refund: ad copy generation failed", user.plan || "free").catch(() => {});
-      };
-
-      let brandVoiceBlock = "";
+      let completed = false;
       try {
-        brandVoiceBlock = buildBrandVoiceBlock(await deps.getBrandVoiceProfile(user.id));
-      } catch {
-        // Brand voice is optional; generate without it.
-      }
 
-      const { system, user: userPrompt } = buildAdCopyPrompts(parsed.value, brandVoiceBlock);
-      let raw: string;
-      try { raw = await deps.generateJson(system, userPrompt); } catch (err) { await refund(); throw err; }
-      const result = parseAdCopyResult(raw);
-      if (!result) {
-        await refund();
-        return res.status(502).json({ message: "The AI returned an unusable response. Please try again." });
+        // Credit charge: skipped entirely while AD_COPY_CHARGE_CREDITS is 0.
+        if (chargeCredits > 0 && user.role !== "admin") {
+          const credit = await deps.deductCredits(user.id, chargeCredits, "ai_ad_copy", "AI ad copy generation", user.plan || "free");
+          if (!credit.success) return res.status(402).json({ message: credit.message, insufficientCredits: true, balance: credit.balance });
+          charged = true;
+        }
+        const refund = async () => {
+          if (charged) await deps.refundCredits(user.id, chargeCredits, "ai_ad_copy", "Refund: ad copy generation failed", user.plan || "free").catch(() => {});
+        };
+
+        let brandVoiceBlock = "";
+        try {
+          brandVoiceBlock = buildBrandVoiceBlock(await deps.getBrandVoiceProfile(user.id));
+        } catch {
+          // Brand voice is optional; generate without it.
+        }
+
+        const { system, user: userPrompt } = buildAdCopyPrompts(parsed.value, brandVoiceBlock);
+        let raw: string;
+        try { raw = await deps.generateJson(system, userPrompt); } catch (err) { await refund(); throw err; }
+        const result = parseAdCopyResult(raw);
+        if (!result) {
+          await refund();
+          return res.status(502).json({ message: "The AI returned an unusable response. Please try again." });
+        }
+        completed = true;
+        return res.json(result);
+      } finally {
+        if (!completed) cap.release(user.id);
       }
-      return res.json(result);
     } catch (e: any) {
       console.error("[adCopy] generation failed:", e?.message);
       return res.status(500).json({ message: "Could not generate ad copy. Please try again." });
