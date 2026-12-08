@@ -16152,6 +16152,7 @@ Return JSON only:
   // Configure with GHL_API_KEY (+ optional GHL_LOCATION_ID, GHL_PIPELINE_ID, GHL_STAGE_ID).
   registerCrmRoutes(app);
   registerContentDnaRoutes(app, requireAuth);
+  (await import("./routes/index")).registerWinnersRoutes(app, requireAuth); // Winners board
 
   // ── CRM Suite (native, GHL-style — Contacts · Pipelines · Activities · Tasks) ─
   await bootstrapCrmSuite().catch(err => console.error("[crm-suite] bootstrap failed:", err));

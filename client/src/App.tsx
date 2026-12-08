@@ -169,6 +169,7 @@ import VideoClipEditor from "@/pages/client/VideoClipEditor";
 import ScreenRecorder from "@/pages/client/ScreenRecorder";
 import RepurposePage from "@/pages/client/Repurpose";
 import HookLibraryPage from "@/pages/client/HookLibrary";
+import WinnersBoardPage from "@/pages/client/Winners";
 import CaptionWriterPage from "@/pages/client/CaptionWriter";
 import WebinarStudio from "@/pages/client/WebinarStudio";
 import WebinarAnalytics from "@/pages/client/WebinarAnalytics";
@@ -536,6 +537,7 @@ function AppRoutes() {
       <Route path="/crm">{() => <Guard component={V_ClientCRM} />}</Route>
       <Route path="/repurpose">{() => <Guard component={RepurposePage} />}</Route>
       <Route path="/hook-library">{() => <Guard component={HookLibraryPage} />}</Route>
+      <Route path="/winners">{() => <Guard component={WinnersBoardPage} />}</Route>
       <Route path="/caption-writer">{() => <Guard component={CaptionWriterPage} />}</Route>
 
 
