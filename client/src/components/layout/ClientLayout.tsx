@@ -24,7 +24,7 @@ const oraviniLogoPath = "/oravini-logo.png";
 import LowCreditsBanner from "@/components/LowCreditsBanner";
 import UpgradeModal from "@/components/UpgradeModal";
 import { GlobalRecorderProvider, useGlobalRecorder, type RecMode } from "@/lib/globalRecorder";
-import { Circle, Monitor, Camera, Mic as MicIcon, MicOff, Eye } from "lucide-react";
+import { Circle, Monitor, Camera, Mic as MicIcon, MicOff, Eye, Mail } from "lucide-react";
 
 const GOLD = "#2e78ef";
 
@@ -371,6 +371,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
                 }),
                 ...((user as any)?.plan === "elite" ? [{ href: "/progress", label: "Project Tracker", icon: TrendingUp }] : []),
                 ...((user as any)?.plan === "elite" ? [{ href: "/crm", label: "CRM", icon: Database }] : []),
+                ...((user as any)?.plan === "elite" ? [{ href: "/email-sequences", label: "Email Sequences", icon: Mail }] : []),
               ].map(({ href, label, icon: Icon, group }: any) => {
                 const active = href === "/tracking"
                   ? (location === "/tracking" || location.startsWith("/tracking/content"))

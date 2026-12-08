@@ -66,6 +66,8 @@ export const SPA_ROUTES: string[] = [
   "/content-tracking",
   "/credits",
   "/crm",
+  "/email-sequences",
+  "/email-sequences/:id",
   "/dashboard",
   "/data-deletion",
   "/dm-automation",

@@ -4,6 +4,7 @@ import { log } from "./index";
 import { getConnectedIGAccount, syncPostByPermalink } from "./meta";
 import { extractYouTubeVideoId, getYouTubeVideoStats } from "./youtube";
 import { aiChatJson } from "./aiService";
+import { processEmSequences } from "./emailSequences/runner";
 import { WEBINAR_OUTBOUND_DISABLED, noteWebinarOutboundDisabled } from "./webinarOutboundDisabled";
 import { newApifyMeter, meterSummary, fetchProfile, normalizeHandle, getDormantHandles, isUnchangedSnapshot, postsPerWeekFromTimestamps, generateWeeklyBrief } from "./competitorIntel";
 
@@ -1346,6 +1347,7 @@ export function startCronJobs() {
   cron.schedule("*/15 * * * *", sendBookingReminders);
   cron.schedule("*/15 * * * *", sendFollowUpEmails);
   cron.schedule("0 * * * *", processEmailSequences);
+  cron.schedule("5 * * * *", () => { processEmSequences().catch(() => {}); }); // client em_* sequences via each user's own SMTP
   cron.schedule("*/2 * * * *", processSmsSequences);
   log("Cron jobs scheduled — auto-sync 3AM; IG tracker 6AM; competitor watch every 2h; daily ideas 9AM; weekly digest Monday 9AM; weekly brief Monday 10:17; schedulers every 5 min; reminders + follow-ups every 15 min; email sequences hourly; SMS sequences every 2 min", "cron");
 }
