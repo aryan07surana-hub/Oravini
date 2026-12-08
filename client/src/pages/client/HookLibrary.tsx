@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import ClientLayout from "@/components/layout/ClientLayout";
 import { useToast } from "@/hooks/use-toast";
@@ -8,20 +8,20 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Anchor, Search, Copy, Check, RefreshCw, Wand2,
   Flame, HelpCircle, TrendingUp, Zap, Users,
-  AlertTriangle, BookOpen, X, ChevronRight,
+  AlertTriangle, BookOpen, X, ChevronRight, ChevronDown, Eye,
 } from "lucide-react";
+import { Link } from "wouter";
 
 /* ── Tokens ────────────────────────────────────────────────────── */
 const GOLD        = "#2e78ef";
 const GOLD_BG     = "rgba(46,120,239,0.08)";
 const GOLD_BORDER = "rgba(46,120,239,0.22)";
-const CARD        = "rgba(16,16,26,0.92)";
 const BORDER      = "rgba(255,255,255,0.06)";
 const BORDER_MED  = "rgba(255,255,255,0.10)";
 const SURFACE     = "rgba(10,10,18,0.98)";
 
 /* ── Hook categories ───────────────────────────────────────────── */
-const CATEGORIES = [
+const TEMPLATE_CATEGORIES = [
   { id: "all",           label: "All",           icon: BookOpen,      color: "#94a3b8" },
   { id: "curiosity",     label: "Curiosity Gap", icon: HelpCircle,    color: "#5b9bf5" },
   { id: "controversy",   label: "Hot Take",      icon: Flame,         color: "#fb923c" },
@@ -33,7 +33,7 @@ const CATEGORIES = [
   { id: "question",      label: "Question",      icon: HelpCircle,    color: "#fbbf24" },
 ] as const;
 
-type CategoryId = typeof CATEGORIES[number]["id"];
+type CategoryId = typeof TEMPLATE_CATEGORIES[number]["id"];
 
 /* ── Hook database ─────────────────────────────────────────────── */
 interface HookTemplate {
@@ -107,15 +107,16 @@ const HOOKS: HookTemplate[] = [
 ];
 
 /* ── Copy button ───────────────────────────────────────────────── */
-function CopyBtn({ text, size = "sm" }: { text: string; size?: "sm" | "xs" }) {
+function CopyBtn({ text, size = "sm", onCopy }: { text: string; size?: "sm" | "xs"; onCopy?: () => void }) {
   const [copied, setCopied] = useState(false);
   function copy() {
     navigator.clipboard.writeText(text);
+    onCopy?.();
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }
   return (
-    <button onClick={copy}
+    <button onClick={copy} data-testid="copy-hook"
       className={`flex items-center gap-1 rounded-lg font-semibold transition-all ${size === "xs" ? "px-2 py-1 text-[10px]" : "px-2.5 py-1.5 text-xs"}`}
       style={copied
         ? { background: "rgba(34,197,94,0.12)", color: "#4ade80", border: "1px solid rgba(34,197,94,0.25)" }
@@ -129,11 +130,11 @@ function CopyBtn({ text, size = "sm" }: { text: string; size?: "sm" | "xs" }) {
 
 /* ── Hook card ─────────────────────────────────────────────────── */
 function HookCard({ hook, onCustomize }: { hook: HookTemplate; onCustomize: (h: HookTemplate) => void }) {
-  const cat = CATEGORIES.find(c => c.id === hook.category)!;
+  const cat = TEMPLATE_CATEGORIES.find(c => c.id === hook.category)!;
   return (
     <motion.div layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-      className="rounded-xl border flex flex-col gap-3 p-4 group"
-      style={{ background: CARD, borderColor: BORDER }}>
+      className="rounded-xl border flex flex-col gap-3 p-4 group bg-card"
+      style={{ borderColor: BORDER_MED }}>
       {/* Category + power */}
       <div className="flex items-center justify-between">
         <span className="text-[10px] font-bold px-2 py-0.5 rounded-md"
@@ -150,7 +151,7 @@ function HookCard({ hook, onCustomize }: { hook: HookTemplate; onCustomize: (h: 
 
       {/* Template */}
       <div>
-        <p className="text-[11px] font-bold text-white leading-relaxed font-mono">{hook.template}</p>
+        <p className="text-[11px] font-bold leading-relaxed font-mono text-foreground">{hook.template}</p>
       </div>
 
       {/* Example */}
@@ -183,7 +184,7 @@ function HookCard({ hook, onCustomize }: { hook: HookTemplate; onCustomize: (h: 
 }
 
 /* ── Customize panel ───────────────────────────────────────────── */
-function CustomizePanel({ hook, onClose }: { hook: HookTemplate; onClose: () => void }) {
+function CustomizePanel({ hook, onClose }: { hook: { template: string; example: string }; onClose: () => void }) {
   const { toast } = useToast();
   const [niche, setNiche] = useState("");
   const [platform, setPlatform] = useState("instagram");
@@ -196,7 +197,7 @@ function CustomizePanel({ hook, onClose }: { hook: HookTemplate; onClose: () => 
         niche,
         platform,
         examples: hook.example,
-      }).then(r => r.json()),
+      }),
     onSuccess: (data: any) => {
       setResults(data.hooks || []);
     },
@@ -284,125 +285,194 @@ function CustomizePanel({ hook, onClose }: { hook: HookTemplate; onClose: () => 
   );
 }
 
+/* ── Live hooks (from /api/hooks) ──────────────────────────────── */
+interface LiveHook {
+  id: string; hook: string; hookType: string; platform: string; niche: string;
+  viralScore: number; avgViews: number; avgEngagement: number; usageCount: number; source: string;
+}
+
+const LIVE_CATEGORIES = [
+  { id: "all",         label: "All",         icon: BookOpen,      color: "#94a3b8" },
+  { id: "curiosity",   label: "Curiosity",   icon: HelpCircle,    color: "#5b9bf5" },
+  { id: "controversy", label: "Hot Take",    icon: Flame,         color: "#fb923c" },
+  { id: "pain_point",  label: "Pain Point",  icon: AlertTriangle, color: "#f87171" },
+  { id: "storytelling",label: "Story",       icon: BookOpen,      color: "#60a5fa" },
+  { id: "authority",   label: "Authority",   icon: TrendingUp,    color: "#4ade80" },
+  { id: "education",   label: "Education",   icon: Zap,           color: "#e879f9" },
+  { id: "proof",       label: "Proof",       icon: Users,         color: "#34d399" },
+  { id: "question",    label: "Question",    icon: HelpCircle,    color: "#fbbf24" },
+] as const;
+
+const SOURCE_LABEL: Record<string, string> = { ai_generated: "From competitor study", admin_curated: "Curated", user_content: "From real content" };
+const compact = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : n >= 1000 ? `${Math.round(n / 100) / 10}K` : String(n));
+
+function LiveHookCard({ hook, onCopied, onCustomize }: { hook: LiveHook; onCopied: (id: string) => void; onCustomize: (h: LiveHook) => void }) {
+  const cat = LIVE_CATEGORIES.find(c => c.id === hook.hookType) ?? LIVE_CATEGORIES[0];
+  return (
+    <motion.div layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} data-testid="live-hook-card"
+      className="rounded-xl border flex flex-col gap-3 p-4 bg-card" style={{ borderColor: BORDER_MED }}>
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[10px] font-bold px-2 py-0.5 rounded-md" style={{ background: cat.color + "18", color: cat.color }}>{cat.label}</span>
+        <div className="flex items-center gap-1.5">
+          {hook.avgViews > 0 && (
+            <span data-testid="badge-views" className="flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md text-zinc-300" style={{ background: "rgba(255,255,255,0.06)" }}>
+              <Eye className="w-3 h-3" />{compact(hook.avgViews)} views
+            </span>
+          )}
+          <span data-testid="badge-score" className="text-[10px] font-bold px-2 py-0.5 rounded-md" style={{ background: GOLD_BG, color: GOLD, border: `1px solid ${GOLD_BORDER}` }}>
+            {Number(hook.viralScore).toFixed(1)}/10
+          </span>
+        </div>
+      </div>
+      <p className="text-sm font-semibold leading-relaxed text-foreground">"{hook.hook}"</p>
+      <div className="flex items-center justify-between pt-1">
+        <span className="text-[10px] text-zinc-600">
+          {SOURCE_LABEL[hook.source] ?? hook.source} · {hook.niche}{hook.usageCount > 0 ? ` · used ${hook.usageCount}×` : ""}
+        </span>
+        <div className="flex gap-1.5">
+          <CopyBtn text={hook.hook} size="xs" onCopy={() => onCopied(hook.id)} />
+          <button onClick={() => onCustomize(hook)}
+            className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-semibold transition-all"
+            style={{ background: GOLD_BG, color: GOLD, border: `1px solid ${GOLD_BORDER}` }}>
+            <Wand2 className="w-3 h-3" /> AI Customize
+          </button>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
 /* ── MAIN PAGE ─────────────────────────────────────────────────── */
 export default function HookLibraryPage() {
-  const [category, setCategory] = useState<CategoryId>("all");
-  const [search, setSearch]     = useState("");
-  const [customizing, setCustomizing] = useState<HookTemplate | null>(null);
+  const qc = useQueryClient();
+  const [category, setCategory] = useState<string>("all");
+  const [search, setSearch] = useState("");
+  const [customizing, setCustomizing] = useState<{ template: string; example: string } | null>(null);
+  const [startersOpen, setStartersOpen] = useState<boolean | null>(null); // null = auto (open only when no live hooks)
 
-  const filtered = HOOKS.filter(h => {
-    const q = search.toLowerCase();
-    return (
-      (category === "all" || h.category === category) &&
-      (!search || h.template.toLowerCase().includes(q) || h.example.toLowerCase().includes(q))
-    );
+  const { data, isLoading, isError } = useQuery<{ hooks: LiveHook[]; niche: string | null }>({
+    queryKey: ["/api/hooks"],
+    queryFn: () => apiRequest("GET", "/api/hooks"),
   });
+  const live = data?.hooks ?? [];
 
-  const catCounts: Record<string, number> = { all: HOOKS.length };
-  for (const h of HOOKS) catCounts[h.category] = (catCounts[h.category] || 0) + 1;
+  const markUsed = (id: string) => {
+    apiRequest("POST", `/api/hooks/${id}/use`).then(() => qc.invalidateQueries({ queryKey: ["/api/hooks"] })).catch(() => {});
+  };
+
+  const q = search.toLowerCase();
+  const filtered = live.filter(h => (category === "all" || h.hookType === category) && (!q || h.hook.toLowerCase().includes(q) || h.niche.toLowerCase().includes(q)));
+  const counts: Record<string, number> = { all: live.length };
+  for (const h of live) counts[h.hookType] = (counts[h.hookType] || 0) + 1;
+  const starters = HOOKS.filter(h => !q || h.template.toLowerCase().includes(q) || h.example.toLowerCase().includes(q));
+  const startersShown = startersOpen ?? (!isLoading && live.length === 0);
 
   return (
     <ClientLayout>
       <div className="flex flex-col h-screen overflow-hidden" style={{ background: "#08080f" }}>
 
         {/* Header */}
-        <div className="flex items-center gap-4 px-6 h-[52px] flex-shrink-0 border-b"
-          style={{ background: "rgba(8,8,15,0.98)", borderColor: BORDER }}>
+        <div className="flex items-center gap-4 px-6 h-[52px] flex-shrink-0 border-b bg-background"
+          style={{ borderColor: BORDER_MED }}>
           <div className="flex items-center gap-2.5">
             <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: GOLD_BG }}>
               <Anchor className="w-4 h-4" style={{ color: GOLD }} />
             </div>
-            <span className="text-[13px] font-bold text-white tracking-tight">Hook Library</span>
-            <span className="text-[10px] text-zinc-600">{HOOKS.length} proven hooks</span>
+            <span className="text-[13px] font-bold tracking-tight text-foreground">Hook Library</span>
+            <span className="text-[10px] text-zinc-600">{live.length} ranked hooks</span>
           </div>
-
-          {/* Search */}
           <div className="relative ml-auto">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-500" />
-            <input value={search} onChange={e => setSearch(e.target.value)}
-              placeholder="Search hooks..."
+            <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search hooks..."
               className="pl-8 pr-8 py-1.5 rounded-xl text-xs border text-zinc-200 placeholder:text-zinc-600 outline-none focus:border-zinc-600 w-52"
               style={{ background: "rgba(0,0,0,0.4)", borderColor: BORDER_MED }} />
             {search && (
-              <button onClick={() => setSearch("")} className="absolute right-2.5 top-1/2 -translate-y-1/2">
-                <X className="w-3 h-3 text-zinc-500" />
-              </button>
+              <button onClick={() => setSearch("")} className="absolute right-2.5 top-1/2 -translate-y-1/2"><X className="w-3 h-3 text-zinc-500" /></button>
             )}
           </div>
         </div>
 
-        {/* Body */}
         <div className="flex-1 overflow-hidden flex">
-
-          {/* Category sidebar */}
-          <div className="w-[200px] flex-shrink-0 flex flex-col border-r p-3 gap-1 overflow-y-auto"
-            style={{ borderColor: BORDER }}>
-            {CATEGORIES.map(cat => {
-              const Icon = cat.icon;
-              const active = category === cat.id;
+          {/* Category chips */}
+          <div className="w-[200px] flex-shrink-0 flex flex-col border-r p-3 gap-1 overflow-y-auto" style={{ borderColor: BORDER }}>
+            {LIVE_CATEGORIES.map(cat => {
+              const Icon = cat.icon; const active = category === cat.id;
               return (
-                <button key={cat.id} onClick={() => setCategory(cat.id as CategoryId)}
+                <button key={cat.id} onClick={() => setCategory(cat.id)} data-testid={`chip-${cat.id}`}
                   className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all text-left"
-                  style={active
-                    ? { background: cat.color + "18", color: cat.color }
-                    : { color: "#52525b" }
-                  }>
+                  style={active ? { background: cat.color + "18", color: cat.color } : { color: "#52525b" }}>
                   <Icon className="w-3.5 h-3.5 flex-shrink-0" />
                   <span className="flex-1">{cat.label}</span>
-                  <span className="text-[9px] font-bold opacity-60">{catCounts[cat.id] || 0}</span>
+                  <span className="text-[9px] font-bold opacity-60">{counts[cat.id] || 0}</span>
                 </button>
               );
             })}
-
             <div className="mt-4 pt-4 border-t" style={{ borderColor: BORDER }}>
               <div className="rounded-xl p-3" style={{ background: GOLD_BG, border: `1px solid ${GOLD_BORDER}` }}>
-                <p className="text-[10px] font-bold" style={{ color: GOLD }}>AI Customize</p>
-                <p className="text-[9px] text-zinc-500 mt-0.5 leading-relaxed">Click "AI Customize" on any hook to generate versions for your niche.</p>
+                <p className="text-[10px] font-bold" style={{ color: GOLD }}>Where these come from</p>
+                <p className="text-[9px] text-zinc-500 mt-0.5 leading-relaxed">Every Competitor Study adds the hooks it finds here. Ranked by viral score.</p>
               </div>
             </div>
           </div>
 
-          {/* Hook grid */}
+          {/* Content */}
           <div className="flex-1 overflow-y-auto p-5">
             <div className="flex items-baseline gap-2 mb-4">
-              <h2 className="text-sm font-bold text-white">
-                {category === "all" ? "All Hooks" : CATEGORIES.find(c => c.id === category)?.label}
-              </h2>
+              <h2 className="text-sm font-bold text-white">{category === "all" ? "Top hooks" : LIVE_CATEGORIES.find(c => c.id === category)?.label}</h2>
               <span className="text-xs text-zinc-600">{filtered.length} hooks</span>
-              {search && (
-                <span className="text-xs text-zinc-600">matching "{search}"</span>
-              )}
+              {data?.niche && <span className="text-xs text-zinc-600">· {data.niche} first</span>}
             </div>
 
-            {filtered.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-20 text-center">
+            {isLoading ? (
+              <p className="text-xs text-zinc-500 py-10">Loading hooks…</p>
+            ) : isError ? (
+              <p className="text-xs text-zinc-500 py-10">Couldn't load hooks. Refresh and try again.</p>
+            ) : filtered.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-14 text-center rounded-xl border" data-testid="hooks-empty" style={{ borderColor: BORDER }}>
                 <Search className="w-8 h-8 text-zinc-700 mb-3" />
-                <p className="text-zinc-500 text-sm">No hooks match your search</p>
-                <button onClick={() => { setSearch(""); setCategory("all"); }}
-                  className="text-xs text-zinc-600 hover:text-zinc-400 mt-2 underline">
-                  Clear filters
-                </button>
+                <p className="text-zinc-400 text-sm">{live.length === 0 ? "No hooks here yet." : "No hooks match that."}</p>
+                <p className="text-zinc-600 text-xs mt-1 max-w-sm">
+                  {live.length === 0
+                    ? "Run a Competitor Study and the hooks it finds land here, ranked. Starter templates are below in the meantime."
+                    : "Try another category or clear the search."}
+                </p>
+                {live.length === 0
+                  ? <Link href="/competitor-study" className="text-xs mt-3 underline" style={{ color: GOLD }}>Run a Competitor Study</Link>
+                  : <button onClick={() => { setSearch(""); setCategory("all"); }} className="text-xs text-zinc-500 hover:text-zinc-300 mt-3 underline">Clear filters</button>}
               </div>
             ) : (
               <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
                 <AnimatePresence mode="popLayout">
-                  {filtered.map(hook => (
-                    <HookCard key={hook.id} hook={hook} onCustomize={h => setCustomizing(h)} />
+                  {filtered.map(h => (
+                    <LiveHookCard key={h.id} hook={h} onCopied={markUsed} onCustomize={x => setCustomizing({ template: x.hook, example: "" })} />
                   ))}
                 </AnimatePresence>
               </div>
             )}
+
+            {/* Starter templates */}
+            <div className="mt-8 border-t pt-4" style={{ borderColor: BORDER }}>
+              <button onClick={() => setStartersOpen(!startersShown)} data-testid="starter-toggle"
+                className="flex items-center gap-2 text-xs font-bold text-zinc-400 hover:text-white">
+                {startersShown ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+                Starter templates
+                <span className="text-[10px] font-normal text-zinc-600">{starters.length} fill-in-the-blank hooks</span>
+              </button>
+              {startersShown && (
+                <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3 mt-4" data-testid="starter-grid">
+                  {starters.map(hook => <HookCard key={hook.id} hook={hook} onCustomize={h => setCustomizing({ template: h.template, example: h.example })} />)}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Customize panel */}
       <AnimatePresence>
         {customizing && (
           <>
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              className="fixed inset-0 z-40 bg-black/50 backdrop-blur-[2px]"
-              onClick={() => setCustomizing(null)} />
+              className="fixed inset-0 z-40 bg-black/50 backdrop-blur-[2px]" onClick={() => setCustomizing(null)} />
             <CustomizePanel hook={customizing} onClose={() => setCustomizing(null)} />
           </>
         )}
