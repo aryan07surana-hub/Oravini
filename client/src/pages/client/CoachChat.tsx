@@ -1,6 +1,6 @@
 // /ai-coach — Mochi-style coach chat: thread sidebar, streamed markdown answers, recipe cards.
 // Talks only to /api/coach-chat/* (server/routes/coach-chat.ts). Credits: 2 per message or recipe run.
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { Link } from "wouter";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import ClientLayout from "@/components/layout/ClientLayout";
@@ -15,6 +15,7 @@ import {
   Sparkles, Plus, Send, Square, Copy, Check, Pencil, Trash2, MessageSquare, X, AlertCircle, Zap, Gauge, CalendarClock, Repeat,
 } from "lucide-react";
 import { renderMarkdown } from "./coachMarkdown";
+import { scoreArmedReducer } from "./coachScoreMode";
 
 const BLUE = "#2e78ef";
 const API = "/api/coach-chat";
@@ -93,7 +94,7 @@ export default function CoachChat() {
   const [rPrompt, setRPrompt] = useState("");
   const [recipeErr, setRecipeErr] = useState("");
   const [notice, setNotice] = useState("");
-  const [scoreNext, setScoreNext] = useState(false);
+  const [scoreNext, dispatchScore] = useReducer(scoreArmedReducer, false);
   const abortRef = useRef<AbortController | null>(null);
   const skipLoad = useRef<string | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
@@ -149,6 +150,7 @@ export default function CoachChat() {
   async function send(text: string, opts: { recipeSlug?: string | null; mode?: "score" } = {}) {
     const message = text.trim();
     if (!message || busy) return;
+    dispatchScore("send"); // any send (typed or a recipe card) uses up the armed Score flag
     setNotice("");
     setBusy(true);
     const tid = await ensureThread();
@@ -199,7 +201,7 @@ export default function CoachChat() {
     }
   }
 
-  const newChat = () => { abortRef.current?.abort(); setActiveId(null); setMessages([]); setInput(""); setDrawer(false); setNotice(""); textarea.current?.focus(); };
+  const newChat = () => { dispatchScore("new_chat"); abortRef.current?.abort(); setActiveId(null); setMessages([]); setInput(""); setDrawer(false); setNotice(""); textarea.current?.focus(); };
   const pick = (id: string) => { if (busy) return; setActiveId(id); setDrawer(false); setNotice(""); };
 
   async function saveRename(id: string) {
@@ -328,7 +330,7 @@ export default function CoachChat() {
               <p className="text-[11px] text-slate-500">{COST} credits per message</p>
             </div>
             <Button variant="outline" size="sm" disabled={busy} className="gap-1.5" data-testid="button-score"
-              onClick={() => { setInput((v) => v || "Score this: "); textarea.current?.focus(); setScoreNext(true); }}>
+              onClick={() => { setInput((v) => v || "Score this: "); textarea.current?.focus(); dispatchScore("arm"); }}>
               <Gauge className="h-4 w-4" /><span className="hidden sm:inline">Score my content</span><span className="sm:hidden">Score</span>
             </Button>
           </header>
@@ -337,9 +339,9 @@ export default function CoachChat() {
             <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col gap-5 px-3 py-6 sm:px-4">
               {loadingMsgs && <div className="space-y-4"><Skeleton className="h-16 w-2/3 rounded-2xl" /><Skeleton className="ml-auto h-10 w-1/2 rounded-2xl" /><Skeleton className="h-24 w-3/4 rounded-2xl" /></div>}
               {empty && !loadingMsgs && (
-                <div className="my-auto flex flex-col items-center py-8 text-center" data-testid="empty-state">
-                  <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl text-white shadow-md" style={{ background: BLUE }}><Sparkles className="h-7 w-7" /></div>
-                  <h2 className="text-xl font-semibold text-slate-900">What should we work on?</h2>
+                <div className="mt-auto mb-2 flex flex-col items-center text-center sm:mb-[9vh]" data-testid="empty-state">
+                  <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl text-white shadow-md sm:mb-4 sm:h-14 sm:w-14" style={{ background: BLUE }}><Sparkles className="h-5 w-5 sm:h-7 sm:w-7" /></div>
+                  <h2 className="text-lg sm:text-xl font-semibold text-slate-900">What should we work on?</h2>
                   <p className="mt-1.5 max-w-md text-sm text-slate-500">Ask for content ideas, hooks, scripts or a straight-talk review. Pick a recipe below to start fast. I write in your brand voice and remember what matters.</p>
                 </div>
               )}
@@ -380,5 +382,5 @@ export default function CoachChat() {
     </ClientLayout>
   );
 
-  function doSend() { const s = scoreNext; setScoreNext(false); send(input, s ? { mode: "score" } : {}); }
+  function doSend() { send(input, scoreNext ? { mode: "score" } : {}); }
 }

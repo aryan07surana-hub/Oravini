@@ -11,6 +11,8 @@ import {
   buildSystemPrompt, MAX_THREADS_PER_USER, MAX_CUSTOM_RECIPES, COACH_CHAT_COST, SEED_RECIPES, MONTHLY_SLUG,
 } from "../server/routes/coach-chat";
 import { renderMarkdown } from "../client/src/pages/client/coachMarkdown";
+import { scoreArmedReducer, type ScoreEvent } from "../client/src/pages/client/coachScoreMode";
+import { readFileSync } from "node:fs";
 
 async function setup(opts: { balance?: number; streamer?: any } = {}) {
   const { PGlite } = await import("@electric-sql/pglite");
@@ -200,6 +202,29 @@ test("markdown renderer builds React nodes only: no raw HTML, no javascript: lin
   assert.doesNotMatch(html, /<script|<img/i, "model-provided HTML is escaped, never injected");
   assert.match(html, /&lt;script&gt;/);
   assert.doesNotThrow(() => renderMarkdown("```js\nunclosed code block while streaming **bol"), "partial streamed text is safe");
+});
+
+test("Score flag: only `arm` turns it on; a send or a new chat always turns it off", () => {
+  const run = (events: ScoreEvent[]) => events.reduce(scoreArmedReducer, false);
+  assert.equal(run(["arm"]), true, "Score click arms the next message");
+  assert.equal(run(["arm", "send"]), false, "typed send uses it up");
+  assert.equal(run(["arm", "send", "send"]), false, "so the following normal message is not a score request");
+  assert.equal(run(["arm", "send"]), false, "Score then a recipe card (also a send) does not leave it armed");
+  assert.equal(run(["arm", "new_chat"]), false, "Score then New chat does not leave it armed");
+  assert.equal(run(["arm", "new_chat", "send"]), false);
+  assert.equal(run(["arm", "arm"]), true, "clicking Score twice is still one armed message");
+  assert.equal(run(["send"]), false); assert.equal(run(["new_chat"]), false);
+});
+
+// Source check: the reducer is only useful if the component dispatches it from the two paths. A DOM test would be stronger;
+// this guards against the wiring being deleted. The real click-through is verified manually in a browser (see PR).
+test("CoachChat wires the Score reset into send() (after its guard) and newChat()", () => {
+  const src = readFileSync(new URL("../client/src/pages/client/CoachChat.tsx", import.meta.url), "utf8");
+  const send = src.slice(src.indexOf("async function send("), src.indexOf("const newChat"));
+  assert.ok(send.indexOf("if (!message || busy) return;") !== -1 && send.indexOf('dispatchScore("send")') > send.indexOf("if (!message || busy) return;"), "send resets only after the empty/busy guard");
+  assert.match(src, /const newChat = \(\) => \{ dispatchScore\("new_chat"\)/);
+  assert.match(src, /dispatchScore\("arm"\)/);
+  assert.doesNotMatch(src, /setScoreNext/, "no leftover direct flag setter");
 });
 
 // Importing ../storage (for its types and real pool) leaves idle handles that keep this process alive after the tests pass.
