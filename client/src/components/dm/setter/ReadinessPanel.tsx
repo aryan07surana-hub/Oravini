@@ -64,6 +64,8 @@ export function ReadinessPanel({ clientId }: { clientId?: string }) {
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [confirmApply, setConfirmApply] = useState<Item | null>(null);
   const dragKey = useRef<string | null>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const scrollToCol = (g: Group) => { const el = scroller.current?.querySelector<HTMLElement>(`#col-${g}`); if (el && scroller.current) scroller.current.scrollTo({ left: el.offsetLeft - scroller.current.offsetLeft, behavior: "smooth" }); };
   const refresh = () => qc.invalidateQueries({ queryKey: key });
   const post = (path: string, body: unknown) => apiRequest("POST", `/api/dm/setter/readiness${path}${qs(clientId)}`, body);
 
@@ -133,9 +135,9 @@ export function ReadinessPanel({ clientId }: { clientId?: string }) {
 
   const card = (i: Item) => (
     <button type="button" draggable onDragStart={() => { dragKey.current = i.key; }} onClick={() => setOpen(i)} data-testid={`lead-card-${i.key}`}
-      className="w-full h-[68px] text-left px-2.5 py-1.5 rounded-lg border border-card-border bg-card hover:border-primary/40 transition-colors overflow-hidden">
+      className="w-full h-[82px] text-left px-2.5 py-1.5 rounded-lg border border-card-border bg-card hover:border-primary/40 transition-colors overflow-hidden">
       <div className="flex items-center justify-between gap-2"><span className="text-xs font-medium truncate">{who(i)}</span><span className="text-[10px] text-muted-foreground flex-shrink-0">{timeAgo(i.lastInboundAt)}</span></div>
-      <p className="text-[11px] text-muted-foreground truncate">{i.aiReason && i.label ? (i.overrideLabel && i.differs ? `AI said ${META[i.aiLabel as Label]?.title}: ` : "") + i.aiReason : i.lastPreview || "No stored message"}</p>
+      <p className="text-[11px] text-muted-foreground leading-snug line-clamp-2">{i.aiReason && i.label ? (i.overrideLabel && i.differs ? `AI said ${META[i.aiLabel as Label]?.title}: ` : "") + i.aiReason : i.lastPreview || "No stored message"}</p>
       <div className="flex items-center gap-1 mt-0.5">{i.takenOver && <Badge variant="outline" className="text-[9px] h-4 px-1">You (AI paused)</Badge>}{i.differs && <Badge variant="outline" className="text-[9px] h-4 px-1">Your label</Badge>}{i.stale && <Badge variant="outline" className="text-[9px] h-4 px-1">New message</Badge>}</div>
     </button>
   );
@@ -148,7 +150,7 @@ export function ReadinessPanel({ clientId }: { clientId?: string }) {
   };
 
   return (
-    <div className="space-y-4" data-testid="setter-readiness">
+    <div className="space-y-4 pb-28" data-testid="setter-readiness">
       {note}
       <div className="flex flex-wrap items-center gap-2">
         <div className="inline-flex rounded-lg border border-border overflow-hidden" role="tablist">
@@ -172,22 +174,39 @@ export function ReadinessPanel({ clientId }: { clientId?: string }) {
       {msg && <p className={`text-xs ${msg.ok ? "text-green-400" : "text-red-400"}`} data-testid="readiness-msg">{msg.text}</p>}
 
       {view === "pipeline" ? (
-        <div className="grid gap-3 overflow-x-auto" style={{ gridTemplateColumns: `repeat(${GROUPS.length}, minmax(210px, 1fr))` }} data-testid="readiness-pipeline">
-          {GROUPS.map(g => (
-            <div key={g} onDragOver={e => (LABELS as string[]).includes(g) && e.preventDefault()} onDrop={drop(g)} className="rounded-xl border border-card-border bg-muted/20 p-2" data-testid={`column-${g}`}>
-              <div className="flex items-center gap-1.5 px-1 pb-2"><span className={`w-2 h-2 rounded-full ${META[g].dot}`} /><span className="text-xs font-semibold">{META[g].title}</span><span className="text-[11px] text-muted-foreground ml-auto" data-testid={`count-${g}`}>{byGroup[g].length}</span></div>
-              {META[g].hint && <p className="text-[10px] text-muted-foreground px-1 pb-1.5">{META[g].hint}</p>}
-              {byGroup[g].length === 0 ? <p className="text-[11px] text-muted-foreground text-center py-6">Nobody here</p>
-                : <VList items={byGroup[g]} rowH={74} height={Math.min(380, byGroup[g].length * 74)} render={card} />}
+        <div className="space-y-2" data-testid="readiness-pipeline">
+          <div className="flex flex-wrap items-center gap-1.5" data-testid="column-nav">
+            {GROUPS.map(g => (
+              <button key={g} type="button" onClick={() => scrollToCol(g)} data-testid={`nav-${g}`} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-card-border bg-card text-[11px] hover:border-primary/40">
+                <span className={`w-2 h-2 rounded-full ${META[g].dot}`} />{META[g].title}<span className="text-muted-foreground" data-testid={`count-${g}`}>{byGroup[g].length}</span>
+              </button>
+            ))}
+            <span className="text-[10px] text-muted-foreground ml-auto">Scroll sideways for more columns →</span>
+          </div>
+          <div className="relative">
+            <div ref={scroller} className="flex gap-3 overflow-x-auto pb-3 snap-x snap-mandatory scroll-smooth" data-testid="pipeline-scroller">
+              {GROUPS.map(g => (
+                <div key={g} id={`col-${g}`} onDragOver={e => (LABELS as string[]).includes(g) && e.preventDefault()} onDrop={drop(g)} className="snap-start flex-shrink-0 w-[264px] rounded-xl border border-card-border bg-muted/20 p-2" data-testid={`column-${g}`}>
+                  <div className="flex items-center gap-1.5 px-1 pb-2"><span className={`w-2 h-2 rounded-full ${META[g].dot}`} /><span className="text-xs font-semibold">{META[g].title}</span><span className="text-[11px] text-muted-foreground ml-auto">{byGroup[g].length}</span></div>
+                  <p className="text-[10px] text-muted-foreground px-1 pb-1.5 min-h-[18px]">{META[g].hint ?? ""}</p>
+                  {byGroup[g].length === 0 ? <p className="text-[11px] text-muted-foreground text-center py-6">Nobody here</p>
+                    : <VList items={byGroup[g]} rowH={88} height={Math.min(400, byGroup[g].length * 88)} render={card} />}
+                </div>
+              ))}
             </div>
-          ))}
+            <div className="pointer-events-none absolute right-0 top-0 bottom-3 w-10 bg-gradient-to-l from-background to-transparent" aria-hidden />
+          </div>
         </div>
       ) : (
         <div className="rounded-xl border border-card-border overflow-hidden" data-testid="readiness-table">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-[11px] text-muted-foreground border-b border-card-border" data-testid="sort-note">
+            <span>Sorted by: <span className="font-medium text-foreground">{sort === "default" ? "readiness, then most recent message" : sort === "recent" ? "most recent message" : "lead name"}</span></span>
+            <Button size="sm" variant="ghost" className="h-6 text-[11px]" disabled={sort === "default"} onClick={() => setSort("default")} data-testid="button-reset-order">Reset order</Button>
+          </div>
           <div className="grid grid-cols-[1.3fr_1fr_2.4fr_.8fr_.8fr] gap-2 px-3 py-2 text-[10px] uppercase tracking-wider text-muted-foreground bg-muted/30">
-            <button className="text-left" onClick={() => setSort("name")}>Lead{sort === "name" ? " ↓" : ""}</button><span>Label</span><span>Reason</span>
-            <button className="text-left" onClick={() => setSort("recent")}>Last message{sort === "recent" ? " ↓" : ""}</button>
-            <button className="text-left" onClick={() => setSort("default")}>{sort === "default" ? "Most important ↓" : "Reset order"}</button>
+            <button className="text-left" onClick={() => setSort("name")} data-testid="sort-name">Lead{sort === "name" ? " ↑" : ""}</button><span>Label</span><span>Reason</span>
+            <button className="text-left" onClick={() => setSort("recent")} data-testid="sort-recent">Last message{sort === "recent" ? " ↓" : ""}</button>
+            <span>Lead status</span>
           </div>
           <VList items={shown} rowH={44} height={Math.min(440, Math.max(1, shown.length) * 44)} testId="table-rows" render={i => (
             <button type="button" onClick={() => setOpen(i)} data-testid={`row-${i.key}`} className="w-full h-full grid grid-cols-[1.3fr_1fr_2.4fr_.8fr_.8fr] gap-2 items-center px-3 text-left text-xs border-t border-card-border hover:bg-muted/30">
