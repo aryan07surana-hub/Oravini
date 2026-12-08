@@ -437,7 +437,7 @@ export default function HookLibraryPage() {
                     : "Try another category or clear the search."}
                 </p>
                 {live.length === 0
-                  ? <Link href="/competitor-study" className="text-xs mt-3 underline" style={{ color: GOLD }}>Run a Competitor Study</Link>
+                  ? <Link href="/tracking/competitor" className="text-xs mt-3 underline" style={{ color: GOLD }}>Run a Competitor Study</Link>
                   : <button onClick={() => { setSearch(""); setCategory("all"); }} className="text-xs text-zinc-500 hover:text-zinc-300 mt-3 underline">Clear filters</button>}
               </div>
             ) : (
