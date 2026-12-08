@@ -42,6 +42,38 @@ export function computeWindow(lastInboundAt: Date | string | null | undefined, n
   return { inside: age >= 0 && age < WINDOW_MS, lastInboundAt: d.toISOString() };
 }
 
+// ── Automation level (classification only: NOTHING here sends a DM) ─────────
+
+export const AUTOMATION_STEP = 10;
+/** Stable bucket 0-99 for a conversation. Same inputs always give the same bucket. */
+export function bucketFor(userId: string, senderId: string): number {
+  const h = nodeCrypto.createHash("sha256").update(`${userId}:${senderId}`).digest("hex");
+  return parseInt(h.slice(0, 8), 16) % 100;
+}
+
+/** Level must be an integer 0-100 in steps of 10. Returns null when invalid. */
+export function validateAutomationLevel(v: unknown): number | null {
+  const n = typeof v === "string" && v.trim() !== "" ? Number(v) : v;
+  if (typeof n !== "number" || !Number.isInteger(n) || n < 0 || n > 100 || n % AUTOMATION_STEP !== 0) return null;
+  return n;
+}
+
+export interface AutoGuards { takeover: boolean; unqualified: boolean; optedOut: boolean; windowInside: boolean }
+export type AutoReason = "eligible" | "suggestion_only" | "takeover" | "unqualified" | "opted_out" | "outside_window";
+
+/**
+ * Would this conversation be handled automatically ONCE auto-send is allowed?
+ * Guardrails always win. Otherwise eligible when bucket < level, so raising the level only adds
+ * conversations and lowering only removes. This is a flag for the UI; no code sends because of it.
+ */
+export function classifyAutomation(userId: string, senderId: string, level: number, g: AutoGuards): { eligible: boolean; reason: AutoReason } {
+  if (g.takeover) return { eligible: false, reason: "takeover" };
+  if (g.unqualified) return { eligible: false, reason: "unqualified" };
+  if (g.optedOut) return { eligible: false, reason: "opted_out" };
+  if (!g.windowInside) return { eligible: false, reason: "outside_window" };
+  return bucketFor(userId, senderId) < level ? { eligible: true, reason: "eligible" } : { eligible: false, reason: "suggestion_only" };
+}
+
 export function isUnqualified(status: unknown): boolean {
   return typeof status === "string" && status.trim().toLowerCase() === "unqualified";
 }
@@ -268,6 +300,8 @@ export function ensureDmSetterTables(): Promise<void> {
           payment_link TEXT NOT NULL DEFAULT '',
           updated_at TIMESTAMP NOT NULL DEFAULT NOW()
         )`);
+      // Per-account automation level (0 = everything suggestion-only). Classification only.
+      await pool.query(`ALTER TABLE dm_setter_playbooks ADD COLUMN IF NOT EXISTS automation_level INTEGER NOT NULL DEFAULT 0`);
     })().catch(e => { tablesReady = null; throw e; });
   }
   return tablesReady;
@@ -311,6 +345,11 @@ async function loadBrain(targetId: string): Promise<BrainCfg | null> {
   return { provider: c.provider, apiKeyEncrypted: c.api_key_encrypted, systemPrompt: c.system_prompt || "", voiceDescription: c.voice_description || "", examples: Array.isArray(c.example_conversations) ? c.example_conversations : [] };
 }
 
+async function getAutomationLevel(targetId: string): Promise<number> {
+  const r = await pool.query(`SELECT automation_level FROM dm_setter_playbooks WHERE user_id = $1`, [targetId]);
+  return validateAutomationLevel(r.rows[0]?.automation_level) ?? 0;
+}
+
 async function loadPlaybook(targetId: string): Promise<Playbook> {
   const r = await pool.query(`SELECT * FROM dm_setter_playbooks WHERE user_id = $1`, [targetId]);
   return rowToPlaybook(r.rows[0]);
@@ -342,10 +381,17 @@ export function registerDmSetterRoutes(app: Express, requireAuth: Auth) {
           ORDER BY e.sender_id, e.received_at DESC`, [targetId]);
       const states = await pool.query(`SELECT sender_id, ai_enabled, human_takeover_at FROM dm_setter_state WHERE user_id = $1`, [targetId]);
       const byState = new Map<string, any>(states.rows.map((s: any) => [s.sender_id, s]));
+      const level = await getAutomationLevel(targetId);
       const items = await Promise.all(r.rows.map(async (row: any) => {
         const st = byState.get(row.sender_id);
         const lead = await findLead(targetId, row.sender_username);
+        const window = computeWindow(row.received_at);
+        const auto = classifyAutomation(targetId, row.sender_id, level, {
+          takeover: !!st && (!st.ai_enabled || !!st.human_takeover_at),
+          unqualified: !!lead && isUnqualified(lead.status), optedOut: !!lead?.optedOut, windowInside: window.inside,
+        });
         return {
+          autoEligible: auto.eligible, autoReason: auto.reason,
           senderId: row.sender_id, senderUsername: row.sender_username, preview: row.text_preview,
           window: computeWindow(row.received_at),
           aiEnabled: st ? !!st.ai_enabled : true,
@@ -354,7 +400,8 @@ export function registerDmSetterRoutes(app: Express, requireAuth: Auth) {
         };
       }));
       items.sort((a, b) => String(b.window.lastInboundAt).localeCompare(String(a.window.lastInboundAt)));
-      res.json({ items: items.slice(0, 50) });
+      // autoEligible is a label only: auto-send is switched off, nothing sends because of it.
+      res.json({ items: items.slice(0, 50), automationLevel: level, autoSendEnabled: false });
     } catch (e) { fail(res, e); }
   });
 
@@ -391,14 +438,15 @@ export function registerDmSetterRoutes(app: Express, requireAuth: Auth) {
       ]);
 
       if (lead && isUnqualified(lead.status)) {
-        return res.json({ blocked: true, reason: "unqualified", message: "This lead is marked Unqualified, so no reply is suggested.", drafts: [], suggestionId: null, window, aiEnabled: state.aiEnabled });
+        return res.json({ blocked: true, reason: "unqualified", message: "This lead is marked Unqualified, so no reply is suggested.", drafts: [], suggestionId: null, window, aiEnabled: state.aiEnabled, autoEligible: false, autoReason: "unqualified" });
       }
       if (lead?.optedOut) {
-        return res.json({ blocked: true, reason: "opted_out", message: "This lead opted out of messages, so no reply is suggested.", drafts: [], suggestionId: null, window, aiEnabled: state.aiEnabled });
+        return res.json({ blocked: true, reason: "opted_out", message: "This lead opted out of messages, so no reply is suggested.", drafts: [], suggestionId: null, window, aiEnabled: state.aiEnabled, autoEligible: false, autoReason: "opted_out" });
       }
       if (!state.aiEnabled || state.humanTakeoverAt) {
-        return res.json({ blocked: true, reason: "takeover", message: "AI paused - you took over", drafts: [], suggestionId: null, window, aiEnabled: false, humanTakeoverAt: state.humanTakeoverAt });
+        return res.json({ blocked: true, reason: "takeover", message: "AI paused - you took over", drafts: [], suggestionId: null, window, aiEnabled: false, humanTakeoverAt: state.humanTakeoverAt, autoEligible: false, autoReason: "takeover" });
       }
+      const auto = classifyAutomation(targetId, senderId, await getAutomationLevel(targetId), { takeover: false, unqualified: false, optedOut: false, windowInside: window.inside });
 
       const brain = await loadBrain(targetId);
       if (!brain) return res.status(400).json({ message: "Set up your AI key in the AI Brain tab first." });
@@ -418,7 +466,7 @@ export function registerDmSetterRoutes(app: Express, requireAuth: Auth) {
       const ins = await pool.query(
         `INSERT INTO dm_setter_suggestions (user_id, sender_id, sender_username, conversation_json, drafts) VALUES ($1,$2,$3,$4::jsonb,$5::jsonb) RETURNING id`,
         [targetId, senderId, username, JSON.stringify(conversation), JSON.stringify(drafts)]);
-      res.json({ drafts, suggestionId: ins.rows[0].id, window, aiEnabled: true });
+      res.json({ drafts, suggestionId: ins.rows[0].id, window, aiEnabled: true, autoEligible: auto.eligible, autoReason: auto.reason });
     } catch (e) { fail(res, e); }
   });
 
@@ -468,6 +516,29 @@ export function registerDmSetterRoutes(app: Express, requireAuth: Auth) {
         };
       });
       res.json({ items, stats: trainingStats(items) });
+    } catch (e) { fail(res, e); }
+  });
+
+  // Automation level: which share of conversations are CLASSIFIED auto-eligible. Classification only;
+  // auto-send is off and no route here sends anything.
+  app.get("/api/dm/setter/automation", requireAuth, async (req: Request, res: Response) => {
+    try {
+      await ensureDmSetterTables();
+      res.json({ level: await getAutomationLevel(targetOf(req).targetId), step: AUTOMATION_STEP, autoSendEnabled: false });
+    } catch (e) { fail(res, e); }
+  });
+
+  app.post("/api/dm/setter/automation", requireAuth, async (req: Request, res: Response) => {
+    try {
+      await ensureDmSetterTables();
+      const level = validateAutomationLevel(req.body?.level);
+      if (level === null) return res.status(400).json({ message: "level must be a whole number from 0 to 100 in steps of 10" });
+      const { targetId } = targetOf(req);
+      await pool.query(
+        `INSERT INTO dm_setter_playbooks (user_id, automation_level, updated_at) VALUES ($1,$2,NOW())
+         ON CONFLICT (user_id) DO UPDATE SET automation_level = EXCLUDED.automation_level, updated_at = NOW()`,
+        [targetId, level]);
+      res.json({ ok: true, level, autoSendEnabled: false });
     } catch (e) { fail(res, e); }
   });
 

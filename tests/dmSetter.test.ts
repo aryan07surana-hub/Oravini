@@ -4,6 +4,7 @@ import nodeCrypto from "node:crypto";
 import { pool } from "../server/storage";
 import {
   computeWindow, parseDrafts, isUnqualified, registerDmSetterRoutes, __setAiGenerator, trainingStats, isEdited, INTENTS,
+  bucketFor, classifyAutomation, validateAutomationLevel,
 } from "../server/routes/dmSetter";
 
 const NOW = new Date("2026-12-08T12:00:00Z");
@@ -61,14 +62,18 @@ function encrypt(plain: string) {
   return [iv.toString("hex"), c.getAuthTag().toString("hex"), enc.toString("hex")].join(".");
 }
 
-function setup(opts: { lastDm?: Date | null; lead?: any; brain?: boolean } = {}) {
+function setup(opts: { lastDm?: Date | null; lead?: any; brain?: boolean; inbox?: any[]; users?: Record<string, any> } = {}) {
   const db = {
     suggestions: [] as any[], state: new Map<string, any>(),
     lastDm: opts.lastDm === undefined ? hoursAgo(1) : opts.lastDm, lead: opts.lead ?? null,
-    aiCalls: 0, lastPrompt: null as any,
+    aiCalls: 0, lastPrompt: null as any, levels: new Map<string, number>(),
   };
   (pool as any).query = async (sql: string, p: any[] = []) => {
-    if (/CREATE (UNIQUE )?(TABLE|INDEX)/.test(sql)) return { rows: [] };
+    if (/^\s*(CREATE|ALTER)/.test(sql)) return { rows: [] };
+    if (sql.includes("SELECT automation_level")) return { rows: db.levels.has(p[0]) ? [{ automation_level: db.levels.get(p[0]) }] : [] };
+    if (sql.includes("INSERT INTO dm_setter_playbooks (user_id, automation_level")) { db.levels.set(p[0], p[1]); return { rows: [] }; }
+    if (sql.includes("DISTINCT ON")) return { rows: opts.inbox ?? [] };
+    if (sql.includes("SELECT sender_id, ai_enabled")) return { rows: [...db.state.entries()].map(([sender_id, v]) => ({ sender_id, ...v })) };
     if (sql.includes("MAX(received_at)")) return { rows: [{ last_at: db.lastDm }] };
     if (sql.includes("FROM dm_webhook_events") && sql.includes("sender_username")) return { rows: [{ sender_username: "alex.fit" }] };
     if (sql.includes("FROM dm_leads")) return { rows: db.lead ? [db.lead] : [] };
@@ -93,10 +98,10 @@ function setup(opts: { lastDm?: Date | null; lead?: any; brain?: boolean } = {})
   const routes: Record<string, any> = {};
   const reg = (m: string) => (p: string, _a: any, h: any) => { routes[`${m} ${p}`] = h; };
   registerDmSetterRoutes({ get: reg("GET"), post: reg("POST") } as any, (_q, _s, n) => n());
-  const call = async (key: string, body: any = {}, params: any = {}, query: any = {}) => {
+  const call = async (key: string, body: any = {}, params: any = {}, query: any = {}, user: any = { id: "u1", role: "user" }) => {
     let out: any, code = 200;
     const res: any = { json: (b: any) => { out = b; return res; }, status: (c: number) => { code = c; return res; } };
-    await routes[key]({ user: { id: "u1", role: "user" }, body, params, query } as any, res);
+    await routes[key]({ user, body, params, query } as any, res);
     return { code, body: out };
   };
   return { db, call };
@@ -177,4 +182,104 @@ test("playground returns a labeled simulation and persists nothing", async () =>
   const { db, call } = setup(); __setAiGenerator(async () => "hey! tell me more about your goals");
   const r = await call("POST /api/dm/setter/playground", { messages: [{ role: "user", content: "hi" }] });
   assert.equal(r.body.simulation, true); assert.match(r.body.reply, /goals/); assert.equal(db.suggestions.length, 0);
+});
+
+// ── Automation level (classification only) ──────────────────────────────────
+
+const OK = { takeover: false, unqualified: false, optedOut: false, windowInside: true };
+const ids = Array.from({ length: 400 }, (_, i) => `ig${i}`);
+
+test("bucket is deterministic, in 0-99, and spread across buckets", () => {
+  assert.equal(bucketFor("u1", "ig7"), bucketFor("u1", "ig7"));
+  const b = ids.map(i => bucketFor("u1", i));
+  assert.ok(b.every(x => Number.isInteger(x) && x >= 0 && x <= 99));
+  assert.ok(new Set(b).size > 50); // not degenerate
+  assert.notEqual(ids.map(i => bucketFor("u1", i)).join(), ids.map(i => bucketFor("u2", i)).join()); // user-scoped
+});
+
+test("no flipping at an unchanged level; raising only adds; lowering only removes", () => {
+  const at = (lvl: number) => new Set(ids.filter(i => classifyAutomation("u1", i, lvl, OK).eligible));
+  assert.deepEqual([...at(30)], [...at(30)]);
+  let prev = at(0);
+  for (let lvl = 10; lvl <= 100; lvl += 10) {
+    const cur = at(lvl);
+    for (const i of prev) assert.ok(cur.has(i), `${i} dropped when raising to ${lvl}`);
+    assert.ok(cur.size >= prev.size); prev = cur;
+  }
+  const hi = at(60), lo = at(30);
+  for (const i of lo) assert.ok(hi.has(i)); // lowering 60 -> 30 only removes
+});
+
+test("0% = none eligible, 100% = every conversation that passes guardrails", () => {
+  assert.equal(ids.filter(i => classifyAutomation("u1", i, 0, OK).eligible).length, 0);
+  assert.equal(ids.filter(i => classifyAutomation("u1", i, 100, OK).eligible).length, ids.length);
+  const share = ids.filter(i => classifyAutomation("u1", i, 50, OK).eligible).length / ids.length;
+  assert.ok(share > 0.4 && share < 0.6, `share ${share}`);
+});
+
+test("guardrails override the level (takeover, unqualified, opted out, outside 24h)", () => {
+  for (const g of [{ ...OK, takeover: true }, { ...OK, unqualified: true }, { ...OK, optedOut: true }, { ...OK, windowInside: false }]) {
+    for (const i of ids.slice(0, 50)) assert.equal(classifyAutomation("u1", i, 100, g).eligible, false);
+  }
+  assert.equal(classifyAutomation("u1", "ig1", 100, { ...OK, windowInside: false }).reason, "outside_window");
+});
+
+test("level validation: integers 0-100 in steps of 10 only", () => {
+  for (const ok of [0, 10, 50, 100, "30"]) assert.notEqual(validateAutomationLevel(ok), null);
+  for (const bad of [-10, 5, 15, 110, 1.5, NaN, null, undefined, "", "abc", {}, [], true]) assert.equal(validateAutomationLevel(bad), null);
+});
+
+test("automation endpoints: default 0, validated save, owner scoped, admin clientId only", async () => {
+  const { db, call } = setup();
+  assert.equal((await call("GET /api/dm/setter/automation")).body.level, 0);
+  assert.equal((await call("POST /api/dm/setter/automation", { level: 35 })).code, 400);
+  assert.equal((await call("POST /api/dm/setter/automation", { level: 40 })).body.level, 40);
+  assert.equal(db.levels.get("u1"), 40);
+  // a normal user passing someone else's clientId still only touches their own row
+  await call("POST /api/dm/setter/automation", { level: 70 }, {}, { clientId: "u2" });
+  assert.equal(db.levels.get("u1"), 70); assert.equal(db.levels.has("u2"), false);
+  // an admin may act on a client
+  await call("POST /api/dm/setter/automation", { level: 20 }, {}, { clientId: "u2" }, { id: "admin1", role: "admin" });
+  assert.equal(db.levels.get("u2"), 20); assert.equal(db.levels.has("admin1"), false);
+  assert.equal((await call("GET /api/dm/setter/automation", {}, {}, {}, { id: "u3", role: "user" })).body.level, 0); // other user unaffected
+});
+
+test("inbox + suggest carry the eligibility flag; guardrails win; auto-send stays off", async () => {
+  const now = new Date();
+  const rows = ids.slice(0, 40).map(i => ({ sender_id: i, sender_username: "n" + i, text_preview: "hi", received_at: now }));
+  const { db, call } = setup({ inbox: rows });
+  db.levels.set("u1", 100);
+  const all = await call("GET /api/dm/setter/inbox");
+  assert.equal(all.body.autoSendEnabled, false);
+  assert.ok(all.body.items.every((x: any) => x.autoEligible === true));
+  db.state.set("ig3", { ai_enabled: false, human_takeover_at: new Date() }); // taken over
+  const after = await call("GET /api/dm/setter/inbox");
+  const taken = after.body.items.find((x: any) => x.senderId === "ig3");
+  assert.equal(taken.autoEligible, false); assert.equal(taken.autoReason, "takeover");
+  db.levels.set("u1", 0);
+  assert.ok((await call("GET /api/dm/setter/inbox")).body.items.every((x: any) => !x.autoEligible)); // 0% = none
+  // suggest response also carries it
+  db.levels.set("u1", 100); db.state.clear();
+  const sug = await call("POST /api/dm/setter/suggest", { senderId: "ig1", conversation: [{ role: "user", content: "hi" }] });
+  assert.equal(sug.body.autoEligible, true);
+  db.lastDm = hoursAgo(30); // outside window beats 100%
+  assert.equal((await call("POST /api/dm/setter/suggest", { senderId: "ig1", conversation: [{ role: "user", content: "hi" }] })).body.autoEligible, false);
+});
+
+test("no send function is reachable from the AI Setter server module or its client components", async () => {
+  const fs = await import("node:fs"); const path = await import("node:path");
+  const server = fs.readFileSync(path.resolve("server/routes/dmSetter.ts"), "utf8");
+  const code = server.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+  // imports: only express types, node crypto and the pg pool. No meta/send module.
+  const imports = [...code.matchAll(/from\s+"([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(imports.sort(), ["../storage", "crypto", "express"]);
+  assert.ok(!/sendInstagramDM|sendInstagramDMForUser|send-dm|graph\.facebook|metaGet|metaPost|axios|\bfetch\s*\(|https?:\/\//.test(code), "network/send call found");
+  const mod = await import("../server/routes/dmSetter");
+  assert.deepEqual(Object.keys(mod).filter(k => /send/i.test(k)), []); // nothing send-like is exported
+  assert.equal(typeof (mod as any).sendInstagramDM, "undefined");
+  // client: the setter components never call the send endpoint; only the existing composer does
+  const dir = path.resolve("client/src/components/dm/setter");
+  for (const f of fs.readdirSync(dir)) assert.ok(!/instagram\/send-dm|sendInstagramDM/.test(fs.readFileSync(path.join(dir, f), "utf8")), `${f} references the send endpoint`);
+  // the flag is advertised as off
+  assert.equal((await setup().call("GET /api/dm/setter/automation")).body.autoSendEnabled, false);
 });

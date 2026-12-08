@@ -6,6 +6,7 @@ export interface WindowInfo { inside: boolean; lastInboundAt: string | null }
 export interface InboxItem {
   senderId: string; senderUsername: string | null; preview: string | null; window: WindowInfo;
   aiEnabled: boolean; humanTakeoverAt: string | null; leadStatus: string | null;
+  autoEligible?: boolean; autoReason?: string;
 }
 export interface SuggestResult {
   drafts: Draft[]; suggestionId: string | null; window: WindowInfo; aiEnabled: boolean;

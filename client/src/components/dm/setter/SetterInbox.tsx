@@ -23,6 +23,13 @@ export function parsePaste(text: string) {
   return turns;
 }
 
+/** Classification only: auto-send is off, nothing is sent because of this label. */
+export function AutoBadge({ it }: { it: InboxItem }) {
+  return it.autoEligible
+    ? <Badge className="bg-violet-500/10 text-violet-400 border-violet-500/30 text-[10px]" data-testid="badge-auto-eligible">Auto-eligible (not sending yet)</Badge>
+    : <Badge className="bg-muted/30 text-muted-foreground border-border text-[10px]" data-testid="badge-suggestion-only">Suggestion only</Badge>;
+}
+
 export function SetterInbox({ clientId, onUseDraft }: { clientId?: string; onUseDraft: (ref: SetterDraftRef, text: string, senderUsername: string | null) => void }) {
   const { toast } = useToast();
   const [selected, setSelected] = useState<InboxItem | null>(null);
@@ -86,6 +93,7 @@ export function SetterInbox({ clientId, onUseDraft }: { clientId?: string; onUse
                 <div className="flex items-center gap-1.5 mt-1">
                   <span className="text-[10px] text-muted-foreground">{timeAgo(it.window.lastInboundAt)}</span>
                   {p && <Badge className="bg-amber-500/10 text-amber-400 border-amber-500/30 text-[10px]">You (AI paused)</Badge>}
+                  <AutoBadge it={it} />
                   {it.leadStatus && <Badge className="bg-muted/30 text-muted-foreground border-border text-[10px]">{it.leadStatus}</Badge>}
                 </div>
               </button>
@@ -99,7 +107,7 @@ export function SetterInbox({ clientId, onUseDraft }: { clientId?: string; onUse
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-sm font-semibold truncate">{live.senderUsername ? `@${live.senderUsername}` : live.senderId}</p>
-                  <div className="mt-1"><WindowBadge window={live.window} /></div>
+                  <div className="mt-1 flex items-center gap-1.5"><WindowBadge window={live.window} /><AutoBadge it={live} /></div>
                 </div>
                 <label className="flex items-center gap-2 text-xs text-muted-foreground">
                   AI suggestions
