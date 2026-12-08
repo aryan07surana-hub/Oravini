@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
+import WhyItWorkedCard from "@/components/WhyItWorkedCard";
 import ClientLayout from "@/components/layout/ClientLayout";
 import MindMap, { buildMindMapSVGString } from "@/components/MindMap";
 import type { MindMapData } from "@/components/MindMap";
@@ -418,6 +419,8 @@ export default function ContentAnalyserYouTube() {
                 </div>
               </div>
             )}
+
+            <WhyItWorkedCard data={result.videoBreakdown} color={GOLD} />
 
             {/* Key Takeaways */}
             {result.keyTakeaways?.length > 0 && (
