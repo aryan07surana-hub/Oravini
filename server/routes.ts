@@ -58,6 +58,7 @@ import { enqueueJob, registerJobHandler, getJob, publicJob } from "./videoEditor
 import { transcribeMedia } from "./videoEditor/transcribe";
 import { computeWebinarTimeline, computeStayRates, matchAttendedRegistrations, sessionEndMs, dropOffMinute, median, normEmail, pct } from "./webinar-analytics";
 import contentWorkflowRoutes from "./contentWorkflowRoutes";
+import { SCRIPT_CREDIT_COST, createRefundOnce, generateScriptWithRefund, withRefundNote } from "./scriptCredits";
 import { aiChatStream as _aiChatStream, aiChat as _aiChat, aiChatJson as _aiChatJson, aiVisionJson as _aiVisionJson, aiChatCompletion as _aiChatCompletion, aiFeature } from "./aiService";
 import { handleMetaWebhookEvent } from "./metaWebhookHandler";
 import { signYoutubeState, verifyYoutubeState, safeReturnPath, withQuery, DEFAULT_YOUTUBE_RETURN, YOUTUBE_OAUTH_SCOPES } from "./youtubeOAuthState";
@@ -3645,14 +3646,18 @@ Requirements:
 
   // ── AI Full Script Generator ───────────────────────────────────────────────
   app.post("/api/ai/full-script", requireAuth, async (req: Request, res: Response) => {
+    let refundScript: (() => Promise<boolean>) | null = null;
+    let scriptSucceeded = false;
     try {
       const { title, concept, captionStarter, keyPoints, cta, platform, niche, goal, duration, formatType, stream } = req.body;
       if (!title) return res.status(400).json({ message: "Title is required" });
 
       const _u2 = req.user as any;
       if (_u2.role !== "admin") {
-        const creditResult = await storage.deductCredits(_u2.id, 2, "ai_coach", "AI Script / Coach generation", _u2.plan || "free");
+        const creditResult = await storage.deductCredits(_u2.id, SCRIPT_CREDIT_COST, "ai_coach", "AI Script / Coach generation", _u2.plan || "free");
         if (!creditResult.success) return res.status(402).json({ message: creditResult.message, insufficientCredits: true, balance: creditResult.balance });
+        // Charged: any failure from here on refunds exactly once (see scriptCredits.ts).
+        refundScript = createRefundOnce(() => storage.refundCredits(_u2.id, SCRIPT_CREDIT_COST, "ai_coach", "AI Script / Coach generation (AI failed)", _u2.plan || "free"));
       }
 
       const isYt = platform === "youtube";
@@ -3885,33 +3890,40 @@ Keep the entire reel script to 45-60 seconds when read aloud. Every single word 
         res.setHeader("Cache-Control", "no-cache, no-transform");
         res.setHeader("X-Accel-Buffering", "no");
         res.flushHeaders?.();
-        try {
-          const full = await _aiChatStream(
+        const outcome = await generateScriptWithRefund({
+          refundOnce: refundScript,
+          generate: () => _aiChatStream(
             [{ role: "system", content: skillsSystemPrompt }, { role: "user", content: prompt }],
             (t) => { res.write(`data: ${JSON.stringify({ t })}\n\n`); },
             { maxTokens: isYt ? (ytDuration >= 15 ? 6000 : ytDuration >= 10 ? 4000 : 2500) : 2000, temperature: 0.7 },
-          );
-          if (!full || full.length <= 200) res.write(`data: ${JSON.stringify({ error: "Script generation failed" })}\n\n`);
-          else res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
-        } catch (e: any) {
-          res.write(`data: ${JSON.stringify({ error: e?.message || "Script generation failed" })}\n\n`);
+          ),
+        });
+        if (outcome.ok) {
+          scriptSucceeded = true;
+          res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+        } else {
+          res.write(`data: ${JSON.stringify({ error: withRefundNote(outcome.error, outcome.refunded), creditsRefunded: outcome.refunded ? SCRIPT_CREDIT_COST : 0 })}\n\n`);
         }
         return res.end();
       }
 
-      let script = "";
-      try {
-        script = await callGroq(
+      const outcome = await generateScriptWithRefund({
+        refundOnce: refundScript,
+        generate: () => callGroq(
           skillsSystemPrompt,
           prompt,
           isYt ? (ytDuration >= 15 ? 6000 : ytDuration >= 10 ? 4000 : 2500) : 2500,
-        );
-      } catch { script = ""; }
-
-      if (!script || script.length <= 200) return res.status(500).json({ message: "Script generation failed" });
-      res.json({ script });
+        ),
+      });
+      if (!outcome.ok) return res.status(500).json({ message: withRefundNote("Script generation failed.", outcome.refunded), creditsRefunded: outcome.refunded ? SCRIPT_CREDIT_COST : 0 });
+      scriptSucceeded = true;
+      res.json({ script: outcome.script });
     } catch (err: any) {
-      res.status(500).json({ message: err.message || "Script generation failed" });
+      // Unexpected error after a charge (and before a script was delivered): refund once.
+      const refunded = !scriptSucceeded && refundScript ? await refundScript() : false;
+      const message = withRefundNote(err.message || "Script generation failed", refunded);
+      if (res.headersSent) { res.write(`data: ${JSON.stringify({ error: message, creditsRefunded: refunded ? SCRIPT_CREDIT_COST : 0 })}\n\n`); return res.end(); }
+      res.status(500).json({ message, creditsRefunded: refunded ? SCRIPT_CREDIT_COST : 0 });
     }
   });
 

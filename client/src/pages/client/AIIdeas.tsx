@@ -25,9 +25,9 @@ import { AiRefineButton } from "@/components/ui/AiRefineButton";
 import PublishModal from "@/components/PublishModal";
 import { GOAL_CATEGORIES, GOALS } from "@shared/contentGoals";
 import {
-  Sparkles, Instagram, Youtube, Lightbulb, Copy, Heart,
-  RefreshCw, ChevronDown, ChevronUp, Zap, Target, Users, MessageSquare, Link, CheckCircle2, TrendingUp, PieChart, Trash2,
-  FileText, Wand2, Hash, Plus, X, Clock, Linkedin, Twitter, Send, History, RotateCcw,
+  Sparkles, Instagram, Youtube, Copy, Heart,
+  RefreshCw, ChevronDown, ChevronUp, Zap, Target, Users, MessageSquare, Link, CheckCircle2, PieChart, Trash2,
+  FileText, Hash, Plus, X, Clock, Linkedin, Twitter, Send, History, RotateCcw,
   CalendarDays, Video, Bell, AlertCircle
 } from "lucide-react";
 
