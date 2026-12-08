@@ -20,6 +20,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest, ApiError } from "@/lib/queryClient";
 import CreditErrorBanner from "@/components/CreditErrorBanner";
 import GeneratingScreen from "@/components/ui/GeneratingScreen";
+import { IdeaResultCard, IdeaMotionStyles } from "@/components/ai-ideas/IdeaResultCard";
 import { AiRefineButton } from "@/components/ui/AiRefineButton";
 import PublishModal from "@/components/PublishModal";
 import { GOAL_CATEGORIES, GOALS } from "@shared/contentGoals";
@@ -56,6 +57,8 @@ function useHashtagSuggestions(niche: string) {
 
   return { suggestions, loading };
 }
+
+const SCRAPE_CAP_MS = 8000;
 
 function likedKey(platform: string) { return `liked_ideas_${platform}`; }
 function loadLiked(platform: string): ContentIdea[] {
@@ -283,274 +286,6 @@ function buildPublishText(idea: ContentIdea, plat: string): string {
   }
 }
 
-function IdeaCard({ idea, index, isLiked, onToggleLike, onGetScript, onPublish, platform }: {
-  idea: ContentIdea;
-  index: number;
-  isLiked?: boolean;
-  onToggleLike?: (idea: ContentIdea) => void;
-  onGetScript?: (idea: ContentIdea) => void;
-  onPublish?: (idea: ContentIdea) => void;
-  platform?: string;
-}) {
-  const [expanded, setExpanded] = useState(true);
-  const { toast } = useToast();
-  const isYoutube = platform === "youtube";
-  const isLinkedIn = platform === "linkedin";
-  const isTwitter = platform === "twitter";
-  const captionLabel = isLinkedIn ? "Post Opener" : isTwitter ? "Tweet Hook" : "Caption / Script Opener";
-  const bucketStyles: Record<string, string> = {
-    growth: "border-blue-500/30 bg-blue-500/10 text-blue-400",
-    trust: "border-emerald-500/30 bg-emerald-500/10 text-emerald-400",
-    conversion: "border-amber-500/30 bg-amber-500/10 text-amber-400",
-  };
-
-  const copyToClipboard = (text: string, label: string) => {
-    navigator.clipboard.writeText(text);
-    toast({ title: `${label} copied!`, description: "Pasted to clipboard." });
-  };
-
-  return (
-    <Card className="border border-card-border transition-all duration-200 hover:border-primary/30 hover:shadow-md" data-testid={`idea-card-${index}`}>
-      <CardContent className="p-5">
-        <div className="flex items-start gap-3">
-          <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-            <span className="text-sm font-bold text-primary">{index + 1}</span>
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="flex items-start justify-between gap-2">
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-foreground leading-snug">{idea.title}</p>
-                <div className="mt-1.5 flex flex-wrap gap-1.5">
-                  {idea.bucket && (
-                    <Badge variant="outline" className={`text-[10px] h-5 capitalize ${bucketStyles[idea.bucket] || "border-primary/30 text-primary"}`}>
-                      {idea.bucket}
-                    </Badge>
-                  )}
-                  {idea.formatType && (
-                    <Badge variant="outline" className="text-[10px] border-primary/30 text-primary h-5">
-                      {idea.formatType}
-                    </Badge>
-                  )}
-                  {typeof idea.confidenceScore === "number" && (
-                    <Badge variant="outline" className="text-[10px] h-5 border-zinc-500/30 text-zinc-300">
-                      Score {idea.confidenceScore}/10
-                    </Badge>
-                  )}
-                </div>
-              </div>
-              <div className="flex items-center gap-1 flex-shrink-0">
-                <button
-                  onClick={() => onToggleLike?.(idea)}
-                  data-testid={`save-idea-${index}`}
-                  className={`p-1.5 rounded-lg transition-colors ${isLiked ? "text-red-400 bg-red-500/10" : "text-muted-foreground hover:text-red-400 hover:bg-red-500/10"}`}
-                  title={isLiked ? "Unlike idea" : "Like idea"}
-                >
-                  <Heart className={`w-3.5 h-3.5 ${isLiked ? "fill-current" : ""}`} />
-                </button>
-                {(isLinkedIn || isTwitter) && onPublish && (
-                  <button
-                    onClick={() => onPublish(idea)}
-                    data-testid={`publish-idea-${index}`}
-                    className="p-1.5 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
-                    title="Publish this idea"
-                  >
-                    <Send className="w-3.5 h-3.5" />
-                  </button>
-                )}
-                <button
-                  onClick={() => setExpanded(e => !e)}
-                  className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
-                >
-                  {expanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                </button>
-              </div>
-            </div>
-
-            {expanded && (
-              <div className="mt-3 space-y-3">
-                {idea.angle && (
-                  <div className="flex items-start gap-2 bg-primary/5 border border-primary/15 rounded-xl p-3">
-                    <Zap className="w-3.5 h-3.5 text-primary flex-shrink-0 mt-0.5" />
-                    <div>
-                      <span className="text-[10px] font-semibold text-primary uppercase tracking-wider">Strategic Angle</span>
-                      <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{idea.angle}</p>
-                    </div>
-                  </div>
-                )}
-
-                <div>
-                  <div className="flex items-center gap-1.5 mb-1">
-                    <Lightbulb className="w-3 h-3 text-yellow-400" />
-                    <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Concept</span>
-                  </div>
-                  <p className="text-xs text-muted-foreground leading-relaxed">{idea.concept}</p>
-                </div>
-
-                {idea.whyItWorks && (
-                  <div className="flex items-start gap-2 bg-emerald-500/5 border border-emerald-500/20 rounded-xl p-3">
-                    <TrendingUp className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0 mt-0.5" />
-                    <div>
-                      <span className="text-[10px] font-semibold text-emerald-400 uppercase tracking-wider">Why It Will Perform</span>
-                      <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{idea.whyItWorks}</p>
-                    </div>
-                  </div>
-                )}
-
-                {idea.sourceInsight && (
-                  <div className="flex items-start gap-2 bg-blue-500/5 border border-blue-500/20 rounded-xl p-3">
-                    <Sparkles className="w-3.5 h-3.5 text-blue-400 flex-shrink-0 mt-0.5" />
-                    <div>
-                      <span className="text-[10px] font-semibold text-blue-400 uppercase tracking-wider">Built From</span>
-                      <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{idea.sourceInsight}</p>
-                    </div>
-                  </div>
-                )}
-
-                {idea.captionStarter && (
-                  <div className="bg-card border border-card-border rounded-xl p-3">
-                    <div className="flex items-center justify-between mb-1.5">
-                      <div className="flex items-center gap-1.5">
-                        <MessageSquare className="w-3 h-3 text-primary" />
-                        <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">{captionLabel}</span>
-                      </div>
-                      <button
-                        onClick={() => copyToClipboard(idea.captionStarter, captionLabel)}
-                        data-testid={`copy-caption-${index}`}
-                        className="text-muted-foreground hover:text-primary transition-colors"
-                        title={`Copy ${captionLabel}`}
-                      >
-                        <Copy className="w-3 h-3" />
-                      </button>
-                    </div>
-                    <p className="text-xs text-foreground italic leading-relaxed">"{idea.captionStarter}"</p>
-                  </div>
-                )}
-
-                {idea.cta && (
-                  <div className="flex items-center justify-between gap-2 bg-primary/5 border border-primary/15 rounded-xl p-3">
-                    <div className="flex items-center gap-2 flex-1 min-w-0">
-                      <Target className="w-3.5 h-3.5 text-primary flex-shrink-0" />
-                      <div className="min-w-0">
-                        <span className="text-[10px] font-semibold text-primary uppercase tracking-wider block">Suggested CTA</span>
-                        <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{idea.cta}</p>
-                      </div>
-                    </div>
-                    <button onClick={() => copyToClipboard(idea.cta!, "CTA")} className="text-muted-foreground hover:text-primary transition-colors flex-shrink-0">
-                      <Copy className="w-3 h-3" />
-                    </button>
-                  </div>
-                )}
-
-                {idea.keyPoints && idea.keyPoints.length > 0 && (
-                  <div className="bg-card border border-card-border rounded-xl p-3">
-                    <div className="flex items-center gap-1.5 mb-2">
-                      <CheckCircle2 className="w-3 h-3 text-primary" />
-                      <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Full Breakdown — {idea.keyPoints.length} Points</span>
-                    </div>
-                    <ol className="space-y-1.5">
-                      {idea.keyPoints.map((point, i) => (
-                        <li key={i} className="text-xs text-muted-foreground leading-relaxed flex gap-2">
-                          <span className="text-primary font-bold flex-shrink-0 mt-0.5">{i + 1}.</span>
-                          <span>{point.replace(/^\d+\.\s*/, "")}</span>
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
-                )}
-
-                {idea.threadOutline && idea.threadOutline.length > 0 && (
-                  <div className="bg-card border border-card-border rounded-xl p-3">
-                    <div className="flex items-center gap-1.5 mb-2">
-                      <Twitter className="w-3 h-3 text-zinc-400" />
-                      <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Thread Outline — First 3 Tweets</span>
-                    </div>
-                    <ol className="space-y-2">
-                      {idea.threadOutline.map((tweet, i) => (
-                        <li key={i} className="text-xs text-muted-foreground leading-relaxed bg-zinc-900/40 rounded-lg p-2.5 flex gap-2">
-                          <span className="text-zinc-500 font-bold flex-shrink-0 mt-0.5">{i + 1}.</span>
-                          <span>{tweet}</span>
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
-                )}
-
-                {idea.linkedinStructure && idea.linkedinStructure.length > 0 && (
-                  <div className="bg-card border border-card-border rounded-xl p-3">
-                    <div className="flex items-center gap-1.5 mb-2">
-                      <Linkedin className="w-3 h-3 text-blue-400" />
-                      <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Post Structure</span>
-                    </div>
-                    <ol className="space-y-1.5">
-                      {idea.linkedinStructure.map((point, i) => (
-                        <li key={i} className="text-xs text-muted-foreground leading-relaxed flex gap-2">
-                          <span className="text-blue-400 font-bold flex-shrink-0 mt-0.5">·</span>
-                          <span>{point}</span>
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
-                )}
-
-                {idea.productionNotes && idea.productionNotes.length > 0 && (
-                  <div className="bg-card border border-card-border rounded-xl p-3">
-                    <div className="flex items-center gap-1.5 mb-2">
-                      <FileText className="w-3 h-3 text-primary" />
-                      <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Production Notes</span>
-                    </div>
-                    <div className="space-y-1.5">
-                      {idea.productionNotes.map((note, i) => (
-                        <p key={i} className="text-xs text-muted-foreground leading-relaxed flex gap-2">
-                          <span className="text-primary font-bold flex-shrink-0 mt-0.5">{i + 1}.</span>
-                          <span>{note}</span>
-                        </p>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {idea.repurposeHook && (
-                  <div className="flex items-start gap-2 bg-violet-500/5 border border-violet-500/20 rounded-xl p-3">
-                    <RotateCcw className="w-3.5 h-3.5 text-violet-400 flex-shrink-0 mt-0.5" />
-                    <div>
-                      <span className="text-[10px] font-semibold text-violet-400 uppercase tracking-wider">Repurpose Move</span>
-                      <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{idea.repurposeHook}</p>
-                    </div>
-                  </div>
-                )}
-
-                {(idea.tip && !idea.whyItWorks) && (
-                  <div className="flex items-start gap-2 bg-primary/5 border border-primary/10 rounded-xl p-3">
-                    <Zap className="w-3.5 h-3.5 text-primary flex-shrink-0 mt-0.5" />
-                    <div>
-                      <span className="text-[10px] font-semibold text-primary uppercase tracking-wider">Pro Tip</span>
-                      <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{idea.tip}</p>
-                    </div>
-                  </div>
-                )}
-
-                {onGetScript && !isLinkedIn && !isTwitter && (
-                  <button
-                    onClick={() => onGetScript(idea)}
-                    data-testid={`get-script-${index}`}
-                    className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-gradient-to-r from-primary/10 to-primary/5 border border-primary/25 hover:from-primary/20 hover:to-primary/10 hover:border-primary/40 transition-all duration-200 group"
-                  >
-                    <Wand2 className="w-3.5 h-3.5 text-primary group-hover:scale-110 transition-transform" />
-                    <span className="text-xs font-semibold text-primary">Get Full Script</span>
-                    <FileText className="w-3 h-3 text-primary/60" />
-                  </button>
-                )}
-
-              </div>
-            )}
-          </div>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
-// ─── Shared helpers ────────────────────────────────────────────────────────────
 function SchedulerModeTabs({
   mode, setMode, queueCount, color,
 }: { mode: "post" | "schedule" | "queue"; setMode: (m: "post" | "schedule" | "queue") => void; queueCount: number; color: string; }) {
@@ -1275,11 +1010,8 @@ export default function AIIdeas() {
   const [loading, setLoading] = useState(false);
   const [screenVisible, setScreenVisible] = useState(false);
   const [apiDone, setApiDone] = useState(false);
+  const [showBrief, setShowBrief] = useState(false);
   const [likedIdeas, setLikedIdeas] = useState<ContentIdea[]>(() => loadLiked(platform));
-  const [scriptIdea, setScriptIdea] = useState<ContentIdea | null>(null);
-  const [scriptContent, setScriptContent] = useState("");
-  const [scriptLoading, setScriptLoading] = useState(false);
-  const [scriptDuration, setScriptDuration] = useState<string>("");
   const [ytVideoDuration, setYtVideoDuration] = useState<string>("");
   const [creditError, setCreditError] = useState<string | null>(null);
   const [hashtags, setHashtags] = useState<string[]>([]);
@@ -1338,39 +1070,6 @@ export default function AIIdeas() {
     });
   };
 
-  const handleGetScript = async (idea: ContentIdea) => {
-    setScriptIdea(idea);
-    setScriptContent("");
-    setScriptLoading(true);
-    const dur = platform === "youtube" ? (ytVideoDuration.trim() || "10") : undefined;
-    if (dur) setScriptDuration(dur);
-    try {
-      const data = await apiRequest("POST", "/api/ai/full-script", {
-        title: idea.title,
-        concept: idea.concept,
-        captionStarter: idea.captionStarter,
-        keyPoints: idea.keyPoints,
-        cta: idea.cta,
-        formatType: idea.formatType,
-        platform,
-        niche,
-        goal,
-        duration: dur,
-      });
-      setScriptContent(data.script || "");
-    } catch (err: any) {
-      if (err instanceof ApiError && err.status === 402) {
-        setCreditError(err.message);
-        setScriptIdea(null);
-      } else {
-        toast({ title: "Script generation failed", description: err.message, variant: "destructive" });
-        setScriptIdea(null);
-      }
-    } finally {
-      setScriptLoading(false);
-    }
-  };
-
   const addHashtag = (tag: string) => {
     const cleaned = tag.trim().startsWith("#") ? tag.trim() : `#${tag.trim()}`;
     if (cleaned.length > 1 && !hashtags.includes(cleaned)) {
@@ -1420,19 +1119,19 @@ export default function AIIdeas() {
     setIdeaBuckets([]);
     setWorkflow(null);
     try {
+      // Profile scrape is capped at 8s: on timeout/failure we continue with the user's logged posts.
+      // (Not prefetched while typing: the scrape is a paid Apify call.)
       let scrapedPosts: any[] = [];
-      if (platform === "instagram" && profileUrl.trim()) {
+      const scrapeUrl = platform === "instagram" ? "/api/instagram/scrape-profile" : platform === "youtube" ? "/api/youtube/scrape-channel" : null;
+      if (scrapeUrl && profileUrl.trim()) {
+        const body = platform === "instagram" ? { profileUrl: profileUrl.trim() } : { channelUrl: profileUrl.trim() };
+        const ac = new AbortController();
+        const timer = setTimeout(() => ac.abort(), SCRAPE_CAP_MS);
         try {
-          toast({ title: "Scanning your Instagram…", description: "Analysing your real posts for personalised ideas." });
-          const scraped = await apiRequest("POST", "/api/instagram/scrape-profile", { profileUrl: profileUrl.trim() });
-          scrapedPosts = scraped?.posts ?? [];
-        } catch (_) { /* non-critical — continue without scraped data */ }
-      } else if (platform === "youtube" && profileUrl.trim()) {
-        try {
-          toast({ title: "Scanning your YouTube channel…", description: "Pulling recent videos to build sharper ideas." });
-          const scraped = await apiRequest("POST", "/api/youtube/scrape-channel", { channelUrl: profileUrl.trim() });
-          scrapedPosts = scraped?.posts ?? [];
-        } catch (_) { /* non-critical — continue without scraped data */ }
+          const r = await fetch(scrapeUrl, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify(body), signal: ac.signal });
+          if (r.ok) scrapedPosts = (await r.json())?.posts ?? [];
+        } catch (_) { /* timeout or non-critical failure: continue with logged posts */ }
+        finally { clearTimeout(timer); }
       }
 
       const data = await apiRequest("POST", "/api/ai/content-ideas", {
@@ -1489,7 +1188,8 @@ export default function AIIdeas() {
       {screenVisible && (
         <GeneratingScreen
           label="your content ideas"
-          minMs={18000}
+          minMs={2000}
+          expectedMs={10000}
           isComplete={apiDone}
           onReady={() => { setScreenVisible(false); setLoading(false); }}
           steps={[
@@ -2101,6 +1801,16 @@ export default function AIIdeas() {
             </div>
 
             {(strategyBrief || workflow || ideaBuckets.length > 0) && (
+              <button
+                onClick={() => setShowBrief(v => !v)}
+                className="w-full text-center text-xs font-medium text-muted-foreground hover:text-primary transition-colors"
+                data-testid="toggle-strategy-brief"
+              >
+                {showBrief ? "Hide strategy notes" : "Show strategy notes"}
+              </button>
+            )}
+
+            {showBrief && (strategyBrief || workflow || ideaBuckets.length > 0) && (
               <div className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
                 {strategyBrief && (
                   <Card className="border border-primary/20 bg-primary/5">
@@ -2239,8 +1949,21 @@ export default function AIIdeas() {
             )}
 
             <div className="space-y-3">
+              <IdeaMotionStyles />
               {ideas.map((idea, i) => (
-                <IdeaCard key={i} idea={idea} index={i} isLiked={likedIdeas.some(l => l.title === idea.title)} onToggleLike={toggleLike} onGetScript={handleGetScript} onPublish={setPublishIdea} platform={platform} />
+                <IdeaResultCard
+                  key={`${platform}-${i}-${idea.title}`}
+                  idea={idea}
+                  index={i}
+                  platform={platform}
+                  niche={niche}
+                  goal={goal}
+                  ytDuration={ytVideoDuration}
+                  isLiked={likedIdeas.some(l => l.title === idea.title)}
+                  onToggleLike={toggleLike}
+                  onPublish={setPublishIdea}
+                  onCreditError={setCreditError}
+                />
               ))}
               {platform === "youtube" && (
                 <p className="text-center text-[11px] text-muted-foreground pt-1">
@@ -2284,74 +2007,6 @@ export default function AIIdeas() {
         </Tabs>
         </div>
       </div>
-
-      {/* Full Script Dialog */}
-      <Dialog open={!!scriptIdea} onOpenChange={(o) => { if (!o) { setScriptIdea(null); setScriptContent(""); } }}>
-        <DialogContent className="max-w-3xl w-full flex flex-col" style={{ maxHeight: "88vh", overflow: "hidden" }}>
-          <DialogHeader className="flex-shrink-0">
-            <DialogTitle className="flex items-center gap-2 text-base">
-              <div className="w-7 h-7 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                {platform === "instagram" ? <Instagram className="w-3.5 h-3.5 text-pink-400" /> : <Youtube className="w-3.5 h-3.5 text-red-400" />}
-              </div>
-              <span className="line-clamp-1">{scriptIdea?.title}</span>
-            </DialogTitle>
-          </DialogHeader>
-
-          {scriptLoading ? (
-            <div className="flex flex-col items-center justify-center py-16 gap-4 flex-shrink-0">
-              <div className="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center">
-                <Wand2 className="w-6 h-6 text-primary animate-pulse" />
-              </div>
-              <div className="text-center">
-                <p className="text-sm font-semibold text-foreground">Generating your full script…</p>
-                <p className="text-xs text-muted-foreground mt-1">AI is writing every word, hook, and CTA for you</p>
-              </div>
-            </div>
-          ) : scriptContent ? (
-            <div className="flex flex-col gap-3 min-h-0 flex-1 overflow-hidden">
-              {/* Sticky header row */}
-              <div className="flex items-center justify-between flex-shrink-0">
-                <Badge variant="outline" className={`text-xs ${platform === "instagram" ? "border-pink-500/30 text-pink-400" : "border-red-500/30 text-red-400"}`}>
-                  {platform === "instagram"
-                    ? scriptIdea?.formatType === "carousel" ? "Instagram Carousel Script"
-                      : scriptIdea?.formatType === "stories" ? "Instagram Stories Script"
-                      : "Instagram Reel Script"
-                    : `YouTube Script${scriptDuration ? ` — ${scriptDuration} min` : " — 10 min"}`}
-                </Badge>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="gap-1.5 h-7 text-xs"
-                  onClick={() => {
-                    navigator.clipboard.writeText(scriptContent);
-                    toast({ title: "Script copied!", description: "Full script copied to clipboard." });
-                  }}
-                  data-testid="button-copy-script"
-                >
-                  <Copy className="w-3 h-3" /> Copy Script
-                </Button>
-              </div>
-
-              {/* Scrollable script body */}
-              <div className="overflow-y-auto flex-1 pr-1" style={{ scrollbarWidth: "thin", scrollbarColor: "hsl(var(--border)) transparent" }}>
-                <div className="space-y-3 pb-2">
-                  {scriptContent.split(/\n(?=##)/).map((section, i) => {
-                    const lines = section.trim().split("\n");
-                    const heading = lines[0].replace(/^#+\s*/, "");
-                    const body = lines.slice(1).join("\n").trim();
-                    return (
-                      <div key={i} className="bg-card border border-card-border rounded-xl p-4">
-                        <p className="text-xs font-bold text-primary uppercase tracking-wider mb-2">{heading}</p>
-                        <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">{body || heading}</p>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          ) : null}
-        </DialogContent>
-      </Dialog>
 
       {publishIdea && (
         <PublishModal

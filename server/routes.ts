@@ -58,7 +58,7 @@ import { enqueueJob, registerJobHandler, getJob, publicJob } from "./videoEditor
 import { transcribeMedia } from "./videoEditor/transcribe";
 import { computeWebinarTimeline, computeStayRates, matchAttendedRegistrations, sessionEndMs, dropOffMinute, median, normEmail, pct } from "./webinar-analytics";
 import contentWorkflowRoutes from "./contentWorkflowRoutes";
-import { aiChat as _aiChat, aiChatJson as _aiChatJson, aiVisionJson as _aiVisionJson, aiChatCompletion as _aiChatCompletion, aiFeature } from "./aiService";
+import { aiChatStream as _aiChatStream, aiChat as _aiChat, aiChatJson as _aiChatJson, aiVisionJson as _aiVisionJson, aiChatCompletion as _aiChatCompletion, aiFeature } from "./aiService";
 import { handleMetaWebhookEvent } from "./metaWebhookHandler";
 import { signYoutubeState, verifyYoutubeState, safeReturnPath, withQuery, DEFAULT_YOUTUBE_RETURN, YOUTUBE_OAUTH_SCOPES } from "./youtubeOAuthState";
 import { registerWebinarYoutubeRoutes } from "./webinarYoutube";
@@ -3494,7 +3494,7 @@ Rules:
 2. Avoid weak generic titles like "How to grow", "3 tips", "Why you should". Be concrete.
 3. Use the strategy brief and context posts to build on what is working and fill what is missing.
 4. Spread ideas across Growth, Trust, and Conversion buckets.
-5. Include execution guidance, not just titles.
+5. Make every hook ready to post as written.
 6. If a platform has a native structure, use it:
 - Instagram: reels, carousels, stories, proof posts
 - YouTube: title packaging, thumbnail angle, intro hook, retention structure
@@ -3502,72 +3502,34 @@ Rules:
 - X/Twitter: opener tweet, thread shape, hot take, reply prompt
 7. Return only valid JSON.`;
 
-      const userPrompt = `Build a strategy-first content workflow for this creator context:
+      const userPrompt = `Build content ideas for this creator context:
 
-${JSON.stringify(promptPayload, null, 2)}
+${JSON.stringify(promptPayload)}
 
-Return valid JSON in this exact shape:
+Return valid JSON in this exact shape (no other keys):
 {
-  "strategyBrief": {
-    "positioning": "1-2 sentences",
-    "audienceSummary": "1 sentence",
-    "performanceSnapshot": "1 sentence",
-    "winningPatterns": ["...", "...", "..."],
-    "contentGaps": ["...", "...", "..."],
-    "opportunityLanes": ["...", "...", "..."],
-    "recommendedPillars": ["...", "...", "..."],
-    "workflowSteps": ["...", "...", "...", "..."],
-    "sources": ["...", "..."]
-  },
-  "ideaBuckets": [
-    { "key": "growth", "title": "Growth", "description": "What this bucket is for" },
-    { "key": "trust", "title": "Trust", "description": "What this bucket is for" },
-    { "key": "conversion", "title": "Conversion", "description": "What this bucket is for" }
-  ],
   "ideas": [
     {
-      "title": "specific hook/title",
+      "title": "specific, concrete title",
       "bucket": "growth|trust|conversion",
-      "angle": "what strategic angle this idea uses",
-      "concept": "2-3 sentence explanation",
       "formatType": "exact platform-native format",
-      "whyItWorks": "why this should perform on the platform",
-      "captionStarter": "first line / hook / opener",
+      "concept": "ONE sentence: what the piece is about",
+      "captionStarter": "the exact hook / opening line",
       "cta": "specific CTA",
-      "sourceInsight": "what brief insight this idea is based on",
       "confidenceScore": 1,
-      "productionNotes": ["...", "...", "..."],
-      "repurposeHook": "how to repurpose this idea for another platform",
-      "keyPoints": [],
-      "threadOutline": [],
-      "linkedinStructure": []
+      "keyPoints": []
     }
-  ],
-  "contentMix": {
-    "growth": 40,
-    "value": 40,
-    "conversion": 20,
-    "suggestion": "one sentence"
-  },
-  "workflow": {
-    "nextBestAction": "single next move",
-    "productionSequence": ["...", "...", "..."],
-    "repurposingNotes": ["...", "...", "..."]
-  }
+  ]
 }
 
 Requirements:
-- Return 8 ideas total.
-- At least 2 ideas per bucket.
-- confidenceScore must be 1-10.
-- productionNotes must be specific execution notes, not fluff.
-- For YouTube, fill keyPoints when the idea implies a breakdown/list video.
-- For X/Twitter, fill threadOutline for thread ideas.
-- For LinkedIn, fill linkedinStructure for LinkedIn ideas.
-- For Instagram, make productionNotes useful for reels/carousels/captions.`;
+- Return 8 ideas total, at least 2 per bucket (growth, trust, conversion).
+- confidenceScore is an integer 1-10.
+- keyPoints: only for YouTube breakdown/list videos, 3-5 short points; otherwise [].
+- Keep every field short. No extra commentary.`;
 
       const enrichedSystemPrompt = await withSkills(_u.id, systemPrompt, { category: "content", platform });
-      const parsed = JSON.parse(await callGroqJson(enrichedSystemPrompt, userPrompt, 5000));
+      const parsed = JSON.parse(await callGroqJson(enrichedSystemPrompt, userPrompt, 3000));
       if (!parsed || !Array.isArray(parsed.ideas)) {
         return res.status(500).json({ message: "Failed to build structured content workflow" });
       }
@@ -3594,16 +3556,16 @@ Requirements:
       parsed.ideas = parsed.ideas.slice(0, 8).map((idea: any, index: number) => ({
         title: idea.title || `Idea ${index + 1}`,
         bucket: ["growth", "trust", "conversion"].includes(idea.bucket) ? idea.bucket : index < 3 ? "growth" : index < 6 ? "trust" : "conversion",
-        angle: idea.angle || "specific platform-native angle",
+        angle: idea.angle || "",
         concept: idea.concept || "A sharper content idea built from the strategy brief.",
         formatType: idea.formatType || (platform === "youtube" ? "Educational Breakdown" : platform === "linkedin" ? "Thought Leadership Post" : platform === "twitter" ? "Thread" : "Instagram Reel"),
-        whyItWorks: idea.whyItWorks || "This idea is aligned with the platform format and audience intent.",
+        whyItWorks: idea.whyItWorks || "",
         captionStarter: idea.captionStarter || idea.title,
         cta: idea.cta || (platform === "twitter" ? "Reply with your take." : platform === "linkedin" ? "Comment with your experience." : "Save this and follow for more."),
-        sourceInsight: idea.sourceInsight || parsed.strategyBrief?.winningPatterns?.[0] || "Built from the strategy brief.",
+        sourceInsight: idea.sourceInsight || "",
         confidenceScore: Math.max(1, Math.min(10, Number(idea.confidenceScore) || 7)),
         productionNotes: Array.isArray(idea.productionNotes) ? idea.productionNotes.slice(0, 4) : [],
-        repurposeHook: idea.repurposeHook || "Repurpose the same insight with a tighter hook for a second platform.",
+        repurposeHook: idea.repurposeHook || "",
         keyPoints: Array.isArray(idea.keyPoints) ? idea.keyPoints.slice(0, 8) : [],
         threadOutline: Array.isArray(idea.threadOutline) ? idea.threadOutline.slice(0, 5) : [],
         linkedinStructure: Array.isArray(idea.linkedinStructure) ? idea.linkedinStructure.slice(0, 5) : [],
@@ -3684,7 +3646,7 @@ Requirements:
   // ── AI Full Script Generator ───────────────────────────────────────────────
   app.post("/api/ai/full-script", requireAuth, async (req: Request, res: Response) => {
     try {
-      const { title, concept, captionStarter, keyPoints, cta, platform, niche, goal, duration, formatType } = req.body;
+      const { title, concept, captionStarter, keyPoints, cta, platform, niche, goal, duration, formatType, stream } = req.body;
       if (!title) return res.status(400).json({ message: "Title is required" });
 
       const _u2 = req.user as any;
@@ -3694,6 +3656,8 @@ Requirements:
       }
 
       const isYt = platform === "youtube";
+      const isLi = platform === "linkedin";
+      const isTw = platform === "twitter";
       const fmt = (formatType || "").toLowerCase();
       const isCarousel = fmt.includes("carousel");
       const isStory = fmt.includes("stor");
@@ -3733,7 +3697,7 @@ Write a FULL YouTube script with EXACTLY ${ytSections} body sections. Total word
 ## BODY — MAIN CONTENT
 ${ytDuration >= 10 ? "[Each section must have detailed sub-points, specific examples, data, stories, and exact dialogue. No vague placeholders.]" : "[Write exact words to say. Conversational. Punchy. Include B-roll suggestions in [brackets].]"}
 
-${Array.from({ length: parseInt(ytSections[0]) }, (_, i) => `### Section ${i + 1}: [Topic]
+${Array.from({ length: parseInt(ytSections[0]) }, (_, i) => `### Section ${i + 1}: [Topic] (m:ss - m:ss)
 [Full script with exact words, transitions, energy cues, and visual direction in brackets...]`).join("\n\n")}
 
 ${ytDuration >= 10 ? `## ENGAGEMENT PROMPT (mid-video)
@@ -3815,6 +3779,59 @@ Interactive element: [Link sticker / DM button / Poll]
 
 Each frame text must be short (max 10-15 words) and punchy. Stories disappear in seconds — every frame must earn the next tap.`;
 
+      } else if (isLi) {
+        prompt = `You are a top LinkedIn ghostwriter. Write a complete, ready-to-post LinkedIn post.
+
+POST IDEA: ${title}
+CONCEPT: ${concept || ""}
+NICHE: ${niche || "not specified"}
+GOAL: ${goal || "build authority"}
+OPENING HOOK DIRECTION: ${captionStarter || ""}
+KEY POINTS: ${(keyPoints || []).join(", ")}
+CTA: ${cta || ""}
+
+Use EXACTLY this format:
+
+## HOOK
+[One standalone line, under 12 words, that stops the scroll before the "see more" cut. No emojis.]
+
+## BODY
+[Short paragraphs of 1-2 lines each, with a blank line between every paragraph, so it scans on mobile. Open with the tension, give the insight or story, add one concrete proof point or example, then the takeaway. 120-220 words. Plain first-person voice. No corporate filler.]
+
+## CALL TO ACTION
+[One clear line that invites a specific comment or action, not "thoughts?".]
+
+## HASHTAGS
+[3-5 relevant hashtags on a single line.]
+
+Write the exact final words. Do not add commentary outside the sections.`;
+
+      } else if (isTw) {
+        prompt = `You are a viral X/Twitter thread writer. Write a complete, ready-to-post thread.
+
+THREAD IDEA: ${title}
+CONCEPT: ${concept || ""}
+NICHE: ${niche || "not specified"}
+GOAL: ${goal || "grow followers"}
+OPENING HOOK DIRECTION: ${captionStarter || ""}
+KEY POINTS: ${(keyPoints || []).join(", ")}
+CTA: ${cta || ""}
+
+Use EXACTLY this format. Every tweet MUST be under 280 characters, numbered as "1/", "2/", and so on, each on its own line:
+
+## HOOK
+1/ [The opener tweet: a bold claim or curiosity gap that makes people open the thread. End with a thread cue like "A thread:" only if it fits.]
+
+## BODY
+2/ [One idea per tweet. Concrete, specific, no filler.]
+3/ [...]
+[Continue to 7-9 tweets total in the body. Each builds on the last. Use line breaks inside a tweet sparingly.]
+
+## CALL TO ACTION
+[Final numbered tweet: recap in one line, then one clear ask such as follow, repost the first tweet, or reply. Under 280 characters.]
+
+Write the exact final words. Do not add commentary outside the sections.`;
+
       } else {
         // Default: Instagram Reel
         prompt = `You are a world-class Instagram Reels / short-form video scriptwriter. Generate a complete, production-ready script.
@@ -3827,26 +3844,29 @@ OPENING HOOK: ${captionStarter || ""}
 KEY POINTS: ${(keyPoints || []).join(", ")}
 CTA: ${cta || ""}
 
-Write a FULL Instagram Reel script in this exact format:
+Write a FULL Instagram Reel script in this exact format. Use short, punchy spoken lines.
 
-## HOOK (First 1-3 seconds)
-[Write the EXACT opening line — the words they say or text on screen. Must stop the scroll instantly.]
+## HOOK
+On-screen text: [max 8 words, shown in the first second]
+Say: [the EXACT opening line, 1-3 seconds. Must stop the scroll instantly.]
+Shot: [framing and movement for the opening]
 
-## PROBLEM / RELATABILITY (3-10 seconds)
-[Establish the pain point or situation. Viewers must nod and say "that's me"]
+## BODY
+### Beat 1 (0:03 - 0:10)
+On-screen text: [...]
+Say: [exact words]
+Shot: [camera angle, B-roll or cut]
 
-## CONTENT BODY (10-40 seconds)
-Spoken words:
-[Exact script — short punchy sentences. Include visual direction in [brackets]. Use pattern interrupts every 5-7 seconds.]
+### Beat 2 (0:10 - 0:20)
+On-screen text: [...]
+Say: [exact words]
+Shot: [...]
 
-Visual notes:
-[Camera angles, text overlays, cuts, transitions]
+[Continue with 3-5 beats total. Pattern interrupt every 5-7 seconds. Last beat delivers the payoff promised by the hook.]
 
-## HOOK CALLBACK / PAYOFF (40-50 seconds)
-[Reference back to the hook. Deliver the promised value or reveal.]
-
-## CTA (Last 3-5 seconds)
-[Exact CTA line. One clear action — comment, follow, save, share, or DM.]
+## CALL TO ACTION
+Say: [exact CTA line, one clear action: comment, follow, save, share or DM]
+On-screen text: [...]
 
 ## CAPTION
 [Complete caption: hook + 3-5 lines of value + CTA + 15-20 relevant hashtags]
@@ -3858,6 +3878,27 @@ Keep the entire reel script to 45-60 seconds when read aloud. Every single word 
       }
 
       const skillsSystemPrompt = await withSkills(_u2.id, "You are a world-class scriptwriter for social media content.", { category: "content", platform });
+
+      // Opt-in streaming (SSE): same prompt and same credit deduction as below, tokens are sent as they arrive.
+      if (stream === true) {
+        res.setHeader("Content-Type", "text/event-stream");
+        res.setHeader("Cache-Control", "no-cache, no-transform");
+        res.setHeader("X-Accel-Buffering", "no");
+        res.flushHeaders?.();
+        try {
+          const full = await _aiChatStream(
+            [{ role: "system", content: skillsSystemPrompt }, { role: "user", content: prompt }],
+            (t) => { res.write(`data: ${JSON.stringify({ t })}\n\n`); },
+            { maxTokens: isYt ? (ytDuration >= 15 ? 6000 : ytDuration >= 10 ? 4000 : 2500) : 2000, temperature: 0.7 },
+          );
+          if (!full || full.length <= 200) res.write(`data: ${JSON.stringify({ error: "Script generation failed" })}\n\n`);
+          else res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+        } catch (e: any) {
+          res.write(`data: ${JSON.stringify({ error: e?.message || "Script generation failed" })}\n\n`);
+        }
+        return res.end();
+      }
+
       let script = "";
       try {
         script = await callGroq(
