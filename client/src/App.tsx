@@ -214,6 +214,8 @@ import AdminCredits from "@/pages/admin/AdminCredits";
 import AdminCRM from "@/pages/admin/AdminCRM";
 import AdminCRMSuite from "@/pages/admin/AdminCRMSuite";
 import AdminEmailMarketing from "@/pages/admin/AdminEmailMarketing";
+import EmailSequences from "@/pages/client/EmailSequences";
+import SequenceBuilder from "@/pages/client/SequenceBuilder";
 import AdminChurnAnalysis from "@/pages/admin/AdminChurnAnalysis";
 import AdminReferrals from "@/pages/admin/AdminReferrals";
 import AdminResponses from "@/pages/admin/AdminResponses";
@@ -534,6 +536,8 @@ function AppRoutes() {
       <Route path="/tools">{() => <Guard component={V_ToolsHub} />}</Route>
       <Route path="/project-tracker">{() => <Guard component={V_ClientProjectTracker} />}</Route>
       <Route path="/crm">{() => <Guard component={V_ClientCRM} />}</Route>
+      <Route path="/email-sequences">{() => <Guard component={EmailSequences} />}</Route>
+      <Route path="/email-sequences/:id">{() => <Guard component={SequenceBuilder} />}</Route>
       <Route path="/repurpose">{() => <Guard component={RepurposePage} />}</Route>
       <Route path="/hook-library">{() => <Guard component={HookLibraryPage} />}</Route>
       <Route path="/caption-writer">{() => <Guard component={CaptionWriterPage} />}</Route>
