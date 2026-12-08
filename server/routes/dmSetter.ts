@@ -74,6 +74,70 @@ export function classifyAutomation(userId: string, senderId: string, level: numb
   return bucketFor(userId, senderId) < level ? { eligible: true, reason: "eligible" } : { eligible: false, reason: "suggestion_only" };
 }
 
+// ── Dashboard summaries (pure; every number comes from rows we actually stored) ──
+
+export const OPEN_CONVERSATION_DAYS = 7;
+export const DASHBOARD_EVENT_DAYS = 30;
+export const DASHBOARD_SENDER_LIMIT = 500;
+export const DASHBOARD_SUGGESTION_LIMIT = 1000;
+export const DASHBOARD_LIST_LIMIT = 50;
+/** The statuses dm_leads actually uses (see STATUS_CONFIG in DMAutomation.tsx). Anything else is "other". */
+export const LEAD_STATUS_KEYS = ["new", "hot", "warm", "cold", "converted", "lost"] as const;
+
+export function summarizeLeadStatuses(rows: { status: string | null; n: number }[]) {
+  const counts: Record<string, number> = Object.fromEntries(LEAD_STATUS_KEYS.map(k => [k, 0]));
+  const other = new Map<string, number>();
+  let total = 0;
+  for (const r of rows) {
+    const key = (r.status ?? "").trim().toLowerCase();
+    const n = Number(r.n) || 0;
+    total += n;
+    if ((LEAD_STATUS_KEYS as readonly string[]).includes(key)) counts[key] += n;
+    else other.set(key || "(empty)", (other.get(key || "(empty)") ?? 0) + n);
+  }
+  const otherCount = [...other.values()].reduce((a, b) => a + b, 0);
+  return {
+    total,
+    segments: [...LEAD_STATUS_KEYS.map(k => ({ key: k as string, count: counts[k] })), { key: "other", count: otherCount }],
+    other: [...other.entries()].map(([status, count]) => ({ status, count })).sort((a, b) => b.count - a.count).slice(0, 5),
+  };
+}
+
+export function summarizeSuggestions(rows: { chosen_index: number | null; edited_text: string | null; sent: boolean; drafts: any }[]) {
+  let used = 0, asIs = 0;
+  for (const r of rows) {
+    if (!r.sent || r.chosen_index == null) continue;
+    used++;
+    const draft = Array.isArray(r.drafts) ? (r.drafts[r.chosen_index] as Draft | undefined) : undefined;
+    if (!isEdited(draft?.text, r.edited_text)) asIs++;
+  }
+  return { generated: rows.length, used, usedAsIs: asIs, usedEdited: used - asIs };
+}
+
+export interface ConvRow { sender_id: string; sender_username: string | null; text_preview: string | null; received_at: Date | string }
+export function summarizeConversations(
+  rows: ConvRow[], now: Date,
+  ctx: { takenOver: Set<string>; leadStatusByHandle: Map<string, string>; optedOutHandles?: Set<string>; level: number; userId: string },
+) {
+  const openCutoff = now.getTime() - OPEN_CONVERSATION_DAYS * 86400_000;
+  const handle = (u: string | null) => (u ?? "").replace(/^@/, "").toLowerCase();
+  let open = 0;
+  const items = rows.map(r => {
+    const at = new Date(r.received_at).getTime();
+    const leadStatus = ctx.leadStatusByHandle.get(handle(r.sender_username)) ?? null;
+    const taken = ctx.takenOver.has(r.sender_id);
+    const lost = (leadStatus ?? "").trim().toLowerCase() === "lost";
+    const isOpen = at >= openCutoff && at <= now.getTime() && !taken && !lost;
+    if (isOpen) open++;
+    const window = computeWindow(r.received_at, now);
+    const auto = classifyAutomation(ctx.userId, r.sender_id, ctx.level, {
+      takeover: taken, unqualified: isUnqualified(leadStatus), optedOut: !!ctx.optedOutHandles?.has(handle(r.sender_username)), windowInside: window.inside,
+    });
+    return { senderId: r.sender_id, senderUsername: r.sender_username, preview: r.text_preview, window, leadStatus, takenOver: taken, open: isOpen, autoEligible: auto.eligible };
+  });
+  return { openCount: open, items };
+}
+
 export function isUnqualified(status: unknown): boolean {
   return typeof status === "string" && status.trim().toLowerCase() === "unqualified";
 }
@@ -539,6 +603,86 @@ export function registerDmSetterRoutes(app: Express, requireAuth: Auth) {
          ON CONFLICT (user_id) DO UPDATE SET automation_level = EXCLUDED.automation_level, updated_at = NOW()`,
         [targetId, level]);
       res.json({ ok: true, level, autoSendEnabled: false });
+    } catch (e) { fail(res, e); }
+  });
+
+  // Read-only summary. Every number is counted from rows Oravini stored; nothing is estimated.
+  app.get("/api/dm/setter/dashboard", requireAuth, async (req: Request, res: Response) => {
+    try {
+      await ensureDmSetterTables();
+      const { targetId } = targetOf(req);
+      const now = new Date();
+      const since = new Date(now.getTime() - DASHBOARD_EVENT_DAYS * 86400_000);
+
+      const [statusRows, evCount, convRows, sugRows, level] = await Promise.all([
+        pool.query(`SELECT LOWER(TRIM(status)) AS status, COUNT(*)::int AS n FROM dm_leads WHERE client_id = $1 GROUP BY 1 ORDER BY n DESC LIMIT 50`, [targetId]),
+        pool.query(`SELECT COUNT(*)::int AS inbound, COUNT(DISTINCT sender_id)::int AS senders FROM dm_webhook_events WHERE user_id = $1 AND event_type = 'dm' AND received_at >= $2`, [targetId, since]),
+        pool.query(
+          `SELECT * FROM (SELECT DISTINCT ON (sender_id) sender_id, sender_username, text_preview, received_at
+             FROM dm_webhook_events WHERE user_id = $1 AND event_type = 'dm' AND sender_id IS NOT NULL AND received_at >= $2
+            ORDER BY sender_id, received_at DESC) t ORDER BY received_at DESC LIMIT ${DASHBOARD_SENDER_LIMIT}`, [targetId, since]),
+        pool.query(
+          `SELECT chosen_index, edited_text, sent, drafts FROM dm_setter_suggestions WHERE user_id = $1 AND created_at >= $2 ORDER BY created_at DESC LIMIT ${DASHBOARD_SUGGESTION_LIMIT}`, [targetId, since]),
+        getAutomationLevel(targetId),
+      ]);
+
+      const senderIds: string[] = convRows.rows.map((r: any) => r.sender_id);
+      const handles = convRows.rows.map((r: any) => String(r.sender_username ?? "").replace(/^@/, "").toLowerCase()).filter(Boolean);
+      const [stateRows, leadRows] = senderIds.length
+        ? await Promise.all([
+            pool.query(`SELECT sender_id, ai_enabled, human_takeover_at FROM dm_setter_state WHERE user_id = $1 AND sender_id = ANY($2::text[])`, [targetId, senderIds]),
+            pool.query(`SELECT LOWER(REPLACE(COALESCE(instagram_handle,''), '@', '')) AS handle, status, is_opted_out FROM dm_leads WHERE client_id = $1 AND LOWER(REPLACE(COALESCE(instagram_handle,''), '@', '')) = ANY($2::text[]) LIMIT ${DASHBOARD_SENDER_LIMIT}`, [targetId, handles]),
+          ])
+        : [{ rows: [] as any[] }, { rows: [] as any[] }];
+      const takenOver = new Set<string>(stateRows.rows.filter((x: any) => !x.ai_enabled || x.human_takeover_at).map((x: any) => x.sender_id));
+      const leadStatusByHandle = new Map<string, string>(leadRows.rows.map((x: any) => [x.handle, x.status]));
+      const optedOutHandles = new Set<string>(leadRows.rows.filter((x: any) => x.is_opted_out).map((x: any) => x.handle));
+
+      const conv = summarizeConversations(convRows.rows, now, { takenOver, leadStatusByHandle, optedOutHandles, level, userId: targetId });
+      const leads = summarizeLeadStatuses(statusRows.rows);
+      const sug = summarizeSuggestions(sugRows.rows);
+
+      // Calls booked: only real data. scheduled_bookings has no DM-lead link except the client's email,
+      // so we count non-cancelled bookings whose email matches a DM lead's email. No emails = not tracked.
+      let callsBooked: { tracked: boolean; count: number | null; reason: string | null; basedOn: string };
+      try {
+        const emails = await pool.query(`SELECT COUNT(*)::int AS n FROM dm_leads WHERE client_id = $1 AND COALESCE(TRIM(email),'') <> ''`, [targetId]);
+        if (!(emails.rows[0]?.n > 0)) {
+          callsBooked = { tracked: false, count: null, reason: "None of your DM leads have an email saved, and Oravini can only link a booking to a DM lead by email.", basedOn: "Not tracked yet" };
+        } else {
+          const b = await pool.query(
+            `SELECT COUNT(*)::int AS n FROM scheduled_bookings b WHERE b.user_id = $1 AND b.status <> 'cancelled' AND b.created_at >= $2
+               AND LOWER(TRIM(b.client_email)) IN (SELECT LOWER(TRIM(email)) FROM dm_leads WHERE client_id = $1 AND COALESCE(TRIM(email),'') <> '' LIMIT 5000)`, [targetId, since]);
+          callsBooked = { tracked: true, count: Number(b.rows[0]?.n) || 0, reason: null, basedOn: `counted from your scheduled bookings (not cancelled, last ${DASHBOARD_EVENT_DAYS} days) whose email matches a DM lead's email` };
+        }
+      } catch {
+        callsBooked = { tracked: false, count: null, reason: "Booking data could not be read.", basedOn: "Not tracked yet" };
+      }
+
+      res.json({
+        generatedAt: now.toISOString(),
+        windows: { openDays: OPEN_CONVERSATION_DAYS, eventDays: DASHBOARD_EVENT_DAYS },
+        automationLevel: level, autoSendEnabled: false,
+        leads: { ...leads, basedOn: "counted from DM leads (dm_leads)" },
+        conversations: {
+          openCount: conv.openCount,
+          inboundMessages: Number(evCount.rows[0]?.inbound) || 0,
+          sendersWithInbound: Number(evCount.rows[0]?.senders) || 0,
+          takenOver: takenOver.size,
+          truncated: convRows.rows.length >= DASHBOARD_SENDER_LIMIT,
+          items: conv.items.slice(0, DASHBOARD_LIST_LIMIT),
+          basedOn: {
+            open: `senders with an inbound DM event in the last ${OPEN_CONVERSATION_DAYS} days, not taken over, not marked lost`,
+            inbound: `counted from inbound DM webhook events in the last ${DASHBOARD_EVENT_DAYS} days`,
+            takenOver: `among those senders: conversations where you sent a manual reply or paused the AI (from setter states)`,
+          },
+        },
+        suggestions: {
+          ...sug, windowDays: DASHBOARD_EVENT_DAYS, truncated: sugRows.rows.length >= DASHBOARD_SUGGESTION_LIMIT,
+          basedOn: { generated: `counted from setter suggestions in the last ${DASHBOARD_EVENT_DAYS} days`, used: "from setter suggestions you actually sent (recorded when you press Send)", split: "as drafted vs changed before sending, from the text you sent" },
+        },
+        callsBooked,
+      });
     } catch (e) { fail(res, e); }
   });
 

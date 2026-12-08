@@ -4,7 +4,7 @@ import nodeCrypto from "node:crypto";
 import { pool } from "../server/storage";
 import {
   computeWindow, parseDrafts, isUnqualified, registerDmSetterRoutes, __setAiGenerator, trainingStats, isEdited, INTENTS,
-  bucketFor, classifyAutomation, validateAutomationLevel,
+  bucketFor, classifyAutomation, validateAutomationLevel, summarizeLeadStatuses, summarizeSuggestions, summarizeConversations,
 } from "../server/routes/dmSetter";
 
 const NOW = new Date("2026-12-08T12:00:00Z");
@@ -62,14 +62,24 @@ function encrypt(plain: string) {
   return [iv.toString("hex"), c.getAuthTag().toString("hex"), enc.toString("hex")].join(".");
 }
 
-function setup(opts: { lastDm?: Date | null; lead?: any; brain?: boolean; inbox?: any[]; users?: Record<string, any> } = {}) {
+function setup(opts: { lastDm?: Date | null; lead?: any; brain?: boolean; inbox?: any[]; dash?: Record<string, any>; failBookings?: boolean } = {}) {
   const db = {
     suggestions: [] as any[], state: new Map<string, any>(),
     lastDm: opts.lastDm === undefined ? hoursAgo(1) : opts.lastDm, lead: opts.lead ?? null,
-    aiCalls: 0, lastPrompt: null as any, levels: new Map<string, number>(),
+    aiCalls: 0, lastPrompt: null as any, levels: new Map<string, number>(), sqlLog: [] as string[],
   };
   (pool as any).query = async (sql: string, p: any[] = []) => {
+    db.sqlLog.push(sql);
     if (/^\s*(CREATE|ALTER)/.test(sql)) return { rows: [] };
+    const D = opts.dash?.[p[0]] ?? {};
+    if (sql.includes("LOWER(TRIM(status)) AS status")) return { rows: D.statuses ?? [] };
+    if (sql.includes("COUNT(DISTINCT sender_id)")) return { rows: [{ inbound: D.inbound ?? 0, senders: D.senders ?? 0 }] };
+    if (sql.includes("FROM (SELECT DISTINCT ON")) return { rows: D.conv ?? [] };
+    if (sql.includes("SELECT chosen_index, edited_text, sent, drafts")) return { rows: D.sug ?? [] };
+    if (sql.includes("sender_id = ANY")) return { rows: D.stateRows ?? [] };
+    if (sql.includes("AS handle")) return { rows: D.leadRows ?? [] };
+    if (sql.includes("COALESCE(TRIM(email)") && sql.includes("COUNT(*)::int AS n FROM dm_leads")) return { rows: [{ n: D.emailLeads ?? 0 }] };
+    if (sql.includes("FROM scheduled_bookings")) { if (opts.failBookings) throw new Error('relation "scheduled_bookings" does not exist'); return { rows: [{ n: D.bookings ?? 0 }] }; }
     if (sql.includes("SELECT automation_level")) return { rows: db.levels.has(p[0]) ? [{ automation_level: db.levels.get(p[0]) }] : [] };
     if (sql.includes("INSERT INTO dm_setter_playbooks (user_id, automation_level")) { db.levels.set(p[0], p[1]); return { rows: [] }; }
     if (sql.includes("DISTINCT ON")) return { rows: opts.inbox ?? [] };
@@ -275,11 +285,127 @@ test("no send function is reachable from the AI Setter server module or its clie
   assert.deepEqual(imports.sort(), ["../storage", "crypto", "express"]);
   assert.ok(!/sendInstagramDM|sendInstagramDMForUser|send-dm|graph\.facebook|metaGet|metaPost|axios|\bfetch\s*\(|https?:\/\//.test(code), "network/send call found");
   const mod = await import("../server/routes/dmSetter");
-  assert.deepEqual(Object.keys(mod).filter(k => /send/i.test(k)), []); // nothing send-like is exported
+  assert.deepEqual(Object.keys(mod).filter(k => /send(?!er)/i.test(k)), []); // nothing send-like is exported
   assert.equal(typeof (mod as any).sendInstagramDM, "undefined");
   // client: the setter components never call the send endpoint; only the existing composer does
   const dir = path.resolve("client/src/components/dm/setter");
   for (const f of fs.readdirSync(dir)) assert.ok(!/instagram\/send-dm|sendInstagramDM/.test(fs.readFileSync(path.join(dir, f), "utf8")), `${f} references the send endpoint`);
   // the flag is advertised as off
   assert.equal((await setup().call("GET /api/dm/setter/automation")).body.autoSendEnabled, false);
+});
+
+// ── Dashboard (counted from stored rows only) ───────────────────────────────
+
+test("lead statuses: real values map to themselves, everything else is 'other' and is listed", () => {
+  const r = summarizeLeadStatuses([
+    { status: "new", n: 4 }, { status: " Hot ", n: 2 }, { status: "WARM", n: 3 }, { status: "cold", n: 1 },
+    { status: "converted", n: 5 }, { status: "lost", n: 2 }, { status: "unqualified", n: 3 }, { status: "", n: 1 }, { status: null, n: 1 },
+  ]);
+  const by = Object.fromEntries(r.segments.map(x => [x.key, x.count]));
+  assert.deepEqual(by, { new: 4, hot: 2, warm: 3, cold: 1, converted: 5, lost: 2, other: 5 });
+  assert.equal(r.total, 22);
+  assert.deepEqual(r.other, [{ status: "unqualified", count: 3 }, { status: "(empty)", count: 2 }]);
+  assert.equal(r.segments.reduce((a, x) => a + x.count, 0), r.total); // segments add up, nothing invented
+});
+
+test("suggestions: used = sent with a chosen draft; as-is vs edited from the sent text", () => {
+  const drafts = [{ intent: "engage", label: "E", text: "hello there" }, { intent: "qualify", label: "Q", text: "what's your goal?" }];
+  const r = summarizeSuggestions([
+    { chosen_index: 0, edited_text: "hello there", sent: true, drafts },        // as drafted
+    { chosen_index: 1, edited_text: "what is your goal?", sent: true, drafts }, // edited
+    { chosen_index: 0, edited_text: "hello there ", sent: true, drafts },       // whitespace only = as drafted
+    { chosen_index: 0, edited_text: "x", sent: false, drafts },                 // loaded but never sent
+    { chosen_index: null, edited_text: null, sent: false, drafts },             // generated only
+  ]);
+  assert.deepEqual(r, { generated: 5, used: 3, usedAsIs: 2, usedEdited: 1 });
+});
+
+test("open conversations: 7-day boundary, taken over and lost excluded, future timestamps ignored", () => {
+  const ago = (h: number) => new Date(NOW.getTime() - h * 3600_000);
+  const rows = [
+    { sender_id: "a", sender_username: "in", text_preview: "x", received_at: ago(7 * 24 - 1) },   // 6d23h open
+    { sender_id: "b", sender_username: "out", text_preview: "x", received_at: ago(7 * 24 + 1) },  // 7d1h not open
+    { sender_id: "c", sender_username: "taken", text_preview: "x", received_at: ago(2) },
+    { sender_id: "d", sender_username: "gone", text_preview: "x", received_at: ago(2) },
+    { sender_id: "e", sender_username: "future", text_preview: "x", received_at: new Date(NOW.getTime() + 3600_000) },
+    { sender_id: "f", sender_username: "nolead", text_preview: "x", received_at: ago(1) },
+  ];
+  const r = summarizeConversations(rows, NOW, { takenOver: new Set(["c"]), leadStatusByHandle: new Map([["gone", "Lost"], ["in", "warm"]]), level: 100, userId: "u1" });
+  assert.equal(r.openCount, 2); // a (6d23h) and f
+  assert.deepEqual(r.items.filter(i => i.open).map(i => i.senderId), ["a", "f"]);
+  assert.equal(r.items.find(i => i.senderId === "c")!.takenOver, true);
+  assert.equal(r.items.find(i => i.senderId === "c")!.autoEligible, false); // guardrail
+  assert.equal(r.items.find(i => i.senderId === "b")!.autoEligible, false); // outside 24h
+});
+
+const DASH_U1 = {
+  statuses: [{ status: "new", n: 3 }, { status: "hot", n: 2 }, { status: "converted", n: 1 }, { status: "unqualified", n: 1 }],
+  inbound: 41, senders: 12,
+  conv: [
+    { sender_id: "s1", sender_username: "alex.fit", text_preview: "How much?", received_at: hoursAgo(2) },
+    { sender_id: "s2", sender_username: "mia.coach", text_preview: "Later maybe", received_at: hoursAgo(24 * 3) },
+    { sender_id: "s3", sender_username: "old.one", text_preview: "hi", received_at: hoursAgo(24 * 20) },
+  ],
+  stateRows: [{ sender_id: "s2", ai_enabled: false, human_takeover_at: hoursAgo(1) }],
+  leadRows: [{ handle: "alex.fit", status: "hot", is_opted_out: false }],
+  sug: [
+    { chosen_index: 0, edited_text: "Quick one first", sent: true, drafts: [{ intent: "qualify", label: "Q", text: "Quick one first" }] },
+    { chosen_index: 0, edited_text: "changed", sent: true, drafts: [{ intent: "qualify", label: "Q", text: "original" }] },
+    { chosen_index: null, edited_text: null, sent: false, drafts: [] },
+  ],
+  emailLeads: 4, bookings: 2,
+};
+const DASH_U2 = { statuses: [{ status: "cold", n: 9 }], inbound: 1, senders: 1, conv: [{ sender_id: "z1", sender_username: "other.user", text_preview: "secret", received_at: hoursAgo(1) }], sug: [], emailLeads: 0 };
+
+test("dashboard: every number is counted from fixture rows and carries a 'based on' label", async () => {
+  const { db, call } = setup({ dash: { u1: DASH_U1, u2: DASH_U2 } });
+  db.levels.set("u1", 100);
+  const r = (await call("GET /api/dm/setter/dashboard")).body;
+  assert.deepEqual(Object.fromEntries(r.leads.segments.map((x: any) => [x.key, x.count])), { new: 3, hot: 2, warm: 0, cold: 0, converted: 1, lost: 0, other: 1 });
+  assert.equal(r.leads.total, 7); assert.match(r.leads.basedOn, /DM leads/);
+  assert.equal(r.conversations.openCount, 1); // s1 only: s2 taken over, s3 older than 7d
+  assert.equal(r.conversations.inboundMessages, 41); assert.equal(r.conversations.sendersWithInbound, 12);
+  assert.equal(r.conversations.takenOver, 1);
+  assert.match(r.conversations.basedOn.inbound, /last 30 days/); assert.match(r.conversations.basedOn.open, /last 7 days/);
+  assert.deepEqual(r.suggestions, { ...r.suggestions, generated: 3, used: 2, usedAsIs: 1, usedEdited: 1 });
+  assert.match(r.suggestions.basedOn.used, /actually sent/);
+  const alex = r.conversations.items.find((i: any) => i.senderUsername === "alex.fit");
+  assert.equal(alex.leadStatus, "hot"); assert.equal(alex.window.inside, true); assert.equal(alex.autoEligible, true); assert.equal(alex.takenOver, false);
+  assert.equal(r.conversations.items.find((i: any) => i.senderUsername === "mia.coach").takenOver, true);
+  assert.deepEqual(r.callsBooked, { tracked: true, count: 2, reason: null, basedOn: r.callsBooked.basedOn });
+  assert.match(r.callsBooked.basedOn, /email matches/);
+  assert.equal(r.autoSendEnabled, false);
+});
+
+test("dashboard: empty account returns zeros/empty list and 'Not tracked yet' for calls, not a zero", async () => {
+  const { call } = setup({ dash: {} });
+  const r = (await call("GET /api/dm/setter/dashboard")).body;
+  assert.equal(r.leads.total, 0); assert.ok(r.leads.segments.every((x: any) => x.count === 0)); assert.deepEqual(r.leads.other, []);
+  assert.equal(r.conversations.openCount, 0); assert.deepEqual(r.conversations.items, []);
+  assert.deepEqual([r.suggestions.generated, r.suggestions.used, r.suggestions.usedAsIs, r.suggestions.usedEdited], [0, 0, 0, 0]);
+  assert.equal(r.callsBooked.tracked, false); assert.equal(r.callsBooked.count, null); assert.equal(r.callsBooked.basedOn, "Not tracked yet"); assert.ok(r.callsBooked.reason);
+  // nothing invented: no rate/score/revenue style fields appear
+  const keys = JSON.stringify(Object.keys(r)) + JSON.stringify(Object.keys(r.suggestions)) + JSON.stringify(Object.keys(r.conversations));
+  assert.ok(!/Rate|[Ss]core|[Rr]evenue|[Rr]eplied|[Rr]esponse/.test(keys), keys);
+});
+
+test("dashboard: calls booked is 'Not tracked yet' when booking data cannot be read; 0 only when emails exist and none matched", async () => {
+  const broken = setup({ dash: { u1: DASH_U1 }, failBookings: true });
+  const b = (await broken.call("GET /api/dm/setter/dashboard")).body.callsBooked;
+  assert.equal(b.tracked, false); assert.equal(b.count, null);
+  const none = setup({ dash: { u1: { ...DASH_U1, bookings: 0 } } });
+  const z = (await none.call("GET /api/dm/setter/dashboard")).body.callsBooked;
+  assert.equal(z.tracked, true); assert.equal(z.count, 0);
+});
+
+test("dashboard: owner scoped (clientId ignored for users, honoured for admins) and read-only", async () => {
+  const { db, call } = setup({ dash: { u1: DASH_U1, u2: DASH_U2 } });
+  const mine = (await call("GET /api/dm/setter/dashboard")).body;
+  assert.equal(mine.leads.total, 7);
+  const sneaky = (await call("GET /api/dm/setter/dashboard", {}, {}, { clientId: "u2" })).body; // normal user asking for u2
+  assert.equal(sneaky.leads.total, 7); assert.ok(!JSON.stringify(sneaky).includes("secret"));
+  const admin = (await call("GET /api/dm/setter/dashboard", {}, {}, { clientId: "u2" }, { id: "admin1", role: "admin" })).body;
+  assert.equal(admin.leads.total, 9); assert.equal(admin.conversations.items[0].senderUsername, "other.user");
+  assert.ok(db.sqlLog.every(q => !/^\s*(INSERT|UPDATE|DELETE)/i.test(q)), "dashboard wrote to the database");
+  assert.ok(db.sqlLog.filter(q => /dm_webhook_events|dm_setter_suggestions|dm_leads/.test(q)).every(q => /LIMIT|COUNT\(/i.test(q)), "unbounded query"); // every read is bounded
 });
