@@ -21,7 +21,7 @@ const store = createBoardsStore(async (sql, params) => {
 await store.ensureTables();
 const app = express();
 app.use(express.json());
-const demo = { id: "demo-user", name: "Demo Creator", email: "demo@example.com", role: "user", surveyCompleted: true, phone: "+10000000000", planConfirmed: true };
+const demo = { id: "demo-user", name: "Demo Creator", email: "demo@example.com", role: "admin", surveyCompleted: true, phone: "+10000000000", planConfirmed: true };
 app.get("/api/auth/me", (_q, r) => r.json(demo));
 app.get("/api/credits", (_q, r) => r.json({ balance: { monthlyCredits: 500, bonusCredits: 0 } }));
 const requireAuth = (req: any, _res: any, next: any) => { req.user = demo; next(); };
@@ -51,12 +51,12 @@ app.post("/__seed", async (_q, res) => {
   const b = await store.createBoard(uid, "Q1 launch: what's already winning");
   await store.updateBoard(uid, b.id, { audience: "Busy coaches who post but don't grow", offer: "30-day content sprint", voice_notes: "Direct, a bit cheeky" });
   const mk = (o: any) => store.createItem(uid, b.id, { w: 280, h: 200, z: 1, title: "", url: null, content: "", color: null, ...o });
-  const v1 = await mk({ kind: "video", x: -470, y: -170, w: 320, h: 300, z: 1, title: "How I got 1M views with no ads", url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", content: "Transcript: Most people think you need a budget. You don't. You need one hook that opens on a number..." });
-  const v2 = await mk({ kind: "video", x: -470, y: 170, w: 320, h: 300, z: 2, title: "The 3-minute caption rule", url: "https://youtu.be/9bZkp7q19f0", content: "Notes: she opens with the result, shows the screenshot, then asks one question." });
-  const n1 = await mk({ kind: "note", x: -100, y: -150, w: 250, h: 190, z: 3, title: "Pattern I keep seeing", content: "Contrarian hook > proof > one CTA.\nShort lines. No intro." });
-  const l1 = await mk({ kind: "link", x: -100, y: 90, w: 290, h: 210, z: 4, title: "Competitor landing page", url: "https://example.com/sprint", content: "Headline: Stop guessing what to post. Sub: a 30-day plan built from your own best posts." });
-  const t1 = await mk({ kind: "text", x: 250, y: -140, w: 330, h: 250, z: 5, title: "Best performing caption", content: "I used to spend 2 hours on every caption. Now I spend 3 minutes. Here's the rule..." });
-  const ai = await mk({ kind: "text", x: 270, y: 150, w: 340, h: 230, z: 6, title: "Hook: the 3-minute rule", color: "ai", content: "I stopped writing long captions. Here's the 3-minute rule that doubled my saves." });
+  const v1 = await mk({ kind: "video", x: -540, y: -200, w: 340, h: 280, z: 1, title: "How I got 1M views with no ads", url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", content: "Transcript: Most people think you need a budget. You don't. You need one hook that opens on a number, then a contradiction..." });
+  const v2 = await mk({ kind: "video", x: -540, y: 110, w: 340, h: 280, z: 2, title: "The 3-minute caption rule", url: "https://youtu.be/9bZkp7q19f0", content: "Notes: she opens with the result, shows the screenshot, then asks one question." });
+  const n1 = await mk({ kind: "note", x: -150, y: -200, w: 300, h: 200, z: 3, title: "Pattern I keep seeing", content: "Contrarian hook > proof > one CTA.\nShort lines. No intro." });
+  const l1 = await mk({ kind: "link", x: -150, y: 70, w: 340, h: 240, z: 4, title: "Competitor landing page", url: "https://example.com/sprint", content: "Headline: Stop guessing what to post. Sub: a 30-day plan built from your own best posts." });
+  const t1 = await mk({ kind: "text", x: 240, y: -200, w: 300, h: 200, z: 5, title: "Best performing caption", content: "I used to spend 2 hours on every caption. Now I spend 3 minutes. Here's the rule..." });
+  const ai = await mk({ kind: "text", x: 240, y: 70, w: 300, h: 200, z: 6, title: "Hook: the 3-minute rule", color: "ai", content: "I stopped writing long captions. Here's the 3-minute rule that doubled my saves." });
   await store.createLink(uid, b.id, v1.id, n1.id); await store.createLink(uid, b.id, v2.id, n1.id);
   await store.createLink(uid, b.id, n1.id, t1.id); await store.createLink(uid, b.id, t1.id, ai.id);
   const b2 = await store.createBoard(uid, "Webinar promo angles");

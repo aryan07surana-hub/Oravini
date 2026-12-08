@@ -6,6 +6,7 @@ import type { AddressInfo } from "node:net";
 import { registerBoardRoutes, parseCopilotOutput, type BoardsStore } from "../server/routes/boards";
 import {
   MAX_BOARDS_PER_USER, MAX_ITEMS_PER_BOARD, MAX_CONTENT_CHARS, BOARDS_COPILOT_CREDITS, BOARDS_COPILOT_DAILY_LIMIT,
+  findFreeSpot, computeFit, DEFAULT_SIZE, POS_LIMIT, FIT_MIN_ZOOM, type Rect,
   buildBoardContext, buildCopilotPrompt, createDailyCap, youtubeId, validateItemInput, COPILOT_CONTEXT_BUDGET,
   type BoardItem,
 } from "../shared/boards";
@@ -252,5 +253,59 @@ test("youtubeId + item defaults", () => {
   assert.equal(youtubeId("https://youtube.com/shorts/dQw4w9WgXcQ"), "dQw4w9WgXcQ");
   assert.equal(youtubeId("https://evil.com/watch?v=dQw4w9WgXcQ"), null);
   const v = validateItemInput({ kind: "video" }, false);
-  assert.ok(v.ok && v.value.w === 320 && v.value.h === 300);
+  assert.ok(v.ok && v.value.w === 340 && v.value.h === 280);
+});
+
+// ── Placement helper ─────────────────────────────────────────────────────────
+const hit = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+const rectAt = (p: { x: number; y: number }, s: { w: number; h: number }): Rect => ({ ...p, ...s });
+
+test("placement: empty board puts the card centred on the anchor", () => {
+  const s = DEFAULT_SIZE.note; const p = findFreeSpot([], s, { x: 500, y: 300 });
+  assert.deepEqual(p, { x: 500 - s.w / 2, y: 300 - s.h / 2 });
+});
+
+test("placement: crowded board never overlaps and stays near the anchor", () => {
+  const s = DEFAULT_SIZE.text; const existing: Rect[] = [];
+  for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) existing.push({ x: i * 330 - 150, y: j * 230 - 100, w: 300, h: 200 });
+  const p = findFreeSpot(existing, s, { x: 0, y: 0 }); const r = rectAt(p, s);
+  assert.ok(!existing.some((e) => hit(r, e)), "must not overlap");
+  assert.ok(Math.hypot(r.x + s.w / 2, r.y + s.h / 2) < 1500, "should still be reasonably close");
+  // fully surrounded by a huge block: still free of overlap
+  const block: Rect[] = [{ x: -3000, y: -3000, w: 6000, h: 6000 }];
+  const q = rectAt(findFreeSpot(block, s, { x: 0, y: 0 }), s);
+  assert.ok(!hit(q, block[0]));
+});
+
+test("placement: many adds in a row never overlap each other or existing cards", () => {
+  const existing: Rect[] = [{ x: -150, y: -100, w: 300, h: 200 }];
+  const kinds = ["note", "link", "video", "text"] as const;
+  for (let i = 0; i < 60; i++) {
+    const s = DEFAULT_SIZE[kinds[i % 4]];
+    const r = rectAt(findFreeSpot(existing, s, { x: 0, y: 0 }), s);
+    assert.ok(!existing.some((e) => hit(r, e)), `add ${i} overlaps`);
+    existing.push(r);
+  }
+  assert.equal(existing.length, 61);
+});
+
+test("placement: far-panned viewport places at the viewport, not at the old cards; positions stay in server range", () => {
+  const near: Rect[] = [{ x: 0, y: 0, w: 300, h: 200 }, { x: 320, y: 0, w: 300, h: 200 }];
+  const s = DEFAULT_SIZE.video; const anchor = { x: 40000, y: -30000 };
+  const p = findFreeSpot(near, s, anchor);
+  assert.deepEqual(p, { x: anchor.x - s.w / 2, y: anchor.y - s.h / 2 });
+  const edge = findFreeSpot([], s, { x: 10 * POS_LIMIT, y: -10 * POS_LIMIT });
+  assert.ok(Math.abs(edge.x) <= POS_LIMIT && Math.abs(edge.y) <= POS_LIMIT);
+  assert.ok(validateItemInput({ kind: "video", ...edge }, false).ok, "server would accept it");
+});
+
+test("fit: readable minimum zoom; big boards anchor top-left instead of shrinking", () => {
+  const vp = { w: 820, h: 800 };
+  const small = computeFit([{ x: 0, y: 0, w: 300, h: 200 }], vp);
+  assert.ok(small.k >= FIT_MIN_ZOOM);
+  const rects: Rect[] = [{ x: 0, y: 0, w: 340, h: 280 }, { x: 3000, y: 2000, w: 340, h: 280 }];
+  const big = computeFit(rects, vp);
+  assert.equal(big.k, FIT_MIN_ZOOM, "capped at the readable minimum");
+  assert.ok(big.x <= 56 && big.x > 0 && big.y > 0, "content top-left is in view");
+  assert.deepEqual(computeFit([], vp), { x: 410, y: 400, k: 1 });
 });

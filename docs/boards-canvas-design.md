@@ -114,3 +114,27 @@ Not tested / still rough:
 - YouTube thumbnails could not load in the sandbox (no route to ytimg), so screenshots show the gradient placeholder with a play icon.
 - The daily cap is in-process: it resets on restart and is counted per server instance.
 - Rough edges: at low zoom (about 50%) card text is small; the connector handle is a small target at low zoom; no undo, multi-select or snapping; link/video cards store only what the user types or pastes.
+
+## Polish pass 2 (before editing): improves / could-break
+
+Changes, all inside the Boards feature plus the harness:
+- `shared/boards.ts`: new pure helpers `findFreeSpot` (outward grid search, never overlaps) and `computeFit` (fit zoom with a readable minimum); larger `DEFAULT_SIZE` (note/text 300x200, link 340x240, video 340x280).
+  - Improves: new cards never land on top of another card; text stays readable at fit zoom; both are unit-tested without a browser.
+  - Could break: only the defaults for NEW cards change, so saved cards keep their stored sizes (no migration). The `tests/boards.test.ts` default-size assertion is updated.
+- `client/src/pages/client/BoardCanvas.tsx`: toolbar and copilot "Add to board" use `findFreeSpot` (anchored next to the selected card, else the viewport centre); the view pans only if the new card would be off screen; fit-to-screen uses `computeFit`.
+  - Improves: no overlap on repeated adds; readable fit.
+  - Could break: placement happens client-side before the POST, so two quick adds must see each other (handled with short-lived reservations). A very large board no longer fits on screen at fit zoom; the user pans (by design).
+- `client/src/pages/client/boardsStyles.ts`: larger card text (body 14px, title 15px).
+  - Could break: cards hold slightly less text before scrolling; sizes are unchanged for saved cards.
+- `scripts/boards-harness.mts`: demo user is an admin role so the platform's existing faint per-user watermark (`WatermarkOverlay`, shown to non-admin users) does not appear in review screenshots. The watermark is a platform feature, not part of Boards, and is untouched; real users will still see it.
+- Not touched: billing/credits/auth/admin/env, `staging/combined-review`.
+
+### Polish pass 2: result
+
+What changed: new cards (toolbar, copilot "Add to board", paste, drop) are placed by `findFreeSpot` next to the selected card if it is on screen, else at the viewport centre, searching outward in a grid; the view pans only if the new card lands off screen. Default sizes: note/text 300x200, link 340x240, video 340x280 (AI cards 340x240). Card text is 14px (title 15px); fit-to-screen is capped at 85% zoom minimum (about 12px text) and anchors to the content's top-left when the board is larger than the view, so the user pans. Saved cards keep their stored sizes.
+
+Tested: 5 new unit tests (empty board, crowded board, 60 adds in a row, far-panned viewport and range clamp, fit cap). `npm test`: 322 tests, 319 pass, 0 fail (3 skipped/todo). Typecheck clean on touched files. In the harness (headless Chromium, fixture data): 0 overlapping cards after two copilot "Add to board" clicks and after four toolbar adds in a row; fit zoom 85% with 14px body text.
+
+Fixture caveats: all screenshots use fixture data and a canned copilot reply. The faint per-user watermark is the platform's own `WatermarkOverlay` for non-admin users; the harness demo user is now an admin so it does not show in screenshots, real users still see it. YouTube thumbnails cannot load in the sandbox (gradient placeholder shown).
+
+Still rough: at fit zoom on a 1440px screen with the copilot open, a 3-column board does not fit, so the right column sits under the copilot until you pan; new cards that land off screen make the view pan (needed, but a little jumpy); default cards are mostly empty until filled; low-zoom handles are small; real AI quality, real multi-user, real GPU/phone performance and touch are still untested.

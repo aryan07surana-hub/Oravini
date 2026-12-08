@@ -92,17 +92,17 @@ body:has(.bc-root) button.fixed.bottom-6.right-6.w-14.h-14{ display:none; }
 .bc-card.c-rose{ --tint:#fff5f6; --edge:#f6d3d8; } .bc-card.c-violet{ --tint:#f9f6ff; --edge:#e0d6f8; } .bc-card.c-ai{ --tint:#faf7ff; --edge:#dccff7; }
 .bc-in{ display:flex; flex-direction:column; flex:1; min-height:0; border-radius:15px; overflow:hidden; }
 .bc-chead{ display:flex; align-items:center; gap:9px; padding:11px 12px 6px; }
-.bc-badge{ flex:none; display:inline-flex; align-items:center; justify-content:center; height:20px; min-width:30px; padding:0 7px; border-radius:6px; font-size:10.5px; font-weight:700; letter-spacing:.04em; }
+.bc-badge{ flex:none; display:inline-flex; align-items:center; justify-content:center; height:21px; min-width:32px; padding:0 7px; border-radius:6px; font-size:11px; font-weight:700; letter-spacing:.04em; }
 .bc-badge.YT{ background:#fdeceb; color:#d93025; } .bc-badge.VID{ background:#eaeefb; color:#4a5fc1; } .bc-badge.LINK{ background:#e8f0fe; color:#2e78ef; }
 .bc-badge.NOTE{ background:#fff1cc; color:#a86b00; } .bc-badge.TX{ background:#e4f5ec; color:#1f8a4c; } .bc-badge.AI{ background:#efe8ff; color:#6d4bd8; }
-.bc-ctitle{ flex:1; min-width:0; height:24px; border:0; background:transparent; font-size:14px; font-weight:620; color:var(--bd-ink); padding:0 4px; margin:0 -4px; border-radius:6px; text-overflow:ellipsis; }
+.bc-ctitle{ flex:1; min-width:0; height:26px; border:0; background:transparent; font-size:15px; font-weight:620; color:var(--bd-ink); padding:0 4px; margin:0 -4px; border-radius:6px; text-overflow:ellipsis; }
 .bc-ctitle::placeholder{ color:#a3aabb; font-weight:500; } .bc-ctitle:focus{ outline:none; background:rgba(255,255,255,.8); box-shadow:0 0 0 2px var(--bd-accent-soft),0 0 0 1px rgba(46,120,239,.4); }
-.bc-url{ display:flex; align-items:center; gap:6px; margin:2px 12px 6px; height:28px; padding:0 9px; border-radius:8px; background:rgba(255,255,255,.75); border:1px solid var(--bd-line); color:var(--bd-mute); font-size:12px; }
-.bc-url input{ flex:1; min-width:0; border:0; background:transparent; font-size:12px; color:var(--bd-ink); } .bc-url input:focus{ outline:none; } .bc-url.bad{ border-color:#e9a1a1; background:#fff6f6; }
-.bc-thumb{ position:relative; margin:2px 12px 6px; height:118px; flex:none; border-radius:10px; overflow:hidden; background:linear-gradient(135deg,#e9eefb,#f4effb); display:flex; align-items:center; justify-content:center; color:#7b87b8; font-size:11.5px; text-align:center; padding:0 14px; line-height:1.4; }
+.bc-url{ display:flex; align-items:center; gap:6px; margin:2px 12px 6px; height:28px; padding:0 9px; border-radius:8px; background:rgba(255,255,255,.75); border:1px solid var(--bd-line); color:var(--bd-mute); font-size:12.5px; }
+.bc-url input{ flex:1; min-width:0; border:0; background:transparent; font-size:12.5px; color:var(--bd-ink); } .bc-url input:focus{ outline:none; } .bc-url.bad{ border-color:#e9a1a1; background:#fff6f6; }
+.bc-thumb{ position:relative; margin:2px 12px 6px; height:104px; flex:none; border-radius:10px; overflow:hidden; background:linear-gradient(135deg,#e9eefb,#f4effb); display:flex; align-items:center; justify-content:center; color:#7b87b8; font-size:11.5px; text-align:center; padding:0 14px; line-height:1.4; }
 .bc-thumb img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none; }
 .bc-thumb .play{ position:relative; width:38px; height:38px; border-radius:50%; background:rgba(255,255,255,.92); display:flex; align-items:center; justify-content:center; box-shadow:0 4px 14px rgba(20,30,60,.25); color:#d93025; }
-.bc-ta{ flex:1; min-height:0; width:calc(100% - 24px); margin:0 12px 12px; padding:0; border:0; background:transparent; resize:none; font-size:13px; line-height:1.5; color:#2a2f3d; }
+.bc-ta{ flex:1; min-height:0; width:calc(100% - 24px); margin:0 12px 12px; padding:0; border:0; background:transparent; resize:none; font-size:14px; line-height:1.5; color:#2a2f3d; }
 .bc-ta:focus{ outline:none; } .bc-ta::placeholder{ color:#a3aabb; }
 .bc-handle{ position:absolute; right:-9px; top:50%; margin-top:-8px; width:16px; height:16px; border-radius:50%; background:#fff; border:2px solid var(--bd-accent); opacity:0; transform:scale(.7); transition:opacity .12s,transform .12s; cursor:crosshair; z-index:2; }
 .bc-handle::after{ content:""; position:absolute; inset:-9px; }

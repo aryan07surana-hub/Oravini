@@ -10,9 +10,9 @@ import {
   Spline, StickyNote, Link2, AlignLeft, Trash2, X, PanelRightClose, PanelRightOpen, Video,
 } from "lucide-react";
 import {
-  DEFAULT_SIZE, MAX_BOARD_TITLE_CHARS, MAX_CONTENT_CHARS, MAX_ITEMS_PER_BOARD, MAX_MEMORY_CHARS, MAX_MESSAGE_CHARS,
+  DEFAULT_SIZE, PLACE_GAP, computeFit, findFreeSpot, MAX_BOARD_TITLE_CHARS, MAX_CONTENT_CHARS, MAX_ITEMS_PER_BOARD, MAX_MEMORY_CHARS, MAX_MESSAGE_CHARS,
   MAX_TITLE_CHARS, SIZE_LIMITS, normalizeUrl, youtubeId, youtubeThumb,
-  type Board, type BoardItem, type BoardLink, type CopilotCard, type ItemKind,
+  type Board, type BoardItem, type BoardLink, type CopilotCard, type ItemKind, type Rect,
 } from "@shared/boards";
 import { BOARDS_CSS } from "./boardsStyles";
 
@@ -496,15 +496,7 @@ function Canvas({ boardId }: { boardId: string }) {
   const fitView = useCallback((animate = true) => {
     const vp = vpRef.current; if (!vp) return;
     const W = vp.clientWidth, H = vp.clientHeight;
-    const gs = [...geo.current.values()];
-    let target: { x: number; y: number; k: number };
-    if (!gs.length) target = { x: W / 2, y: H / 2, k: 1 };
-    else {
-      const minX = Math.min(...gs.map((g) => g.x)), minY = Math.min(...gs.map((g) => g.y));
-      const maxX = Math.max(...gs.map((g) => g.x + g.w)), maxY = Math.max(...gs.map((g) => g.y + g.h));
-      const pad = 56, k = clamp(Math.min((W - pad * 2) / (maxX - minX), (H - pad * 2 - 30) / (maxY - minY)), MIN_K, 1.1);
-      target = { k, x: W / 2 - ((minX + maxX) / 2) * k, y: H / 2 - ((minY + maxY) / 2) * k - 10 };
-    }
+    const target = computeFit([...geo.current.values()], { w: W, h: H });
     if (animate) tweenTo(target); else { cam.current = target; applyCamera(); }
   }, [applyCamera, tweenTo]);
 
@@ -646,12 +638,36 @@ function Canvas({ boardId }: { boardId: string }) {
     const vp = vpRef.current!, { x, y, k } = cam.current;
     return { x: (vp.clientWidth / 2 - x) / k, y: (vp.clientHeight / 2 - y) / k };
   }, []);
-  const place = useCallback(async (kind: ItemKind, extra: Partial<BoardItem> = {}, at?: { x: number; y: number }) => {
-    const d = DEFAULT_SIZE[kind], c = at ?? viewCenterWorld(), n = items.length % 6;
-    const it = await st.addItem({ kind, x: Math.round(c.x - d.w / 2 + (at ? 0 : n * 26)), y: Math.round(c.y - d.h / 2 + (at ? 0 : n * 26)), w: d.w, h: d.h, ...extra });
-    if (it) { selectItem(it.id); setTimeout(() => (cardEls.current.get(it.id)?.querySelector("input,textarea") as HTMLElement | null)?.focus(), 30); }
+  // Short-lived reservations so two quick adds (before the first POST returns) can't pick the same spot.
+  const reserved = useRef(new Map<number, Rect>());
+  const reserveId = useRef(0);
+  const place = useCallback(async (kind: ItemKind, extra: Partial<BoardItem> = {}, opts: { at?: { x: number; y: number }; focus?: boolean } = {}) => {
+    const vp = vpRef.current, { x: cx, y: cy, k } = cam.current;
+    const d = { w: extra.w ?? DEFAULT_SIZE[kind].w, h: extra.h ?? DEFAULT_SIZE[kind].h };
+    const view: Rect | null = vp ? { x: -cx / k, y: -cy / k, w: vp.clientWidth / k, h: vp.clientHeight / k } : null;
+    // Anchor: a drop point, else right next to the selected card (if it's on screen), else the viewport centre.
+    let anchor = opts.at ?? viewCenterWorld();
+    const sg = sel.current.item ? geo.current.get(sel.current.item) : null;
+    if (!opts.at && sg && view && sg.x < view.x + view.w && sg.x + sg.w > view.x && sg.y < view.y + view.h && sg.y + sg.h > view.y) {
+      anchor = { x: sg.x + sg.w + PLACE_GAP + d.w / 2, y: sg.y + d.h / 2 };
+    }
+    const rects: Rect[] = [...geo.current.values(), ...reserved.current.values()];
+    const spot = findFreeSpot(rects, d, anchor);
+    const rid = ++reserveId.current; reserved.current.set(rid, { ...spot, ...d });
+    let it: BoardItem | null = null;
+    try { it = await st.addItem({ kind, x: spot.x, y: spot.y, w: d.w, h: d.h, ...extra }); }
+    finally { setTimeout(() => reserved.current.delete(rid), 300); }
+    if (it) {
+      selectItem(it.id);
+      if (opts.focus !== false) setTimeout(() => (cardEls.current.get(it!.id)?.querySelector("input,textarea") as HTMLElement | null)?.focus(), 30);
+      // Bring it into view if it landed off screen (pan only, keep the zoom).
+      if (vp && view) {
+        const m = 40, inside = spot.x >= view.x + m / k && spot.y >= view.y + m / k && spot.x + d.w <= view.x + view.w - m / k && spot.y + d.h <= view.y + view.h - m / k;
+        if (!inside) tweenTo({ k, x: vp.clientWidth / 2 - (spot.x + d.w / 2) * k, y: vp.clientHeight / 2 - (spot.y + d.h / 2) * k });
+      }
+    }
     return it;
-  }, [items.length, st.addItem, viewCenterWorld, selectItem]);
+  }, [st.addItem, viewCenterWorld, selectItem, tweenTo]);
 
   // paste / drop => cards
   useEffect(() => {
@@ -676,10 +692,10 @@ function Canvas({ boardId }: { boardId: string }) {
     e.preventDefault();
     const txt = e.dataTransfer.getData("text/uri-list") || e.dataTransfer.getData("text/plain"); if (!txt?.trim()) return;
     const vp = vpRef.current!.getBoundingClientRect(), { x, y, k } = cam.current; const c = classifyText(txt.split("\n")[0].startsWith("http") ? txt.split("\n")[0] : txt);
-    place(c.kind, { title: c.title, url: c.url ?? null, content: c.content ?? "" } as any, { x: (e.clientX - vp.left - x) / k, y: (e.clientY - vp.top - y) / k });
+    place(c.kind, { title: c.title, url: c.url ?? null, content: c.content ?? "" } as any, { at: { x: (e.clientX - vp.left - x) / k, y: (e.clientY - vp.top - y) / k } });
   };
 
-  const addFromCopilot = useCallback(async (c: CopilotCard) => !!(await place("text", { title: c.title, content: c.content, color: "ai", w: 340, h: 260 } as any)), [place]);
+  const addFromCopilot = useCallback(async (c: CopilotCard) => !!(await place("text", { title: c.title, content: c.content, color: "ai", w: 340, h: 240 } as any, { focus: false })), [place]);
 
   // ── derived ──
   const selItem = items.find((i) => i.id === selectedId) ?? null;

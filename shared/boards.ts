@@ -32,10 +32,10 @@ export const SIZE_LIMITS = { wMin: 120, wMax: 1200, hMin: 80, hMax: 1200 };
 export const Z_MAX = 1000000;
 
 export const DEFAULT_SIZE: Record<ItemKind, { w: number; h: number }> = {
-  note: { w: 240, h: 180 },
-  link: { w: 280, h: 200 },
-  video: { w: 320, h: 300 },
-  text: { w: 320, h: 240 },
+  note: { w: 300, h: 200 },
+  text: { w: 300, h: 200 },
+  link: { w: 340, h: 240 },
+  video: { w: 340, h: 280 },
 };
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -279,4 +279,59 @@ export function buildCopilotPrompt(args: {
     `CREATOR REQUEST:\n${args.message}`,
   ].filter(Boolean);
   return { system: COPILOT_SYSTEM_PROMPT, user: parts.join("\n\n"), context };
+}
+
+// ── Placement + fit (pure, unit-tested) ──────────────────────────────────────
+export interface Rect { x: number; y: number; w: number; h: number }
+
+export const PLACE_GAP = 28;
+
+function overlaps(a: Rect, b: Rect, gap: number): boolean {
+  return a.x < b.x + b.w + gap && b.x < a.x + a.w + gap && a.y < b.y + b.h + gap && b.y < a.y + a.h + gap;
+}
+
+/**
+ * Top-left of a free spot for a card of `size`, as close as possible to `anchor` (the wanted CENTRE of the new card).
+ * Searches outward in square rings on a grid of half-card steps and never returns a spot that overlaps (or sits closer
+ * than `gap` to) any rect in `existing`. Result is clamped to the +-POS_LIMIT range the server accepts.
+ */
+export function findFreeSpot(existing: Rect[], size: { w: number; h: number }, anchor: { x: number; y: number }, gap = PLACE_GAP, maxRings = 80): { x: number; y: number } {
+  const dx = (size.w + gap) / 2, dy = (size.h + gap) / 2;
+  const clampPos = (v: number) => Math.max(-POS_LIMIT, Math.min(POS_LIMIT, Math.round(v)));
+  const make = (cx: number, cy: number): Rect => ({ x: cx - size.w / 2, y: cy - size.h / 2, w: size.w, h: size.h });
+  const free = (r: Rect) => !existing.some((e) => overlaps(r, e, gap));
+  for (let ring = 0; ring <= maxRings; ring++) {
+    let best: Rect | null = null, bestD = Infinity;
+    for (let i = -ring; i <= ring; i++) {
+      for (let j = -ring; j <= ring; j++) {
+        if (Math.max(Math.abs(i), Math.abs(j)) !== ring) continue;
+        const r = make(anchor.x + i * dx, anchor.y + j * dy);
+        const d = Math.hypot(i * dx, j * dy);
+        if (d < bestD && free(r)) { best = r; bestD = d; }
+      }
+    }
+    if (best) return { x: clampPos(best.x), y: clampPos(best.y) };
+  }
+  // Extremely crowded: drop it below everything.
+  const bottom = existing.reduce((m, e) => Math.max(m, e.y + e.h), anchor.y);
+  return { x: clampPos(anchor.x - size.w / 2), y: clampPos(bottom + gap) };
+}
+
+/** Readable minimum zoom at fit: 14px card text * 0.85 is about 12px on screen. */
+export const FIT_MIN_ZOOM = 0.85;
+export const FIT_MAX_ZOOM = 1.1;
+
+/**
+ * Camera for "fit to screen". Zoom never drops below `minK`; when the board is larger than the viewport at that zoom,
+ * the view is anchored to the top-left of the content (the user pans) instead of zooming out until text is tiny.
+ */
+export function computeFit(rects: Rect[], vp: { w: number; h: number }, pad = 56, minK = FIT_MIN_ZOOM, maxK = FIT_MAX_ZOOM): { x: number; y: number; k: number } {
+  if (!rects.length) return { x: vp.w / 2, y: vp.h / 2, k: 1 };
+  const minX = Math.min(...rects.map((r) => r.x)), minY = Math.min(...rects.map((r) => r.y));
+  const maxX = Math.max(...rects.map((r) => r.x + r.w)), maxY = Math.max(...rects.map((r) => r.y + r.h));
+  const cw = maxX - minX, ch = maxY - minY;
+  const k = Math.max(minK, Math.min(maxK, (vp.w - pad * 2) / cw, (vp.h - pad * 2 - 30) / ch));
+  const x = cw * k + pad * 2 <= vp.w ? vp.w / 2 - ((minX + maxX) / 2) * k : pad - minX * k;
+  const y = ch * k + pad * 2 + 30 <= vp.h ? vp.h / 2 - ((minY + maxY) / 2) * k - 10 : pad + 20 - minY * k;
+  return { x, y, k };
 }
