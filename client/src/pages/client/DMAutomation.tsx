@@ -38,6 +38,8 @@ import { WelcomeDMConfig } from "@/components/dm/WelcomeDMConfig";
 import { OptOutToggle, OptOutBadge, OptOutFilter } from "@/components/dm/OptOutManagement";
 import { CSVExportButton, CSVExportCard } from "@/components/dm/CSVExport";
 import { AIBrainConfig } from "@/components/dm/AIBrainConfig";
+import { AISetterTab } from "@/components/dm/setter/AISetterTab";
+import { markSetterTakeover, recordSetterChoice, type SetterDraftRef } from "@/components/dm/setter/api";
 import { DMOnboardingWizard, useDmOnboarding, ONBOARDING_QUERY_KEY } from "@/components/dm/DMOnboardingWizard";
 import { DMReliabilityPanel, DMHealthAlertBanner } from "@/components/dm/DMReliabilityPanel";
 
@@ -780,7 +782,7 @@ function SendDMDialog({ open, onClose, lead, clientId }: { open: boolean; onClos
 
   const sendMutation = useMutation({
     mutationFn: (data: any) => apiRequest("POST", "/api/instagram/send-dm", data),
-    onSuccess: () => { toast({ title: "DM sent!", description: "Message delivered to recipient." }); setMessage(""); setRecipientId(""); setSelectedReply(""); onClose(); },
+    onSuccess: (_d: any, vars: any) => { void markSetterTakeover(vars.recipientId, clientId || undefined); toast({ title: "DM sent!", description: "Message delivered to recipient." }); setMessage(""); setRecipientId(""); setSelectedReply(""); onClose(); },
     onError: (e: any) => toast({ title: "Failed to send DM", description: e.message, variant: "destructive" }),
   });
 
@@ -1100,6 +1102,9 @@ function DMAutomationInner({ useAdmin = false }: { useAdmin?: boolean }) {
   const [sendMessage,       setSendMessage]      = useState("");
   const [sendSelectedReply, setSendSelectedReply]= useState("");
   const [sent,              setSent]             = useState(false);
+  // AI Setter draft currently loaded in the composer (human still reviews + sends)
+  const [setterRef,         setSetterRef]        = useState<SetterDraftRef | null>(null);
+  const [confirmOutside,    setConfirmOutside]   = useState(false);
 
   const activeClientId = isAdmin
     ? (selectedClientId === "all" ? "" : selectedClientId)
@@ -1208,8 +1213,12 @@ function DMAutomationInner({ useAdmin = false }: { useAdmin?: boolean }) {
   // Send DM mutation (inline)
   const sendDMMutation = useMutation({
     mutationFn: (data: any) => apiRequest("POST", "/api/instagram/send-dm", data),
-    onSuccess: () => {
+    onSuccess: (_d: any, vars: any) => {
       toast({ title: "DM sent!", description: "Your message was delivered." });
+      // AI Setter: record the final text and pause suggestions for this sender ("You (AI paused)")
+      if (setterRef && setterRef.senderId === vars.recipientId) void recordSetterChoice(setterRef, vars.message, activeClientId || undefined);
+      void markSetterTakeover(vars.recipientId, activeClientId || undefined).then(() => queryClient.invalidateQueries({ queryKey: ["/api/dm/setter/inbox"] }));
+      setSetterRef(null);
       setSent(true); setSendMessage(""); setSendRecipientId(""); setSendSelectedReply("");
       setTimeout(() => setSent(false), 4000);
     },
@@ -1374,6 +1383,7 @@ function DMAutomationInner({ useAdmin = false }: { useAdmin?: boolean }) {
               <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mr-1">Advanced</span>
               <TabsList className="h-auto flex-wrap bg-transparent gap-1 p-0">
                 <TabsTrigger value="ai-brain"      className="gap-1.5 text-xs data-[state=active]:bg-card data-[state=active]:border data-[state=active]:border-border h-8"><Bot className="w-3.5 h-3.5" />AI Brain</TabsTrigger>
+                <TabsTrigger value="ai-setter"     className="gap-1.5 text-xs data-[state=active]:bg-card data-[state=active]:border data-[state=active]:border-border h-8" data-testid="tab-ai-setter"><Sparkles className="w-3.5 h-3.5" />AI Setter</TabsTrigger>
                 <TabsTrigger value="tracking"      className="gap-1.5 text-xs data-[state=active]:bg-card data-[state=active]:border data-[state=active]:border-border h-8"><Link2 className="w-3.5 h-3.5" />Tracking</TabsTrigger>
                 <TabsTrigger value="webhooks"      className="gap-1.5 text-xs data-[state=active]:bg-card data-[state=active]:border data-[state=active]:border-border h-8"><Webhook className="w-3.5 h-3.5" />Webhooks</TabsTrigger>
                 <TabsTrigger value="custom-fields" className="gap-1.5 text-xs data-[state=active]:bg-card data-[state=active]:border data-[state=active]:border-border h-8"><Database className="w-3.5 h-3.5" />Fields</TabsTrigger>
@@ -1651,6 +1661,12 @@ function DMAutomationInner({ useAdmin = false }: { useAdmin?: boolean }) {
                 </div>
               )}
 
+              {setterRef && setterRef.senderId === sendRecipientId && (
+                <div className="flex items-start gap-2 p-3 rounded-xl bg-primary/5 border border-primary/20 text-[11px] text-muted-foreground" data-testid="setter-draft-banner">
+                  <Sparkles className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-primary" />
+                  <p><strong className="text-foreground">AI Setter draft loaded.</strong> Review and edit it, then press Send. Nothing has been sent.{!setterRef.windowInside && <span className="text-red-400"> This lead is outside the 24h window (or unknown).</span>}</p>
+                </div>
+              )}
               <Card className="border-card-border">
                 <CardContent className="p-6 space-y-5">
                   <div>
@@ -1676,13 +1692,25 @@ function DMAutomationInner({ useAdmin = false }: { useAdmin?: boolean }) {
                     <Info className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
                     <p className="text-[11px] leading-relaxed">Instagram only allows DMs to users who have messaged your business within the last 24 hours. This is an Instagram policy and cannot be bypassed.</p>
                   </div>
-                  <Button onClick={() => sendDMMutation.mutate({ recipientId: sendRecipientId, message: sendMessage })} disabled={!sendRecipientId.trim() || !sendMessage.trim() || sendDMMutation.isPending || sent} className="w-full gap-2" data-testid="button-send-dm">
+                  <Button onClick={() => { if (setterRef && setterRef.senderId === sendRecipientId && !setterRef.windowInside) setConfirmOutside(true); else sendDMMutation.mutate({ recipientId: sendRecipientId, message: sendMessage }); }} disabled={!sendRecipientId.trim() || !sendMessage.trim() || sendDMMutation.isPending || sent} className="w-full gap-2" data-testid="button-send-dm">
                     {sent ? <><CheckCircle2 className="w-4 h-4" /> Sent!</> : sendDMMutation.isPending ? "Sending..." : <><Send className="w-4 h-4" /> Send DM</>}
                   </Button>
                 </CardContent>
               </Card>
             </div>
           </TabsContent>
+
+          {/* Outside-24h confirmation for AI Setter drafts (unknown window counts as outside) */}
+          <Dialog open={confirmOutside} onOpenChange={setConfirmOutside}>
+            <DialogContent className="max-w-md" data-testid="dialog-outside-window">
+              <DialogHeader><DialogTitle>Send outside the 24-hour window?</DialogTitle></DialogHeader>
+              <p className="text-sm text-muted-foreground">This lead hasn't messaged you in the last 24 hours (or we can't tell). Meta treats promotional messages sent outside the 24-hour window as a policy violation and may restrict your account. Only send if this is a genuine reply Meta allows.</p>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setConfirmOutside(false)}>Cancel</Button>
+                <Button variant="destructive" onClick={() => { setConfirmOutside(false); sendDMMutation.mutate({ recipientId: sendRecipientId, message: sendMessage }); }} data-testid="button-confirm-outside-send">Send anyway</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
 
           {/* Quick Replies Tab */}
           <TabsContent value="quick-replies" className="mt-4 space-y-0">
@@ -1790,6 +1818,14 @@ function DMAutomationInner({ useAdmin = false }: { useAdmin?: boolean }) {
               tips={["Claude claude-opus-4-8 is the default — best quality", "Test before enabling — use the test box to verify replies match your tone", "Toggle 'Active' only when you're confident in the output"]}
             />
             <AIBrainConfig clientId={activeClientId} />
+          </TabsContent>
+
+          {/* AI Setter Tab — suggestion-first; the Send DM composer is the only send path */}
+          <TabsContent value="ai-setter" className="mt-4">
+            <AISetterTab
+              clientId={activeClientId || undefined}
+              onUseDraft={(ref, text) => { setSetterRef(ref); setSendRecipientId(ref.senderId); setSendMessage(text); setActiveTab("send-dm"); }}
+            />
           </TabsContent>
 
           {/* Settings Tab */}
