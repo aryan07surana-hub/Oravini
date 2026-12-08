@@ -8,6 +8,7 @@
  */
 
 import { storage } from "./storage";
+import { getBrandVoiceContext } from "./brandVoice";
 import { 
   VIRAL_HOOKS, 
   CONTENT_STRUCTURES, 
@@ -390,7 +391,7 @@ export async function buildTrainingPrompt(userId: string, platform: string, nich
   const funnelData = await storage.getFunnelStageTraining(funnelStage);
   
   // Get brand voice
-  const brandVoice = await storage.getBrandVoiceProfile(userId);
+  const brandVoiceBlock = await getBrandVoiceContext(userId);
   
   let prompt = `You are Oravini's content performance analyzer, trained on viral posts and aggregate performance patterns.\n\n`;
 
@@ -465,19 +466,8 @@ export async function buildTrainingPrompt(userId: string, platform: string, nich
     prompt += `\n`;
   }
   
-  // Add brand voice
-  if (brandVoice) {
-    prompt += `BRAND VOICE (match this EXACTLY):\n`;
-    prompt += `Tone: ${brandVoice.tone}\n`;
-    prompt += `Sentence structure: ${brandVoice.sentenceStructure}\n`;
-    prompt += `Punctuation style: ${brandVoice.punctuationStyle}\n`;
-    prompt += `Perspective: ${brandVoice.perspective}\n`;
-    prompt += `Voice fingerprint: ${brandVoice.voiceFingerprint}\n`;
-    if ((brandVoice.uniquePatterns ?? []).length > 0) {
-      prompt += `Unique patterns: ${(brandVoice.uniquePatterns ?? []).join(", ")}\n`;
-    }
-    prompt += `\n`;
-  }
+  // Add brand voice (shared helper)
+  prompt += brandVoiceBlock;
   
   prompt += `CRITICAL RULES:\n`;
   prompt += `1. Every hook MUST match a proven hook type from the library\n`;

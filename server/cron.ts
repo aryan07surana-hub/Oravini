@@ -4,6 +4,7 @@ import { log } from "./index";
 import { getConnectedIGAccount, syncPostByPermalink } from "./meta";
 import { extractYouTubeVideoId, getYouTubeVideoStats } from "./youtube";
 import { aiChatJson } from "./aiService";
+import { refreshBrandVoiceForConnectedUsers } from "./brandVoice";
 import { WEBINAR_OUTBOUND_DISABLED, noteWebinarOutboundDisabled } from "./webinarOutboundDisabled";
 import { newApifyMeter, meterSummary, fetchProfile, normalizeHandle, getDormantHandles, isUnchangedSnapshot, postsPerWeekFromTimestamps, generateWeeklyBrief } from "./competitorIntel";
 
@@ -1339,6 +1340,13 @@ export function startCronJobs() {
   cron.schedule("0 9 * * *", generateDailyContentIdeas, { timezone: "UTC" });
   cron.schedule("0 9 * * 1", sendWeeklyDigest, { timezone: "UTC" }); // Monday 9AM
   cron.schedule("17 10 * * 1", generateWeeklyBriefs, { timezone: "UTC" }); // Monday 10:17 UTC
+  // Weekly brand voice refresh from synced IG captions (local analysis, no AI call, no credits)
+  cron.schedule("23 4 * * 1", async () => {
+    try {
+      const r = await refreshBrandVoiceForConnectedUsers();
+      log(`Brand voice refresh: checked ${r.checked}, rebuilt ${r.built}`, "cron");
+    } catch (e: any) { log(`Brand voice refresh failed: ${e?.message ?? e}`, "cron"); }
+  }, { timezone: "UTC" });
   cron.schedule("*/5 * * * *", processScheduledTweets);
   cron.schedule("*/5 * * * *", processScheduledLinkedinPosts);
   cron.schedule("*/5 * * * *", processScheduledYoutubePosts);
