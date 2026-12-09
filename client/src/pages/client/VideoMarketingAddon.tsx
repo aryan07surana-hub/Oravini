@@ -70,14 +70,14 @@ export default function VideoMarketingAddon() {
     <div style={{ minHeight: "100vh", background: "linear-gradient(180deg,#050408 0%,#0a0910 60%,#050408 100%)", color: "#fff", fontFamily: "inherit" }}>
 
       {/* ── Nav ── */}
-      <header style={{ position: "sticky", top: 0, zIndex: 50, backdropFilter: "blur(14px)", background: "rgba(5,4,8,0.82)", borderBottom: "1px solid rgba(255,255,255,0.05)", padding: "0 24px", height: 60, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+      <header className="on-dark-surface" style={{ position: "sticky", top: 0, zIndex: 50, backdropFilter: "blur(14px)", background: "rgba(5,4,8,0.82)", borderBottom: "1px solid rgba(255,255,255,0.05)", padding: "0 24px", height: 60, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <button onClick={() => nav("/dashboard")} style={{ display: "flex", alignItems: "center", gap: 7, background: "none", border: "none", color: "rgba(255,255,255,0.45)", cursor: "pointer", fontSize: 13, fontWeight: 600 }}>
           <ArrowLeft style={{ width: 15, height: 15 }} />
           Back to Dashboard
         </button>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <img src="/oravini-logo.png" alt="Oravini" style={{ width: 28, height: 28, borderRadius: 8, objectFit: "cover", objectPosition: "50% 32%" }} />
-          <span style={{ fontSize: 12, fontWeight: 900, letterSpacing: "0.18em", textTransform: "uppercase" }}>ORAVINI</span>
+          <span style={{ fontSize: 12, fontWeight: 900, letterSpacing: "0.18em", textTransform: "uppercase", color: "#fff" }}>ORAVINI</span>
           <span style={{ fontSize: 11, color: "rgba(255,255,255,0.25)", marginLeft: 4 }}>· Video Marketing Add-on</span>
         </div>
         <div style={{ width: 140 }} />

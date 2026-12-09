@@ -180,7 +180,7 @@ export default function DashboardOverview(props: Props) {
 
       {/* Let AI grow your brand */}
       <Link href="/ai-coach">
-        <div className="relative overflow-hidden rounded-2xl cursor-pointer group" style={{ background: "linear-gradient(135deg,#13295e 0%,#0b1e4b 55%,#1d3a7a 100%)", boxShadow: "0 20px 40px -18px rgba(11,30,75,0.55)" }} data-testid="card-ai-grow">
+        <div className="relative overflow-hidden rounded-2xl cursor-pointer group on-dark-surface" style={{ background: "linear-gradient(135deg,#13295e 0%,#0b1e4b 55%,#1d3a7a 100%)", boxShadow: "0 20px 40px -18px rgba(11,30,75,0.55)" }} data-testid="card-ai-grow">
           <div className="absolute -top-24 -right-16 w-72 h-72 rounded-full pointer-events-none" style={{ background: "radial-gradient(closest-side, rgba(111,168,247,0.35), transparent)" }} />
           <div className="absolute -bottom-28 -left-10 w-64 h-64 rounded-full pointer-events-none" style={{ background: "radial-gradient(closest-side, rgba(46,120,239,0.25), transparent)" }} />
           <div className="relative flex items-center justify-between gap-4 p-6 lg:p-7">
