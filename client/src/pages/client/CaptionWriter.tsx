@@ -189,7 +189,7 @@ export default function CaptionWriterPage() {
       <div className="flex flex-col h-screen overflow-hidden" style={{ background: "#08080f" }}>
 
         {/* Header */}
-        <div className="flex items-center gap-4 px-6 h-[52px] flex-shrink-0 border-b"
+        <div className="on-dark-surface flex items-center gap-4 px-6 h-[52px] flex-shrink-0 border-b"
           style={{ background: "rgba(8,8,15,0.98)", borderColor: BORDER }}>
           <div className="flex items-center gap-2.5">
             <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: GOLD_BG }}>
