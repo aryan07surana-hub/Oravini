@@ -1347,6 +1347,7 @@ export function startCronJobs() {
       log(`Brand voice refresh: checked ${r.checked}, rebuilt ${r.built}`, "cron");
     } catch (e: any) { log(`Brand voice refresh failed: ${e?.message ?? e}`, "cron"); }
   }, { timezone: "UTC" });
+  cron.schedule("41 11 1 * *", () => import("./routes/coach-chat").then(m => m.runMonthlyCoachRecipes()).then(r => log(`Coach monthly recipes: ${JSON.stringify(r)}`, "cron")).catch(e => log(`Coach monthly recipes failed: ${e.message}`, "cron")), { timezone: "UTC" }); // 1st of month
   cron.schedule("*/5 * * * *", processScheduledTweets);
   cron.schedule("*/5 * * * *", processScheduledLinkedinPosts);
   cron.schedule("*/5 * * * *", processScheduledYoutubePosts);

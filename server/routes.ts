@@ -16222,6 +16222,7 @@ Return JSON only:
 
   // ── Platform-wide AI Chat ─────────────────────────────────────────────────
   registerPlatformChatRoutes(app, requireAuth);
+  (await import("./routes/coach-chat")).registerCoachChatRoutes(app, requireAuth); // Coach chat (/ai-coach)
 
   // ── Admin Overview Stats ───────────────────────────────────────────────────
   registerAdminOverviewRoutes(app, requireAdmin);

@@ -135,7 +135,7 @@ import AIIdeas from "@/pages/client/AIIdeas";
 import CarouselStudio from "@/pages/client/CarouselStudio";
 import AIDesign from "@/pages/client/AIDesign";
 import CompetitorStudy from "@/pages/client/CompetitorStudy";
-import AIContentCoach from "@/pages/client/AIContentCoach";
+import CoachChat from "@/pages/client/CoachChat";
 import DMTracker from "@/pages/client/DMTracker";
 import DMHub from "@/pages/client/DMHub";
 import DMAutomation from "@/pages/client/DMAutomation";
@@ -463,7 +463,7 @@ function AppRoutes() {
       <Route path="/audience-psychology-map">{() => <Guard component={AudiencePsychologyMap} />}</Route>
       <Route path="/sop-generator">{() => <Guard component={SOPGenerator} />}</Route>
       <Route path="/ai-content-planner">{() => <Guard component={V_AIContentPlanner} />}</Route>
-      <Route path="/ai-coach">{() => <Guard component={AIContentCoach} />}</Route>
+      <Route path="/ai-coach">{() => <Guard component={CoachChat} />}</Route>
       <Route path="/content-analyser/youtube">{() => <Guard component={V_ContentAnalyserYouTube} />}</Route>
       <Route path="/content-analyser/instagram">{() => <Guard component={V_ContentAnalyserInstagram} />}</Route>
       <Route path="/content-analyser">{() => <Guard component={V_ContentAnalyser} />}</Route>
