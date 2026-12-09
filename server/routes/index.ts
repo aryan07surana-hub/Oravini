@@ -20,3 +20,4 @@ export { registerActivityRoutes } from "./activity";
 export { registerBrandVoiceRoutes } from "./brandVoice";
 export { registerDmSetterRoutes } from "./dmSetter";
 export { registerHooksRoutes } from "./hooks";
+export { registerAdCopyRoutes } from "./adCopy";

@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from "react";
 import ClientLayout from "@/components/layout/ClientLayout";
+import AdCopyCard from "@/components/AdCopyCard";
 import { useAuth } from "@/hooks/use-auth";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -735,6 +736,9 @@ export default function MetaAdsTracking() {
                 <TabsTrigger value="ai-advisor" className="text-xs gap-1.5 data-[state=active]:bg-violet-600 data-[state=active]:text-white">
                   <Bot className="w-3.5 h-3.5"/>AI Advisor
                 </TabsTrigger>
+                <TabsTrigger value="ad-copy" className="text-xs gap-1.5 data-[state=active]:bg-fuchsia-600 data-[state=active]:text-white">
+                  <FileText className="w-3.5 h-3.5"/>AI Ad Copy
+                </TabsTrigger>
               </TabsList>
 
               {/* Campaigns tab */}
@@ -823,6 +827,11 @@ export default function MetaAdsTracking() {
               {/* AI Advisor tab */}
               <TabsContent value="ai-advisor" className="mt-4">
                 <AIAdvisorTab/>
+              </TabsContent>
+
+              {/* AI Ad Copy tab */}
+              <TabsContent value="ad-copy" className="mt-4">
+                <AdCopyCard/>
               </TabsContent>
             </Tabs>
           </>
