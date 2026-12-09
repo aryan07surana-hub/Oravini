@@ -18,3 +18,4 @@ export { registerAdminOverviewRoutes } from "./admin-overview";
 export { registerSuperAdminDocumentRoutes } from "./super-admin-documents";
 export { registerActivityRoutes } from "./activity";
 export { registerBrandVoiceRoutes } from "./brandVoice";
+export { registerDmSetterRoutes } from "./dmSetter";

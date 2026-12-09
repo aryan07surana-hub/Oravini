@@ -7,6 +7,7 @@ import { WebSocketServer, WebSocket } from "ws";
 import passport from "passport";
 import { registerSchedulingRoutes, isRetiredClientBookingPage } from "./schedulingRoutes";
 import { registerWebinarPollRoutes, registerWebinarSeriesRoutes, registerVideoHostingRoutes, registerWebinarPanelistRoutes, registerWebinarBreakoutRoutes, registerWebinarEmailRoutes, registerWebinarSurveyRoutes, registerWebinarTemplateRoutes, registerWebinarCaptionRoutes, registerWebinarBackstageRoutes, registerWebinarAdvancedRoutes, registerCrmRoutes, registerCrmSuiteRoutes, bootstrapCrmSuite, registerCrmPublicApi, bootstrapCrmPublicApi, registerDialerRoutes, startSequenceRunner, registerPlatformChatRoutes, registerAdminOverviewRoutes, registerSuperAdminDocumentRoutes, registerActivityRoutes, registerBrandVoiceRoutes } from "./routes/index";
+import { registerWebinarPollRoutes, registerWebinarSeriesRoutes, registerVideoHostingRoutes, registerWebinarPanelistRoutes, registerWebinarBreakoutRoutes, registerWebinarEmailRoutes, registerWebinarSurveyRoutes, registerWebinarTemplateRoutes, registerWebinarCaptionRoutes, registerWebinarBackstageRoutes, registerWebinarAdvancedRoutes, registerCrmRoutes, registerCrmSuiteRoutes, bootstrapCrmSuite, registerCrmPublicApi, bootstrapCrmPublicApi, registerDialerRoutes, startSequenceRunner, registerPlatformChatRoutes, registerDmSetterRoutes, registerAdminOverviewRoutes, registerSuperAdminDocumentRoutes, registerActivityRoutes } from "./routes/index";
 import nodemailer from "nodemailer";
 import { sendPlatformMail, sendPlatformMailInBackground } from "./mailer";
 import multer from "multer";
@@ -16223,6 +16224,7 @@ Return JSON only:
   // ── Platform-wide AI Chat ─────────────────────────────────────────────────
   registerPlatformChatRoutes(app, requireAuth);
   (await import("./routes/coach-chat")).registerCoachChatRoutes(app, requireAuth); // Coach chat (/ai-coach)
+  registerDmSetterRoutes(app, requireAuth);
 
   // ── Admin Overview Stats ───────────────────────────────────────────────────
   registerAdminOverviewRoutes(app, requireAdmin);
