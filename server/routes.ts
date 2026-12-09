@@ -8,6 +8,7 @@ import passport from "passport";
 import { registerSchedulingRoutes, isRetiredClientBookingPage } from "./schedulingRoutes";
 import { registerWebinarPollRoutes, registerWebinarSeriesRoutes, registerVideoHostingRoutes, registerWebinarPanelistRoutes, registerWebinarBreakoutRoutes, registerWebinarEmailRoutes, registerWebinarSurveyRoutes, registerWebinarTemplateRoutes, registerWebinarCaptionRoutes, registerWebinarBackstageRoutes, registerWebinarAdvancedRoutes, registerCrmRoutes, registerCrmSuiteRoutes, bootstrapCrmSuite, registerCrmPublicApi, bootstrapCrmPublicApi, registerDialerRoutes, startSequenceRunner, registerPlatformChatRoutes, registerAdminOverviewRoutes, registerSuperAdminDocumentRoutes, registerActivityRoutes, registerBrandVoiceRoutes } from "./routes/index";
 import { registerWebinarPollRoutes, registerWebinarSeriesRoutes, registerVideoHostingRoutes, registerWebinarPanelistRoutes, registerWebinarBreakoutRoutes, registerWebinarEmailRoutes, registerWebinarSurveyRoutes, registerWebinarTemplateRoutes, registerWebinarCaptionRoutes, registerWebinarBackstageRoutes, registerWebinarAdvancedRoutes, registerCrmRoutes, registerCrmSuiteRoutes, bootstrapCrmSuite, registerCrmPublicApi, bootstrapCrmPublicApi, registerDialerRoutes, startSequenceRunner, registerPlatformChatRoutes, registerDmSetterRoutes, registerAdminOverviewRoutes, registerSuperAdminDocumentRoutes, registerActivityRoutes } from "./routes/index";
+import { registerWebinarPollRoutes, registerWebinarSeriesRoutes, registerVideoHostingRoutes, registerWebinarPanelistRoutes, registerWebinarBreakoutRoutes, registerWebinarEmailRoutes, registerWebinarSurveyRoutes, registerWebinarTemplateRoutes, registerWebinarCaptionRoutes, registerWebinarBackstageRoutes, registerWebinarAdvancedRoutes, registerCrmRoutes, registerCrmSuiteRoutes, bootstrapCrmSuite, registerCrmPublicApi, bootstrapCrmPublicApi, registerDialerRoutes, startSequenceRunner, registerPlatformChatRoutes, registerAdminOverviewRoutes, registerSuperAdminDocumentRoutes, registerActivityRoutes, registerHooksRoutes } from "./routes/index";
 import nodemailer from "nodemailer";
 import { sendPlatformMail, sendPlatformMailInBackground } from "./mailer";
 import multer from "multer";
@@ -15,6 +16,7 @@ import path from "path";
 import fs from "fs";
 import { sql, eq, desc, asc, and, inArray } from "drizzle-orm";
 import { storage, pool, db } from "./storage";
+import { upsertReportHooks } from "./hooksLibrary";
 import { registerAuditRoutes } from "./auditFlow/routes";
 import { warmImages } from "./auditFlow/imageProxy";
 import { registerWorkWithUsRoutes } from "./workWithUs/workWithUs";
@@ -4982,6 +4984,13 @@ REQUIRED COUNTS: reelComparison = 5-6 pairs using real data. viralDNA = top 5 hi
         competitorHandle,
         report,
       });
+
+      // Feed this report's hooks into the live hook_library (never fails the job)
+      try {
+        const niche = (await storage.getCoachProfile(clientId).catch(() => null))?.niche || "general";
+        const h = await upsertReportHooks((t, p) => pool.query(t, p), report, niche);
+        if (h.inserted || h.bumped) console.log(`[hooks] report ${saved.id}: ${h.inserted} new, ${h.bumped} bumped`);
+      } catch (hookErr: any) { console.warn("[hooks] upsert failed:", hookErr?.message); }
 
       console.log(meterSummary(meter), `→ analysis ${saved.id} saved via job ${job.id} (${warnings.length} data-quality notes)`);
       return saved.id;
@@ -16235,6 +16244,7 @@ Return JSON only:
   // ── Activity Tracking ─────────────────────────────────────────────────────
   registerActivityRoutes(app, requireAuth);
   registerBrandVoiceRoutes(app, requireAuth);
+  registerHooksRoutes(app, requireAuth);
 
   // ── Super Admin Inspiration Images ───────────────────────────────────────
   const inspirationUpload = multer({
