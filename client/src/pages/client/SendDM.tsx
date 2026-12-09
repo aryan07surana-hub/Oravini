@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { Send, Info, Instagram, CheckCircle2, WifiOff, Link } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
+import { markSetterTakeover } from "@/components/dm/setter/api";
 
 export default function SendDM() {
   const { user } = useAuth();
@@ -34,7 +35,8 @@ export default function SendDM() {
 
   const sendMutation = useMutation({
     mutationFn: (data: any) => apiRequest("POST", "/api/instagram/send-dm", data),
-    onSuccess: () => {
+    onSuccess: (_d: any, vars: any) => {
+      void markSetterTakeover(vars.recipientId, activeClientId || undefined);
       toast({ title: "DM sent!", description: "Your message was delivered." });
       setSent(true);
       setMessage("");

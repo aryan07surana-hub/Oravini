@@ -36,6 +36,8 @@ import VideoMarketingDiagnostic from "@/pages/VideoMarketingDiagnostic";
 import LusionInspired from "@/pages/LusionInspired";
 import Landing from "@/pages/Landing";
 import { withToolVideo } from "@/components/ToolVideoFab";
+import Boards from "@/pages/client/Boards";
+import BoardCanvas from "@/pages/client/BoardCanvas";
 import OraviniLanding from "@/pages/PricingV2Landing";
 import {
   ManyChatAlternativePage, VsManychatPage, IgDmAutomationPage, WebinarPlatformPage,
@@ -135,7 +137,7 @@ import AIIdeas from "@/pages/client/AIIdeas";
 import CarouselStudio from "@/pages/client/CarouselStudio";
 import AIDesign from "@/pages/client/AIDesign";
 import CompetitorStudy from "@/pages/client/CompetitorStudy";
-import AIContentCoach from "@/pages/client/AIContentCoach";
+import CoachChat from "@/pages/client/CoachChat";
 import DMTracker from "@/pages/client/DMTracker";
 import DMHub from "@/pages/client/DMHub";
 import DMAutomation from "@/pages/client/DMAutomation";
@@ -169,6 +171,7 @@ import VideoClipEditor from "@/pages/client/VideoClipEditor";
 import ScreenRecorder from "@/pages/client/ScreenRecorder";
 import RepurposePage from "@/pages/client/Repurpose";
 import HookLibraryPage from "@/pages/client/HookLibrary";
+import WinnersBoardPage from "@/pages/client/Winners";
 import CaptionWriterPage from "@/pages/client/CaptionWriter";
 import WebinarStudio from "@/pages/client/WebinarStudio";
 import WebinarAnalytics from "@/pages/client/WebinarAnalytics";
@@ -456,6 +459,8 @@ function AppRoutes() {
       <Route path="/progress">{() => <Guard component={V_ClientProgress} />}</Route>
       <Route path="/calls">{() => <Guard component={ClientCalls} />}</Route>
       <Route path="/ai-ideas">{() => <Guard component={V_AIIdeas} />}</Route>
+      <Route path="/boards/:id">{() => <Guard component={BoardCanvas} />}</Route>
+      <Route path="/boards">{() => <Guard component={Boards} />}</Route>
       <Route path="/carousel-studio">{() => <Guard component={CarouselStudio} />}</Route>
       <Route path="/ai-design">{() => <Guard component={V_AIDesign} />}</Route>
       <Route path="/lead-magnet">{() => <Guard component={LeadMagnetGenerator} />}</Route>
@@ -465,7 +470,7 @@ function AppRoutes() {
       <Route path="/audience-psychology-map">{() => <Guard component={AudiencePsychologyMap} />}</Route>
       <Route path="/sop-generator">{() => <Guard component={SOPGenerator} />}</Route>
       <Route path="/ai-content-planner">{() => <Guard component={V_AIContentPlanner} />}</Route>
-      <Route path="/ai-coach">{() => <Guard component={AIContentCoach} />}</Route>
+      <Route path="/ai-coach">{() => <Guard component={CoachChat} />}</Route>
       <Route path="/content-analyser/youtube">{() => <Guard component={V_ContentAnalyserYouTube} />}</Route>
       <Route path="/content-analyser/instagram">{() => <Guard component={V_ContentAnalyserInstagram} />}</Route>
       <Route path="/content-analyser">{() => <Guard component={V_ContentAnalyser} />}</Route>
@@ -538,6 +543,7 @@ function AppRoutes() {
       <Route path="/crm">{() => <Guard component={V_ClientCRM} />}</Route>
       <Route path="/repurpose">{() => <Guard component={RepurposePage} />}</Route>
       <Route path="/hook-library">{() => <Guard component={HookLibraryPage} />}</Route>
+      <Route path="/winners">{() => <Guard component={WinnersBoardPage} />}</Route>
       <Route path="/caption-writer">{() => <Guard component={CaptionWriterPage} />}</Route>
 
 

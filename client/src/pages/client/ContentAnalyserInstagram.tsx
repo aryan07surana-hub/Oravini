@@ -4,6 +4,7 @@ import { useLocation } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
 import ClientLayout from "@/components/layout/ClientLayout";
 import MindMap from "@/components/MindMap";
+import WhyItWorkedCard from "@/components/WhyItWorkedCard";
 import { exportIgAnalysisPDF } from "@/lib/igAnalysisExport";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -332,6 +333,7 @@ export default function ContentAnalyserInstagram() {
                               {post.engagementInsight && (
                                 <Block color={GOLD} title="Engagement Insight" content={post.engagementInsight} />
                               )}
+                              <WhyItWorkedCard data={post} color={GOLD} />
                               {post.keyPoints?.length > 0 && (
                                 <div style={{ marginTop: 10 }}>
                                   <p style={{ fontSize: 10.5, fontWeight: 700, color: "rgba(255,255,255,0.32)", textTransform: "uppercase", letterSpacing: "0.08em", margin: "0 0 8px" }}>Key Points</p>

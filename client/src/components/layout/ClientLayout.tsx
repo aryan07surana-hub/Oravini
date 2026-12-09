@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import {
   LayoutDashboard, FileText,
-  LogOut, ChevronRight, Menu, X, BarChart2, Sparkles, Users, Bot, Clapperboard, Zap, Layers, Settings, ArrowUpRight, TrendingUp, ScanSearch, Wrench, Mic, Film, Scissors, Instagram, Users2, Gift, Copy, Check, MonitorPlay, Workflow, Database, Globe, Radio, Video, CreditCard
+  LogOut, ChevronRight, Menu, X, BarChart2, Sparkles, Users, Bot, Clapperboard, Zap, Layers, Settings, ArrowUpRight, TrendingUp, ScanSearch, Wrench, Mic, Film, Scissors, Instagram, Users2, Gift, Copy, Check, MonitorPlay, Workflow, Database, Globe, Radio, Video, CreditCard, Trophy, LayoutGrid
 } from "lucide-react";
 import { useState, useEffect, useCallback } from "react";
 const oraviniLogoPath = "/oravini-logo.png";
@@ -189,6 +189,7 @@ const topNavItems: { href: string; label: string; icon: any; group?: string }[] 
   { href: "/documents", label: "Documents", icon: FileText },
   { href: "/community", label: "Community", icon: Users2 },
   { href: "/ai-ideas", label: "Content Ideas", icon: Sparkles, group: "Create" },
+  { href: "/boards", label: "Boards", icon: LayoutGrid },
   { href: "/ai-design", label: "Design Studio", icon: Layers },
   { href: "/ai-coach", label: "Content Coach", icon: Bot },
   { href: "/content-analyser", label: "Content Analyser", icon: ScanSearch },
@@ -204,6 +205,7 @@ const topNavItems: { href: string; label: string; icon: any; group?: string }[] 
   { href: "/dm-automation", label: "DM Automation", icon: Workflow },
   { href: "/tracking", label: "Tracking", icon: BarChart2, group: "Grow" },
   { href: "/tracking/competitor", label: "Competitor Study", icon: Users },
+  { href: "/winners", label: "Winners Board", icon: Trophy },
 ];
 
 const bottomNavItems = [

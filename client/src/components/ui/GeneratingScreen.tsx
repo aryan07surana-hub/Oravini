@@ -38,7 +38,10 @@ const DEFAULT_STEPS = [
 
 interface Props {
   label?: string;
+  /** Minimum time the screen stays up (so it never just flashes). */
   minMs?: number;
+  /** How long the work usually takes; paces the ring/steps. Defaults to max(minMs, 12s). Ring holds at ~95% until isComplete. */
+  expectedMs?: number;
   isComplete?: boolean;
   onReady?: () => void;
   steps?: string[];
@@ -46,7 +49,8 @@ interface Props {
 
 export default function GeneratingScreen({
   label = "your content",
-  minMs = 47000,
+  minMs = 3000,
+  expectedMs,
   isComplete = false,
   onReady,
   steps = DEFAULT_STEPS,
@@ -100,7 +104,8 @@ export default function GeneratingScreen({
     }
   }, [isComplete, minDone, ready, onReady]);
 
-  const progress = Math.min(elapsed / minMs, 1);
+  const paceMs = Math.max(expectedMs ?? Math.max(minMs, 12000), 1);
+  const progress = isComplete ? 1 : Math.min(elapsed / paceMs, 0.95);
   const circumference = 2 * Math.PI * 52;
   const dash = circumference * (1 - progress);
   const fact = FACTS[factIdx];
