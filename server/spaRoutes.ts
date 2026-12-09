@@ -189,6 +189,7 @@ export const SPA_ROUTES: string[] = [
   "/webinar-platform",
   "/webinar-studio/:id",
   "/webinar-studio/:id/analytics",
+  "/winners",
   "/youtube-scheduler",
 ];
 
