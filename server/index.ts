@@ -1326,6 +1326,11 @@ async function runMigrations() {
     console.warn("[migration] dm_ai_configs skipped:", e.message);
   }
 
+  // ── dm_leads columns missing in production (mirrors migrations/add_dm_advanced_v2.sql) ──
+  // Additive/idempotent; never throws and is not awaited, so it can never delay or stop startup.
+  // Until it finishes, GET /api/dm/leads falls back to the base columns (see selectDmLeads).
+  import("./dmLeads").then((m) => m.ensureDmLeadsColumns(pool)).catch((e) => console.error("[migration] dm_leads bootstrap not run:", e?.message ?? e));
+
   // ── landing_leads owner scope + phone (mirrors migrations/add_landing_leads_owner_phone.sql) ──
   // Additive only. Marketing landing page leads (/api/lp/:slug/lead) need a phone column
   // and per-owner email uniqueness; previously every such insert failed (missing column +

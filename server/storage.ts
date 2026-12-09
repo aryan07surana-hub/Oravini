@@ -2,6 +2,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { encryptYoutubeTokenFields, decryptYoutubeTokenRow } from "./youtubeTokenCrypto";
 import { Pool } from "pg";
 import * as billingV2 from "./billing/ledger";
+import { selectDmLeads } from "./dmLeads";
 import { eq, and, or, desc, gte, lte, isNull, sql as sqlExpr, inArray } from "drizzle-orm";
 import {
   igTrackedProfiles, igFollowerSnapshots,
@@ -1298,10 +1299,10 @@ class DatabaseStorage implements IStorage {
   }
 
   async getDmLeads(clientId: string) {
-    return db.select().from(dmLeads).where(eq(dmLeads.clientId, clientId)).orderBy(desc(dmLeads.updatedAt));
+    return (await selectDmLeads(db, clientId)) as DmLead[];
   }
   async getAllDmLeads() {
-    return db.select().from(dmLeads).orderBy(desc(dmLeads.updatedAt));
+    return (await selectDmLeads(db, null)) as DmLead[];
   }
   async createDmLead(data: InsertDmLead) {
     const [lead] = await db.insert(dmLeads).values(data).returning();

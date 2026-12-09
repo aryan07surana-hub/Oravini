@@ -70,6 +70,7 @@ import { aiChatStream as _aiChatStream, aiChat as _aiChat, aiChatJson as _aiChat
 import { handleMetaWebhookEvent } from "./metaWebhookHandler";
 import { signYoutubeState, verifyYoutubeState, safeReturnPath, withQuery, DEFAULT_YOUTUBE_RETURN, YOUTUBE_OAUTH_SCOPES } from "./youtubeOAuthState";
 import { registerWebinarYoutubeRoutes } from "./webinarYoutube";
+import { makeListDmLeadsHandler } from "./dmLeads";
 import { encryptToken as encryptSecret, decryptToken as decryptSecret } from "./security/tokenEncryption";
 
 const uploadsDir = path.resolve("uploads");
@@ -4476,17 +4477,7 @@ Return ONLY a JSON object (no markdown, no text outside JSON):
   });
 
   // ── DM Tracker ────────────────────────────────────────────────────────────
-  app.get("/api/dm/leads", requireAuth, async (req: Request, res: Response) => {
-    try {
-      const user = req.user as any;
-      const clientId = req.query.clientId as string;
-      let leads;
-      if (user.role === "admin" && clientId) leads = await storage.getDmLeads(clientId);
-      else if (user.role === "admin") leads = await storage.getAllDmLeads();
-      else leads = await storage.getDmLeads(user.id);
-      return res.json(leads);
-    } catch (err: any) { return res.status(500).json({ message: err.message }); }
-  });
+  app.get("/api/dm/leads", requireAuth, makeListDmLeadsHandler((clientId) => clientId ? storage.getDmLeads(clientId) : storage.getAllDmLeads()));
 
   app.post("/api/dm/leads", requireAuth, async (req: Request, res: Response) => {
     try {
