@@ -10,6 +10,8 @@ import { registerWebinarPollRoutes, registerWebinarSeriesRoutes, registerVideoHo
 import { registerWebinarPollRoutes, registerWebinarSeriesRoutes, registerVideoHostingRoutes, registerWebinarPanelistRoutes, registerWebinarBreakoutRoutes, registerWebinarEmailRoutes, registerWebinarSurveyRoutes, registerWebinarTemplateRoutes, registerWebinarCaptionRoutes, registerWebinarBackstageRoutes, registerWebinarAdvancedRoutes, registerCrmRoutes, registerCrmSuiteRoutes, bootstrapCrmSuite, registerCrmPublicApi, bootstrapCrmPublicApi, registerDialerRoutes, startSequenceRunner, registerPlatformChatRoutes, registerDmSetterRoutes, registerAdminOverviewRoutes, registerSuperAdminDocumentRoutes, registerActivityRoutes } from "./routes/index";
 import { registerWebinarPollRoutes, registerWebinarSeriesRoutes, registerVideoHostingRoutes, registerWebinarPanelistRoutes, registerWebinarBreakoutRoutes, registerWebinarEmailRoutes, registerWebinarSurveyRoutes, registerWebinarTemplateRoutes, registerWebinarCaptionRoutes, registerWebinarBackstageRoutes, registerWebinarAdvancedRoutes, registerCrmRoutes, registerCrmSuiteRoutes, bootstrapCrmSuite, registerCrmPublicApi, bootstrapCrmPublicApi, registerDialerRoutes, startSequenceRunner, registerPlatformChatRoutes, registerAdminOverviewRoutes, registerSuperAdminDocumentRoutes, registerActivityRoutes, registerHooksRoutes } from "./routes/index";
 import { registerWebinarPollRoutes, registerWebinarSeriesRoutes, registerVideoHostingRoutes, registerWebinarPanelistRoutes, registerWebinarBreakoutRoutes, registerWebinarEmailRoutes, registerWebinarSurveyRoutes, registerWebinarTemplateRoutes, registerWebinarCaptionRoutes, registerWebinarBackstageRoutes, registerWebinarAdvancedRoutes, registerCrmRoutes, registerCrmSuiteRoutes, bootstrapCrmSuite, registerCrmPublicApi, bootstrapCrmPublicApi, registerDialerRoutes, startSequenceRunner, registerPlatformChatRoutes, registerAdminOverviewRoutes, registerSuperAdminDocumentRoutes, registerActivityRoutes, registerAdCopyRoutes } from "./routes/index";
+import { registerWebinarPollRoutes, registerWebinarSeriesRoutes, registerVideoHostingRoutes, registerWebinarPanelistRoutes, registerWebinarBreakoutRoutes, registerWebinarEmailRoutes, registerWebinarSurveyRoutes, registerWebinarTemplateRoutes, registerWebinarCaptionRoutes, registerWebinarBackstageRoutes, registerWebinarAdvancedRoutes, registerCrmRoutes, registerCrmSuiteRoutes, bootstrapCrmSuite, registerCrmPublicApi, bootstrapCrmPublicApi, registerDialerRoutes, startSequenceRunner, registerPlatformChatRoutes, registerAdminOverviewRoutes, registerSuperAdminDocumentRoutes, registerActivityRoutes } from "./routes/index";
+import { registerBoardRoutes } from "./routes/index";
 import nodemailer from "nodemailer";
 import { sendPlatformMail, sendPlatformMailInBackground } from "./mailer";
 import multer from "multer";
@@ -16258,6 +16260,7 @@ Return JSON only:
 
   // ── AI Ad Copy (credit charge disabled) ───────────────────────────────────
   registerAdCopyRoutes(app, requireAuth);
+  registerBoardRoutes(app, requireAuth);
 
   // ── Super Admin Inspiration Images ───────────────────────────────────────
   const inspirationUpload = multer({

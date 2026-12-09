@@ -22,3 +22,4 @@ export { registerDmSetterRoutes } from "./dmSetter";
 export { registerHooksRoutes } from "./hooks";
 export { registerAdCopyRoutes } from "./adCopy";
 export { registerWinnersRoutes } from "./winners";
+export { registerBoardRoutes } from "./boards";

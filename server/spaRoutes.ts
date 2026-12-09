@@ -50,6 +50,8 @@ export const SPA_ROUTES: string[] = [
   "/audit",
   "/book/:slug",
   "/book/embed/:slug",
+  "/boards",
+  "/boards/:id",
   "/brand-kit-builder",
   "/brandverse",
   "/c/:slug",

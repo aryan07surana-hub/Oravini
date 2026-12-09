@@ -36,6 +36,8 @@ import VideoMarketingDiagnostic from "@/pages/VideoMarketingDiagnostic";
 import LusionInspired from "@/pages/LusionInspired";
 import Landing from "@/pages/Landing";
 import { withToolVideo } from "@/components/ToolVideoFab";
+import Boards from "@/pages/client/Boards";
+import BoardCanvas from "@/pages/client/BoardCanvas";
 import OraviniLanding from "@/pages/PricingV2Landing";
 import {
   ManyChatAlternativePage, VsManychatPage, IgDmAutomationPage, WebinarPlatformPage,
@@ -455,6 +457,8 @@ function AppRoutes() {
       <Route path="/progress">{() => <Guard component={V_ClientProgress} />}</Route>
       <Route path="/calls">{() => <Guard component={ClientCalls} />}</Route>
       <Route path="/ai-ideas">{() => <Guard component={V_AIIdeas} />}</Route>
+      <Route path="/boards/:id">{() => <Guard component={BoardCanvas} />}</Route>
+      <Route path="/boards">{() => <Guard component={Boards} />}</Route>
       <Route path="/carousel-studio">{() => <Guard component={CarouselStudio} />}</Route>
       <Route path="/ai-design">{() => <Guard component={V_AIDesign} />}</Route>
       <Route path="/lead-magnet">{() => <Guard component={LeadMagnetGenerator} />}</Route>
