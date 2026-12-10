@@ -18,10 +18,10 @@ export const SITE_URL = "https://oravini.com";
 const DEFAULT_OG_IMAGE = `${SITE_URL}/oravini-logo.png`;
 
 const DEFAULT_DESCRIPTION =
-  "Plan content, study competitors, make carousels, host webinars and run your CRM in one AI platform built for creators and personal brands. Start free with Oravini.";
+  "Automate Instagram DMs, host webinars and VSLs, and manage every lead in one AI platform built for creators and personal brands. Start free.";
 
 export const DEFAULT_META: SeoMeta = {
-  title: "Oravini: AI Platform for Creators and Personal Brands",
+  title: "Oravini: Instagram DM Automation, Webinars and CRM for Creators",
   description: DEFAULT_DESCRIPTION,
   canonical: `${SITE_URL}/`,
   ogImage: DEFAULT_OG_IMAGE,
@@ -55,6 +55,7 @@ export const PRERENDERED_ROUTES: Record<string, string> = {
   "/instagram-carousel-generator": "instagram-carousel-generator.html",
   "/webinar-and-vsl-hosting": "webinar-and-vsl-hosting.html",
   "/compare/oravini-vs-multiple-creator-tools": "compare-oravini-vs-multiple-creator-tools.html",
+  "/compare": "compare.html",
   "/faq": "faq.html",
   ...Object.fromEntries(BLOG_POSTS.map((p) => [`/blog/${p.slug}`, `blog-${p.slug}.html`])),
 };
@@ -211,6 +212,13 @@ export const SEO_ROUTES: Record<string, SeoMeta> = {
     canonical: `${SITE_URL}/faq`,
     ogImage: DEFAULT_OG_IMAGE,
   },
+  "/compare": {
+    title: "Compare Oravini: vs ManyChat, Chatfuel, Kajabi and WebinarJam | Oravini",
+    description:
+      "Every Oravini comparison in one place: Oravini vs ManyChat, Chatfuel, Kajabi and WebinarJam, plus one AI platform versus a stack of separate creator tools.",
+    canonical: `${SITE_URL}/compare`,
+    ogImage: DEFAULT_OG_IMAGE,
+  },
   "/comment-to-dm-automation": {
     title: "Comment-to-DM Automation for Instagram: Reply to Every Comment with a DM | Oravini",
     description:
@@ -245,6 +253,7 @@ export const SEO_ROUTES: Record<string, SeoMeta> = {
       "Preview the Oravini dashboard: AI content ideas, competitor tracking, content calendar, webinars and growth analytics for creators and personal brands.",
     canonical: `${SITE_URL}/preview`,
     ogImage: DEFAULT_OG_IMAGE,
+    robots: "noindex,follow",
   },
   "/video-marketing-landing": {
     title: "Video Marketing — Webinars, VSLs & Video Hosting | Oravini",
@@ -253,11 +262,11 @@ export const SEO_ROUTES: Record<string, SeoMeta> = {
     canonical: `${SITE_URL}/video-marketing-landing`,
     ogImage: DEFAULT_OG_IMAGE,
   },
-  "/brandverse": {
+  "/work-with-us": {
     title: "Oravini Elite (Tier 5) — Work With Us | Oravini",
     description:
       "A done-with-you engagement with the Oravini team: unlimited credits and custom scope for brands that want the growth system run with them.",
-    canonical: `${SITE_URL}/brandverse`,
+    canonical: `${SITE_URL}/work-with-us`,
     ogImage: DEFAULT_OG_IMAGE,
   },
   "/apply": {
@@ -266,6 +275,7 @@ export const SEO_ROUTES: Record<string, SeoMeta> = {
       "Apply for Oravini Elite, the done-with-you growth engagement. Tell us about your brand and goals and we review every application.",
     canonical: `${SITE_URL}/apply`,
     ogImage: DEFAULT_OG_IMAGE,
+    robots: "noindex,follow",
   },
   "/audit": {
     title: "Free AI Brand Audit | Oravini",

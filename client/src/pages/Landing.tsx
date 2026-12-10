@@ -199,8 +199,8 @@ export default function Landing() {
   <div className="gl gl-r" aria-hidden="true"><small>New leads today</small><b>48</b><i><u style={{height:"40%"}}/><u style={{height:"62%"}}/><u style={{height:"50%"}}/><u style={{height:"82%"}}/><u style={{height:"100%"}}/></i></div>
   <div className="wrap">
     <span className="eyebrow"><span className="dot"></span>Built for your next stage</span>
-    <h1>The new era for growing your <em>personal brand</em></h1>
-    <p>One place to create, analyze, and grow, with AI built in. From your first post to your next 100K.</p>
+    <h1>AI growth platform for <em>creators and personal brands</em></h1>
+    <p>Oravini automates your Instagram DMs, runs your webinars, and tracks every lead in one CRM, with AI content tools built in.</p>
     <div className="hero-cta">
       <Link href="/audit" className="btn btn-blue">Get started <span>→</span></Link>
       <a className="hero-link" href="#dash"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>See the dashboard</a>
@@ -399,7 +399,7 @@ export default function Landing() {
 <footer>
   <div className="wrap foot-in">
     <Link href="/" className="logo" style={{"fontSize":"17px"}}><OraviniMark size={18} />oravini</Link>
-    <div className="foot-links"><a href={CALENDLY} target="_blank" rel="noopener noreferrer">Book a call</a><Link href="/login">Portal login</Link><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link><a href="https://www.instagram.com/oravini_ai/" target="_blank" rel="noopener noreferrer">Instagram</a></div>
+    <div className="foot-links"><a href={CALENDLY} target="_blank" rel="noopener noreferrer">Book a call</a><Link href="/compare">Compare</Link><Link href="/login">Portal login</Link><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link><a href="https://www.instagram.com/oravini_ai/" target="_blank" rel="noopener noreferrer">Instagram</a></div>
     <div>© 2026 Oravini</div>
   </div>
   <div className="wrap" style={{ paddingTop: 10 }}>
