@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import {
   LayoutDashboard, Users, MessageSquare, Settings,
-  LogOut, ChevronRight, Menu, X, Zap, ClipboardList, Users2, Mail, TrendingDown, Gift, Star, Flame, BarChart3, BarChart2, Rocket, LineChart, Layers, CalendarCheck
+  LogOut, ChevronRight, Menu, X, Zap, ClipboardList, Users2, Mail, TrendingDown, Gift, Star, Flame, BarChart3, BarChart2, Rocket, LineChart, Layers, CalendarCheck, Contact, Thermometer
 } from "lucide-react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -20,6 +20,8 @@ import { useQuery } from "@tanstack/react-query";
 const mainNavItems = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/clients", label: "Elite Members", icon: Users },
+  { href: "/admin/all-clients", label: "All Clients", icon: Contact },
+  { href: "/admin/lead-heatmap", label: "Lead Heat Map", icon: Thermometer },
   { href: "/admin/work-with-us", label: "Work With Us", icon: Users },
   { href: "/admin/responses", label: "Survey Responses", icon: ClipboardList },
   { href: "/admin/feedback", label: "Feedback", icon: Star },
@@ -28,7 +30,7 @@ const mainNavItems = [
   { href: "/admin/credits", label: "Credits", icon: Zap },
   { href: "/admin/community", label: "Community", icon: Users2 },
   { href: "/admin/chat", label: "Messages", icon: MessageSquare },
-  { href: "/admin/tool-heatmap", label: "Heatmap", icon: Flame },
+  { href: "/admin/tool-heatmap", label: "Tool Usage", icon: Flame },
   { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];

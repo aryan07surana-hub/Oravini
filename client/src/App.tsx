@@ -217,22 +217,20 @@ import AdminAIIdeas from "@/pages/admin/AdminAIIdeas";
 import AdminCredits from "@/pages/admin/AdminCredits";
 import AdminCRM from "@/pages/admin/AdminCRM";
 import AdminCRMSuite from "@/pages/admin/AdminCRMSuite";
-import AdminEmailMarketing from "@/pages/admin/AdminEmailMarketing";
 import AdminChurnAnalysis from "@/pages/admin/AdminChurnAnalysis";
 import AdminReferrals from "@/pages/admin/AdminReferrals";
+import AdminAllClients from "@/pages/admin/AdminAllClients";
+import AdminLeadHeatmap from "@/pages/admin/AdminLeadHeatmap";
 import AdminResponses from "@/pages/admin/AdminResponses";
 import AdminCommunity from "@/pages/admin/AdminCommunity";
 import AdminScheduling from "@/pages/admin/AdminScheduling";
 import AdminVideoMarketing from "@/pages/admin/AdminVideoMarketing";
 import AdminDailyTracker from "@/pages/admin/AdminDailyTracker";
-import AdminContentTracker from "@/pages/admin/AdminContentTracker";
 import AdminToolHeatmap from "@/pages/admin/AdminToolHeatmap";
-import AdminAuditLeads from "@/pages/admin/AdminAuditLeads";
 import AuditReport from "@/pages/client/AuditReport";
 import AdminWorkWithUs from "@/pages/admin/AdminWorkWithUs";
 import WorkWithUs from "@/pages/WorkWithUs";
 import ThankYou from "@/pages/ThankYou";
-import AdminMetaAdsManager from "@/pages/admin/AdminMetaAdsManager";
 import ProjectTracker from "@/pages/admin/ProjectTracker";
 import AdminFeedback from "@/pages/admin/AdminFeedback";
 import AdminAnalytics from "@/pages/admin/AdminAnalytics";
@@ -588,6 +586,8 @@ function AppRoutes() {
       <Route path="/admin/email-marketing">{() => <Redirect to="/admin" />}</Route>
       <Route path="/admin/churn">{() => <Guard component={AdminChurnAnalysis} adminOnly />}</Route>
       <Route path="/admin/referrals">{() => <Guard component={AdminReferrals} adminOnly />}</Route>
+      <Route path="/admin/all-clients">{() => <Guard component={AdminAllClients} adminOnly />}</Route>
+      <Route path="/admin/lead-heatmap">{() => <Guard component={AdminLeadHeatmap} adminOnly />}</Route>
       <Route path="/admin/responses">{() => <Guard component={AdminResponses} adminOnly />}</Route>
       <Route path="/admin/community">{() => <Guard component={AdminCommunity} adminOnly />}</Route>
       <Route path="/admin/daily-tracker">{() => <Guard component={AdminDailyTracker} adminOnly />}</Route>

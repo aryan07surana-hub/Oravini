@@ -145,4 +145,27 @@ export function registerAdminGrowthRoutes(app: Express, requireAdmin: any) {
       res.status(500).json({ message: e.message });
     }
   });
+
+  /**
+   * Every client (all plans, with or without a survey) joined to their onboarding answers.
+   * Same column names as /api/admin/onboarding-surveys so the lead-heat scorer can read both.
+   */
+  app.get("/api/admin/all-clients", requireAdmin, async (_req: Request, res: Response) => {
+    try {
+      const r = await pool.query(
+        `SELECT u.id AS user_id, u.name AS user_name, u.email AS user_email, u.phone AS user_phone,
+                u.plan AS user_plan, u.created_at AS user_created_at, u.survey_completed, u.plan_confirmed,
+                os.awareness, os.field, os.fields, os.struggles, os.content_types, os.descriptor, os.experience,
+                os.follower_count, os.monthly_revenue, os.primary_goal, os.platform, os.platforms, os.heard_about,
+                os.instagram_link, os.youtube_link, os.monetization_models, os.weekly_time, os.answers, os.completed_at
+           FROM users u
+           LEFT JOIN onboarding_surveys os ON os.user_id = u.id
+          WHERE u.role = 'client'
+          ORDER BY u.created_at DESC`,
+      );
+      res.json(r.rows);
+    } catch (e: any) {
+      res.status(500).json({ message: e.message });
+    }
+  });
 }
