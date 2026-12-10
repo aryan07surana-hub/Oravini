@@ -889,11 +889,17 @@ export default function OraviniLanding() {
           Welcome to
         </div>
 
-        {/* Centered content — AI-Powered Brand Growth Platform only */}
+        {/* Centered content — H1 + sub over the hero video */}
         <div style={{ position: "relative", zIndex: 2, padding: "0 24px" }}>
           <div className="hero-powered" style={{ fontSize: "clamp(12px, 1.5vw, 14px)", letterSpacing: "0.28em", color: "rgba(255,255,255,0.35)", textTransform: "uppercase" }}>
             AI-Powered Brand Growth Platform
           </div>
+          <h1 className="hero-title" style={{ fontSize: "clamp(30px, 5vw, 56px)", fontWeight: 900, letterSpacing: "-0.025em", lineHeight: 1.08, margin: "22px auto 16px", maxWidth: 900 }}>
+            AI growth platform for creators and personal brands
+          </h1>
+          <p className="hero-sub" style={{ fontSize: "clamp(14px, 1.8vw, 18px)", color: "rgba(255,255,255,0.6)", maxWidth: 620, margin: "0 auto", lineHeight: 1.7 }}>
+            Oravini automates your Instagram DMs, runs your webinars, and tracks every lead in one CRM, with AI content tools built in.
+          </p>
         </div>
 
         {/* CTA buttons — pinned just above scroll cue */}
@@ -1882,7 +1888,7 @@ export default function OraviniLanding() {
             <span style={{ fontSize: 12, color: "rgba(255,255,255,0.2)" }}>AI-Powered Brand Growth Platform</span>
           </div>
           <div style={{ display: "flex", gap: 28, alignItems: "center" }}>
-            {[["Privacy", "/privacy"], ["Terms", "/terms"], ["Login", "/login"]].map(([label, href]) => (
+            {[["Compare", "/compare"], ["Privacy", "/privacy"], ["Terms", "/terms"], ["Login", "/login"]].map(([label, href]) => (
               <a key={label} href={href} style={{ fontSize: 13, color: "rgba(255,255,255,0.3)", textDecoration: "none", transition: "color 0.2s" }}
                 onMouseEnter={e => ((e.target as HTMLAnchorElement).style.color = GOLD)}
                 onMouseLeave={e => ((e.target as HTMLAnchorElement).style.color = "rgba(255,255,255,0.3)")}>

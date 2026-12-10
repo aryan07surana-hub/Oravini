@@ -20,9 +20,13 @@ import { createRequire } from "node:module";
 
 const SITE = "https://oravini.com";
 
-const HOME_TITLE = "Oravini: AI Platform for Creators and Personal Brands";
+const HOME_TITLE = "Oravini: Instagram DM Automation, Webinars and CRM for Creators";
 const HOME_DESCRIPTION =
-  "Plan content, study competitors, make carousels, host webinars and run your CRM in one AI platform built for creators and personal brands. Start free with Oravini.";
+  "Automate Instagram DMs, host webinars and VSLs, and manage every lead in one AI platform built for creators and personal brands. Start free.";
+
+const COMPARE_TITLE = "Compare Oravini: vs ManyChat, Chatfuel, Kajabi and WebinarJam | Oravini";
+const COMPARE_DESCRIPTION =
+  "Every Oravini comparison in one place: Oravini vs ManyChat, Chatfuel, Kajabi and WebinarJam, plus one AI platform versus a stack of separate creator tools.";
 
 const BLOG_INDEX_TITLE = "Oravini Blog: Instagram DM Automation, Webinars & Creator Growth";
 const BLOG_INDEX_DESCRIPTION =
@@ -184,7 +188,9 @@ export async function buildMarketingPages(publicDirectory, root = process.cwd())
           import {SEO_PAGES, SEOPage} from './client/src/pages/seoPages';
           import {BLOG_POSTS} from './client/src/pages/blogData';
           import {BlogIndexPage, BlogPostPage} from './client/src/pages/blogPages';
+          import CompareIndex from './client/src/pages/CompareIndex';
           export const home = renderToStaticMarkup(React.createElement(Landing));
+          export const compareIndex = renderToStaticMarkup(React.createElement(CompareIndex));
           export const seoPages = SEO_PAGES.map(c => ({slug: c.slug, title: c.title, description: c.description, faqs: c.faqs, html: renderToStaticMarkup(React.createElement(SEOPage, {config: c}))}));
           export const blogIndex = renderToStaticMarkup(React.createElement(BlogIndexPage));
           export const blogPosts = BLOG_POSTS.map(p => ({slug: p.slug, title: p.title, description: p.description, datePublished: p.datePublished, faq: p.faq, html: renderToStaticMarkup(React.createElement(BlogPostPage, {slug: p.slug}))}));`,
@@ -203,7 +209,7 @@ export async function buildMarketingPages(publicDirectory, root = process.cwd())
       },
       logLevel: "silent",
     });
-    const { home, seoPages, blogIndex, blogPosts } = createRequire(import.meta.url)(output);
+    const { home, compareIndex, seoPages, blogIndex, blogPosts } = createRequire(import.meta.url)(output);
 
     const index = await readFile(path.join(publicDirectory, "index.html"), "utf8");
 
@@ -215,6 +221,27 @@ export async function buildMarketingPages(publicDirectory, root = process.cwd())
         canonical: `${SITE}/`,
         jsonLd: HOME_JSON_LD,
         markup: home,
+      }),
+    );
+
+    await writeFile(
+      path.join(publicDirectory, "compare.html"),
+      composePage(index, {
+        title: COMPARE_TITLE,
+        description: COMPARE_DESCRIPTION,
+        canonical: `${SITE}/compare`,
+        jsonLd: [
+          ...BASE_JSON_LD,
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+              { "@type": "ListItem", position: 2, name: "Compare", item: `${SITE}/compare` },
+            ],
+          },
+        ],
+        markup: compareIndex,
       }),
     );
 

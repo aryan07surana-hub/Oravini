@@ -48,6 +48,7 @@ import {
   WebinarVslHostingPage, CompareStackPage, FaqPage,
 } from "@/pages/seoPages";
 import { BlogIndexPage, BlogPostPage } from "@/pages/blogPages";
+import CompareIndex from "@/pages/CompareIndex";
 import VideoMarketingLanding from "@/pages/VideoMarketingLanding";
 import Brandverse from "@/pages/Brandverse";
 import Login from "@/pages/Login";
@@ -387,7 +388,6 @@ function AppRoutes() {
       <Route path="/lusion" component={Landing} />
       <Route path="/video-marketing-diagnostic" component={VideoMarketingDiagnostic} />
       <Route path="/video-marketing-landing" component={Landing} />
-      <Route path="/brandverse" component={Brandverse} />
       <Route path="/login" component={Login} />
       <Route path="/pricing">{() => { window.location.replace("/#pricing"); return null; }}</Route>
       <Route path="/register">{() => { window.location.replace("/login?tab=register"); return null; }}</Route>
@@ -411,6 +411,7 @@ function AppRoutes() {
       <Route path="/instagram-carousel-generator" component={CarouselGeneratorPage} />
       <Route path="/webinar-and-vsl-hosting" component={WebinarVslHostingPage} />
       <Route path="/compare/oravini-vs-multiple-creator-tools" component={CompareStackPage} />
+      <Route path="/compare" component={CompareIndex} />
       <Route path="/faq" component={FaqPage} />
       <Route path="/webinar-platform-for-coaches" component={WebinarCoachesPage} />
       <Route path="/webinar-platform-for-course-creators" component={WebinarCourseCreatorsPage} />

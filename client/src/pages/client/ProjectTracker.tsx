@@ -212,7 +212,7 @@ function Gate() {
         <h1 style={{ fontSize: 26, fontWeight: 800, letterSpacing: "-0.03em", margin: "16px 0 10px", color: "#101828" }}>Project Tracker is on Tier 5</h1>
         <p style={{ fontSize: 14.5, color: "#5b6675", lineHeight: 1.65, margin: "0 0 24px" }}>Track every launch from planning to done, with stages, tasks, owners and due dates, plus the done-for-you partnership tracker. Upgrade to Tier 5 to unlock it.</p>
         <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
-          <button type="button" onClick={() => navigate("/brandverse")} style={{ border: 0, background: BLUE, color: "#fff", fontWeight: 700, fontSize: 14, padding: "12px 26px", borderRadius: 999, cursor: "pointer", boxShadow: "0 14px 28px -12px rgba(46,120,239,.7)" }}>See Tier 5</button>
+          <button type="button" onClick={() => navigate("/work-with-us")} style={{ border: 0, background: BLUE, color: "#fff", fontWeight: 700, fontSize: 14, padding: "12px 26px", borderRadius: 999, cursor: "pointer", boxShadow: "0 14px 28px -12px rgba(46,120,239,.7)" }}>See Tier 5</button>
           <button type="button" onClick={() => navigate("/dashboard")} style={{ border: 0, background: "#eef2f8", color: "#5b6675", fontWeight: 600, fontSize: 14, padding: "12px 24px", borderRadius: 999, cursor: "pointer" }}>Back to dashboard</button>
         </div>
       </div>

@@ -10,6 +10,13 @@ import {
 } from "./seoMeta";
 import { matchesSpaRoute } from "./spaRoutes";
 
+// Permanent redirects for retired public URLs. Checked before prerendered
+// pages, the meta-injected shell and the SPA fallback so crawlers and old
+// links get a real 301, not a client-side bounce.
+const PERMANENT_REDIRECTS: Record<string, string> = {
+  "/brandverse": "/work-with-us",
+};
+
 let distPath: string;
 
 try {
@@ -83,6 +90,11 @@ export function serveStatic(app: Express, publicDirectory = distPath) {
       return next();
     }
     const route = req.path.length > 1 ? req.path.replace(/\/+$/, "") : req.path;
+
+    const redirectTarget = PERMANENT_REDIRECTS[route];
+    if (redirectTarget) {
+      return res.redirect(301, redirectTarget);
+    }
 
     const prerenderedHtml = prerendered.get(route);
     if (prerenderedHtml) {

@@ -5,15 +5,17 @@ import {SEO_ROUTES,PRERENDERED_ROUTES,DEFAULT_META,injectSeoMeta,renderMetaTags}
 const SHELL='<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="description" content="old default"><meta name="robots" content="index,follow"><link rel="canonical" href="https://oravini.com/old"><meta property="og:title" content="old og"><meta name="twitter:card" content="summary"><title>Old Title</title></head><body><div id="root"></div></body></html>';
 
 test('public marketing routes carry index,follow metadata',()=>{
- for(const route of ['/','/oravini','/preview','/video-marketing-landing','/brandverse','/apply','/audit']){
+ for(const route of ['/','/oravini','/video-marketing-landing','/audit','/work-with-us','/compare']){
   const meta=SEO_ROUTES[route];assert.ok(meta,`missing SEO meta for ${route}`);
-  assert.match(meta.description,/Oravini/i);
+  // The homepage description is the one place the brand name is intentionally
+  // omitted (it leads with the product keywords instead).
+  if(route!=='/'&&route!=='/oravini')assert.match(meta.description,/Oravini/i);
   assert.ok(meta.canonical.startsWith('https://oravini.com'));
   assert.equal(meta.robots??'index,follow','index,follow');
  }
  assert.equal(PRERENDERED_ROUTES['/'],'home.html');
  assert.equal(PRERENDERED_ROUTES['/oravini'],'home.html');
- for(const r of ['/manychat-alternative','/vs/manychat','/instagram-dm-automation','/webinar-platform','/dm-automation-for-coaches','/dm-automation-for-real-estate-agents','/dm-automation-for-fitness-coaches','/dm-automation-for-salons','/webinar-platform-for-coaches','/webinar-platform-for-course-creators','/vs/chatfuel','/vs/kajabi','/vs/webinarjam','/automated-webinar-platform','/comment-to-dm-automation','/what-is-oravini','/competitor-analysis-for-creators','/ai-content-ideas-for-creators','/instagram-carousel-generator','/webinar-and-vsl-hosting','/compare/oravini-vs-multiple-creator-tools','/faq']){
+ for(const r of ['/manychat-alternative','/vs/manychat','/instagram-dm-automation','/webinar-platform','/dm-automation-for-coaches','/dm-automation-for-real-estate-agents','/dm-automation-for-fitness-coaches','/dm-automation-for-salons','/webinar-platform-for-coaches','/webinar-platform-for-course-creators','/vs/chatfuel','/vs/kajabi','/vs/webinarjam','/automated-webinar-platform','/comment-to-dm-automation','/what-is-oravini','/competitor-analysis-for-creators','/ai-content-ideas-for-creators','/instagram-carousel-generator','/webinar-and-vsl-hosting','/compare/oravini-vs-multiple-creator-tools','/compare','/faq']){
   assert.ok(PRERENDERED_ROUTES[r],`missing prerender mapping for ${r}`);
   assert.equal(PRERENDERED_ROUTES[r],`${r.slice(1).replace(/\//g,'-')}.html`);
   const meta=SEO_ROUTES[r];assert.ok(meta,`missing SEO meta for ${r}`);
@@ -22,7 +24,13 @@ test('public marketing routes carry index,follow metadata',()=>{
 });
 
 test('utility routes are noindex',()=>{
- for(const route of ['/login','/select-plan','/onboarding','/verify-phone'])assert.equal(SEO_ROUTES[route].robots,'noindex,follow');
+ for(const route of ['/login','/select-plan','/onboarding','/verify-phone','/preview','/apply'])assert.equal(SEO_ROUTES[route].robots,'noindex,follow');
+});
+
+test('/brandverse is retired: no SEO entry, /work-with-us owns the canonical page',()=>{
+ assert.equal(SEO_ROUTES['/brandverse'],undefined);
+ assert.ok(SEO_ROUTES['/work-with-us'],'missing SEO meta for /work-with-us');
+ assert.equal(SEO_ROUTES['/work-with-us'].canonical,'https://oravini.com/work-with-us');
 });
 
 test('injectSeoMeta replaces shell defaults without duplicating tags',()=>{
@@ -54,8 +62,8 @@ test('robots.txt allows crawling and references the sitemap',()=>{
 
 test('sitemap.xml lists only public pages',()=>{
  const sitemap=readFileSync(new URL('../client/public/sitemap.xml',import.meta.url),'utf8');
- for(const p of ['/','/oravini','/preview','/privacy','/terms','/manychat-alternative','/vs/manychat','/instagram-dm-automation','/webinar-platform','/dm-automation-for-coaches','/dm-automation-for-real-estate-agents','/dm-automation-for-fitness-coaches','/dm-automation-for-salons','/webinar-platform-for-coaches','/webinar-platform-for-course-creators','/vs/chatfuel','/vs/kajabi','/vs/webinarjam','/automated-webinar-platform','/comment-to-dm-automation','/what-is-oravini','/competitor-analysis-for-creators','/ai-content-ideas-for-creators','/instagram-carousel-generator','/webinar-and-vsl-hosting','/compare/oravini-vs-multiple-creator-tools','/faq'])assert.ok(sitemap.includes(`<loc>https://oravini.com${p==='/'?'/':p}</loc>`),`sitemap missing ${p}`);
- for(const p of ['/api/','/dashboard','/admin','/onboarding','/select-plan'])assert.ok(!sitemap.includes(`oravini.com${p}`),`sitemap must not list ${p}`);
+ for(const p of ['/','/oravini','/privacy','/terms','/work-with-us','/compare','/manychat-alternative','/vs/manychat','/instagram-dm-automation','/webinar-platform','/dm-automation-for-coaches','/dm-automation-for-real-estate-agents','/dm-automation-for-fitness-coaches','/dm-automation-for-salons','/webinar-platform-for-coaches','/webinar-platform-for-course-creators','/vs/chatfuel','/vs/kajabi','/vs/webinarjam','/automated-webinar-platform','/comment-to-dm-automation','/what-is-oravini','/competitor-analysis-for-creators','/ai-content-ideas-for-creators','/instagram-carousel-generator','/webinar-and-vsl-hosting','/compare/oravini-vs-multiple-creator-tools','/faq'])assert.ok(sitemap.includes(`<loc>https://oravini.com${p==='/'?'/':p}</loc>`),`sitemap missing ${p}`);
+ for(const p of ['/api/','/dashboard','/admin','/onboarding','/select-plan','/preview','/apply','/brandverse'])assert.ok(!sitemap.includes(`oravini.com${p}`),`sitemap must not list ${p}`);
  assert.ok(existsSync(new URL('../client/public/robots.txt',import.meta.url)));
  assert.equal(DEFAULT_META.canonical,'https://oravini.com/');
 });

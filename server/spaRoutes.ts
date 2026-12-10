@@ -53,7 +53,7 @@ export const SPA_ROUTES: string[] = [
   "/boards",
   "/boards/:id",
   "/brand-kit-builder",
-  "/brandverse",
+  "/compare",
   "/c/:slug",
   "/calls",
   "/cancel/:bookingId",
