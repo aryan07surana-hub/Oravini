@@ -18,6 +18,7 @@ import {
   PieChart, Pie, Cell, Legend,
 } from "recharts";
 import { apiRequest } from "@/lib/queryClient";
+import LeadCalendar from "@/components/admin/LeadCalendar";
 import { useToast } from "@/hooks/use-toast";
 
 const GOLD = "#2e78ef";
@@ -151,22 +152,24 @@ export default function AdminResponses() {
   });
 
   const exportData = () => {
-    const csv = [
-      ["Name", "Email", "Phone", "Plan", "Field", "Elite Interest", "Follower Count", "Revenue", "Weekly Time", "Monetization Models", "Submitted"].join(","),
-      ...filtered.map(s => [
-        s.user_name || "",
-        s.user_email || "",
-        s.user_phone || "",
-        s.user_plan || "",
-        s.field || "",
-        s.answers?.eliteInterest || "",
-        s.follower_count || "",
-        s.monthly_revenue || "",
-        s.weekly_time || "",
-        Array.isArray(s.monetization_models) ? `"${s.monetization_models.join("; ")}"` : "",
-        s.completed_at ? format(new Date(s.completed_at), "yyyy-MM-dd HH:mm") : "",
-      ].join(",")),
-    ].join("\n");
+    const esc = (v: any) => {
+      const t = Array.isArray(v) ? v.join("; ") : v && typeof v === "object" ? JSON.stringify(v) : String(v ?? "");
+      return `"${t.replace(/"/g, '""')}"`;
+    };
+    const extraKeys = [...new Set(filtered.flatMap(s => Object.keys(s.answers ?? {})))];
+    const cols: [string, (s: any) => any][] = [
+      ["Name", s => s.user_name], ["Email", s => s.user_email], ["Phone", s => s.user_phone], ["Plan", s => s.user_plan],
+      ["Signed up", s => s.user_created_at ? format(new Date(s.user_created_at), "yyyy-MM-dd HH:mm") : ""],
+      ["Survey submitted", s => s.completed_at ? format(new Date(s.completed_at), "yyyy-MM-dd HH:mm") : ""],
+      ["Awareness", s => s.awareness], ["Describes them", s => s.descriptor], ["Experience", s => s.experience],
+      ["Fields", s => s.fields?.length ? s.fields : s.field], ["Struggles", s => s.struggles], ["Content types", s => s.content_types],
+      ["Platforms", s => s.platforms?.length ? s.platforms : s.platform], ["Followers", s => s.follower_count],
+      ["Monthly revenue", s => s.monthly_revenue], ["Primary goal", s => s.primary_goal], ["Weekly time", s => s.weekly_time],
+      ["Monetization", s => s.monetization_models], ["Heard about us", s => s.heard_about],
+      ["Instagram", s => s.instagram_link], ["YouTube", s => s.youtube_link],
+      ...extraKeys.map((k): [string, (s: any) => any] => [`answer:${k}`, s => s.answers?.[k]]),
+    ];
+    const csv = [cols.map(([h]) => esc(h)).join(","), ...filtered.map(s => cols.map(([, f]) => esc(f(s))).join(","))].join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -578,6 +581,9 @@ export default function AdminResponses() {
           </>
         )}
 
+        {/* Daily signups calendar */}
+        <LeadCalendar />
+
         {/* Individual responses */}
         <div>
           <div className="flex items-start gap-3 mb-4 flex-wrap">
@@ -816,6 +822,16 @@ export default function AdminResponses() {
                             )}
                           </div>
 
+                          {/* Contact */}
+                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 rounded-xl bg-white/[0.03] p-3">
+                            <SField label="Email" value={s.user_email} />
+                            <SField label="Phone" value={s.user_phone} />
+                            <SField label="Signed up" value={s.user_created_at ? format(new Date(s.user_created_at), "MMM d, yyyy 'at' h:mm a") : null} />
+                          </div>
+
+                          {/* Every other raw answer stored for this lead */}
+                          <RawAnswers answers={s.answers} />
+
                           {s.completed_at && (
                             <p className="text-xs text-zinc-600">
                               Submitted {format(new Date(s.completed_at), "MMM d, yyyy 'at' h:mm a")}
@@ -851,6 +867,30 @@ function STagField({ label, items, color }: { label: string; items?: string[] | 
     <div>
       <p className="text-[10px] text-zinc-500 mb-1.5 font-semibold uppercase tracking-wider">{label}</p>
       <TagList items={items ?? []} color={color} />
+    </div>
+  );
+}
+
+const RAW_LABELS: Record<string, string> = { eliteInterest: "Tier 5 / Elite interest" };
+const prettyKey = (k: string) => RAW_LABELS[k] ?? k.replace(/([A-Z])/g, " $1").replace(/[_-]+/g, " ").replace(/^./, c => c.toUpperCase());
+
+/** Dumps every key in the stored answers JSON so nothing a lead answered is hidden. */
+function RawAnswers({ answers }: { answers: any }) {
+  const entries = answers && typeof answers === "object" ? Object.entries(answers).filter(([, v]) => v !== null && v !== "" && !(Array.isArray(v) && !v.length)) : [];
+  if (!entries.length) return null;
+  return (
+    <div>
+      <p className="text-[10px] text-zinc-500 mb-2 font-semibold uppercase tracking-wider">All answers ({entries.length})</p>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 rounded-xl border border-zinc-800 p-3">
+        {entries.map(([k, v]) => (
+          <div key={k}>
+            <p className="text-[10px] text-zinc-500">{prettyKey(k)}</p>
+            <p className="text-sm text-zinc-200 break-words">
+              {Array.isArray(v) ? v.join(", ") : typeof v === "object" ? JSON.stringify(v) : String(v)}
+            </p>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

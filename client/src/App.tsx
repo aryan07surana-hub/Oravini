@@ -575,7 +575,7 @@ function AppRoutes() {
       <Route path="/admin/chat">{() => <Guard component={AdminChat} adminOnly />}</Route>
       <Route path="/admin/settings">{() => <Guard component={AdminSettings} adminOnly />}</Route>
       <Route path="/admin/tracking">{() => <Guard component={AdminTracking} adminOnly />}</Route>
-      <Route path="/admin/meta-ads">{() => <Guard component={AdminMetaAdsManager} adminOnly />}</Route>
+      <Route path="/admin/meta-ads">{() => <Redirect to="/admin" />}</Route>
       <Route path="/admin/competitor-study">{() => <Guard component={CompetitorStudy} adminOnly useAdmin={true} />}</Route>
       <Route path="/admin/ai-ideas">{() => <Guard component={AdminAIIdeas} adminOnly />}</Route>
       <Route path="/admin/video-editor">{() => <Guard component={VideoClipEditor} adminOnly useAdmin={true} />}</Route>
@@ -585,14 +585,14 @@ function AppRoutes() {
       <Route path="/admin/crm">{() => <Redirect to="/admin/crm-suite" />}</Route>
       <Route path="/admin/crm-legacy">{() => <Guard component={AdminCRM} adminOnly />}</Route>
       <Route path="/admin/crm-suite">{() => <Guard component={AdminCRMSuite} adminOnly />}</Route>
-      <Route path="/admin/email-marketing">{() => <Guard component={AdminEmailMarketing} adminOnly />}</Route>
+      <Route path="/admin/email-marketing">{() => <Redirect to="/admin" />}</Route>
       <Route path="/admin/churn">{() => <Guard component={AdminChurnAnalysis} adminOnly />}</Route>
       <Route path="/admin/referrals">{() => <Guard component={AdminReferrals} adminOnly />}</Route>
       <Route path="/admin/responses">{() => <Guard component={AdminResponses} adminOnly />}</Route>
       <Route path="/admin/community">{() => <Guard component={AdminCommunity} adminOnly />}</Route>
       <Route path="/admin/daily-tracker">{() => <Guard component={AdminDailyTracker} adminOnly />}</Route>
-      <Route path="/admin/content-tracker">{() => <Guard component={AdminContentTracker} adminOnly />}</Route>
-      <Route path="/admin/audit-leads">{() => <Guard component={AdminAuditLeads} adminOnly />}</Route>
+      <Route path="/admin/content-tracker">{() => <Redirect to="/admin" />}</Route>
+      <Route path="/admin/audit-leads">{() => <Redirect to="/admin" />}</Route>
       <Route path="/admin/work-with-us">{() => <Guard component={AdminWorkWithUs} adminOnly />}</Route>
       <Route path="/audit/report">{() => <AuthOnly component={AuditReport} />}</Route>
       <Route path="/admin/tool-heatmap">{() => <Guard component={AdminToolHeatmap} adminOnly />}</Route>

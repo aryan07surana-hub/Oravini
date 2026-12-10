@@ -247,7 +247,7 @@ export default function AdminDashboard() {
         {/* ── Quick Actions ────────────────────────────────────────────────── */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
           {[
-            { label: "Email Broadcast", icon: Send, href: "/admin/email-marketing", color: "#f97316" },
+            { label: "Survey Responses", icon: ClipboardCheck, href: "/admin/responses", color: "#f97316" },
             { label: "Add Elite Member", icon: UserPlus, href: "/admin/clients", color: "#2e78ef" },
             { label: "Community Post", icon: Users, href: "/admin/community", color: "#2e78ef" },
             { label: "View Messages", icon: MessageSquare, href: "/admin/chat", color: "#10b981" },

@@ -20,8 +20,6 @@ import { useQuery } from "@tanstack/react-query";
 const mainNavItems = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/clients", label: "Elite Members", icon: Users },
-  { href: "/admin/email-marketing", label: "Email Marketing", icon: Mail },
-  { href: "/admin/audit-leads", label: "Audit Leads", icon: ClipboardList },
   { href: "/admin/work-with-us", label: "Work With Us", icon: Users },
   { href: "/admin/responses", label: "Survey Responses", icon: ClipboardList },
   { href: "/admin/feedback", label: "Feedback", icon: Star },
@@ -31,9 +29,7 @@ const mainNavItems = [
   { href: "/admin/community", label: "Community", icon: Users2 },
   { href: "/admin/chat", label: "Messages", icon: MessageSquare },
   { href: "/admin/tool-heatmap", label: "Heatmap", icon: Flame },
-  { href: "/admin/content-tracker", label: "Content Tracker", icon: CalendarCheck },
   { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
-  { href: "/admin/meta-ads", label: "Meta Ads", icon: BarChart2 },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 

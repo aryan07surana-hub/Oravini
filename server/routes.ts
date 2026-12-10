@@ -22,6 +22,7 @@ import { storage, pool, db } from "./storage";
 import { upsertReportHooks } from "./hooksLibrary";
 import { registerAuditRoutes } from "./auditFlow/routes";
 import { warmImages } from "./auditFlow/imageProxy";
+import { registerAdminGrowthRoutes } from "./routes/admin-growth";
 import { registerWorkWithUsRoutes } from "./workWithUs/workWithUs";
 import { normalizePhone } from "./auditFlow/content";
 import { resolveOnboardingContact } from "./onboardingContact";
@@ -16249,6 +16250,7 @@ Return JSON only:
 
   // ── Admin Overview Stats ───────────────────────────────────────────────────
   registerAdminOverviewRoutes(app, requireAdmin);
+  registerAdminGrowthRoutes(app, requireAdmin);
 
   // ── Super Admin Documents ─────────────────────────────────────────────────
   registerSuperAdminDocumentRoutes(app, requireAdmin);
