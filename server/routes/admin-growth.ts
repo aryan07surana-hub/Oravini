@@ -32,15 +32,15 @@ export function registerAdminGrowthRoutes(app: Express, requireAdmin: any) {
       const start = `${month}-01`;
       const users = await pool.query(
         `SELECT u.id, u.name, u.email, u.phone, u.plan, u.survey_completed,
-                to_char(u.created_at AT TIME ZONE $2, 'YYYY-MM-DD') AS day,
+                to_char((u.created_at AT TIME ZONE 'UTC') AT TIME ZONE $2, 'YYYY-MM-DD') AS day,
                 u.created_at,
                 os.field, os.descriptor, os.follower_count, os.monthly_revenue, os.primary_goal,
                 os.answers->>'eliteInterest' AS elite_interest
            FROM users u
            LEFT JOIN onboarding_surveys os ON os.user_id = u.id
           WHERE u.role = 'client'
-            AND (u.created_at AT TIME ZONE $2) >= $1::date
-            AND (u.created_at AT TIME ZONE $2) <  ($1::date + INTERVAL '1 month')
+            AND ((u.created_at AT TIME ZONE 'UTC') AT TIME ZONE $2) >= $1::date
+            AND ((u.created_at AT TIME ZONE 'UTC') AT TIME ZONE $2) <  ($1::date + INTERVAL '1 month')
           ORDER BY u.created_at DESC`,
         [start, tz],
       );
@@ -74,7 +74,7 @@ export function registerAdminGrowthRoutes(app: Express, requireAdmin: any) {
 
       const [counts, trend, plans, surveyRate] = await Promise.all([
         q(`SELECT
-             COUNT(*) FILTER (WHERE (created_at AT TIME ZONE $1)::date = (now() AT TIME ZONE $1)::date)::int AS today,
+             COUNT(*) FILTER (WHERE ((created_at AT TIME ZONE 'UTC') AT TIME ZONE $1)::date = (now() AT TIME ZONE $1)::date)::int AS today,
              COUNT(*) FILTER (WHERE created_at >= now() - INTERVAL '7 days')::int AS last7,
              COUNT(*) FILTER (WHERE created_at >= now() - INTERVAL '30 days')::int AS last30,
              COUNT(*) FILTER (WHERE created_at >= now() - INTERVAL '60 days' AND created_at < now() - INTERVAL '30 days')::int AS prev30,
@@ -82,7 +82,7 @@ export function registerAdminGrowthRoutes(app: Express, requireAdmin: any) {
            FROM users WHERE role = 'client'`, [tz]),
         q(`SELECT to_char(d.day, 'YYYY-MM-DD') AS day, COALESCE(COUNT(u.id),0)::int AS signups
            FROM generate_series((now() AT TIME ZONE $1)::date - 29, (now() AT TIME ZONE $1)::date, '1 day') AS d(day)
-           LEFT JOIN users u ON u.role='client' AND (u.created_at AT TIME ZONE $1)::date = d.day
+           LEFT JOIN users u ON u.role='client' AND ((u.created_at AT TIME ZONE 'UTC') AT TIME ZONE $1)::date = d.day
            GROUP BY d.day ORDER BY d.day`, [tz]),
         q(`SELECT plan::text AS plan, COUNT(*)::int AS count FROM users WHERE role='client' GROUP BY plan ORDER BY count DESC`),
         q(`SELECT COUNT(*) FILTER (WHERE survey_completed)::int AS done, COUNT(*)::int AS total FROM users WHERE role='client'`),
