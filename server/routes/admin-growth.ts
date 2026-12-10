@@ -115,10 +115,39 @@ export function registerAdminGrowthRoutes(app: Express, requireAdmin: any) {
                FROM billing_payments_v2 p LEFT JOIN users u ON u.id = p.user_id
               ORDER BY p.paid_at DESC LIMIT 12`),
         ]);
+        // Read-only totals for original verified charges, grouped by currency.
+        // Reversal tombstones may have a synthetic paid_at and are not receipts.
+        const monthly = await pool.query(
+          `WITH bounds AS (
+             SELECT date_trunc('month', now() AT TIME ZONE $1) AS month_start
+           ), paid AS (
+             SELECT p.*, lower(p.currency) AS currency_code
+               FROM billing_payments_v2 p CROSS JOIN bounds b
+              WHERE p.paid_at >= (b.month_start AT TIME ZONE $1)
+                AND p.paid_at < ((b.month_start + INTERVAL '1 month') AT TIME ZONE $1)
+                AND p.paid_at <= now()
+                AND COALESCE(p.review_reason, '') NOT LIKE 'reversal-before-fulfillment:%'
+                AND p.status IN ('fulfilled','needs_review','refunded','disputed')
+           ), currency_totals AS (
+             SELECT currency_code AS currency, SUM(amount_cents)::bigint AS "grossCents",
+                    COUNT(*)::int AS payments
+               FROM paid GROUP BY currency_code ORDER BY currency_code
+           ), latest AS (
+             SELECT p.whop_payment_id AS id, p.amount_cents AS "amountCents", p.currency_code AS currency,
+                    p.status, p.paid_at AS "paidAt", u.name, u.email
+               FROM paid p LEFT JOIN users u ON u.id = p.user_id
+              ORDER BY p.paid_at DESC, p.whop_payment_id LIMIT 12
+           )
+           SELECT to_char(b.month_start, 'YYYY-MM') AS month,
+                  COALESCE((SELECT json_agg(t ORDER BY t.currency) FROM currency_totals t), '[]'::json) AS totals,
+                  COALESCE((SELECT json_agg(l ORDER BY l."paidAt" DESC, l.id) FROM latest l), '[]'::json) AS recent
+             FROM bounds b`, [tz],
+        ).then(result => result.rows[0]).catch(() => undefined);
         const s = sum[0] || {};
         const n = (v: any) => Number(v || 0);
         revenue = {
           connected: true,
+          monthly,
           currency: recent[0]?.currency || "usd",
           grossCents: n(s.gross_cents), todayCents: n(s.today_cents), last7Cents: n(s.last7_cents),
           last30Cents: n(s.last30_cents), monthCents: n(s.month_cents), refundedCents: n(s.refunded_cents),
