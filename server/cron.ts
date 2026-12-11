@@ -1,11 +1,12 @@
 import cron from "node-cron";
-import { storage } from "./storage";
+import { storage, pool } from "./storage";
 import { log } from "./index";
 import { getConnectedIGAccount, syncPostByPermalink } from "./meta";
 import { extractYouTubeVideoId, getYouTubeVideoStats } from "./youtube";
 import { aiChatJson } from "./aiService";
 import { refreshBrandVoiceForConnectedUsers } from "./brandVoice";
 import { WEBINAR_OUTBOUND_DISABLED, noteWebinarOutboundDisabled } from "./webinarOutboundDisabled";
+import { recordObservations, instagramObservationsFromScrape } from "./creatorWorkflow";
 import { newApifyMeter, meterSummary, fetchProfile, normalizeHandle, getDormantHandles, isUnchangedSnapshot, postsPerWeekFromTimestamps, generateWeeklyBrief } from "./competitorIntel";
 
 async function apifyInstagram(payload: object): Promise<any[]> {
@@ -828,6 +829,7 @@ export async function scanCompetitorWatchlist() {
             : 0;
         }
 
+        await recordObservations(pool, item.id, "instagram", instagramObservationsFromScrape(posts)).catch(() => {});
         const lastSnap = await storage.getLatestSnapshot(item.id);
 
         // Skip redundant snapshot rows when nothing moved (keeps >=1 row per 12h for trend charts).

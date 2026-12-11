@@ -83,6 +83,19 @@ test('unknown URLs return a real 404 status with the shell; known SPA routes ret
   });
 });
 
+test('direct load of /admin/deletion-review serves the app shell (200); the dev-only creator preview stays unserved', async () => {
+  await withServer(async (base) => {
+    const page = await fetch(`${base}/admin/deletion-review`);
+    assert.equal(page.status, 200);
+    assert.match(await page.text(), /<div id="root">/);
+    assert.equal((await fetch(`${base}/admin/deletion-review/`)).status, 200, 'trailing slash');
+    // Only the shell is served: access control stays in the client Guard and the requireAdmin API routes.
+    for (const p of ['/creator-preview.html', '/creator-preview']) {
+      assert.equal((await fetch(`${base}${p}`)).status, 404, `${p} must not be served`);
+    }
+  });
+});
+
 test('static assets get long cache lifetimes, public files a day, HTML revalidates', async () => {
   await withServer(async (base) => {
     const js = await fetch(`${base}/assets/index-abc123.js`);

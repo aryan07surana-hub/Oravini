@@ -172,7 +172,7 @@ export default function DashboardOverview(props: Props) {
 
       {/* Live numbers */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Stat label="Credits left" value={credits ? (credits.total ?? 0).toLocaleString() : "..."} sub={credits ? `of ${(credits.planAllowance ?? 0).toLocaleString()} this month` : "Loading"} icon={Zap} href="/credits" />
+        <Stat label="Credits left" value={props.plan === "elite" ? "Unlimited" : credits ? (credits.total ?? 0).toLocaleString() : "..."} sub={props.plan === "elite" ? "no cap this month" : credits ? `of ${(credits.planAllowance ?? 0).toLocaleString()} this month` : "Loading"} icon={Zap} href="/credits" />
         <Stat label="Posts tracked" value={props.contentPostCount} sub="Across your platforms" icon={Eye} href="/tracking/content" />
         <Stat label="DM leads" value={leads ? leads.length : "..."} sub="Captured by DM automation" icon={MessageCircle} href="/dm-automation" />
         <Stat label="Registrations" value={webinars ? regTotal : "..."} sub={webinars ? `Across ${webinars.length} webinar${webinars.length === 1 ? "" : "s"}` : "Loading"} icon={Radio} href="/tools/webinars" />

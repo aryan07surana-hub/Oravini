@@ -12,7 +12,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import {
   LayoutDashboard, Users, MessageSquare, Settings,
-  LogOut, ChevronRight, Menu, X, Zap, ClipboardList, Users2, Mail, TrendingDown, Gift, Star, Flame, BarChart3, BarChart2, Rocket, LineChart, Layers, CalendarCheck, Contact, Thermometer
+  LogOut, ChevronRight, Menu, X, Zap, ClipboardList, Users2, Mail, TrendingDown, Gift, Star, Flame, BarChart3, BarChart2, Rocket, LineChart, Layers, CalendarCheck, Contact, Thermometer,
+  ShieldAlert,
 } from "lucide-react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -27,6 +28,7 @@ const mainNavItems = [
   { href: "/admin/feedback", label: "Feedback", icon: Star },
   { href: "/admin/referrals", label: "Referrals", icon: Gift },
   { href: "/admin/churn", label: "Churn Analysis", icon: TrendingDown },
+  { href: "/admin/deletion-review", label: "Deletion Review", icon: ShieldAlert },
   { href: "/admin/credits", label: "Credits", icon: Zap },
   { href: "/admin/community", label: "Community", icon: Users2 },
   { href: "/admin/chat", label: "Messages", icon: MessageSquare },

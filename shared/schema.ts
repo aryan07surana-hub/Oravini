@@ -861,6 +861,9 @@ export const onboardingSurveys = pgTable("onboarding_surveys", {
   weeklyTime: text("weekly_time"),
   answers: jsonb("answers"),
   completedAt: timestamp("completed_at").defaultNow(),
+  // Reversible admin hide (Responses page). Null = visible. hide_batch_id ties rows to the one hide operation that hid them.
+  hiddenAt: timestamp("hidden_at"),
+  hideBatchId: varchar("hide_batch_id"),
 });
 export const insertOnboardingSurveySchema = createInsertSchema(onboardingSurveys).omit({ id: true, completedAt: true });
 export type OnboardingSurvey = typeof onboardingSurveys.$inferSelect;
@@ -2823,6 +2826,11 @@ export const competitorWatchlist = pgTable("competitor_watchlist", {
   isActive: boolean("is_active").notNull().default(true),
   lastScannedAt: timestamp("last_scanned_at"),
   createdAt: timestamp("created_at").defaultNow(),
+  // Creator workflow (additive; legacy rows are instagram).
+  platform: varchar("platform").notNull().default("instagram"), // instagram | youtube
+  externalId: text("external_id"), // YouTube channel id
+  lastScanError: text("last_scan_error"),
+  lastScanErrorAt: timestamp("last_scan_error_at"),
 });
 export const insertCompetitorWatchlistSchema = createInsertSchema(competitorWatchlist).omit({ id: true, createdAt: true });
 export type CompetitorWatchlistItem = typeof competitorWatchlist.$inferSelect;
@@ -2899,9 +2907,40 @@ export const competitorContentIdeas = pgTable("competitor_content_ideas", {
   rationale: text("rationale"),
   status: varchar("status").notNull().default("idea"), // idea | drafted | published
   createdAt: timestamp("created_at").defaultNow(),
+  // Creator workflow draft fields (additive; this table doubles as the Post Next draft store).
+  platform: varchar("platform"),
+  sourceKind: varchar("source_kind"), // competitor | self | scratch
+  sourceUrl: text("source_url"),
+  sourceRef: jsonb("source_ref"), // server-built evidence snapshot
+  angle: text("angle"),
+  targetFormat: varchar("target_format"), // reel | short | both
+  editPlan: text("edit_plan"),
+  reelHook: text("reel_hook"),
+  reelCaption: text("reel_caption"),
+  shortHook: text("short_hook"),
+  shortTitle: text("short_title"),
+  readyAt: timestamp("ready_at"),
+  livePosts: jsonb("live_posts"), // [{ platform, contentPostId, url }]
+  updatedAt: timestamp("updated_at"),
 });
 export type CompetitorContentIdea = typeof competitorContentIdeas.$inferSelect;
 export type InsertCompetitorContentIdea = typeof competitorContentIdeas.$inferInsert;
+
+// ── Competitor Post Observations (actual view counts observed at scan time) ──
+export const competitorPostObservations = pgTable("competitor_post_observations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  watchlistId: varchar("watchlist_id").notNull().references(() => competitorWatchlist.id, { onDelete: "cascade" }),
+  platform: varchar("platform").notNull(),
+  postKey: varchar("post_key").notNull(),
+  postUrl: text("post_url").notNull(),
+  postedAt: timestamp("posted_at").notNull(),
+  observedAt: timestamp("observed_at").notNull().defaultNow(),
+  views: integer("views"),
+  formatEvidence: varchar("format_evidence"), // ig_clips | yt_shorts_playlist | null (unverified)
+  caption: text("caption"),
+  thumbnail: text("thumbnail"),
+});
+export type CompetitorPostObservation = typeof competitorPostObservations.$inferSelect;
 
 // ── DIALER ────────────────────────────────────────────────────────────────────
 

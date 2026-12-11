@@ -24,7 +24,7 @@ const oraviniLogoPath = "/oravini-logo.png";
 import LowCreditsBanner from "@/components/LowCreditsBanner";
 import UpgradeModal from "@/components/UpgradeModal";
 import { GlobalRecorderProvider, useGlobalRecorder, type RecMode } from "@/lib/globalRecorder";
-import { Circle, Monitor, Camera, Mic as MicIcon, MicOff, Eye, Globe } from "lucide-react";
+import { Circle, Monitor, Camera, Mic as MicIcon, MicOff, Eye } from "lucide-react";
 import GetRecorderDialog from "@/components/recorder/GetRecorderDialog";
 
 const GOLD = "#2e78ef";
@@ -60,6 +60,9 @@ function WatermarkOverlay({ email, name }: { email: string; name?: string }) {
 
 function CreditWidget() {
   const { data } = useQuery<any>({ queryKey: ["/api/credits"], staleTime: 60000 });
+  const { user } = useAuth();
+  // Elite is authoritatively unlimited (server skips deduction); 99999 is a sentinel.
+  const isUnlimited = (user as any)?.plan === "elite";
   const total = data ? data.balance.monthlyCredits + data.balance.bonusCredits : null;
   return (
     <div className="px-4 pb-2">
@@ -69,7 +72,7 @@ function CreditWidget() {
           <div className="flex-1 min-w-0">
             <p className="text-[10px] text-[#5b6575] leading-none">Credits</p>
             <p className="text-xs font-semibold text-foreground leading-none mt-0.5">
-              {total === null ? "—" : total} remaining
+              {total === null ? "—" : isUnlimited ? "Unlimited" : `${total} remaining`}
             </p>
           </div>
           <ChevronRight className="w-3 h-3 text-[#8a94a3]" />

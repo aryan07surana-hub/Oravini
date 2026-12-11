@@ -24,6 +24,22 @@ const GOAL_HEAT: Record<string, number> = {
 };
 const BUYER_MODELS = ["Online courses", "Coaching & consulting", "Digital products (ebooks, presets, templates)", "Community / membership"];
 
+/** Lowest recognised survey buckets that count toward HOT (index into FOLLOWERS / REVENUE). */
+const HOT_MIN_FOLLOWERS = FOLLOWERS.indexOf("10,000 – 50,000");
+const HOT_MIN_REVENUE = REVENUE.indexOf("$2,000 – $10,000/mo");
+/** Shown wherever HOT appears. HOT is built only from what the person typed into the survey. */
+export const HOT_RULE_TEXT = "Hot = self-reported 10,000+ followers AND $2,000+/month revenue (from the survey, not verified).";
+
+/**
+ * HOT needs BOTH answers to be a recognised bucket at or above the cut-off. Missing or unrecognised
+ * values never qualify, and neither does Tier 5 interest or a high score on its own.
+ */
+export function meetsHotCriteria(s: { follower_count?: string | null; monthly_revenue?: string | null } | null | undefined): boolean {
+  const f = s?.follower_count ? FOLLOWERS.indexOf(s.follower_count) : -1;
+  const r = s?.monthly_revenue ? REVENUE.indexOf(s.monthly_revenue) : -1;
+  return f >= HOT_MIN_FOLLOWERS && r >= HOT_MIN_REVENUE;
+}
+
 export interface HeatCell { key: string; label: string; heat: number | null; text: string; weight: number }
 export interface LeadHeat { score: number; temp: Temp; cells: HeatCell[] }
 
@@ -72,7 +88,8 @@ export function scoreLead(s: any): LeadHeat {
   if (!hasSurvey) return { score: 0, temp: "none", cells };
   const wSum = answered.reduce((n, c) => n + c.weight, 0);
   const score = wSum ? Math.round((answered.reduce((n, c) => n + (c.heat as number) * c.weight, 0) / (wSum * 3)) * 100) : 0;
-  const temp: Temp = elite === "yes" || score >= 60 ? "hot" : score >= 35 ? "warm" : "cold";
+  // Score still orders leads; it no longer decides HOT. Tier 5 interest is only a column in the score.
+  const temp: Temp = meetsHotCriteria(s) ? "hot" : score >= 35 ? "warm" : "cold";
   return { score, temp, cells };
 }
 

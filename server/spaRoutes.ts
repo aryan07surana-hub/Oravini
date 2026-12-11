@@ -30,6 +30,7 @@ export const SPA_ROUTES: string[] = [
   "/admin/crm-legacy",
   "/admin/crm-suite",
   "/admin/daily-tracker",
+  "/admin/deletion-review",
   "/admin/email-marketing",
   "/admin/feedback",
   "/admin/meta-ads",
@@ -142,6 +143,7 @@ export const SPA_ROUTES: string[] = [
   "/send-dm",
   "/sessions",
   "/settings/connections",
+  "/settings",
   "/settings/plan",
   "/sop-generator",
   "/story-generator",
@@ -195,6 +197,7 @@ export const SPA_ROUTES: string[] = [
   "/webinar-studio/:id",
   "/webinar-studio/:id/analytics",
   "/winners",
+  "/post-next",
   "/youtube-scheduler",
 ];
 

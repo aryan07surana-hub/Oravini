@@ -13,6 +13,7 @@ import {
   MAX_BOARDS_PER_USER, MAX_ITEMS_PER_BOARD, MAX_LINKS_PER_BOARD, MAX_MESSAGE_CHARS, MAX_CHAT_HISTORY_TURNS,
   MAX_COPILOT_CARDS, MAX_CONTENT_CHARS, MAX_TITLE_CHARS, BOARDS_COPILOT_CREDITS, BOARDS_COPILOT_DAILY_LIMIT,
   validateBoardInput, validateItemInput, buildCopilotPrompt, createDailyCap, Z_MAX,
+  boardReadiness, isReadableSource, GUIDED_FORMATS, GUIDED_NEEDS_SOURCE_MESSAGE, type GuidedFormat,
   type BoardItem, type ItemInput, type CopilotCard, type ChatTurn, type BrandVoiceLike,
 } from "../../shared/boards";
 
@@ -320,6 +321,16 @@ export function registerBoardRoutes(
     if (typeof message !== "string" || !message.trim()) return res.status(400).json({ message: "Write a message for the copilot." });
     if (message.length > MAX_MESSAGE_CHARS) return res.status(400).json({ message: `Message is too long (max ${MAX_MESSAGE_CHARS} characters).` });
 
+    // Guided setup only: reference-based drafting needs readable text. Refused before the daily cap is touched. Plain chat is unchanged.
+    const guided = req.body?.guided as GuidedFormat | undefined;
+    if (guided !== undefined && !GUIDED_FORMATS.includes(guided)) return res.status(400).json({ message: "Unknown guided format." });
+    let snapshot: BoardItem[] | null = null; // guided: ONE read of the saved items, used for both the guard and the prompt
+    if (guided) {
+      snapshot = await ctx.s.listItems(ctx.uid, ctx.board.id);
+      const readiness = boardReadiness(snapshot);
+      if (readiness.readable === 0) return res.status(422).json({ message: GUIDED_NEEDS_SOURCE_MESSAGE, readable: 0, visible: readiness.visible });
+    }
+
     if (!cap.take(ctx.uid)) {
       return res.status(429).json({
         message: `You've used all ${BOARDS_COPILOT_DAILY_LIMIT} copilot messages for today. Your board is saved and you can keep arranging cards. The limit resets at midnight UTC.`,
@@ -328,7 +339,7 @@ export function registerBoardRoutes(
     }
     try {
       const [items, links, history, voice] = await Promise.all([
-        ctx.s.listItems(ctx.uid, ctx.board.id), ctx.s.listLinks(ctx.uid, ctx.board.id),
+        snapshot ?? ctx.s.listItems(ctx.uid, ctx.board.id), ctx.s.listLinks(ctx.uid, ctx.board.id),
         ctx.s.listChat(ctx.uid, ctx.board.id, MAX_CHAT_HISTORY_TURNS),
         getBrandVoice(ctx.uid).catch(() => null),
       ]);
@@ -336,7 +347,7 @@ export function registerBoardRoutes(
       const prompt = buildCopilotPrompt({
         board: ctx.board, items, brandVoice: voice,
         linkPairs: links.map((l) => ({ from: titleOf.get(l.from_item) ?? l.from_item, to: titleOf.get(l.to_item) ?? l.to_item })),
-        history: history as ChatTurn[], message: message.trim(),
+        history: history as ChatTurn[], message: message.trim(), guided,
       });
       const raw = await callAI(prompt.system, prompt.user);
       const out = parseCopilotOutput(raw);
@@ -349,7 +360,7 @@ export function registerBoardRoutes(
       await ctx.s.addChat(ctx.uid, ctx.board.id, "assistant", out.reply);
       res.json({
         reply: out.reply, cards: out.cards,
-        context: { cardsIncluded: prompt.context.included, cardsOmitted: prompt.context.omitted, truncated: prompt.context.truncated },
+        context: { cardsIncluded: prompt.context.included, cardsOmitted: prompt.context.omitted, truncated: prompt.context.truncated, readable: guided ? prompt.context.included : boardReadiness(items).readable, readableTotal: items.filter(isReadableSource).length },
         copilot: { dailyLimit: BOARDS_COPILOT_DAILY_LIMIT, used: cap.used(ctx.uid), credits: BOARDS_COPILOT_CREDITS },
       });
     } catch (e: any) {

@@ -1,5 +1,7 @@
 import AdminLayout from "@/components/layout/AdminLayout";
 import { useQuery } from "@tanstack/react-query";
+import OverviewScorecard, { OVERVIEW_TZ } from "@/components/admin/OverviewScorecard";
+import { REPORTING_TZ, reportingZoneLabel } from "@/lib/reportingTimezone";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -79,7 +81,7 @@ function getDailyQuote() {
 }
 
 // ── Sub-components ───────────────────────────────────────────────────────────
-function WorldClock({ city, timezone }: { city: string; timezone: string }) {
+function WorldClock({ city, timezone, highlight }: { city: string; timezone: string; highlight?: boolean }) {
   const [time, setTime] = useState("");
   useEffect(() => {
     const tick = () => {
@@ -91,8 +93,8 @@ function WorldClock({ city, timezone }: { city: string; timezone: string }) {
   }, [timezone]);
   const date = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: timezone }).format(new Date());
   return (
-    <div className="flex-1 min-w-0 text-center">
-      <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">{city}</p>
+    <div className={`flex-1 min-w-0 text-center ${highlight ? "rounded-lg bg-primary/10 px-1 py-1" : ""}`} data-testid={highlight ? "viewer-local-clock" : undefined}>
+      <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider break-words">{city}</p>
       <p className="text-xl font-bold text-foreground font-mono tabular-nums mt-0.5">{time}</p>
       <p className="text-[10px] text-muted-foreground mt-0.5">{date}</p>
     </div>
@@ -139,7 +141,20 @@ const ChartTip = ({ active, payload, label }: any) => {
   );
 };
 
-function DeltaCard({ label, icon: Icon, iconColor, thisWeek, lastWeek, delta, pct }: any) {
+// Tooltip for the credit-ledger chart: both figures are ledger-row measures (debit rows, credits debited).
+const CreditDebitTip = ({ active, payload, label }: any) => {
+  if (!active || !payload?.length) return null;
+  const row = payload[0].payload;
+  return (
+    <div className="bg-card border border-card-border rounded-lg px-3 py-2 text-xs shadow-lg">
+      <p className="text-muted-foreground mb-1">{label}</p>
+      <p className="font-semibold text-foreground">Credit debit events: {row.uses}</p>
+      <p className="font-semibold text-foreground">Credits debited: {row.credits}</p>
+    </div>
+  );
+};
+
+function DeltaCard({ label, icon: Icon, iconColor, thisWeek, lastWeek, delta, pct, unavailable }: any) {
   const up = delta > 0;
   const flat = delta === 0;
   return (
@@ -154,9 +169,9 @@ function DeltaCard({ label, icon: Icon, iconColor, thisWeek, lastWeek, delta, pc
             {pct != null ? `${up ? "+" : ""}${pct}%` : "—"}
           </div>
         </div>
-        <p className="text-2xl font-bold text-foreground tabular-nums">{thisWeek}</p>
+        <p className="text-2xl font-bold text-foreground tabular-nums">{unavailable ? <span className="text-base font-semibold text-muted-foreground" role="status">Unavailable</span> : thisWeek}</p>
         <p className="text-xs font-medium text-foreground mt-0.5">{label}</p>
-        <p className="text-[11px] text-muted-foreground mt-1">vs {lastWeek} last week</p>
+        <p className="text-[11px] text-muted-foreground mt-1">{unavailable ? "Could not be loaded" : `vs ${lastWeek} last week`}</p>
       </CardContent>
     </Card>
   );
@@ -187,6 +202,9 @@ interface OverviewStats {
   aiUsage: { features: { type: string; label: string; uses: number; credits_used: number }[]; totalUses: number; totalCredits: number };
   contentActivity: { postsThisWeek: number; byPlatform: Record<string, number> };
   mrr: { estimated: number; goal: number; byPlan: { plan: string; count: number }[] };
+  /** Sections whose query failed on the server. These must read as unavailable, not 0. */
+  unavailable?: string[];
+  tz?: string;
 }
 
 // ── Main component ────────────────────────────────────────────────────────────
@@ -195,12 +213,15 @@ export default function AdminDashboard() {
   const { data: conversations } = useQuery<any[]>({ queryKey: ["/api/conversations"] });
   const { data: projectTracker } = useQuery<any>({ queryKey: ["/api/admin/project-trackers"] });
   const { data: allFeedback } = useQuery<any[]>({ queryKey: ["/api/admin/feedback"] });
-  const { data: stats } = useQuery<OverviewStats>({ queryKey: ["/api/admin/overview-stats"] });
+  const { data: stats, isError: statsError } = useQuery<OverviewStats>({ queryKey: [`/api/admin/overview-stats?tz=${encodeURIComponent(OVERVIEW_TZ)}`] });
 
   const eliteClients = (clients || []).filter((c: any) => c.tier === "elite");
   const dailyQuote = getDailyQuote();
+  // A failed request, or a section the server could not load, is "Unavailable". Only a loaded 0 is shown as 0.
+  const na = (key: string) => statsError || !!stats?.unavailable?.includes(key);
+  const NA = <span className="text-base font-semibold text-muted-foreground" role="status">Unavailable</span>;
 
-  const planChartData = stats
+  const planChartData = stats && !na("plans")
     ? Object.entries(stats.membersByPlan).filter(([, c]) => c > 0).map(([plan, count]) => ({
         plan: plan.charAt(0).toUpperCase() + plan.slice(1), count, color: PLAN_COLORS[plan],
       }))
@@ -223,7 +244,7 @@ export default function AdminDashboard() {
     : stats.npsScore >= 0 ? "#2e78ef"
     : "#ef4444";
 
-  const mrrPct = stats ? Math.min(Math.round((stats.mrr.estimated / stats.mrr.goal) * 100), 100) : 0;
+  const mrrPct = stats && !na("mrr") ? Math.min(Math.round((stats.mrr.estimated / stats.mrr.goal) * 100), 100) : 0;
 
   return (
     <AdminLayout>
@@ -270,12 +291,15 @@ export default function AdminDashboard() {
               <div className="flex items-center gap-1.5 mb-3">
                 <Globe className="w-3.5 h-3.5 text-muted-foreground" />
                 <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">World Time</p>
+                <span className="text-[10px] text-muted-foreground">· Highlighted clock is your own time zone ({reportingZoneLabel()})</span>
               </div>
-              <div className="flex items-start gap-4">
+              <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:flex sm:items-start sm:gap-4">
+                <WorldClock city={`Your time · ${REPORTING_TZ.zone}`} timezone={REPORTING_TZ.zone} highlight />
+                <div className="hidden sm:block w-px h-12 bg-border self-center" />
                 <WorldClock city="Dubai" timezone="Asia/Dubai" />
-                <div className="w-px h-12 bg-border self-center" />
+                <div className="hidden sm:block w-px h-12 bg-border self-center" />
                 <WorldClock city="London" timezone="Europe/London" />
-                <div className="w-px h-12 bg-border self-center" />
+                <div className="hidden sm:block w-px h-12 bg-border self-center" />
                 <WorldClock city="New York" timezone="America/New_York" />
               </div>
             </CardContent>
@@ -289,6 +313,9 @@ export default function AdminDashboard() {
           </Card>
         </div>
 
+        {/* ── Weekly scorecard + Needs attention ───────────────────────────── */}
+        <OverviewScorecard />
+
         {/* ── Platform Pulse ──────────────────────────────────────────────── */}
         <SectionLabel icon={Activity} label="Platform Pulse" />
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
@@ -298,9 +325,9 @@ export default function AdminDashboard() {
                 <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">New Signups</p>
                 {stats && stats.signupsThisMonth > 0 ? <TrendingUp className="w-3.5 h-3.5 text-emerald-400" /> : <Minus className="w-3.5 h-3.5 text-muted-foreground" />}
               </div>
-              <p className="text-3xl font-bold text-foreground tabular-nums">{stats?.signupsThisMonth ?? "—"}</p>
+              <p className="text-3xl font-bold text-foreground tabular-nums">{na("signups") ? NA : stats?.signupsThisMonth ?? "—"}</p>
               <p className="text-[11px] text-muted-foreground mb-2">this month</p>
-              <MiniSparkline data={stats?.signupsTrend || []} color="#2e78ef" />
+              {na("trend") ? <p className="text-[11px] text-muted-foreground h-10">Trend unavailable</p> : <MiniSparkline data={stats?.signupsTrend || []} color="#2e78ef" />}
             </CardContent>
           </Card>
 
@@ -310,10 +337,11 @@ export default function AdminDashboard() {
                 <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Total Members</p>
                 <Users className="w-3.5 h-3.5 text-blue-400" />
               </div>
-              <p className="text-3xl font-bold text-foreground tabular-nums">{stats?.totalMembers ?? "—"}</p>
+              <p className="text-3xl font-bold text-foreground tabular-nums">{na("members") ? NA : stats?.totalMembers ?? "—"}</p>
               <p className="text-[11px] text-muted-foreground mb-3">all tiers</p>
               <div className="flex gap-1 flex-wrap">
-                {stats && Object.entries(stats.membersByPlan).filter(([, c]) => c > 0).map(([plan, count]) => (
+                {na("plans") && <span className="text-[11px] text-muted-foreground">Plan split unavailable</span>}
+                {stats && !na("plans") && Object.entries(stats.membersByPlan).filter(([, c]) => c > 0).map(([plan, count]) => (
                   <span key={plan} className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full border"
                     style={{ color: PLAN_COLORS[plan], borderColor: PLAN_COLORS[plan] + "40", backgroundColor: PLAN_COLORS[plan] + "15" }}>
                     {count} {plan}
@@ -326,12 +354,12 @@ export default function AdminDashboard() {
           <Card className="border border-card-border">
             <CardContent className="p-4">
               <div className="flex items-center justify-between mb-1">
-                <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Active Today</p>
+                <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Unique message senders today</p>
                 <UserCheck className="w-3.5 h-3.5 text-emerald-400" />
               </div>
-              <p className="text-3xl font-bold text-foreground tabular-nums">{stats?.activeToday ?? "—"}</p>
-              <p className="text-[11px] text-muted-foreground mb-3">members engaged</p>
-              {stats && stats.totalMembers > 0 && (
+              <p className="text-3xl font-bold text-foreground tabular-nums">{na("active") ? NA : stats?.activeToday ?? "—"}</p>
+              <p className="text-[11px] text-muted-foreground mb-3">distinct people who sent a message today</p>
+              {stats && !na("active") && !na("members") && stats.totalMembers > 0 && (
                 <>
                   <Progress value={(stats.activeToday / stats.totalMembers) * 100} className="h-1.5" />
                   <p className="text-[10px] text-muted-foreground mt-1">{Math.round((stats.activeToday / stats.totalMembers) * 100)}% of total</p>
@@ -346,7 +374,7 @@ export default function AdminDashboard() {
                 <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">SMS Sent</p>
                 <Smartphone className="w-3.5 h-3.5 text-purple-400" />
               </div>
-              <p className="text-3xl font-bold text-foreground tabular-nums">{stats?.smsSentThisMonth?.toLocaleString() ?? "—"}</p>
+              <p className="text-3xl font-bold text-foreground tabular-nums">{na("sms") ? NA : stats?.smsSentThisMonth?.toLocaleString() ?? "—"}</p>
               <p className="text-[11px] text-muted-foreground">this month</p>
             </CardContent>
           </Card>
@@ -358,10 +386,10 @@ export default function AdminDashboard() {
                 <Mail className="w-3.5 h-3.5 text-orange-400" />
               </div>
               <p className="text-3xl font-bold text-foreground tabular-nums">
-                {stats?.emailStats.openRate != null ? `${stats.emailStats.openRate}%` : "—"}
+                {na("email") ? NA : stats?.emailStats.openRate != null ? `${stats.emailStats.openRate}%` : "—"}
               </p>
-              <p className="text-[11px] text-muted-foreground mb-3">{stats?.emailStats.campaignsSent ?? 0} campaigns sent</p>
-              {stats?.emailStats.openRate != null && <Progress value={stats.emailStats.openRate} className="h-1.5" />}
+              <p className="text-[11px] text-muted-foreground mb-3">{na("email") ? "Campaign data could not be loaded" : `${stats?.emailStats.campaignsSent ?? 0} campaigns sent`}</p>
+              {!na("email") && stats?.emailStats.openRate != null && <Progress value={stats.emailStats.openRate} className="h-1.5" />}
             </CardContent>
           </Card>
 
@@ -372,11 +400,11 @@ export default function AdminDashboard() {
                 <Star className="w-3.5 h-3.5 text-yellow-400" />
               </div>
               <p className="text-3xl font-bold tabular-nums" style={{ color: npsColor }}>
-                {stats?.npsScore != null ? (stats.npsScore > 0 ? `+${stats.npsScore}` : stats.npsScore) : "—"}
+                {na("nps") ? NA : stats?.npsScore != null ? (stats.npsScore > 0 ? `+${stats.npsScore}` : stats.npsScore) : "—"}
               </p>
               <p className="text-[11px] text-muted-foreground mb-1">net promoter score</p>
               <p className="text-[10px]" style={{ color: npsColor }}>
-                {stats?.npsScore == null ? "No data yet" : stats.npsScore >= 70 ? "World class" : stats.npsScore >= 50 ? "Excellent" : stats.npsScore >= 0 ? "Good" : "Needs work"}
+                {na("nps") ? "Could not be loaded" : stats?.npsScore == null ? "No data yet" : stats.npsScore >= 70 ? "World class" : stats.npsScore >= 50 ? "Excellent" : stats.npsScore >= 0 ? "Good" : "Needs work"}
               </p>
             </CardContent>
           </Card>
@@ -388,9 +416,9 @@ export default function AdminDashboard() {
           <CardContent className="p-5">
             <div className="flex items-center justify-between flex-wrap gap-4 mb-4">
               <div>
-                <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">Estimated MRR</p>
+                <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">Estimated MRR (not actual sales)</p>
                 <p className="text-4xl font-bold text-foreground tabular-nums">
-                  ${stats?.mrr.estimated.toLocaleString() ?? "0"}
+                  {na("mrr") ? NA : `$${stats?.mrr.estimated.toLocaleString() ?? "0"}`}
                 </p>
                 <p className="text-sm text-muted-foreground mt-1">
                   of ${stats?.mrr.goal.toLocaleString() ?? "10,000"} monthly goal
@@ -412,7 +440,7 @@ export default function AdminDashboard() {
               </div>
               <Progress value={mrrPct} className="h-3" />
               <p className="text-[10px] text-muted-foreground">
-                Based on plan-confirmed paying users × plan price. Tier pricing: Starter $49 · Growth $99 · Pro $199 · Elite $497
+                An estimate from plan-confirmed users × list price. It is not money collected; see the weekly scorecard for actual Whop charges. Tier pricing: Starter $49 · Growth $99 · Pro $199 · Elite $497
               </p>
             </div>
           </CardContent>
@@ -421,11 +449,11 @@ export default function AdminDashboard() {
         {/* ── Weekly Digest ────────────────────────────────────────────────── */}
         <SectionLabel icon={BarChart2} label="Weekly Digest — This Week vs Last Week" />
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-          {stats ? (
+          {stats || statsError ? (
             <>
-              <DeltaCard label="New Signups" icon={UserPlus} iconColor="#2e78ef" {...stats.weeklyDigest.signups} />
-              <DeltaCard label="Messages Sent" icon={MessageSquare} iconColor="#3b82f6" {...stats.weeklyDigest.messages} />
-              <DeltaCard label="Calls Booked" icon={Phone} iconColor="#10b981" {...stats.weeklyDigest.calls} />
+              <DeltaCard label="New Signups" icon={UserPlus} iconColor="#2e78ef" unavailable={na("digestSignups")} {...(stats?.weeklyDigest.signups ?? {})} />
+              <DeltaCard label="Messages Sent" icon={MessageSquare} iconColor="#3b82f6" unavailable={na("digestMessages")} {...(stats?.weeklyDigest.messages ?? {})} />
+              <DeltaCard label="Calls Booked" icon={Phone} iconColor="#10b981" unavailable={na("digestCalls")} {...(stats?.weeklyDigest.calls ?? {})} />
             </>
           ) : (
             Array(3).fill(0).map((_, i) => <Skeleton key={i} className="h-32" />)
@@ -440,7 +468,9 @@ export default function AdminDashboard() {
               <CardTitle className="text-sm font-semibold">Signup Trend — Last 14 Days</CardTitle>
             </CardHeader>
             <CardContent className="px-4 pb-4">
-              {stats?.signupsTrend?.length ? (
+              {na("trend") ? (
+                <div className="h-[180px] flex items-center justify-center text-muted-foreground text-sm" role="status">Signup trend unavailable. It could not be loaded.</div>
+              ) : stats?.signupsTrend?.length ? (
                 <ResponsiveContainer width="100%" height={180}>
                   <AreaChart data={stats.signupsTrend} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
                     <defs>
@@ -468,7 +498,9 @@ export default function AdminDashboard() {
               <CardTitle className="text-sm font-semibold">Member Plan Distribution</CardTitle>
             </CardHeader>
             <CardContent className="px-4 pb-4">
-              {planChartData.length ? (
+              {na("plans") ? (
+                <div className="h-[180px] flex items-center justify-center text-muted-foreground text-sm" role="status">Plan distribution unavailable. It could not be loaded.</div>
+              ) : planChartData.length ? (
                 <ResponsiveContainer width="100%" height={180}>
                   <BarChart data={planChartData} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
@@ -491,7 +523,9 @@ export default function AdminDashboard() {
         <SectionLabel icon={Users} label="Top Engaged Members — Last 30 Days" />
         <Card className="mb-8 border border-card-border">
           <CardContent className="p-0">
-            {stats?.topEngagedMembers?.length ? (
+            {na("topMembers") ? (
+              <div className="py-10 text-center text-muted-foreground text-sm" role="status">Engagement data unavailable. It could not be loaded.</div>
+            ) : stats?.topEngagedMembers?.length ? (
               <div className="divide-y divide-border">
                 {stats.topEngagedMembers.map((member, i) => {
                   const total = member.messages_sent + member.tasks_done;
@@ -546,32 +580,35 @@ export default function AdminDashboard() {
           <Card className="border border-card-border">
             <CardHeader className="pb-2 pt-4 px-5">
               <div className="flex items-center justify-between">
-                <CardTitle className="text-sm font-semibold">AI Feature Usage — This Month</CardTitle>
+                <CardTitle className="text-sm font-semibold">Credit Debits by Feature — This Month</CardTitle>
                 <div className="flex items-center gap-3">
                   <div className="text-right">
-                    <p className="text-base font-bold text-foreground tabular-nums">{stats?.aiUsage.totalUses ?? 0}</p>
-                    <p className="text-[10px] text-muted-foreground">uses</p>
+                    <p className="text-base font-bold text-foreground tabular-nums">{na("ai") ? "—" : stats?.aiUsage.totalUses ?? 0}</p>
+                    <p className="text-[10px] text-muted-foreground">debit events</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-base font-bold text-foreground tabular-nums">{stats?.aiUsage.totalCredits ?? 0}</p>
-                    <p className="text-[10px] text-muted-foreground">credits</p>
+                    <p className="text-base font-bold text-foreground tabular-nums">{na("ai") ? "—" : stats?.aiUsage.totalCredits ?? 0}</p>
+                    <p className="text-[10px] text-muted-foreground">credits debited</p>
                   </div>
                 </div>
               </div>
             </CardHeader>
             <CardContent className="px-4 pb-4">
+              <p className="text-[11px] text-muted-foreground mb-2" data-testid="credit-debit-caption">
+                Counts credit-ledger rows with a negative amount since the start of this month (not successful runs or sessions). Chart shows the top 8 types; totals cover all types.
+              </p>
               {aiFeatureData.length ? (
                 <ResponsiveContainer width="100%" height={200}>
                   <BarChart data={aiFeatureData} layout="vertical" margin={{ top: 0, right: 10, left: 0, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" horizontal={false} />
                     <XAxis type="number" tick={{ fontSize: 10, fill: "#6b7280" }} tickLine={false} axisLine={false} />
                     <YAxis type="category" dataKey="name" tick={{ fontSize: 10, fill: "#9ca3af" }} tickLine={false} axisLine={false} width={90} />
-                    <Tooltip content={<ChartTip />} />
-                    <Bar dataKey="uses" name="Uses" radius={[0, 4, 4, 0]} fill="#2e78ef" opacity={0.85} />
+                    <Tooltip content={<CreditDebitTip />} />
+                    <Bar dataKey="uses" name="Credit debit events" radius={[0, 4, 4, 0]} fill="#2e78ef" opacity={0.85} />
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="h-[200px] flex items-center justify-center text-muted-foreground text-sm">No AI usage this month</div>
+                <div className="h-[200px] flex items-center justify-center text-muted-foreground text-sm">No credit debits this month</div>
               )}
             </CardContent>
           </Card>
@@ -582,7 +619,7 @@ export default function AdminDashboard() {
               <div className="flex items-center justify-between">
                 <CardTitle className="text-sm font-semibold">Content Posted — This Week</CardTitle>
                 <div className="rounded-lg bg-primary/10 px-3 py-1.5 text-center">
-                  <p className="text-lg font-bold text-primary tabular-nums">{stats?.contentActivity.postsThisWeek ?? 0}</p>
+                  <p className="text-lg font-bold text-primary tabular-nums">{na("content") ? "—" : stats?.contentActivity.postsThisWeek ?? 0}</p>
                   <p className="text-[10px] text-primary/70">total posts</p>
                 </div>
               </div>
@@ -671,7 +708,7 @@ export default function AdminDashboard() {
                     <GitBranch className="w-3.5 h-3.5 text-emerald-400" />
                     <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Referrals</p>
                   </div>
-                  <p className="text-2xl font-bold text-foreground tabular-nums">{stats?.referralConversions ?? "—"}</p>
+                  <p className="text-2xl font-bold text-foreground tabular-nums">{na("referrals") ? "—" : stats?.referralConversions ?? "—"}</p>
                   <p className="text-[11px] text-muted-foreground">conversions</p>
                   <p className="text-[10px] text-emerald-400 mt-1">{stats?.referralRegistered ?? 0} registered</p>
                 </CardContent>
@@ -682,7 +719,7 @@ export default function AdminDashboard() {
                     <ClipboardCheck className="w-3.5 h-3.5 text-blue-400" />
                     <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Surveys</p>
                   </div>
-                  <p className="text-2xl font-bold text-foreground tabular-nums">{stats?.surveyCompletionRate ?? "—"}%</p>
+                  <p className="text-2xl font-bold text-foreground tabular-nums">{na("survey") ? "—" : `${stats?.surveyCompletionRate ?? "—"}%`}</p>
                   <p className="text-[11px] text-muted-foreground">completion</p>
                   <p className="text-[10px] text-blue-400 mt-1">{stats?.surveyCompleted ?? 0} completed</p>
                 </CardContent>
@@ -692,10 +729,10 @@ export default function AdminDashboard() {
         </div>
 
         {/* ── Project Tracker ─────────────────────────────────────────────── */}
-        <Card className="mb-8 border border-card-border bg-[radial-gradient(circle_at_top_left,_rgba(46,120,239,0.14),_transparent_30%),linear-gradient(135deg,#0f0f10_0%,#131314_58%,#171718_100%)] shadow-sm">
+        <Card data-testid="project-tracker-banner" className="pt-banner mb-8 border border-card-border shadow-sm">
           <CardContent className="p-5 flex items-center justify-between gap-4 flex-wrap">
             <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-[#2e78ef]/20 text-[#2e78ef] flex items-center justify-center">
+              <div className="w-12 h-12 rounded-2xl pt-icon flex items-center justify-center">
                 <FolderKanban className="w-5 h-5" />
               </div>
               <div>
@@ -704,19 +741,19 @@ export default function AdminDashboard() {
               </div>
             </div>
             <div className="flex items-center gap-3 flex-wrap">
-              <div className="rounded-2xl border border-card-border bg-black/25 px-4 py-3 text-center">
+              <div className="pt-chip rounded-2xl border border-card-border px-4 py-3 text-center">
                 <p className="text-lg font-semibold text-foreground">{projectTracker?.metrics?.activeProjects ?? 0}</p>
-                <p className="text-[10px] uppercase tracking-[0.18em] text-[#2e78ef]">Active</p>
+                <p className="text-[10px] uppercase tracking-[0.18em] font-semibold pt-chip-label">Active</p>
               </div>
-              <div className="rounded-2xl border border-card-border bg-black/25 px-4 py-3 text-center">
+              <div className="pt-chip rounded-2xl border border-card-border px-4 py-3 text-center">
                 <p className="text-lg font-semibold text-foreground">{projectTracker?.metrics?.blockedProjects ?? 0}</p>
-                <p className="text-[10px] uppercase tracking-[0.18em] text-[#2e78ef]">Blocked</p>
+                <p className="text-[10px] uppercase tracking-[0.18em] font-semibold pt-chip-label">Blocked</p>
               </div>
-              <div className="rounded-2xl border border-card-border bg-black/25 px-4 py-3 text-center">
+              <div className="pt-chip rounded-2xl border border-card-border px-4 py-3 text-center">
                 <p className="text-lg font-semibold text-foreground">{projectTracker?.metrics?.approvalsPending ?? 0}</p>
-                <p className="text-[10px] uppercase tracking-[0.18em] text-[#2e78ef]">Approvals</p>
+                <p className="text-[10px] uppercase tracking-[0.18em] font-semibold pt-chip-label">Approvals</p>
               </div>
-              <Link href="/admin/projects" className="inline-flex items-center gap-2 rounded-2xl bg-[#2e78ef] px-4 py-3 text-sm font-semibold text-black hover:bg-[#c9a64f] transition-colors">
+              <Link href="/admin/projects" className="pt-cta inline-flex items-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold">
                 Open Project Tracker <ArrowRight className="w-4 h-4" />
               </Link>
             </div>

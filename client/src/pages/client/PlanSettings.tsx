@@ -17,7 +17,8 @@ import { CreditCard } from "lucide-react";
 import { Link } from "wouter";
 import { useTimezone, TIMEZONES, LANGUAGES } from "@/hooks/use-timezone";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { TERM_PLANS } from "@shared/pricingV2";
 
 const PLANS = [
   {
@@ -392,6 +393,35 @@ export default function PlanSettings() {
   const currentPlanData = PLANS[currentIdx];
   const isPaidPlan = PAID_PLANS.includes(currentPlan);
 
+  // Authoritative plan card: allowance comes from the server's /api/credits (planAllowance),
+  // which already preserves genuine legacy entitlements (legacy 250/500, free resets, elite).
+  // Price is only shown when it is establishable: v2 prepaid accounts from TERM_PLANS in
+  // shared/pricingV2.ts. Legacy accounts get no price claim (retired prices are not authoritative).
+  const { data: creditsData } = useQuery<any>({ queryKey: ["/api/credits"] });
+  const hasVideo = !!(user as any)?.hasVideoMarketing;
+  const termPlan = TERM_PLANS.find(tp => tp.id === (currentPlan === "growth" && hasVideo ? "growth_video" : currentPlan));
+  const serverAllowance: number | undefined = creditsData?.planAllowance;
+  const LEGACY_NAMES: Record<string, string> = { free: "Free", starter: "Starter", growth: "Growth", pro: "Pro", elite: "Elite" };
+  let cardName: string, cardPrice: string | null, cardCredits: string;
+  if (currentPlan === "elite") {
+    // Elite is authoritatively unlimited: the server skips credit deduction for elite.
+    cardName = "Elite";
+    cardPrice = null;
+    cardCredits = "Unlimited credits";
+  } else if (!creditsData) {
+    cardName = termPlan?.name ?? LEGACY_NAMES[currentPlan] ?? currentPlan;
+    cardPrice = null;
+    cardCredits = "…";
+  } else if (creditsData.billingModel === "v2" && termPlan) {
+    cardName = termPlan.name;
+    cardPrice = termPlan.price === 0 ? "$0" : `$${termPlan.price}/mo`;
+    cardCredits = `${serverAllowance ?? termPlan.credits} credits / month`;
+  } else {
+    cardName = LEGACY_NAMES[currentPlan] ?? currentPlan;
+    cardPrice = null;
+    cardCredits = serverAllowance != null ? `${serverAllowance} credits / month · legacy plan` : "Legacy plan";
+  }
+
   const handleUpgrade = (targetSlug: string) => {
     if (targetSlug === "elite") { window.location.href = "/apply"; return; }
     if (targetSlug === "starter") {
@@ -465,13 +495,17 @@ export default function PlanSettings() {
               </div>
               <div>
                 <p className="text-[10px] uppercase tracking-widest text-muted-foreground mb-0.5">Your Current Plan</p>
-                <p className="text-base font-black text-white">{currentPlanData?.name} — {currentPlanData?.subtitle}</p>
+                <p className="text-base font-black text-white">{cardName}</p>
                 <div className="flex items-center gap-2 mt-1">
-                  <span className="text-sm font-bold" style={{ color: currentPlanData?.accentColor }}>{currentPlanData?.price}{currentPlanData?.period}</span>
-                  <span className="text-muted-foreground text-xs">·</span>
+                  {cardPrice && (
+                    <>
+                      <span className="text-sm font-bold" style={{ color: currentPlanData?.accentColor }}>{cardPrice}</span>
+                      <span className="text-muted-foreground text-xs">·</span>
+                    </>
+                  )}
                   <div className="flex items-center gap-1">
                     <Zap className="w-3 h-3" style={{ color: currentPlanData?.accentColor }} />
-                    <span className="text-xs font-medium" style={{ color: currentPlanData?.accentColor }}>{currentPlanData?.credits}</span>
+                    <span className="text-xs font-medium" style={{ color: currentPlanData?.accentColor }}>{cardCredits}</span>
                   </div>
                 </div>
               </div>

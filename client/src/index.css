@@ -919,3 +919,20 @@ html.calm-light [class*="border-purple-"], html.calm-light [class*="border-indig
 html.calm-light [class*="border-pink-"] { border-color: rgba(56,189,248,0.28) !important; }
 html.calm-light [class*="from-purple-"], html.calm-light [class*="from-indigo-"], html.calm-light [class*="from-violet-"], html.calm-light [class*="from-fuchsia-"] { --tw-gradient-from: rgba(46,120,239,0.12) var(--tw-gradient-from-position) !important; --tw-gradient-to: rgba(46,120,239,0) var(--tw-gradient-to-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important; }
 html.calm-light [class*="to-purple-"], html.calm-light [class*="to-indigo-"], html.calm-light [class*="to-violet-"], html.calm-light [class*="to-fuchsia-"], html.calm-light [class*="to-pink-"] { --tw-gradient-to: rgba(91,155,245,0.10) var(--tw-gradient-to-position) !important; }
+
+/* Project Tracker banner (admin Overview): per-theme surface so text contrast holds in light and dark.
+   Kept as plain classes because the calm-light pass above rewrites any class containing bg-[#2e78ef] / text-black. */
+.pt-banner { background: radial-gradient(circle at top left, rgba(46,120,239,0.10), transparent 32%), hsl(var(--card)); }
+.pt-banner .pt-chip { background: hsl(var(--muted) / 0.6); }
+.pt-banner .pt-chip-label { color: #1b58c9; }
+.pt-banner .pt-icon { background: rgba(46,120,239,0.12); color: #1b58c9; }
+.pt-banner .pt-cta { background: #1f5fd0; color: #fff; outline: 2px solid transparent; outline-offset: 2px; transition: background-color .15s, outline-color .15s; }
+.pt-banner .pt-cta:hover { background: #164aa8; color: #fff; }
+.pt-banner .pt-cta:focus-visible { outline-color: #1f5fd0; }
+.dark .pt-banner { background: radial-gradient(circle at top left, rgba(46,120,239,0.14), transparent 30%), linear-gradient(135deg,#0f0f10 0%,#131314 58%,#171718 100%); }
+.dark .pt-banner .pt-chip { background: rgba(0,0,0,0.25); }
+.dark .pt-banner .pt-chip-label { color: #5b9bf5; }
+.dark .pt-banner .pt-icon { background: rgba(46,120,239,0.2); color: #5b9bf5; }
+.dark .pt-banner .pt-cta { background: #2e78ef; color: #000; }
+.dark .pt-banner .pt-cta:hover { background: #c9a64f; color: #000; }
+.dark .pt-banner .pt-cta:focus-visible { outline-color: #fff; }

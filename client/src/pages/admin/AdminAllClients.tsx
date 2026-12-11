@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Search, Users, ChevronRight } from "lucide-react";
 import { format } from "date-fns";
 import LeadCalendar from "@/components/admin/LeadCalendar";
-import { scoreLead, TEMP_STYLE, type Temp } from "@/lib/leadHeat";
+import { scoreLead, TEMP_STYLE, HOT_RULE_TEXT, type Temp } from "@/lib/leadHeat";
 
 const PLANS = ["all", "free", "starter", "growth", "pro", "elite"];
 
@@ -32,6 +32,7 @@ export default function AdminAllClients() {
           <p className="text-zinc-400 mt-1">
             <span className="text-[#2e78ef] font-semibold">{clients.length}</span> accounts · {paid} on a paid plan · {clients.filter(c => c.survey_completed).length} finished onboarding
           </p>
+          <p className="text-xs text-zinc-500 mt-1">{HOT_RULE_TEXT}</p>
         </div>
 
         <LeadCalendar />

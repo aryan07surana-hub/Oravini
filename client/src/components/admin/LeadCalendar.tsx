@@ -4,7 +4,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { ChevronLeft, ChevronRight, CalendarDays, Crown, Mail, Phone } from "lucide-react";
 import { format, addMonths, startOfMonth, getDay, getDaysInMonth } from "date-fns";
 
-const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+import { REPORTING_TZ, reportingZoneLabel } from "@/lib/reportingTimezone";
+
+const tz = REPORTING_TZ.zone;
 
 interface Lead {
   id: string; name: string; email: string; phone?: string | null; plan: string; surveyCompleted: boolean;
@@ -43,7 +45,7 @@ export default function LeadCalendar() {
         <div className="flex items-center justify-between flex-wrap gap-3 mb-4">
           <div>
             <h2 className="flex items-center gap-2 text-xl font-semibold"><CalendarDays aria-hidden="true" className="h-4 w-4 text-primary" />Signup calendar</h2>
-            <p className="mt-1 text-sm text-muted-foreground">See how many new client accounts joined each day.</p>
+            <p className="mt-1 text-sm text-muted-foreground">See how many new client accounts joined each day. Days are in {reportingZoneLabel()}.</p>
           </div>
           <div className="flex items-center gap-1">
             <button onClick={() => moveMonth(-1)} className="grid h-10 w-10 place-items-center rounded-md border text-muted-foreground hover:bg-muted" aria-label="Previous month"><ChevronLeft className="w-4 h-4" /></button>
@@ -94,7 +96,7 @@ export default function LeadCalendar() {
                 );
               })}
             </div>
-            <p className="text-[11px] text-muted-foreground mt-2">Number = new client accounts that day. Future days have no count. Crown = Tier 5 interest.</p>
+            <p className="text-[11px] text-muted-foreground mt-2">Number = new client accounts that day. Future days have no count. Crown = self-reported Tier 5 interest (not HOT).</p>
           </div>
 
           <div className="rounded-xl border border-border p-3 max-h-[420px] overflow-y-auto">
@@ -112,7 +114,7 @@ export default function LeadCalendar() {
                     <div className="flex items-center gap-2 flex-wrap">
                       <p className="text-sm font-semibold text-foreground truncate">{l.name}</p>
                       <span className="text-[10px] px-1.5 rounded-full border border-border text-muted-foreground">{l.plan}</span>
-                      {l.eliteInterest === "yes" && <span className="text-[10px] px-1.5 rounded-full bg-[#2e78ef] text-black font-bold">Hot</span>}
+                      {l.eliteInterest === "yes" && <span className="text-[10px] px-1.5 rounded-full bg-[#2e78ef] text-black font-bold">Tier 5 interest</span>}
                       {!l.surveyCompleted && <span className="text-[10px] text-amber-700 dark:text-amber-300">no survey yet</span>}
                     </div>
                     <p className="text-[11px] text-muted-foreground flex items-center gap-1 truncate"><Mail className="w-3 h-3" />{l.email}</p>

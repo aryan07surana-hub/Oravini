@@ -295,7 +295,9 @@ async function runMigrations() {
         ADD COLUMN IF NOT EXISTS instagram_link TEXT,
         ADD COLUMN IF NOT EXISTS youtube_link TEXT,
         ADD COLUMN IF NOT EXISTS monetization_models TEXT[],
-        ADD COLUMN IF NOT EXISTS weekly_time TEXT
+        ADD COLUMN IF NOT EXISTS weekly_time TEXT,
+        ADD COLUMN IF NOT EXISTS hidden_at TIMESTAMP,
+        ADD COLUMN IF NOT EXISTS hide_batch_id VARCHAR
     `);
     console.log("[migration] onboarding_surveys instagram_link/youtube_link/monetization_models/weekly_time ensured");
   } catch (e: any) {
@@ -932,6 +934,14 @@ async function runMigrations() {
     console.log("[migration] competitor intelligence feed tables ensured");
   } catch (e: any) {
     console.warn("[migration] competitor intelligence feed skipped:", e.message);
+  }
+
+  try {
+    const { ensureCreatorWorkflowTables } = await import("./creatorWorkflow");
+    await ensureCreatorWorkflowTables(pool);
+    console.log("[migration] creator workflow columns/tables ensured");
+  } catch (e: any) {
+    console.warn("[migration] creator workflow skipped:", e.message);
   }
 
   try {

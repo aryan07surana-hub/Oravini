@@ -20,6 +20,9 @@ import {
 import { apiRequest } from "@/lib/queryClient";
 import LeadCalendar from "@/components/admin/LeadCalendar";
 import { useToast } from "@/hooks/use-toast";
+import { ToastAction } from "@/components/ui/toast";
+import SurveyCalendar from "@/components/admin/SurveyCalendar";
+import { SURVEY_NAME, tierLabel, parseAnswers } from "@/lib/surveyCalendar";
 
 const GOLD = "#2e78ef";
 
@@ -88,6 +91,8 @@ function ChartCard({
   );
 }
 
+const HIDDEN_BATCHES_KEY = "/api/admin/onboarding-surveys/hidden-batches";
+
 export default function AdminResponses() {
   const [search, setSearch] = useState("");
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -98,34 +103,39 @@ export default function AdminResponses() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
+  // Page-scoped: this route omits hidden responses. Other admin views (Lead Heat Map, ...) keep using the shared route.
   const { data: surveys = [], isLoading } = useQuery<any[]>({
-    queryKey: ["/api/admin/onboarding-surveys"],
+    queryKey: ["/api/admin/onboarding-surveys/responses"],
   });
 
-  const clearAllMutation = useMutation({
-    mutationFn: async () => {
-      return apiRequest("DELETE", "/api/admin/onboarding-surveys/clear-all");
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/onboarding-surveys"] });
-      toast({ title: "Success", description: "All responses cleared successfully" });
-    },
-    onError: () => {
-      toast({ title: "Error", description: "Failed to clear responses", variant: "destructive" });
-    },
+  // Hide is reversible: the row and the person's onboarding state stay intact. Every hide returns a batchId,
+  // and Undo restores exactly the rows that one operation hid.
+  const refreshList = () => {
+    queryClient.invalidateQueries({ queryKey: ["/api/admin/onboarding-surveys/responses"] });
+    queryClient.invalidateQueries({ queryKey: [HIDDEN_BATCHES_KEY] });
+  };
+  // Durable record of what is still hidden (opaque batch id, count, time), so Restore works after a reload or once the Undo toast is gone.
+  const hiddenQ = useQuery<{ available: boolean; message?: string; batches: { batchId: string; count: number; hiddenAt: string }[] }>({ queryKey: [HIDDEN_BATCHES_KEY] });
+  const hideUnavailable = hiddenQ.data?.available === false;
+  const hideUnavailableText = hiddenQ.data?.message || "Hide and restore are not available right now.";
+  const [confirmClearAll, setConfirmClearAll] = useState(false);
+  const undoHide = useMutation({
+    mutationFn: async (batchId: string) => await apiRequest("POST", "/api/admin/onboarding-surveys/unhide", { batchId }),
+    onSuccess: (r: any) => { refreshList(); toast({ title: "Restored", description: `${r.restoredCount} response${r.restoredCount === 1 ? "" : "s"} visible again.` }); },
+    onError: (e: any) => toast({ variant: "destructive", title: "Could not undo", description: e?.message || "Try again." }),
   });
-
-  const deleteResponseMutation = useMutation({
-    mutationFn: async (userId: string) => {
-      return apiRequest("DELETE", `/api/admin/onboarding-surveys/${userId}`);
+  const hide = useMutation({
+    mutationFn: async (body: { userIds?: string[]; all?: boolean }) => await apiRequest("POST", "/api/admin/onboarding-surveys/hide", body),
+    onSuccess: (r: any) => {
+      setConfirmClearAll(false);
+      refreshList();
+      toast({
+        title: `Hidden ${r.hiddenCount} response${r.hiddenCount === 1 ? "" : "s"}`,
+        description: "Not deleted. Onboarding status is unchanged.",
+        action: <ToastAction altText="Undo hide" onClick={() => undoHide.mutate(r.batchId)} data-testid="btn-undo-hide">Undo</ToastAction>,
+      });
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/onboarding-surveys"] });
-      toast({ title: "Success", description: "Response deleted" });
-    },
-    onError: () => {
-      toast({ title: "Error", description: "Failed to delete response", variant: "destructive" });
-    },
+    onError: (e: any) => toast({ variant: "destructive", title: "Could not hide", description: e?.message || "Try again." }),
   });
 
   let filtered = surveys.filter(s =>
@@ -158,9 +168,9 @@ export default function AdminResponses() {
     };
     const extraKeys = [...new Set(filtered.flatMap(s => Object.keys(s.answers ?? {})))];
     const cols: [string, (s: any) => any][] = [
-      ["Name", s => s.user_name], ["Email", s => s.user_email], ["Phone", s => s.user_phone], ["Plan", s => s.user_plan],
+      ["Name", s => s.user_name], ["Email", s => s.user_email], ["Phone", s => s.user_phone], ["Plan", s => s.user_plan], ["Current tier", s => tierLabel(s.user_plan)],
       ["Signed up", s => s.user_created_at ? format(new Date(s.user_created_at), "yyyy-MM-dd HH:mm") : ""],
-      ["Survey submitted", s => s.completed_at ? format(new Date(s.completed_at), "yyyy-MM-dd HH:mm") : ""],
+      ["Latest saved response", s => s.completed_at ? format(new Date(s.completed_at), "yyyy-MM-dd HH:mm") : ""],
       ["Awareness", s => s.awareness], ["Describes them", s => s.descriptor], ["Experience", s => s.experience],
       ["Fields", s => s.fields?.length ? s.fields : s.field], ["Struggles", s => s.struggles], ["Content types", s => s.content_types],
       ["Platforms", s => s.platforms?.length ? s.platforms : s.platform], ["Followers", s => s.follower_count],
@@ -179,11 +189,7 @@ export default function AdminResponses() {
     toast({ title: "Success", description: "Exported to CSV" });
   };
 
-  const handleClearAll = () => {
-    if (window.confirm(`Are you sure you want to delete ALL ${total} responses? This cannot be undone!`)) {
-      clearAllMutation.mutate();
-    }
-  };
+
 
   const uniquePlans = [...new Set(surveys.map(s => s.user_plan).filter(Boolean))];
   const activeFilters = [filterPlan, filterElite].filter(Boolean).length;
@@ -305,8 +311,10 @@ export default function AdminResponses() {
           <div>
             <h1 className="text-3xl font-bold text-white">Onboarding Responses</h1>
             <p className="text-base text-zinc-400 mt-1">
-              Survey answers from clients — <span className="text-[#2e78ef] font-semibold">{total}</span> total response{total !== 1 ? "s" : ""}
+              {SURVEY_NAME} answers from clients — <span className="text-[#2e78ef] font-semibold">{total}</span> user{total !== 1 ? "s" : ""} with a saved response
             </p>
+            <p className="text-xs text-zinc-500 mt-1">One row per user: each shows their latest saved response. Saving again replaces the earlier answers and date, so this is not a history.</p>
+            <p id="hide-note" className="text-xs text-amber-500/90 mt-1" data-testid="hide-note">Hiding a response removes it from this list and the calendar, and Undo brings it back. Nothing is deleted and no one's onboarding status changes. Permanent delete and onboarding reset are not available.</p>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             {total > 0 && (
@@ -335,18 +343,50 @@ export default function AdminResponses() {
                     <div className="w-3.5 h-3.5 rounded-full border-2 border-current" /> Pie
                   </button>
                 </div>
-                <Button
-                  onClick={handleClearAll}
-                  variant="destructive"
-                  size="sm"
-                  disabled={clearAllMutation.isPending}
-                >
-                  <Trash2 className="w-4 h-4 mr-2" /> Clear All
-                </Button>
+                {confirmClearAll ? (
+                  <div className="flex items-center gap-2 flex-wrap rounded-lg border border-amber-500/50 bg-amber-500/5 px-3 py-2" role="alertdialog" aria-label="Confirm hide all responses" data-testid="clear-all-confirm">
+                    <p className="text-xs text-foreground max-w-[26rem]">
+                      Hide all <strong>{total}</strong> response{total === 1 ? "" : "s"} from this page? Nothing is deleted and no one's onboarding changes. You can Undo right after.
+                    </p>
+                    <Button size="sm" onClick={() => hide.mutate({ all: true })} disabled={hide.isPending} data-testid="btn-confirm-clear-all">Hide {total}</Button>
+                    <Button size="sm" variant="outline" onClick={() => setConfirmClearAll(false)} data-testid="btn-cancel-clear-all">Cancel</Button>
+                  </div>
+                ) : (
+                  <Button variant="outline" size="sm" onClick={() => setConfirmClearAll(true)} disabled={hide.isPending || hideUnavailable} title={hideUnavailable ? hideUnavailableText : "Hides every response from this page (not deleted). You will be asked to confirm."} data-testid="btn-clear-all">
+                    <Trash2 className="w-4 h-4 mr-2" /> Clear All
+                  </Button>
+                )}
               </>
             )}
           </div>
         </div>
+
+
+        {/* Restore control: reads what is still hidden from the server, so it survives a reload and an expired Undo toast. */}
+        {hiddenQ.isError ? (
+          <div className="rounded-lg border border-zinc-700 bg-zinc-900/50 px-4 py-3 text-xs text-zinc-300" role="status" data-testid="hidden-batches-error">
+            Could not check for hidden responses right now, so Restore is unavailable. Nothing was changed. Reload to try again.
+          </div>
+        ) : hideUnavailable ? (
+          <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 px-4 py-3 text-xs text-foreground" role="status" data-testid="hide-unavailable">
+            {hideUnavailableText}
+          </div>
+        ) : (hiddenQ.data?.batches?.length ?? 0) > 0 && (
+          <div className="rounded-lg border border-zinc-700 bg-zinc-900/50 px-4 py-3" data-testid="hidden-batches">
+            <p className="text-sm font-semibold text-white">Hidden responses</p>
+            <p className="text-xs text-zinc-400 mt-0.5">Hidden, not deleted. Restore brings back exactly the responses from that one action. Onboarding status was never changed.</p>
+            <ul className="mt-2 space-y-2">
+              {hiddenQ.data!.batches.map(b => (
+                <li key={b.batchId} className="flex items-center justify-between gap-3 text-xs" data-testid={`hidden-batch-${b.batchId}`}>
+                  <span className="text-zinc-300">{b.count} response{b.count === 1 ? "" : "s"} hidden on {format(new Date(b.hiddenAt), "MMM d, yyyy 'at' HH:mm:ss")}</span>
+                  <Button size="sm" variant="outline" onClick={() => undoHide.mutate(b.batchId)} disabled={undoHide.isPending} data-testid={`btn-restore-${b.batchId}`}>
+                    Restore {b.count}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         {/* Quick Stats Dashboard */}
         {total > 0 && (
@@ -364,7 +404,7 @@ export default function AdminResponses() {
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-1">
                   <Flame className="w-4 h-4 text-[#2e78ef]" />
-                  <p className="text-xs text-zinc-500 font-medium">Hot Leads</p>
+                  <p className="text-xs text-zinc-500 font-medium">Tier 5 interest (yes)</p>
                 </div>
                 <p className="text-2xl font-bold text-[#2e78ef]">{eliteCounts.yes}</p>
               </CardContent>
@@ -417,7 +457,7 @@ export default function AdminResponses() {
                   <div className="flex items-center gap-2 mb-1.5">
                     <Crown className="w-4 h-4" style={{ color: GOLD }} />
                     <span className="text-[11px] font-bold uppercase tracking-[0.18em]" style={{ color: GOLD }}>
-                      Tier 5 · Elite Interest · Hottest Signal
+                      Tier 5 · Elite Interest (self-reported, separate from HOT)
                     </span>
                   </div>
                   <h2 className="text-2xl font-black text-white">Who wants help scaling their offer?</h2>
@@ -442,7 +482,7 @@ export default function AdminResponses() {
                   }}>
                   <div className="absolute top-2 right-2">
                     <div className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest" style={{ background: GOLD, color: "#000" }}>
-                      🔥 Hot Lead
+                      Tier 5 interest
                     </div>
                   </div>
                   <div className="flex items-center gap-2 mb-2">
@@ -492,7 +532,7 @@ export default function AdminResponses() {
                     <div className="flex items-center gap-2">
                       <Crown className="w-3.5 h-3.5" style={{ color: GOLD }} />
                       <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>
-                        Hot Leads — Reach out to these {eliteYesUsers.length}
+                        Tier 5 interest — reach out to these {eliteYesUsers.length}
                       </p>
                     </div>
                   </div>
@@ -620,7 +660,7 @@ export default function AdminResponses() {
                   className="pl-9 pr-8 h-10 text-sm bg-zinc-900 border border-zinc-700 rounded-lg text-zinc-300 appearance-none cursor-pointer hover:border-zinc-600"
                 >
                   <option value="">All Elite Status</option>
-                  <option value="yes">Hot Leads (Yes)</option>
+                  <option value="yes">Tier 5 interest: Yes</option>
                   <option value="not_now">Not Now</option>
                   <option value="maybe">Maybe</option>
                 </select>
@@ -635,7 +675,7 @@ export default function AdminResponses() {
                 >
                   <option value="newest">Newest First</option>
                   <option value="oldest">Oldest First</option>
-                  <option value="elite">Hot Leads First</option>
+                  <option value="elite">Tier 5 interest first</option>
                 </select>
               </div>
               
@@ -706,12 +746,12 @@ export default function AdminResponses() {
                                 style={{ background: GOLD, color: "#000", letterSpacing: "0.08em" }}
                                 data-testid={`badge-hot-lead-${s.user_id}`}
                               >
-                                <Crown className="w-2.5 h-2.5" /> Hot Lead
+                                <Crown className="w-2.5 h-2.5" /> Tier 5 interest
                               </span>
                             )}
-                            {s.user_plan && (
+                            {(
                               <Badge variant="outline" className={`text-[10px] h-4 px-1.5 ${PLAN_COLORS[s.user_plan] ?? ""}`}>
-                                {s.user_plan}
+                                {tierLabel(s.user_plan)}
                               </Badge>
                             )}
                             {s.descriptor && (
@@ -731,17 +771,8 @@ export default function AdminResponses() {
                         </div>
                       </button>
                       <div className="flex items-center border-l border-zinc-800">
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            if (window.confirm(`Delete response from ${s.user_name}?`)) {
-                              deleteResponseMutation.mutate(s.user_id);
-                            }
-                          }}
-                          className="px-4 h-full hover:bg-red-500/10 transition-colors group rounded-r-xl"
-                          title="Delete response"
-                        >
-                          <Trash2 className="w-4 h-4 text-zinc-600 group-hover:text-red-400" />
+                        <button type="button" onClick={() => hide.mutate({ userIds: [s.user_id] })} disabled={hide.isPending || hideUnavailable} aria-label={`Hide response from ${s.user_name ?? "this user"}`} className="px-4 h-full rounded-r-xl hover:bg-zinc-800 disabled:opacity-40" title={hideUnavailable ? hideUnavailableText : "Hide this response (not deleted). You can undo it."} data-testid={`btn-hide-${s.user_id}`}>
+                          <Trash2 className="w-4 h-4 text-zinc-500" />
                         </button>
                       </div>
                       </div>
@@ -846,6 +877,9 @@ export default function AdminResponses() {
             </div>
           )}
         </div>
+
+        {/* Calendar of latest saved responses (below the list) */}
+        {!isLoading && <SurveyCalendar surveys={surveys} />}
       </div>
     </AdminLayout>
   );
@@ -876,8 +910,10 @@ const prettyKey = (k: string) => RAW_LABELS[k] ?? k.replace(/([A-Z])/g, " $1").r
 
 /** Dumps every key in the stored answers JSON so nothing a lead answered is hidden. */
 function RawAnswers({ answers }: { answers: any }) {
-  const entries = answers && typeof answers === "object" ? Object.entries(answers).filter(([, v]) => v !== null && v !== "" && !(Array.isArray(v) && !v.length)) : [];
-  if (!entries.length) return null;
+  const parsed = parseAnswers(answers); // handles older JSON-string saves instead of dropping them
+  const entries = parsed.entries.filter(([, v]) => v !== null && v !== "" && !(Array.isArray(v) && !v.length));
+  if (parsed.unparsed) return <p className="text-sm text-zinc-300 break-words">Older stored answer: {parsed.unparsed}</p>;
+  if (!entries.length) return <p className="text-xs italic text-zinc-600">No extra answers stored.</p>;
   return (
     <div>
       <p className="text-[10px] text-zinc-500 mb-2 font-semibold uppercase tracking-wider">All answers ({entries.length})</p>

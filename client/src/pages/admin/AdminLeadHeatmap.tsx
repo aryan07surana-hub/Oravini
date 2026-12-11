@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ChevronRight, Download, Search } from "lucide-react";
 import { format } from "date-fns";
-import { scoreLead, HEAT_COLUMNS, TEMP_STYLE, type LeadHeat, type Temp } from "@/lib/leadHeat";
+import { scoreLead, HEAT_COLUMNS, TEMP_STYLE, HOT_RULE_TEXT, type LeadHeat, type Temp } from "@/lib/leadHeat";
 
 const FILTERS = ["all", "hot", "warm", "cold"] as const;
 type Filter = (typeof FILTERS)[number];
@@ -67,7 +67,7 @@ export default function AdminLeadHeatmap() {
         <header>
           <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Admin / Leads</p>
           <h1 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">Lead Heat Map</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Start with the highest scores. Select a lead for contact details and survey answers.</p>
+          <p className="mt-2 text-sm text-muted-foreground">Start with the highest scores. Select a lead for contact details and survey answers. {HOT_RULE_TEXT}</p>
         </header>
 
         <div className="flex flex-wrap items-center gap-3">

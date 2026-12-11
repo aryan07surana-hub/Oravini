@@ -1,5 +1,6 @@
 import type { Express, Request, Response } from "express";
 import { pool } from "../storage";
+import { buildScorecard } from "./adminScorecard";
 
 const PLAN_PRICES: Record<string, number> = {
   free: 0,
@@ -11,9 +12,26 @@ const PLAN_PRICES: Record<string, number> = {
 
 const MRR_GOAL = 10000;
 
+/** Validate an IANA zone by asking Postgres; falls back to UTC (same rule as admin-growth). */
+async function safeTz(tz: unknown): Promise<string> {
+  if (typeof tz !== "string" || !/^[A-Za-z_]+(\/[A-Za-z_+\-0-9]+){0,2}$/.test(tz)) return "UTC";
+  try { await pool.query(`SELECT now() AT TIME ZONE $1`, [tz]); return tz; } catch { return "UTC"; }
+}
+
 export function registerAdminOverviewRoutes(app: Express, requireAdmin: any) {
-  app.get("/api/admin/overview-stats", requireAdmin, async (_req: Request, res: Response) => {
+  /** Weekly scorecard + Needs attention. Read-only; each section reports its own availability. */
+  app.get("/api/admin/overview-scorecard", requireAdmin, async (req: Request, res: Response) => {
     try {
+      res.json(await buildScorecard((t, v) => pool.query(t, v), await safeTz(req.query.tz)));
+    } catch (err: any) {
+      console.error("[admin-overview] scorecard error:", err.message);
+      res.status(500).json({ message: "Could not load the weekly scorecard." });
+    }
+  });
+
+  app.get("/api/admin/overview-stats", requireAdmin, async (req: Request, res: Response) => {
+    try {
+      const tz = await safeTz(req.query.tz);
       const [
         signupsR, trendR, membersR, plansR, activeR,
         emailR, smsR, surveyR, referralR, npsR, npsCurrentR, unreadR,
@@ -33,8 +51,9 @@ export function registerAdminOverviewRoutes(app: Express, requireAdmin: any) {
         pool.query(`SELECT COUNT(*)::int AS count FROM users`),
         // members by plan (all)
         pool.query(`SELECT plan, COUNT(*)::int AS count FROM users GROUP BY plan`),
-        // active today
-        pool.query(`SELECT COUNT(DISTINCT sender_id)::int AS count FROM messages WHERE created_at >= CURRENT_DATE`),
+        // unique message senders today (calendar day in the viewer's timezone)
+        pool.query(`SELECT COUNT(DISTINCT sender_id)::int AS count FROM messages
+                     WHERE ((created_at AT TIME ZONE 'UTC') AT TIME ZONE $1)::date = (now() AT TIME ZONE $1)::date`, [tz]),
         // email stats
         pool.query(`
           SELECT
@@ -165,6 +184,14 @@ export function registerAdminOverviewRoutes(app: Express, requireAdmin: any) {
         `),
       ]);
 
+      // Which sections failed to load. A failed query must read as "unavailable", never as 0.
+      const unavailable = ([
+        ["signups", signupsR], ["trend", trendR], ["members", membersR], ["plans", plansR], ["active", activeR],
+        ["email", emailR], ["sms", smsR], ["survey", surveyR], ["referrals", referralR], ["nps", npsR], ["nps", npsCurrentR],
+        ["unread", unreadR], ["digestSignups", weeklySignupsR], ["digestMessages", weeklyMsgsR], ["digestCalls", weeklyCallsR],
+        ["topMembers", topMembersR], ["ai", aiUsageR], ["ai", aiTotalR], ["content", contentR], ["mrr", confirmedPlansR],
+      ] as [string, PromiseSettledResult<any>][]).filter(([, r]) => r.status === "rejected").map(([k]) => k);
+
       const safe = (r: PromiseSettledResult<any>) => r.status === "fulfilled" ? (r.value?.rows[0] || {}) : {};
       const safeRows = (r: PromiseSettledResult<any>) => r.status === "fulfilled" ? (r.value?.rows || []) : [];
 
@@ -222,6 +249,8 @@ export function registerAdminOverviewRoutes(app: Express, requireAdmin: any) {
       });
 
       res.json({
+        unavailable: [...new Set(unavailable)],
+        tz,
         signupsThisMonth: signups.count ?? 0,
         signupsTrend: trend,
         totalMembers: members.count ?? 0,

@@ -222,6 +222,7 @@ import AdminReferrals from "@/pages/admin/AdminReferrals";
 import AdminAllClients from "@/pages/admin/AdminAllClients";
 import AdminLeadHeatmap from "@/pages/admin/AdminLeadHeatmap";
 import AdminResponses from "@/pages/admin/AdminResponses";
+import AdminDeletionReview from "@/pages/admin/AdminDeletionReview";
 import AdminCommunity from "@/pages/admin/AdminCommunity";
 import AdminScheduling from "@/pages/admin/AdminScheduling";
 import AdminVideoMarketing from "@/pages/admin/AdminVideoMarketing";
@@ -519,6 +520,7 @@ function AppRoutes() {
       <Route path="/linkedin-scheduler">{() => <Guard component={V_LinkedInScheduler} />}</Route>
       <Route path="/youtube-scheduler">{() => <Guard component={V_YouTubeScheduler} />}</Route>
       <Route path="/credits">{() => <Guard component={Credits} />}</Route>
+      <Route path="/settings">{() => <Redirect to="/settings/plan" />}</Route>
       <Route path="/settings/plan">{() => <Guard component={PlanSettings} />}</Route>
       <Route path="/settings/connections">{() => <Guard component={PlanSettings} />}</Route>
       <Route path="/payments">{() => <Guard component={Payments} />}</Route>
@@ -542,6 +544,7 @@ function AppRoutes() {
       <Route path="/crm">{() => <Guard component={V_ClientCRM} />}</Route>
       <Route path="/repurpose">{() => <Guard component={RepurposePage} />}</Route>
       <Route path="/hook-library">{() => <Guard component={HookLibraryPage} />}</Route>
+      <Route path="/post-next">{() => <Redirect to="/ai-ideas?tab=post-next" />}</Route>
       <Route path="/winners">{() => <Guard component={WinnersBoardPage} />}</Route>
       <Route path="/caption-writer">{() => <Guard component={CaptionWriterPage} />}</Route>
 
@@ -589,6 +592,7 @@ function AppRoutes() {
       <Route path="/admin/all-clients">{() => <Guard component={AdminAllClients} adminOnly />}</Route>
       <Route path="/admin/lead-heatmap">{() => <Guard component={AdminLeadHeatmap} adminOnly />}</Route>
       <Route path="/admin/responses">{() => <Guard component={AdminResponses} adminOnly />}</Route>
+      <Route path="/admin/deletion-review">{() => <Guard component={AdminDeletionReview} adminOnly />}</Route>
       <Route path="/admin/community">{() => <Guard component={AdminCommunity} adminOnly />}</Route>
       <Route path="/admin/daily-tracker">{() => <Guard component={AdminDailyTracker} adminOnly />}</Route>
       <Route path="/admin/content-tracker">{() => <Redirect to="/admin" />}</Route>

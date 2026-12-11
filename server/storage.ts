@@ -1,3 +1,4 @@
+import { chooseOnboardingSurveyUpsertSql } from "./surveyHide/surveyHide";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { encryptYoutubeTokenFields, decryptYoutubeTokenRow } from "./youtubeTokenCrypto";
 import { Pool } from "pg";
@@ -174,6 +175,7 @@ export interface IStorage {
   // Credits
   getCreditBalance(userId: string): Promise<CreditBalance | undefined>;
   upsertCreditBalance(userId: string, plan: string): Promise<CreditBalance>;
+  getCreditsView(userId: string, plan: string): Promise<{ v2: import("./billing/ledger").V2State | null; balance: CreditBalance }>;
   activatePlanCredits(userId: string, plan: string): Promise<CreditBalance>;
   deductCredits(userId: string, amount: number, type: string, description: string, plan: string): Promise<{ success: boolean; balance: CreditBalance; message?: string }>;
   refundCredits(userId: string, amount: number, type: string, description: string, plan: string): Promise<void>;
@@ -1134,18 +1136,18 @@ class DatabaseStorage implements IStorage {
 
   async getCompetitorWatchlist(userId: string) {
     return db.select().from(competitorWatchlist)
-      .where(eq(competitorWatchlist.userId, userId))
+      .where(and(eq(competitorWatchlist.userId, userId), eq(competitorWatchlist.platform, "instagram")))
       .orderBy(desc(competitorWatchlist.createdAt));
   }
 
   async getAllActiveWatchlistItems() {
     return db.select().from(competitorWatchlist)
-      .where(eq(competitorWatchlist.isActive, true));
+      .where(and(eq(competitorWatchlist.isActive, true), eq(competitorWatchlist.platform, "instagram")));
   }
 
   async getUserWatchlistItems(userId: string) {
     return db.select().from(competitorWatchlist)
-      .where(and(eq(competitorWatchlist.userId, userId), eq(competitorWatchlist.isActive, true)));
+      .where(and(eq(competitorWatchlist.userId, userId), eq(competitorWatchlist.isActive, true), eq(competitorWatchlist.platform, "instagram")));
   }
 
   async addCompetitorToWatchlist(data: InsertCompetitorWatchlistItem) {
@@ -1463,25 +1465,9 @@ class DatabaseStorage implements IStorage {
 
   // ── Onboarding Surveys ─────────────────────────────────────────────────────
   async saveOnboardingSurvey(data: any): Promise<any> {
+    // Atomic resubmit (clears the hide stamp) when both hide columns exist; original statement while either is missing.
     const result = await pool.query(
-      `INSERT INTO onboarding_surveys
-         (user_id, awareness, field, fields, struggles, content_types, descriptor, experience, follower_count, monthly_revenue, primary_goal, platform, platforms, heard_about, instagram_link, youtube_link, monetization_models, weekly_time, answers)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)
-       ON CONFLICT (user_id) DO UPDATE SET
-         awareness=EXCLUDED.awareness,
-         field=EXCLUDED.field, fields=EXCLUDED.fields,
-         struggles=EXCLUDED.struggles, content_types=EXCLUDED.content_types,
-         descriptor=EXCLUDED.descriptor, experience=EXCLUDED.experience,
-         follower_count=EXCLUDED.follower_count, monthly_revenue=EXCLUDED.monthly_revenue,
-         primary_goal=EXCLUDED.primary_goal,
-         platform=EXCLUDED.platform, platforms=EXCLUDED.platforms,
-         heard_about=EXCLUDED.heard_about,
-         instagram_link=EXCLUDED.instagram_link,
-         youtube_link=EXCLUDED.youtube_link,
-         monetization_models=EXCLUDED.monetization_models,
-         weekly_time=EXCLUDED.weekly_time,
-         answers=EXCLUDED.answers, completed_at=NOW()
-       RETURNING *`,
+      await chooseOnboardingSurveyUpsertSql((text, values) => pool.query(text, values)),
       [
         data.userId,
         data.awareness ?? null,
@@ -1575,9 +1561,24 @@ class DatabaseStorage implements IStorage {
     }
   }
 
+  /**
+   * GET /api/credits read model. Runs the billing-v2 refresh (grant / reset / expiry / plan repair)
+   * exactly ONCE per request. A null refresh result already means "legacy account", so the legacy
+   * reset is applied directly instead of repeating the refresh through upsertCreditBalance.
+   */
+  async getCreditsView(userId: string, plan: string): Promise<{ v2: billingV2.V2State | null; balance: CreditBalance }> {
+    const v2 = await this.getBillingV2State(userId);
+    if (v2) return { v2, balance: (v2.balance as any) ?? await this.upsertCreditBalance(userId, plan) };
+    return { v2: null, balance: await this.legacyUpsertCreditBalance(userId, plan) };
+  }
+
   async upsertCreditBalance(userId: string, plan: string): Promise<CreditBalance> {
     const v2 = await this.v2Refresh(userId);
     if (v2) return v2;
+    return this.legacyUpsertCreditBalance(userId, plan);
+  }
+
+  private async legacyUpsertCreditBalance(userId: string, plan: string): Promise<CreditBalance> {
     const periodKey = this.currentPeriodKey(plan);
     const allowance = this.PLAN_CREDITS[plan] ?? 10;
     const existing = await this.getCreditBalance(userId);

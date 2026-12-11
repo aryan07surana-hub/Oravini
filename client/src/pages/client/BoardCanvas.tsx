@@ -12,9 +12,11 @@ import {
 import {
   DEFAULT_SIZE, PLACE_GAP, computeFit, findFreeSpot, MAX_BOARD_TITLE_CHARS, MAX_CONTENT_CHARS, MAX_ITEMS_PER_BOARD, MAX_MEMORY_CHARS, MAX_MESSAGE_CHARS,
   MAX_TITLE_CHARS, SIZE_LIMITS, normalizeUrl, youtubeId, youtubeThumb,
+  boardReadiness, guidedMessage, createSerialQueue, type GuidedFormat,
   type Board, type BoardItem, type BoardLink, type CopilotCard, type ItemKind, type Rect,
 } from "@shared/boards";
 import { BOARDS_CSS } from "./boardsStyles";
+import { BoardGuide } from "./BoardGuide";
 
 // ── Types / constants ────────────────────────────────────────────────────────
 interface ChatMsg { id?: string; role: "user" | "assistant" | "notice"; content: string; cards?: CopilotCard[] }
@@ -27,11 +29,12 @@ const SWATCHES: { key: string | null; bg: string }[] = [
   { key: null, bg: "#ffffff" }, { key: "blue", bg: "#cfe0fb" }, { key: "green", bg: "#c9ebd7" },
   { key: "amber", bg: "#f6e6b0" }, { key: "rose", bg: "#f7cfd5" }, { key: "violet", bg: "#dccff7" },
 ];
-const STARTERS = [
-  "Write 5 hooks from the winners on this board",
-  "Turn my best video into a 30-second script",
-  "Give me 3 content angles for my offer",
-  "Draft captions for a post based on these cards",
+// `needsRef`: the prompt is about the board's references, so with nothing readable it goes to guided recovery instead of the AI.
+const STARTERS: { text: string; needsRef: boolean }[] = [
+  { text: "Write 5 hooks from the winners on this board", needsRef: true },
+  { text: "Turn my best video into a 30-second script", needsRef: true },
+  { text: "Give me 3 content angles for my offer", needsRef: false },
+  { text: "Draft captions for a post based on these cards", needsRef: true },
 ];
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -131,6 +134,9 @@ function useBoardData(boardId: string) {
   const boardPending = useRef<Record<string, string>>({});
   const timer = useRef<any>(null);
   const inflight = useRef(0);
+  const running = useRef(new Set<Promise<void>>());
+  const failedLast = useRef(false);
+  const serial = useRef(createSerialQueue()); // one save batch at a time, so an older batch can never land after a newer one
 
   useEffect(() => {
     let alive = true;
@@ -142,7 +148,7 @@ function useBoardData(boardId: string) {
     return () => { alive = false; };
   }, [boardId]);
 
-  const flush = useCallback(async () => {
+  const flushNow = useCallback(async () => {
     clearTimeout(timer.current);
     const batch = new Map(pending.current); pending.current = new Map();
     const bp = boardPending.current; boardPending.current = {};
@@ -156,9 +162,25 @@ function useBoardData(boardId: string) {
     if (Object.keys(bp).length) jobs.push(apiRequest("PATCH", `/api/boards/${boardId}`, bp).catch(() => { failed = true; boardPending.current = { ...bp, ...boardPending.current }; }));
     await Promise.all(jobs);
     inflight.current--;
+    failedLast.current = failed;
     if (failed) setSave("error");
     else if (!pending.current.size && !inflight.current && !Object.keys(boardPending.current).length) setSave("saved");
   }, [boardId]);
+
+  const flush = useCallback((): Promise<void> => {
+    const p = serial.current(flushNow); running.current.add(p); p.finally(() => running.current.delete(p)); return p;
+  }, [flushNow]);
+
+  /** Resolves true only when every edit made so far is on the server. Used before the guided copilot reads the board. */
+  const ensureSaved = useCallback(async (): Promise<boolean> => {
+    for (let n = 0; n < 4; n++) {
+      await flush();
+      await Promise.all([...running.current]);
+      if (!pending.current.size && !Object.keys(boardPending.current).length) return true;
+      if (failedLast.current) return false;
+    }
+    return false;
+  }, [flush]);
 
   const schedule = useCallback(() => { setSave("saving"); clearTimeout(timer.current); timer.current = setTimeout(flush, 600); }, [flush]);
 
@@ -209,7 +231,7 @@ function useBoardData(boardId: string) {
     try { await apiRequest("DELETE", `/api/boards/${boardId}/links/${id}`); } catch { setLinks(prev); }
   }, [boardId, links]);
 
-  return { data, loadError, board, items, links, save, flush, patchItem, setBoardField, addItem, deleteItem, addLink, deleteLink };
+  return { data, loadError, board, items, links, save, flush, ensureSaved, patchItem, setBoardField, addItem, deleteItem, addLink, deleteLink };
 }
 
 // ── Card view (memoised: only re-renders when its own item/selection changes) ─
@@ -267,10 +289,18 @@ const CardView = memo(function CardView({ item, selected, api }: { item: BoardIt
 });
 
 // ── Copilot panel (own state so typing never re-renders the canvas) ──────────
-function CopilotPanel({ boardId, initial, board, hasVoice, dailyLimit, used0, cardCount, onAdd, onClose }: {
-  boardId: string; initial: ChatMsg[]; board: Board; hasVoice: boolean; dailyLimit: number; used0: number; cardCount: number;
-  onAdd: (c: CopilotCard) => Promise<boolean>; onClose?: () => void;
+function CopilotPanel({ boardId, initial, board, hasVoice, dailyLimit, used0, items, save, ensureSaved, onAdd, onAddReference, onAddContext, onClose }: {
+  boardId: string; initial: ChatMsg[]; board: Board; hasVoice: boolean; dailyLimit: number; used0: number; items: BoardItem[]; save: SaveState;
+  ensureSaved: () => Promise<boolean>; onAdd: (c: CopilotCard) => Promise<boolean>; onAddReference: (k: ItemKind) => void; onAddContext: (id: string, content: string) => void; onClose?: () => void;
 }) {
+  const cardCount = items.length;
+  const readable = useMemo(() => boardReadiness(items).readable, [items]);
+  const itemsRef = useRef(items); itemsRef.current = items;
+  const [guideErr, setGuideErr] = useState<string | null>(null);
+  const [guideOpen, setGuideOpen] = useState(readable === 0);
+  const guideRef = useRef<HTMLDivElement>(null);
+  const revealDraft = useRef(false);
+  const firstScroll = useRef(true);
   const [msgs, setMsgs] = useState<ChatMsg[]>(initial);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -282,20 +312,34 @@ function CopilotPanel({ boardId, initial, board, hasVoice, dailyLimit, used0, ca
   // New answer: show it from its first line. Anything else (your message, typing dots): stay at the bottom.
   useEffect(() => {
     const box = scrollRef.current; if (!box) return;
+    if (guideErr) {
+      const alert = guideRef.current?.querySelector<HTMLElement>(".gd-err[role=alert]");
+      if (alert) alert.scrollIntoView({ block: "center", behavior: "smooth" });
+      return;
+    }
+    if (firstScroll.current) {
+      firstScroll.current = false;
+      if (guideOpen) return;
+    }
     const last = msgs[msgs.length - 1];
     const el = box.querySelector<HTMLElement>("[data-last-ai]");
-    if (!busy && last?.role === "assistant" && el) box.scrollTo({ top: Math.max(0, el.offsetTop - 14), behavior: "smooth" });
+    const top = (n: HTMLElement) => n.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+    // A guided answer: bring the first draft (with its "Add to board" button) into view, not just the start of the reply.
+    const firstDraft = revealDraft.current && el ? el.querySelector<HTMLElement>(".cp-sugcard") : null;
+    if (!busy && last?.role === "assistant" && el) { box.scrollTo({ top: Math.max(0, top(firstDraft ?? el) - 14), behavior: "smooth" }); revealDraft.current = false; }
     else box.scrollTo({ top: box.scrollHeight, behavior: "smooth" });
-  }, [msgs, busy]);
+  }, [msgs, busy, guideErr]);
   useEffect(() => { const t = taRef.current; if (t) { t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 120) + "px"; } }, [text]);
 
-  const send = async (override?: string) => {
+  const send = async (override?: string, guided?: GuidedFormat) => {
     const message = (override ?? text).trim();
     if (!message || busy) return;
-    setText(""); setBusy(true);
+    if (!guided) setText("");
+    setBusy(true);
     setMsgs((m) => [...m, { role: "user", content: message }]);
     try {
-      const r = await apiRequest("POST", `/api/boards/${boardId}/copilot`, { message });
+      const r = await apiRequest("POST", `/api/boards/${boardId}/copilot`, guided ? { message, guided } : { message });
+      if (guided) revealDraft.current = true;
       setMsgs((m) => [...m, { role: "assistant", content: r.reply, cards: r.cards }]);
       if (r.copilot) setUsed(r.copilot.used);
     } catch (e: any) {
@@ -303,6 +347,28 @@ function CopilotPanel({ boardId, initial, board, hasVoice, dailyLimit, used0, ca
       setMsgs((m) => [...m, { role: "notice", content: errMsg(e) }]);
     } finally { setBusy(false); }
   };
+
+  /** Guided draft: make sure the copilot will read what's on screen (pending edits saved), then use the normal copilot route. */
+  const runGuided = async (format: GuidedFormat) => {
+    if (busy) return;
+    setGuideErr(null); setBusy(true);
+    let saved = false;
+    try { saved = await ensureSaved(); } catch { saved = false; }
+    setBusy(false);
+    if (!saved) { setGuideErr("Your latest edits couldn't be saved, so the copilot would read an older version of the board. Check your connection and try again. Nothing was used from your daily limit."); return; }
+    if (boardReadiness(itemsRef.current).readable === 0) { setGuideErr("Add a transcript or notes to at least one reference card first."); return; }
+    await send(guidedMessage(format), format);
+  };
+  const starter = (s: { text: string; needsRef: boolean }) => {
+    if (s.needsRef && readable === 0) {
+      setGuideErr("That prompt writes from your references, and none of your cards has text the copilot can read yet. Paste a transcript or notes into a card below, then generate.");
+      setGuideOpen(true);
+      setTimeout(() => guideRef.current?.scrollIntoView({ block: "start", behavior: "smooth" }), 0);
+      return;
+    }
+    void send(s.text);
+  };
+  const draftsReady = msgs.reduce((n, m) => n + (m.cards?.length ?? 0), 0);
 
   const empty = msgs.length === 0;
   return (
@@ -316,15 +382,20 @@ function CopilotPanel({ boardId, initial, board, hasVoice, dailyLimit, used0, ca
         <span className={`bd-chip ${hasVoice ? "on" : ""}`} title={hasVoice ? "Using your saved brand voice" : "No saved brand voice yet. Add notes under Board memory."}>Your voice <b>{hasVoice ? "on" : board.voice_notes ? "notes" : "off"}</b></span>
         <span className={`bd-chip ${board.offer ? "on" : ""}`}>Your offer <b>{board.offer ? "set" : "not set"}</b></span>
         <span className="bd-chip"><b>{cardCount}</b> {cardCount === 1 ? "card" : "cards"}</span>
+        <span className={`bd-chip ${readable > 0 ? "on" : ""}`} title="Cards with transcript or notes the copilot can read. Links, titles and thumbnails alone don't count."><b>{readable}</b> readable</span>
       </div>
       <div className="cp-scroll" ref={scrollRef}>
-        {empty && (
+        <div ref={guideRef}>
+  <BoardGuide items={items} save={save} busy={busy} limitReached={used >= dailyLimit} draftsReady={draftsReady} error={guideErr}
+        open={guideOpen} onOpenChange={setGuideOpen} onAddReference={onAddReference} onAddContext={onAddContext} onGenerate={runGuided} />
+        </div>
+        {empty && !(guideOpen && readable === 0) && (
           <div className="cp-empty">
             <div className="glyph"><Sparkles size={20} /></div>
             <h4>Write from your board</h4>
             <p>{cardCount === 0 ? "Drop a few cards onto the canvas first, then ask for hooks, scripts, captions or angles. The more of your winners it can read, the better the drafts." : "Ask for hooks, scripts, captions or angles. Drafts come back as cards you can add to the board with one click."}</p>
             <div className="cp-starters">
-              {STARTERS.map((s) => <button key={s} className="cp-starter" onClick={() => send(s)}>{s}</button>)}
+              {STARTERS.map((s) => <button key={s.text} className="cp-starter" onClick={() => starter(s)}>{s.text}</button>)}
             </div>
           </div>
         )}
@@ -695,7 +766,11 @@ function Canvas({ boardId }: { boardId: string }) {
     place(c.kind, { title: c.title, url: c.url ?? null, content: c.content ?? "" } as any, { at: { x: (e.clientX - vp.left - x) / k, y: (e.clientY - vp.top - y) / k } });
   };
 
-  const addFromCopilot = useCallback(async (c: CopilotCard) => !!(await place("text", { title: c.title, content: c.content, color: "ai", w: 340, h: 240 } as any, { focus: false })), [place]);
+  const addFromCopilot = useCallback(async (c: CopilotCard) => {
+    const draft = { title: c.title, content: c.content, color: "ai", w: 340, h: 240 };
+    if (narrow) return !!(await st.addItem({ ...draft, kind: "text", x: 0, y: items.length * 20 }));
+    return !!(await place("text", draft, { focus: false }));
+  }, [narrow, items.length, st.addItem, place]);
 
   // ── derived ──
   const selItem = items.find((i) => i.id === selectedId) ?? null;
@@ -716,7 +791,9 @@ function Canvas({ boardId }: { boardId: string }) {
   if (!st.data || !board) return <div className="bd" style={{ display: "flex", justifyContent: "center", padding: 80 }}><style>{BOARDS_CSS}</style><Loader2 className="animate-spin" size={22} color="#2e78ef" /></div>;
 
   const initialChat: ChatMsg[] = st.data.chat.map((c) => ({ role: c.role === "user" ? "user" : "assistant", content: c.content }));
-  const copilot = <CopilotPanel boardId={boardId} initial={initialChat} board={board} hasVoice={st.data.hasBrandVoice} dailyLimit={st.data.copilot.dailyLimit} used0={st.data.copilot.used} cardCount={items.length} onAdd={addFromCopilot} onClose={narrow ? undefined : () => setPanelOpen(false)} />;
+  const copilot = <CopilotPanel boardId={boardId} initial={initialChat} board={board} hasVoice={st.data.hasBrandVoice} dailyLimit={st.data.copilot.dailyLimit} used0={st.data.copilot.used} items={items} save={st.save} ensureSaved={st.ensureSaved} onAdd={addFromCopilot}
+    onAddReference={(k) => { if (narrow) void st.addItem({ kind: k, x: 0, y: items.length * 20, w: DEFAULT_SIZE[k].w, h: DEFAULT_SIZE[k].h }); else void place(k, {}, { focus: false }); }}
+    onAddContext={(id, content) => st.patchItem(id, { content })} onClose={narrow ? undefined : () => setPanelOpen(false)} />;
   const topBar = (
     <div className="bc-top" data-ui>
       <Link href="/boards"><span className="bd-btn ghost sm" style={{ cursor: "pointer" }}><ArrowLeft size={14} /> Boards</span></Link>

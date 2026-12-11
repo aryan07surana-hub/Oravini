@@ -11,19 +11,28 @@ import {
   MessageSquare, Search, Dna, Flame,
 } from "lucide-react";
 import { useLocation } from "wouter";
+import { TERM_PLANS } from "@shared/pricingV2";
 
 const GOLD = "#2e78ef";
 
+// Live plans come from shared/pricingV2.ts (TERM_PLANS) so names, prices and credits never drift.
+const livePlan = (id: string) => TERM_PLANS.find(p => p.id === id)!;
+const planLabel = (id: string) => { const p = livePlan(id); return p.price === 0 ? `${p.name} — $0` : `${p.name} — $${p.price}/mo`; };
+
 const PLAN_LABELS: Record<string, string> = {
-  free: "Tier 1 — Free",
-  starter: "Tier 2 — $29/mo",
-  growth: "Tier 3 — $59/mo",
-  pro: "Tier 4 — $79/mo",
-  elite: "Tier 5 — Elite",
+  free: planLabel("free"),
+  growth: planLabel("growth"),
+  pro: planLabel("pro"),
+  growth_video: planLabel("growth_video"),
+  elite: "Elite",
 };
 
 const PLAN_MONTHLY: Record<string, number> = {
-  free: 20, starter: 100, growth: 250, pro: 500, elite: 99999,
+  free: livePlan("free").credits,
+  growth: livePlan("growth").credits,
+  pro: livePlan("pro").credits,
+  growth_video: livePlan("growth_video").credits,
+  elite: 99999,
 };
 
 // Full tool credit breakdown
@@ -114,14 +123,23 @@ export default function Credits() {
   const { user } = useAuth();
   const [, navigate] = useLocation();
   const plan = (user as any)?.plan || "free";
-
+  // Elite is authoritatively unlimited: the server skips deduction entirely for elite
+  // (server/storage.ts) and the 99999 allowance is only a sentinel. Display it as unlimited.
+  const isUnlimited = plan === "elite";
   const { data, isLoading } = useQuery<any>({ queryKey: ["/api/credits"] });
 
   const total = data ? data.balance.monthlyCredits + data.balance.bonusCredits : 0;
-  const planAllowance = PLAN_MONTHLY[plan] ?? 20;
+  const hasVideo = !!(user as any)?.hasVideoMarketing;
+  // Price claims only for v2 prepaid accounts (billingModel from /api/credits). Legacy
+  // accounts get the plan name only: their retired price cannot be authoritatively established.
+  const badgeKey = plan === "growth" && hasVideo ? "growth_video" : plan;
+  const NAME_ONLY: Record<string, string> = { free: "Free", starter: "Starter", growth: "Growth", growth_video: "Growth + Video", pro: "Pro", elite: "Elite" };
+  const badgeLabel = data?.billingModel === "v2" ? (PLAN_LABELS[badgeKey] || plan) : (NAME_ONLY[badgeKey] || plan);
+
+  const planAllowance = data?.planAllowance ?? PLAN_MONTHLY[plan] ?? livePlan("free").credits;
   const monthlyUsed = Math.max(0, planAllowance - (data?.balance.monthlyCredits ?? planAllowance));
   const usedPercent = planAllowance > 0 ? Math.min(100, Math.round((monthlyUsed / planAllowance) * 100)) : 0;
-  const periodLabel = plan === "free" ? "today" : "this month";
+  const periodLabel = "this month";
 
   const formatTxType = (type: string) => {
     const map: Record<string, string> = {
@@ -169,7 +187,7 @@ export default function Credits() {
           </div>
         </div>
         <Badge className="text-sm px-3 py-1 bg-zinc-800 text-zinc-300 border border-zinc-700">
-          {PLAN_LABELS[plan] || plan}
+          {badgeLabel}
         </Badge>
       </div>
 
@@ -177,14 +195,14 @@ export default function Credits() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="rounded-2xl p-5 border border-zinc-800 bg-zinc-900/60">
           <p className="text-zinc-400 text-xs uppercase tracking-wider mb-1">Total Available</p>
-          <p className="text-4xl font-bold text-white">{total}</p>
+          <p className="text-4xl font-bold text-white">{isUnlimited ? "Unlimited" : total}</p>
           <p className="text-zinc-500 text-sm mt-1">credits remaining</p>
         </div>
         <div className="rounded-2xl p-5 border bg-zinc-900/60" style={{ borderColor: "rgba(46,120,239,0.3)" }}>
           <p className="text-zinc-400 text-xs uppercase tracking-wider mb-1">Monthly Credits</p>
-          <p className="text-4xl font-bold" style={{ color: GOLD }}>{data?.balance.monthlyCredits ?? 0}</p>
-          <p className="text-zinc-500 text-sm mt-1">of {planAllowance === 99999 ? "∞" : planAllowance} {periodLabel}</p>
-          {planAllowance !== 99999 && (
+          <p className="text-4xl font-bold" style={{ color: GOLD }}>{isUnlimited ? "∞" : (data?.balance.monthlyCredits ?? 0)}</p>
+          <p className="text-zinc-500 text-sm mt-1">{isUnlimited ? "no cap" : `of ${planAllowance === 99999 ? "∞" : planAllowance}`} {periodLabel}</p>
+          {!isUnlimited && planAllowance !== 99999 && (
             <div className="mt-2">
               <Progress value={100 - usedPercent} className="h-1.5 bg-zinc-700" />
               <p className="text-zinc-600 text-[10px] mt-1">{monthlyUsed} used · {data?.balance.monthlyCredits ?? 0} left</p>
@@ -206,7 +224,8 @@ export default function Credits() {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {[
-            { icon: "🔄", title: plan === "free" ? "Daily Reset" : "Monthly Reset", desc: plan === "free" ? "Free plan credits reset every day. Unused credits don't roll over." : "Your plan credits reset every month automatically. Unused credits don't roll over." },
+            { icon: "📅", title: "Prepaid Terms", desc: "One payment covers your whole term (1, 3, 6 or 12 calendar months). Access ends automatically after the last calendar month. No auto-renewal." },
+            { icon: "🔄", title: "Monthly Allowance", desc: "Your allowance resets each calendar month to the amount for your plan. Unused monthly credits don't roll over. Purchased bonus credits are kept." },
             { icon: "⚡", title: "Per Tool Use", desc: "Each time you use an AI tool, credits are deducted based on how heavy the task is." },
             { icon: "🎁", title: "Bonus Credits", desc: "Earn bonus credits through referrals. These stack on top of your monthly allowance." },
             { icon: "👑", title: "Elite = Unlimited", desc: "Elite tier users have unlimited credits — no cap, no restrictions on any tool." },
@@ -222,30 +241,29 @@ export default function Credits() {
         {/* Plan comparison */}
         <div className="rounded-xl overflow-x-auto border border-zinc-800 mt-2">
           <div className="min-w-[400px]">
-          <div className="grid grid-cols-5 text-center text-[10px] font-bold uppercase tracking-wider text-zinc-500 bg-zinc-900 px-4 py-2 border-b border-zinc-800">
+          <div className="grid grid-cols-4 text-center text-[10px] font-bold uppercase tracking-wider text-zinc-500 bg-zinc-900 px-4 py-2 border-b border-zinc-800">
             <span className="text-left">Plan</span>
             <span>Price</span>
             <span>Monthly Credits</span>
-            <span>~Tool Uses</span>
             <span>Best For</span>
           </div>
           {[
-            { plan: "Free",    price: "$0",    credits: 20,    uses: "4-5",   best: "Trying it out",       color: "#71717a", current: plan === "free" },
-            { plan: "Starter", price: "$29/mo", credits: 100,  uses: "15-20", best: "Consistent creators", color: "#5b9bf5", current: plan === "starter" },
-            { plan: "Growth",  price: "$59/mo", credits: 250,  uses: "35-50", best: "Daily creators",      color: GOLD,      current: plan === "growth" },
-            { plan: "Pro",     price: "$79/mo", credits: 500,  uses: "70-100",best: "Heavy users",         color: "#34d399", current: plan === "pro" },
-            { plan: "Elite",   price: "Custom", credits: 99999, uses: "∞",    best: "Done-with-you",       color: GOLD,      current: plan === "elite" },
-          ].map(({ plan: p, price, credits, uses, best, color, current }) => (
-            <div key={p} className={`grid grid-cols-5 text-center text-xs px-4 py-3 border-b border-zinc-800/50 last:border-0 ${current ? "bg-zinc-800/40" : ""}`}>
+            { plan: livePlan("free").name,         price: "$0",                                    credits: livePlan("free").credits,         best: "Trying it out",        color: "#71717a", current: plan === "free" },
+            { plan: livePlan("growth").name,       price: `$${livePlan("growth").price}/mo`,       credits: livePlan("growth").credits,       best: "Consistent creators",  color: GOLD,      current: plan === "growth" && !hasVideo },
+            { plan: livePlan("pro").name,          price: `$${livePlan("pro").price}/mo`,          credits: livePlan("pro").credits,          best: "Heavy users",          color: "#34d399", current: plan === "pro" },
+            { plan: livePlan("growth_video").name, price: `$${livePlan("growth_video").price}/mo`, credits: livePlan("growth_video").credits, best: "Video-first creators", color: "#5b9bf5", current: plan === "growth" && hasVideo },
+            { plan: "Elite",   price: "Custom", credits: 99999, best: "Done-with-you",       color: GOLD,      current: plan === "elite" },
+          ].map(({ plan: p, price, credits, best, color, current }) => (
+            <div key={p} className={`grid grid-cols-4 text-center text-xs px-4 py-3 border-b border-zinc-800/50 last:border-0 ${current ? "bg-zinc-800/40" : ""}`}>
               <span className="text-left font-bold" style={{ color }}>{p} {current && <span className="text-[9px] bg-zinc-700 text-zinc-300 px-1.5 py-0.5 rounded ml-1">You</span>}</span>
               <span className="text-zinc-400">{price}</span>
               <span className="font-bold text-white">{credits === 99999 ? "∞" : credits}</span>
-              <span className="text-zinc-400">{uses}</span>
               <span className="text-zinc-500">{best}</span>
             </div>
           ))}
           </div>
         </div>
+        <p className="text-[11px] text-zinc-500 mt-2">Prices shown are for a 1-month prepaid term. Longer terms (3, 6 or 12 months) are paid once up front; paid plans get bonus monthly credits on longer terms. No auto-renewal.</p>
       </div>
 
       {/* Full tool cost breakdown */}
@@ -327,16 +345,14 @@ export default function Credits() {
       </div>
 
       {/* Upgrade CTA */}
-      {plan !== "pro" && plan !== "elite" && (
+      {plan !== "pro" && plan !== "elite" && !(plan === "growth" && hasVideo) && (
         <div className="rounded-2xl p-5 flex items-center justify-between flex-wrap gap-4" style={{ background: "rgba(46,120,239,0.07)", border: "1px solid rgba(46,120,239,0.25)" }}>
           <div>
             <p className="text-white font-bold">Need more credits?</p>
             <p className="text-zinc-400 text-sm mt-0.5">
-              {plan === "free"
-                ? "Upgrade to Starter for 100 credits/month — 5× more than free."
-                : plan === "starter"
-                ? "Upgrade to Growth for 250 credits/month — 2.5× more than Starter."
-                : "Upgrade to Pro for 500 credits/month — 2× more than Growth."}
+              {plan === "free" || plan === "starter"
+                ? `Upgrade to Growth for ${livePlan("growth").credits} credits/month.`
+                : `Upgrade to Pro for ${livePlan("pro").credits} credits/month.`}
             </p>
           </div>
           <Button className="text-black font-bold shrink-0" style={{ background: GOLD }}

@@ -8,6 +8,7 @@ import {
   MAX_BOARDS_PER_USER, MAX_ITEMS_PER_BOARD, MAX_CONTENT_CHARS, BOARDS_COPILOT_CREDITS, BOARDS_COPILOT_DAILY_LIMIT,
   findFreeSpot, computeFit, DEFAULT_SIZE, POS_LIMIT, FIT_MIN_ZOOM, type Rect,
   buildBoardContext, buildCopilotPrompt, createDailyCap, youtubeId, validateItemInput, COPILOT_CONTEXT_BUDGET,
+  boardReadiness, readableText, guidanceText, createSerialQueue, isReadableSource, guidedMessage, GUIDED_NEEDS_SOURCE_MESSAGE,
   type BoardItem,
 } from "../shared/boards";
 
@@ -53,6 +54,8 @@ async function boot(opts: { callAI?: (s: string, u: string) => Promise<string>; 
     next();
   };
   const store = memStore();
+  const reads = { items: 0 };
+  const li = store.listItems; store.listItems = async (...a) => { reads.items++; return li(...a); };
   const calls: { system: string; user: string }[] = [];
   registerBoardRoutes(app, requireAuth, {
     store, skipBootstrap: true, cap: opts.cap,
@@ -66,7 +69,7 @@ async function boot(opts: { callAI?: (s: string, u: string) => Promise<string>; 
     const r = await fetch(base + path, { method, headers: { "content-type": "application/json", ...(user ? { "x-test-user": user } : {}) }, body: body === undefined || method === "GET" || method === "DELETE" ? undefined : JSON.stringify(body) });
     return { status: r.status, body: (await r.json().catch(() => ({}))) as any };
   };
-  return { call, calls, close: () => { server.closeAllConnections(); server.close(); } };
+  return { call, calls, reads, close: () => { server.closeAllConnections(); server.close(); } };
 }
 
 test("every route requires auth (401)", async () => {
@@ -308,4 +311,136 @@ test("fit: readable minimum zoom; big boards anchor top-left instead of shrinkin
   assert.equal(big.k, FIT_MIN_ZOOM, "capped at the readable minimum");
   assert.ok(big.x <= 56 && big.x > 0 && big.y > 0, "content top-left is in view");
   assert.deepEqual(computeFit([], vp), { x: 410, y: 400, k: 1 });
+});
+
+// ── Guided setup: readiness uses the serializer's rule ───────────────────────
+const card = (o: Partial<BoardItem> & { id: string; kind: BoardItem["kind"] }): BoardItem =>
+  ({ x: 0, y: 0, w: 300, h: 200, z: 0, title: "", url: null, content: "", color: null, ...o });
+
+test("guide: empty board", () => {
+  const r = boardReadiness([]);
+  assert.deepEqual([r.state, r.visible, r.readable, r.needsContext], ["empty", 0, 0, 0]);
+  assert.match(guidanceText(r), /Nothing on the board yet/);
+});
+
+test("guide: two reference links and no notes = 2 visible, 0 readable, each needs context", () => {
+  const items = [
+    card({ id: "a", kind: "video", title: "Winner", url: "https://youtu.be/dQw4w9WgXcQ" }),
+    card({ id: "b", kind: "link", title: "Blog", url: "https://example.com/post" }),
+  ];
+  const r = boardReadiness(items);
+  assert.deepEqual([r.state, r.visible, r.readable, r.needsContext], ["needs-context", 2, 0, 2]);
+  assert.deepEqual(r.cards.map((c) => c.status), ["needs-context", "needs-context"]);
+  assert.match(guidanceText(r), /2 cards on the canvas, but 0 readable sources/);
+});
+
+test("guide: whitespace and a bare link pasted as content are not usable; real text is", () => {
+  assert.equal(readableText("  \n\t "), "");
+  assert.equal(readableText("https://example.com/watch?v=1"), "", "a bare link is a pointer, not a transcript");
+  assert.equal(readableText("see https://example.com for the story"), "see https://example.com for the story");
+  const r = boardReadiness([
+    card({ id: "a", kind: "note", content: "   \n  " }),
+    card({ id: "b", kind: "video", url: "https://youtu.be/dQw4w9WgXcQ", content: "https://youtu.be/dQw4w9WgXcQ" }),
+  ]);
+  assert.equal(r.readable, 0);
+});
+
+test("guide: mixed board counts only readable references; AI drafts are not references", () => {
+  const r = boardReadiness([
+    card({ id: "a", kind: "video", content: "Transcript: three mistakes that cost me clients" }),
+    card({ id: "b", kind: "link", url: "https://example.com" }),
+    card({ id: "c", kind: "text", color: "ai", content: "Hook: stop scrolling" }),
+  ]);
+  assert.deepEqual([r.state, r.visible, r.readable, r.needsContext], ["ready", 3, 1, 1]);
+  assert.deepEqual(r.cards.map((c) => c.status), ["ready", "needs-context", "draft"]);
+  assert.match(guidanceText(r), /3 cards on the canvas, 1 readable source, 1 still without text/);
+});
+
+test("guide: the prompt provenance matches the readiness rule (what the model is shown is what the guide counts)", () => {
+  const items = [
+    card({ id: "a", kind: "video", title: "Winner", url: "https://youtu.be/dQw4w9WgXcQ", content: "   " }),
+    card({ id: "b", kind: "note", title: "My notes", content: "Lead with the result, then the story." }),
+  ];
+  const p = buildCopilotPrompt({ board: { title: "T", audience: "", offer: "", voice_notes: "" }, items, history: [], message: guidedMessage("hooks"), guided: "hooks" });
+  assert.match(p.user, /GUIDED REQUEST \(hooks\): 1 of 1 readable reference cards are included below \(2 cards on the board\)/);
+  assert.match(p.user, /Lead with the result/);
+  assert.doesNotMatch(p.user, /<<<CARD id=a /, "guided: a link/video card with only url/title/whitespace is not serialized");
+  const plain = buildCopilotPrompt({ board: { title: "T", audience: "", offer: "", voice_notes: "" }, items, history: [], message: "hi" }).user;
+  assert.equal(plain.split("<<<CARD id=a ")[1].split("<<<END CARD>>>")[0].split(">>>\n")[1].trim(), "", "plain chat (unchanged): serialized with an empty body, no transcript");
+  assert.equal(boardReadiness(items).readable, 1);
+  // plain chat prompts are unchanged: no guided line
+  assert.doesNotMatch(buildCopilotPrompt({ board: { title: "T", audience: "", offer: "", voice_notes: "" }, items, history: [], message: "hi" }).user, /GUIDED REQUEST/);
+});
+
+test("guided copilot route: needs readable text (422, no AI call, daily cap untouched); plain chat still works; ready board passes", async () => {
+  const t = await boot();
+  const b = (await t.call("u", "POST", "/api/boards", { title: "G" })).body.board;
+  const base = `/api/boards/${b.id}`;
+  const empty = await t.call("u", "POST", `${base}/copilot`, { message: guidedMessage("hooks"), guided: "hooks" });
+  assert.equal(empty.status, 422); assert.equal(empty.body.message, GUIDED_NEEDS_SOURCE_MESSAGE);
+  await t.call("u", "POST", `${base}/items`, { kind: "video", title: "W", url: "https://youtu.be/dQw4w9WgXcQ", content: "  " });
+  await t.call("u", "POST", `${base}/items`, { kind: "link", url: "https://example.com", content: "https://example.com" });
+  const linksOnly = await t.call("u", "POST", `${base}/copilot`, { message: guidedMessage("script"), guided: "script" });
+  assert.equal(linksOnly.status, 422); assert.equal(linksOnly.body.visible, 2);
+  assert.equal(t.calls.length, 0, "no AI call for a refused guided request");
+  assert.equal((await t.call("u", "GET", base)).body.copilot.used, 0, "refusal does not use a daily message");
+  const chat = await t.call("u", "POST", `${base}/copilot`, { message: "general question" });
+  assert.equal(chat.status, 200, "general chat is preserved on a link-only board");
+  assert.equal((await t.call("u", "POST", `${base}/copilot`, { message: "x", guided: "bogus" })).status, 400);
+  await t.call("u", "POST", `${base}/items`, { kind: "note", content: "Real notes the copilot can read." });
+  const ok = await t.call("u", "POST", `${base}/copilot`, { message: guidedMessage("hooks"), guided: "hooks" });
+  assert.equal(ok.status, 200); assert.equal(ok.body.context.readable, 1);
+  assert.equal(ok.body.copilot.credits, 0);
+  assert.equal((await t.call("u", "GET", base)).body.items.length, 3, "drafts are only suggestions: nothing added to the canvas");
+  t.close();
+});
+
+test("guided prompt: only usable sources are serialized before budgeting; counts match what the model sees; plain chat unchanged", async () => {
+  const t = await boot();
+  const b = (await t.call("u", "POST", "/api/boards", { title: "Budget" })).body.board;
+  const base = `/api/boards/${b.id}`;
+  await t.call("u", "POST", `${base}/items`, { kind: "text", color: "ai", title: "Old draft", content: "AI-DRAFT-SECRET hook" });
+  await t.call("u", "POST", `${base}/items`, { kind: "video", title: "Bare", url: "https://youtu.be/dQw4w9WgXcQ", content: "https://example.com/BARE-LINK-CONTENT" });
+  for (let i = 0; i < 12; i++) await t.call("u", "POST", `${base}/items`, { kind: "note", title: `N${i}`, content: `SRC${i} ` + "x".repeat(3900) });
+  const g = await t.call("u", "POST", `${base}/copilot`, { message: guidedMessage("hooks"), guided: "hooks" });
+  assert.equal(g.status, 200);
+  const user = t.calls[t.calls.length - 1].user;
+  assert.doesNotMatch(user, /AI-DRAFT-SECRET/); assert.doesNotMatch(user, /BARE-LINK-CONTENT/);
+  assert.ok(g.body.context.cardsIncluded < 12, "budget truncates readable sources");
+  assert.equal(g.body.context.readable, g.body.context.cardsIncluded, "reported readable count = readable sources actually serialized");
+  assert.equal(g.body.context.readableTotal, 12);
+  assert.equal((user.match(/<<<CARD id=/g) ?? []).length, g.body.context.cardsIncluded);
+  assert.match(user, new RegExp(`${g.body.context.cardsIncluded} of 12 readable reference cards are included below \\(14 cards on the board\\)`));
+  t.close();
+});
+
+test("guided route reads items once (one snapshot for guard and prompt); plain chat still includes every card as before", async () => {
+  const t = await boot();
+  const b = (await t.call("u", "POST", "/api/boards", { title: "Snap" })).body.board;
+  const base = `/api/boards/${b.id}`;
+  await t.call("u", "POST", `${base}/items`, { kind: "note", content: "usable notes" });
+  await t.call("u", "POST", `${base}/items`, { kind: "text", color: "ai", title: "Draft", content: "PLAIN-CHAT-SEES-DRAFT" });
+  t.reads.items = 0;
+  assert.equal((await t.call("u", "POST", `${base}/copilot`, { message: guidedMessage("script"), guided: "script" })).status, 200);
+  assert.equal(t.reads.items, 1);
+  t.reads.items = 0;
+  await t.call("u", "POST", `${base}/copilot`, { message: "plain" });
+  assert.equal(t.reads.items, 1);
+  assert.match(t.calls[t.calls.length - 1].user, /PLAIN-CHAT-SEES-DRAFT/);
+  assert.equal(isReadableSource({ content: "x", color: "ai" }), false);
+  t.close();
+});
+
+test("serial queue: batches never overlap, run in submit order, and a failure doesn't block the next", async () => {
+  const q = createSerialQueue();
+  const log: string[] = []; let running = 0, maxRunning = 0;
+  const task = (name: string, ms: number, fail = false) => () => (async () => {
+    running++; maxRunning = Math.max(maxRunning, running); log.push(`start ${name}`);
+    await new Promise((r) => setTimeout(r, ms)); running--; log.push(`end ${name}`);
+    if (fail) throw new Error("boom");
+  })();
+  const older = q(task("older", 30, true)); const newer = q(task("newer", 1));
+  await assert.rejects(older); await newer;
+  assert.equal(maxRunning, 1);
+  assert.deepEqual(log, ["start older", "end older", "start newer", "end newer"], "newest write is last");
 });

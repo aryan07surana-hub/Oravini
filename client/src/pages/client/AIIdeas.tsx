@@ -2,6 +2,10 @@ import { useState, useMemo, useEffect, useRef } from "react";
 import { PageTourButton } from "@/components/ui/TourGuide";
 import CreditCostBadge from "@/components/CreditCostBadge";
 import ClientLayout from "@/components/layout/ClientLayout";
+import { useLocation, useSearch } from "wouter";
+import ContentIdeasTabs from "@/components/creator/ContentIdeasTabs";
+import PostNextView from "@/components/creator/PostNextView";
+import { CreatorNavContext, type CreatorNav } from "@/lib/creatorApi";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { useAuth } from "@/hooks/use-auth";
 import { Card, CardContent } from "@/components/ui/card";
@@ -972,7 +976,7 @@ const SURVEY_PLATFORM_MAP: Record<string, "instagram" | "youtube" | "linkedin" |
   "Threads": "twitter",
 };
 
-export default function AIIdeas() {
+function AIIdeasGenerator() {
   const { toast } = useToast();
   const { user: meData } = useAuth();
 
@@ -1218,6 +1222,8 @@ export default function AIIdeas() {
               <PageTourButton pageKey="ai-ideas" />
             </div>
           </div>
+
+          <ContentIdeasTabs tab="generate" />
 
           {creditError && <CreditErrorBanner message={creditError} />}
 
@@ -2018,6 +2024,27 @@ export default function AIIdeas() {
         />
       )}
     </ErrorBoundary>
+    </ClientLayout>
+  );
+}
+
+/** Content Ideas: the existing generator, plus Post Next as a second tab (`?tab=post-next[&draft=id]`). */
+export default function AIIdeas() {
+  const [, setLocation] = useLocation();
+  const search = useSearch();
+  const params = new URLSearchParams(search);
+  const nav = useMemo<CreatorNav>(() => ({ go: (p) => setLocation(p), draftId: () => new URLSearchParams(search).get("draft") }), [setLocation, search]);
+  if (params.get("tab") !== "post-next") return <AIIdeasGenerator />;
+  return (
+    <ClientLayout>
+      <CreatorNavContext.Provider value={nav}>
+        <div className="min-h-screen bg-background">
+          <div className="max-w-6xl mx-auto px-6 py-8 space-y-5">
+            <ContentIdeasTabs tab="post-next" />
+            <PostNextView />
+          </div>
+        </div>
+      </CreatorNavContext.Provider>
     </ClientLayout>
   );
 }

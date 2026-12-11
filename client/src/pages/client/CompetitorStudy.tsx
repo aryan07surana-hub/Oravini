@@ -1,4 +1,5 @@
-import { useState, useEffect, createContext, useContext, useCallback } from "react";
+import { useState, useEffect, useMemo, createContext, useContext, useCallback } from "react";
+import { useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { AiRefineButton } from "@/components/ui/AiRefineButton";
 import CreditCostBadge from "@/components/CreditCostBadge";
@@ -8,6 +9,8 @@ import ContentDnaSection from "@/components/competitor/ContentDnaSection";
 import ViralityTester from "@/pages/client/ViralityTester";
 import CompetitorWatchlist from "@/pages/client/CompetitorWatchlist";
 import ClientLayout from "@/components/layout/ClientLayout";
+import BreakoutsSection from "@/components/creator/BreakoutsSection";
+import { CreatorNavContext } from "@/lib/creatorApi";
 import AdminLayout from "@/components/layout/AdminLayout";
 import { useAuth } from "@/hooks/use-auth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -5275,6 +5278,9 @@ export default function CompetitorStudy({ useAdmin = false }: { useAdmin?: boole
     qc.invalidateQueries({ queryKey: ["/api/competitor/ideas"] });
   };
 
+  const [, navigate] = useLocation();
+  const creatorNav = useMemo(() => ({ go: (p: string) => navigate(p), draftId: () => null }), [navigate]);
+
   const ctxValue: CompetitorCtxValue = { setActiveSection, setPrefilledHandle, addIdeaToPipeline };
 
   return (
@@ -5342,6 +5348,11 @@ export default function CompetitorStudy({ useAdmin = false }: { useAdmin?: boole
             <PageTourButton pageKey="competitor" />
           </div>
         </div>
+
+        {/* Breakouts this week (same-age, source-backed) lead the home view */}
+        {!activeSection && !useAdmin && (
+          <CreatorNavContext.Provider value={creatorNav}><BreakoutsSection /></CreatorNavContext.Provider>
+        )}
 
         {/* Dashboard — command center (home) */}
         {!activeSection && <DashboardSection />}

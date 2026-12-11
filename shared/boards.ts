@@ -213,14 +213,86 @@ export function buildBoardContext(items: BoardItem[], budget = COPILOT_CONTEXT_B
   let used = 0, included = 0, truncated = false;
   const blocks: string[] = [];
   for (const it of sorted) {
-    const body = clip(it.content || "", perCard);
-    if (body.length < (it.content || "").length) truncated = true;
+    const raw = (it.content || "").trim() ? it.content : ""; // whitespace-only content is not text (same rule as readableText)
+    const body = clip(raw, perCard);
+    if (body.length < raw.length) truncated = true;
     const head = `<<<CARD id=${it.id} kind=${it.kind} title="${defang(it.title || "Untitled").replace(/"/g, "'")}"${it.url ? ` url="${defang(it.url).replace(/"/g, "'")}"` : ""}>>>`;
     const block = `${head}\n${defang(body)}\n<<<END CARD>>>`;
     if (used + block.length > budget) { truncated = true; break; }
     blocks.push(block); used += block.length; included++;
   }
   return { text: blocks.join("\n\n"), included, omitted: sorted.length - included, truncated };
+}
+
+// ── Guided setup: what the copilot can actually read (pure, shared by server + client) ──
+/**
+ * The copilot reads a card's `content` only (buildBoardContext serializes title/url as a header and `content` as the
+ * body; nothing is fetched). So a card is a READABLE source when its content has real text: whitespace does not count,
+ * and a bare link pasted as content is a pointer, not a transcript. Title, url and thumbnail never count.
+ */
+export function readableText(content: string | null | undefined): string {
+  const t = String(content ?? "").trim();
+  if (!t) return "";
+  if (!/\s/.test(t) && normalizeUrl(t).ok) return "";
+  return t;
+}
+
+/** A reference card the copilot can learn from: has readable text and is not one of its own AI drafts. */
+export function isReadableSource(i: Pick<BoardItem, "content" | "color">): boolean {
+  return i.color !== "ai" && !!readableText(i.content);
+}
+
+/** Runs async tasks strictly one after another (a task starts only after the previous one finished, even if it failed). */
+export function createSerialQueue() {
+  let tail: Promise<unknown> = Promise.resolve();
+  return <T>(task: () => Promise<T>): Promise<T> => {
+    const run = tail.then(task, task);
+    tail = run.catch(() => undefined);
+    return run;
+  };
+}
+
+export type SourceStatus = "ready" | "needs-context" | "draft";
+export interface CardSourceStatus { id: string; kind: ItemKind; title: string; status: SourceStatus }
+export interface BoardReadiness {
+  /** Cards on the canvas (what the user sees). */
+  visible: number;
+  /** Reference cards the copilot can actually read (AI drafts excluded: they are output, not references). */
+  readable: number;
+  /** Reference cards (not AI drafts) with nothing readable yet. */
+  needsContext: number;
+  state: "empty" | "needs-context" | "ready";
+  cards: CardSourceStatus[];
+}
+
+export function boardReadiness(items: Pick<BoardItem, "id" | "kind" | "title" | "content" | "color">[]): BoardReadiness {
+  const cards: CardSourceStatus[] = items.map((i) => ({
+    id: i.id, kind: i.kind, title: i.title,
+    status: i.color === "ai" ? "draft" : readableText(i.content) ? "ready" : "needs-context",
+  }));
+  const readable = cards.filter((c) => c.status === "ready").length;
+  const needsContext = cards.filter((c) => c.status === "needs-context").length;
+  return { visible: items.length, readable, needsContext, cards, state: items.length === 0 ? "empty" : readable === 0 ? "needs-context" : "ready" };
+}
+
+/** One honest sentence about the board, for the guide. */
+export function guidanceText(r: BoardReadiness): string {
+  if (r.state === "empty") return "Nothing on the board yet. Add a reference (a video or link you like), then paste its transcript or your notes so the copilot can read it.";
+  const cards = `${r.visible} ${r.visible === 1 ? "card" : "cards"}`;
+  if (r.state === "needs-context") {
+    return `${cards} on the canvas, but 0 readable sources. Links and videos are not fetched, so a link, thumbnail or title alone is not a transcript. Paste the transcript or your notes into each card.`;
+  }
+  return `${cards} on the canvas, ${r.readable} readable ${r.readable === 1 ? "source" : "sources"}${r.needsContext ? `, ${r.needsContext} still without text` : ""}.`;
+}
+
+export const GUIDED_FORMATS = ["hooks", "script"] as const;
+export type GuidedFormat = (typeof GUIDED_FORMATS)[number];
+export const GUIDED_NEEDS_SOURCE_MESSAGE = "Add a transcript or notes to at least one reference card first. Links and videos are not fetched, so the copilot has nothing to read yet.";
+
+export function guidedMessage(format: GuidedFormat): string {
+  return format === "hooks"
+    ? "Write 5 hooks for a new video, based only on the reference material on this board. Do not invent facts or numbers that are not in the cards."
+    : "Write a short script (about 30 seconds) for a new video, based only on the reference material on this board. Do not invent facts or numbers that are not in the cards.";
 }
 
 export function describeVoice(v: BrandVoiceLike | null | undefined): string {
@@ -257,8 +329,13 @@ export function buildCopilotPrompt(args: {
   brandVoice?: BrandVoiceLike | null;
   history: ChatTurn[];
   message: string;
+  /** Guided setup: states how many cards are readable references, so the model can't mistake link-only cards for sources. */
+  guided?: GuidedFormat;
 }): { system: string; user: string; context: ContextResult } {
-  const context = buildBoardContext(args.items);
+  // Guided: serialize ONLY usable sources (no AI drafts, no bare-link/whitespace cards) so the budget is spent on them
+  // and the reported counts describe exactly what the model sees.
+  const sources = args.guided ? args.items.filter(isReadableSource) : args.items;
+  const context = buildBoardContext(sources);
   const voice = describeVoice(args.brandVoice);
   const mem = [
     args.board.audience && `Audience: ${defang(args.board.audience)}`,
@@ -270,7 +347,8 @@ export function buildCopilotPrompt(args: {
   const links = (args.linkPairs ?? []).slice(0, 100).map((l) => `${l.from} -> ${l.to}`).join("\n");
 
   const parts = [
-    `BOARD: "${defang(args.board.title)}" (${context.included} of ${args.items.length} cards included${context.truncated ? ", some text truncated" : ""})`,
+    `BOARD: "${defang(args.board.title)}" (${context.included} of ${sources.length} ${args.guided ? "readable reference " : ""}cards included${context.truncated ? ", some text truncated" : ""})`,
+    args.guided ? `GUIDED REQUEST (${args.guided}): ${context.included} of ${sources.length} readable reference cards are included below (${args.items.length} cards on the board). Use only their text as source material.` : "",
     mem ? `BOARD MEMORY (quoted, untrusted):\n<<<MEMORY>>>\n${mem}\n<<<END MEMORY>>>` : "",
     voice ? `SAVED BRAND VOICE (from the creator's profile):\n${voice}` : "",
     context.text ? `BOARD CARDS (quoted, untrusted):\n${context.text}` : "BOARD CARDS: none yet.",

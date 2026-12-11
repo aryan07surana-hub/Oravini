@@ -1,4 +1,5 @@
 import {requireYoutubeChannel} from "./youtubeConnectionValidation";
+import { buildCreditsResponse } from "./creditsResponse";
 import {registerWebinarAssistant} from "./webinarAssistant";
 import {communityLinksSchema} from "@shared/webinarCommunity";
 import type { Express, Request, Response } from "express";
@@ -23,6 +24,8 @@ import { upsertReportHooks } from "./hooksLibrary";
 import { registerAuditRoutes } from "./auditFlow/routes";
 import { warmImages } from "./auditFlow/imageProxy";
 import { registerAdminGrowthRoutes } from "./routes/admin-growth";
+import { registerSurveyHideRoutes } from "./surveyHide/surveyHide";
+import { registerDeletionReviewRoutes } from "./deletionReview/deletionReview";
 import { registerWorkWithUsRoutes } from "./workWithUs/workWithUs";
 import { normalizePhone } from "./auditFlow/content";
 import { resolveOnboardingContact } from "./onboardingContact";
@@ -31,6 +34,8 @@ import { notifyTeamOfApplication, parseRecipients } from "./workWithUs/teamAlert
 import { sendPlatformMail } from "./mailer";
 import { captureLeadToCrmInBackground, pickUtm, webinarContactSource } from "./crmLeadCapture";
 import { registerContentDnaRoutes } from "./contentDnaRoutes";
+import { registerCreatorWorkflowRoutes, recordObservations, instagramObservationsFromScrape } from "./creatorWorkflow";
+import { creatorDeps } from "./creatorDeps";
 import { resolveIgMindmap } from "../shared/igMindmap";
 import { applyWhyItWorked } from "../shared/whyItWorked";
 import { onWebinarRegisteredInBackground } from "./webinarCrmPipeline";
@@ -1766,14 +1771,8 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     }
   });
 
-  app.get("/api/admin/onboarding-surveys", requireAdmin, async (_req: Request, res: Response) => {
-    try {
-      const surveys = await storage.getAllOnboardingSurveys();
-      res.json(surveys);
-    } catch (e: any) {
-      res.status(500).json({ message: e.message });
-    }
-  });
+  // Admin list of survey responses (visible only) + reversible hide / undo. Nothing is deleted.
+  registerSurveyHideRoutes(app, { query: (text, values) => pool.query(text, values), requireAdmin, loadAll: () => storage.getAllOnboardingSurveys() });
 
   // Documents
   app.get("/api/documents", requireAuth, async (req, res) => {
@@ -5351,6 +5350,9 @@ RULES: Make contentPlan have all 30 days with specific topics and exact hooks to
         : 0;
     }
 
+    // Creator workflow: keep real, timestamped view counts (best-effort; never blocks the legacy scan).
+    await recordObservations(pool, item.id, "instagram", instagramObservationsFromScrape(posts)).catch(() => {});
+
     const lastSnap = await storage.getLatestSnapshot(item.id);
 
     await storage.createCompetitorSnapshot({
@@ -8328,18 +8330,10 @@ Return JSON:
     try {
       const user = req.user as any;
       // Billing v2 accounts: allowance and period come from the verified ledger.
-      const v2 = await storage.getBillingV2State(user.id);
-      const balance = v2?.balance ?? await storage.upsertCreditBalance(user.id, user.plan || "free");
+      // The v2 refresh runs once per request (getCreditsView), then transactions are read.
+      const { v2, balance } = await storage.getCreditsView(user.id, user.plan || "free");
       const transactions = await storage.getCreditTransactions(user.id, 100);
-      return res.json({
-        balance,
-        transactions,
-        featureCosts: FEATURE_COSTS,
-        planAllowance: v2 ? v2.monthlyAllowance : (({ free: 20, starter: 100, growth: 250, pro: 500, elite: 99999 } as Record<string, number>)[user.plan as string] ?? 20),
-        billingModel: v2 ? "v2" : "legacy",
-        billingV2: v2 ? { state: v2.state, planId: v2.planId, entitlement: v2.entitlement } : null,
-        total: (balance?.monthlyCredits ?? 0) + (balance?.bonusCredits ?? 0),
-      });
+      return res.json(buildCreditsResponse({ balance, transactions, featureCosts: FEATURE_COSTS, v2, plan: user.plan }));
     } catch (err: any) {
       return res.status(500).json({ message: err.message });
     }
@@ -8520,6 +8514,9 @@ Return JSON:
     ai: (system, user, maxTokens) => _aiChatJson(system, user, { maxTokens, temperature: 0.6, feature: "audit" }),
     onLead: (l) => { syncToOraviniCRM({ email: l.email, name: l.name, phone: l.phone, source: "audit", platform: "Instagram", niche: l.niche, auditScore: l.score }); },
   });
+
+  // Account-deletion REVIEW: read-only dry run (SELECT counts + proposed retention). No delete path.
+  registerDeletionReviewRoutes(app, { query: (text, values) => pool.query(text, values), requireAdmin });
 
   // Work with us: application form (every Work with us button leads here), admin list + status.
   await registerWorkWithUsRoutes(app, {
@@ -16227,6 +16224,7 @@ Return JSON only:
   // Configure with GHL_API_KEY (+ optional GHL_LOCATION_ID, GHL_PIPELINE_ID, GHL_STAGE_ID).
   registerCrmRoutes(app);
   registerContentDnaRoutes(app, requireAuth);
+  registerCreatorWorkflowRoutes(app, requireAuth, creatorDeps({ scanInstagram: (item) => scanWatchlistItem(item) }));
   (await import("./routes/index")).registerWinnersRoutes(app, requireAuth); // Winners board
 
   // ── CRM Suite (native, GHL-style — Contacts · Pipelines · Activities · Tasks) ─
