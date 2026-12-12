@@ -4,6 +4,7 @@ export { registerVideoHostingRoutes } from "./video-hosting";
 export { registerWebinarPanelistRoutes } from "./webinar-panelists";
 export { registerWebinarBreakoutRoutes } from "./webinar-breakout";
 export { registerWebinarEmailRoutes } from "./webinar-emails";
+export { registerWebinarCloserRoutes } from "./webinar-closer";
 export { registerWebinarSurveyRoutes } from "./webinar-surveys";
 export { registerWebinarTemplateRoutes } from "./webinar-templates";
 export { registerWebinarCaptionRoutes } from "./webinar-captions";

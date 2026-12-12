@@ -113,6 +113,7 @@ const V_FormsCRM = withToolVideo(FormsCRM, "aicrm");
 const V_WebinarFunnelNew = withToolVideo(WebinarFunnelNew, ["webinar", "ytlive"]);
 const V_WebinarAssistantPage = withToolVideo(WebinarAssistantPage, ["webinar", "ytlive"]);
 const V_WebinarFunnelRegistrations = withToolVideo(WebinarFunnelRegistrations, ["webinar", "ytlive"]);
+const V_WebinarCloserReview = withToolVideo(WebinarCloserReview, ["webinar", "ytlive"]);
 const V_WebinarAnalytics = withToolVideo(WebinarAnalytics, "live");
 const V_ClientVideoMarketing = withToolVideo(ClientVideoMarketing, "video");
 const V_TrackingHome = withToolVideo(TrackingHome, "tracking");
@@ -125,6 +126,7 @@ function WebinarFunnelNew() {
   return advanced ? <WebinarFunnelEditor id="new" /> : <WebinarSetupWizard />;
 }
 import WebinarFunnelRegistrations from "@/pages/client/WebinarFunnelRegistrations";
+import WebinarCloserReview from "@/pages/client/WebinarCloserReview";
 
 import ClientDashboard from "@/pages/client/Dashboard";
 import ClientDocuments from "@/pages/client/Documents";
@@ -536,6 +538,7 @@ function AppRoutes() {
       <Route path="/tools/forms">{() => <Guard component={V_FormsHub} />}</Route>
       <Route path="/tools/webinars/assistant">{() => <Guard component={V_WebinarAssistantPage}/>}</Route>
       <Route path="/tools/webinars/:id/registrations">{(p) => <Guard component={V_WebinarFunnelRegistrations} id={p.id} />}</Route>
+      <Route path="/tools/webinars/:id/follow-ups">{(p) => <Guard component={V_WebinarCloserReview} id={p.id} />}</Route>
       <Route path="/tools/webinars/new">{() => <Guard component={V_WebinarFunnelNew} />}</Route>
       <Route path="/tools/webinars/:id/setup">{(p) => <Guard component={WebinarSetupWizard} id={p.id} />}</Route>
       <Route path="/tools/webinars/:id">{(p) => <Guard component={WebinarFunnelEditor} id={p.id} />}</Route>

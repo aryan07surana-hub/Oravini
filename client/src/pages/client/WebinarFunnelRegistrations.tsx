@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import ClientLayout from "@/components/webinar-funnel/WebinarWorkspaceLayout";
 import { formatIST } from "@shared/webinarFunnel";
-import { Download, Users, Search } from "lucide-react";
+import { Download, Users, Search, Sparkles } from "lucide-react";
 import type { WebinarFunnelRow } from "./WebinarFunnels";
 import { funnelDisplayStatus } from "@/components/webinar-funnel/eventTime";
 import { BackLink, EmptyState, ErrorState, PageHeader, Skeleton, StatTile, StatusBadge, btn, focusRing } from "@/components/webinar-funnel/ui";
@@ -65,14 +65,23 @@ export default function WebinarFunnelRegistrations({ id }: { id: string }) {
           ) : " "}
           title="Registrations"
           actions={
-            <button
-              data-testid="btn-export-csv"
-              onClick={exportCSV}
-              disabled={rows.length === 0}
-              className={btn("secondary", "md")}
-            >
-              <Download className="w-4 h-4" /> Export CSV
-            </button>
+            <>
+              <button
+                data-testid="btn-ai-followups"
+                onClick={() => navigate(`/tools/webinars/${id}/follow-ups`)}
+                className={btn("secondary", "md")}
+              >
+                <Sparkles className="w-4 h-4" /> AI follow-ups
+              </button>
+              <button
+                data-testid="btn-export-csv"
+                onClick={exportCSV}
+                disabled={rows.length === 0}
+                className={btn("secondary", "md")}
+              >
+                <Download className="w-4 h-4" /> Export CSV
+              </button>
+            </>
           }
         />
 

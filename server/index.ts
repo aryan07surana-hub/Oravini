@@ -35,6 +35,7 @@ import { startCronJobs } from "./cron";
 import { startWebinarEmailScheduler } from "./jobs/webinar-email-scheduler";
 import { startWebinarFunnelReminderJob } from "./webinarFunnelEmail";
 import { startWebinarFunnelFollowupJob } from "./webinarFunnelFollowup";
+import { startWebinarCloserJob } from "./webinarCloser";
 import { startSchedulingCronJobs } from "./schedulingCron";
 import { startRtmpServer } from "./rtmp";
 import { applySecurityMiddleware, getSecureSessionConfig, checkAccountLockout, recordFailedLogin, clearFailedLogins } from "./security";
@@ -1578,6 +1579,7 @@ async function runMigrations() {
     startWebinarEmailScheduler();
     startWebinarFunnelReminderJob();
     startWebinarFunnelFollowupJob();
+    startWebinarCloserJob();
     startSchedulingCronJobs();
     startPublishingWorker({ query: (text, values) => pool.query(text, values) });
   });

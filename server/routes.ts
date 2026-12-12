@@ -13,6 +13,7 @@ import { registerWebinarPollRoutes, registerWebinarSeriesRoutes, registerVideoHo
 import { registerWebinarPollRoutes, registerWebinarSeriesRoutes, registerVideoHostingRoutes, registerWebinarPanelistRoutes, registerWebinarBreakoutRoutes, registerWebinarEmailRoutes, registerWebinarSurveyRoutes, registerWebinarTemplateRoutes, registerWebinarCaptionRoutes, registerWebinarBackstageRoutes, registerWebinarAdvancedRoutes, registerCrmRoutes, registerCrmSuiteRoutes, bootstrapCrmSuite, registerCrmPublicApi, bootstrapCrmPublicApi, registerDialerRoutes, startSequenceRunner, registerPlatformChatRoutes, registerAdminOverviewRoutes, registerSuperAdminDocumentRoutes, registerActivityRoutes, registerAdCopyRoutes } from "./routes/index";
 import { registerWebinarPollRoutes, registerWebinarSeriesRoutes, registerVideoHostingRoutes, registerWebinarPanelistRoutes, registerWebinarBreakoutRoutes, registerWebinarEmailRoutes, registerWebinarSurveyRoutes, registerWebinarTemplateRoutes, registerWebinarCaptionRoutes, registerWebinarBackstageRoutes, registerWebinarAdvancedRoutes, registerCrmRoutes, registerCrmSuiteRoutes, bootstrapCrmSuite, registerCrmPublicApi, bootstrapCrmPublicApi, registerDialerRoutes, startSequenceRunner, registerPlatformChatRoutes, registerAdminOverviewRoutes, registerSuperAdminDocumentRoutes, registerActivityRoutes } from "./routes/index";
 import { registerBoardRoutes } from "./routes/index";
+import { registerWebinarCloserRoutes } from "./routes/index";
 import nodemailer from "nodemailer";
 import { sendPlatformMail, sendPlatformMailInBackground } from "./mailer";
 import multer from "multer";
@@ -16214,6 +16215,7 @@ Return JSON only:
   registerWebinarPanelistRoutes(app, requireAuth);
   registerWebinarBreakoutRoutes(app, requireAuth);
   registerWebinarEmailRoutes(app, requireAuth);
+  registerWebinarCloserRoutes(app, requireAuth);
   registerWebinarSurveyRoutes(app, requireAuth);
   registerWebinarTemplateRoutes(app, requireAuth);
   registerWebinarCaptionRoutes(app, requireAuth);
