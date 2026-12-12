@@ -17,6 +17,8 @@ export const SPA_ROUTES: string[] = [
   "/admin/ai-ideas",
   "/admin/ai-video-planner",
   "/admin/all-clients",
+  "/admin/users",
+  "/admin/signups",
   "/admin/analytics",
   "/admin/chat",
   "/admin/churn",

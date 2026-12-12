@@ -13,7 +13,7 @@ import {
 import {
   LayoutDashboard, Users, MessageSquare, Settings,
   LogOut, ChevronRight, Menu, X, Zap, ClipboardList, Users2, Mail, TrendingDown, Gift, Star, Flame, BarChart3, BarChart2, Rocket, LineChart, Layers, CalendarCheck, Contact, Thermometer,
-  ShieldAlert,
+  ShieldAlert, CalendarDays,
 } from "lucide-react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -21,7 +21,8 @@ import { useQuery } from "@tanstack/react-query";
 const mainNavItems = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/clients", label: "Elite Members", icon: Users },
-  { href: "/admin/all-clients", label: "All Clients", icon: Contact },
+  { href: "/admin/users", label: "Users", icon: Contact },
+  { href: "/admin/signups", label: "Signups", icon: CalendarDays },
   { href: "/admin/lead-heatmap", label: "Lead Heat Map", icon: Thermometer },
   { href: "/admin/work-with-us", label: "Work With Us", icon: Users },
   { href: "/admin/responses", label: "Survey Responses", icon: ClipboardList },

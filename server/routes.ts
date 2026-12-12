@@ -24,6 +24,7 @@ import { upsertReportHooks } from "./hooksLibrary";
 import { registerAuditRoutes } from "./auditFlow/routes";
 import { warmImages } from "./auditFlow/imageProxy";
 import { registerAdminGrowthRoutes } from "./routes/admin-growth";
+import { registerUsersDirectoryRoutes } from "./usersDirectory/usersDirectory";
 import { registerSurveyHideRoutes } from "./surveyHide/surveyHide";
 import { registerDeletionReviewRoutes } from "./deletionReview/deletionReview";
 import { registerWorkWithUsRoutes } from "./workWithUs/workWithUs";
@@ -16249,6 +16250,7 @@ Return JSON only:
   // ── Admin Overview Stats ───────────────────────────────────────────────────
   registerAdminOverviewRoutes(app, requireAdmin);
   registerAdminGrowthRoutes(app, requireAdmin);
+  registerUsersDirectoryRoutes(app, { query: (text, values) => pool.query(text, values), requireAdmin });
 
   // ── Super Admin Documents ─────────────────────────────────────────────────
   registerSuperAdminDocumentRoutes(app, requireAdmin);

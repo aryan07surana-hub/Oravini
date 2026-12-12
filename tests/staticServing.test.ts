@@ -96,6 +96,17 @@ test('direct load of /admin/deletion-review serves the app shell (200); the dev-
   });
 });
 
+test('production router: /admin/users, /admin/signups and the legacy /admin/all-clients all return the app shell on a direct load', async () => {
+  await withServer(async (base) => {
+    for (const p of ['/admin/users', '/admin/signups', '/admin/all-clients', '/admin/users/', '/admin/signups/']) {
+      const r = await fetch(`${base}${p}`);
+      assert.equal(r.status, 200, `${p} must be a real page load`);
+      assert.match(await r.text(), /<div id="root">/);
+    }
+    assert.equal((await fetch(`${base}/admin/clients/some-id`)).status, 200, 'the existing detail route still loads');
+  });
+});
+
 test('static assets get long cache lifetimes, public files a day, HTML revalidates', async () => {
   await withServer(async (base) => {
     const js = await fetch(`${base}/assets/index-abc123.js`);

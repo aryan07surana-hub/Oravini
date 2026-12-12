@@ -219,7 +219,8 @@ import AdminCRM from "@/pages/admin/AdminCRM";
 import AdminCRMSuite from "@/pages/admin/AdminCRMSuite";
 import AdminChurnAnalysis from "@/pages/admin/AdminChurnAnalysis";
 import AdminReferrals from "@/pages/admin/AdminReferrals";
-import AdminAllClients from "@/pages/admin/AdminAllClients";
+import AdminUsers from "@/pages/admin/AdminUsers";
+import AdminSignups from "@/pages/admin/AdminSignups";
 import AdminLeadHeatmap from "@/pages/admin/AdminLeadHeatmap";
 import AdminResponses from "@/pages/admin/AdminResponses";
 import AdminDeletionReview from "@/pages/admin/AdminDeletionReview";
@@ -589,7 +590,10 @@ function AppRoutes() {
       <Route path="/admin/email-marketing">{() => <Redirect to="/admin" />}</Route>
       <Route path="/admin/churn">{() => <Guard component={AdminChurnAnalysis} adminOnly />}</Route>
       <Route path="/admin/referrals">{() => <Guard component={AdminReferrals} adminOnly />}</Route>
-      <Route path="/admin/all-clients">{() => <Guard component={AdminAllClients} adminOnly />}</Route>
+      <Route path="/admin/users">{() => <Guard component={AdminUsers} adminOnly />}</Route>
+      <Route path="/admin/signups">{() => <Guard component={AdminSignups} adminOnly />}</Route>
+      {/* Old bookmark: same durable destination. The target route enforces admin access. */}
+      <Route path="/admin/all-clients">{() => <Redirect to="/admin/users" />}</Route>
       <Route path="/admin/lead-heatmap">{() => <Guard component={AdminLeadHeatmap} adminOnly />}</Route>
       <Route path="/admin/responses">{() => <Guard component={AdminResponses} adminOnly />}</Route>
       <Route path="/admin/deletion-review">{() => <Guard component={AdminDeletionReview} adminOnly />}</Route>
