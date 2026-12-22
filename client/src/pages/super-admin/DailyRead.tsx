@@ -111,7 +111,7 @@ function renderLines(lines: string[], accent: string) {
     // Affirmation lines: start with "I "
     if (/^I [a-z]/i.test(line)) {
       return (
-        <p key={i} className="text-base leading-relaxed font-medium pl-4 border-l-2" style={{ borderColor: accent, color: "#e5e5e5" }}>
+        <p key={i} className="text-base leading-relaxed font-medium pl-4 border-l-2 text-foreground" style={{ borderColor: accent }}>
           {line}
         </p>
       );
