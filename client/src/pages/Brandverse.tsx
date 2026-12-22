@@ -1018,6 +1018,16 @@ export default function Brandverse() {
         @keyframes bvFadeIn { from{ opacity:0; transform:translateY(20px); } to{ opacity:1; transform:none; } }
         @keyframes bvTypingDot { 0%,80%,100%{ opacity:0.3; transform:translateY(0); } 40%{ opacity:1; transform:translateY(-3px); } }
         .bv-typing-dot { width:6px; height:6px; border-radius:99px; background:${GOLD}; display:inline-block; animation: bvTypingDot 1.1s infinite ease-in-out; }
+        @media (max-width: 639px) and (max-height: 740px) {
+          #apply .wf-navslot { min-height: 0; }
+          #apply .wf-navslot.pin .wf-nav {
+            position: static;
+            margin: 26px 0 0;
+            padding: 0;
+            background: transparent;
+            box-shadow: none;
+          }
+        }
       `}</style>
 
       {showStrategy && <StrategyModal onClose={() => setShowStrategy(false)} />}
