@@ -166,6 +166,7 @@ export const SPA_ROUTES: string[] = [
   "/tools/webinars",
   "/tools/webinars/:id",
   "/tools/webinars/:id/registrations",
+  "/tools/webinars/:id/follow-ups",
   "/tools/webinars/:id/setup",
   "/tools/webinars/assistant",
   "/tools/webinars/new",
