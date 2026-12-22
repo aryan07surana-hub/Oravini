@@ -119,7 +119,8 @@ function setup(opts: { lastDm?: Date | null; lead?: any; brain?: boolean; inbox?
 
 const convo = [{ role: "user", content: "How much is it?" }];
 
-test("suggest: returns validated drafts, persists a row, includes window + prompt pieces", async () => {
+test("suggest: returns validated drafts, persists a row, includes window + prompt pieces", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: NOW });
   const { db, call } = setup();
   const r = await call("POST /api/dm/setter/suggest", { senderId: "ig1", conversation: convo });
   assert.equal(r.code, 200);
@@ -254,7 +255,8 @@ test("automation endpoints: default 0, validated save, owner scoped, admin clien
   assert.equal((await call("GET /api/dm/setter/automation", {}, {}, {}, { id: "u3", role: "user" })).body.level, 0); // other user unaffected
 });
 
-test("inbox + suggest carry the eligibility flag; guardrails win; auto-send stays off", async () => {
+test("inbox + suggest carry the eligibility flag; guardrails win; auto-send stays off", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: NOW });
   const now = new Date();
   const rows = ids.slice(0, 40).map(i => ({ sender_id: i, sender_username: "n" + i, text_preview: "hi", received_at: now }));
   const { db, call } = setup({ inbox: rows });
@@ -357,7 +359,8 @@ const DASH_U1 = {
 };
 const DASH_U2 = { statuses: [{ status: "cold", n: 9 }], inbound: 1, senders: 1, conv: [{ sender_id: "z1", sender_username: "other.user", text_preview: "secret", received_at: hoursAgo(1) }], sug: [], emailLeads: 0 };
 
-test("dashboard: every number is counted from fixture rows and carries a 'based on' label", async () => {
+test("dashboard: every number is counted from fixture rows and carries a 'based on' label", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: NOW });
   const { db, call } = setup({ dash: { u1: DASH_U1, u2: DASH_U2 } });
   db.levels.set("u1", 100);
   const r = (await call("GET /api/dm/setter/dashboard")).body;
