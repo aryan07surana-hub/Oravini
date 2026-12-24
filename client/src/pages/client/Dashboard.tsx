@@ -2889,14 +2889,14 @@ export default function ClientDashboard() {
           </>)}
 
           {/* ── FEEDBACK BANNER ── */}
-          <div className="rounded-2xl border border-zinc-800 bg-gradient-to-r from-zinc-900 to-zinc-900/60 p-5 flex items-center justify-between gap-4 flex-wrap">
+          <div className="on-dark-surface rounded-2xl border border-zinc-800 bg-gradient-to-r from-zinc-900 to-zinc-900/60 p-5 flex items-center justify-between gap-4 flex-wrap">
             <div className="flex items-center gap-4">
               <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
                 <MessageCircle className="w-5 h-5 text-primary" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-foreground">Share your feedback</p>
-                <p className="text-xs text-zinc-500 mt-0.5">Help us improve Oravini — takes less than 2 minutes</p>
+                <p className="text-sm font-semibold text-white">Share your feedback</p>
+                <p className="text-xs mt-0.5" style={{ color: "#a1a1aa" }}>Help us improve Oravini — takes less than 2 minutes</p>
               </div>
             </div>
             <button
