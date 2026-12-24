@@ -33,7 +33,7 @@ export default function Privacy() {
         {/* Header */}
         <div className="mb-10">
           <h1 className="text-3xl font-bold mb-2" style={{ color: GOLD }}>Privacy Policy</h1>
-          <p className="text-slate-500 text-sm">Last updated: November 23, 2026</p>
+          <p className="text-slate-500 text-sm">Last updated: December 5, 2026</p>
           <p className="text-slate-500 text-sm mt-2">
             This policy explains how Oravini collects, uses, stores, and protects your personal data.
             We are committed to full transparency — if anything is unclear, email us at{" "}
@@ -431,6 +431,13 @@ export default function Privacy() {
             <p>See <a href="https://policies.google.com/privacy" className="underline" style={{color:GOLD}}>Google's Privacy Policy</a> for Google's handling of data. YouTube controls live eligibility, streaming and recording availability.</p>
           </Section>
 
+          <Section num="26" title="Oravini Screen Recorder (Chrome extension)" id="chrome-extension">
+            <p>The Oravini Screen Recorder extension records your screen, a browser tab or window, and optionally your camera and microphone, only after you start a recording. When you stop, the recording is uploaded to your Oravini account and a share link is created.</p>
+            <p>What we store: the recording, its title, an AI-generated description, chapters and captions, and viewer analytics (such as view counts and watch time) for people who open your link. The extension keeps your sign-in token, settings, camera bubble and launcher position, and a list of your recent recordings in your browser's local extension storage.</p>
+            <p>What the extension does not do: it does not read, collect or transmit the content of the pages you visit, does not track your browsing history, and does not sell your data or use it for advertising. It adds a small button and recording controls to web pages so you can start a recording; these do not read the page. On oravini.com it also sets a marker attribute so the site can tell the extension is installed.</p>
+            <p>To generate titles, chapters and captions, the audio and transcript of your recording are processed by our AI provider, Groq.</p>
+            <p>You can delete any recording from your Oravini account at any time, and sign out in the extension to remove its token. To remove all extension data, uninstall the extension. For help or deletion requests, email <a href={`mailto:${email}`} className="underline" style={{color:GOLD}}>{email}</a>.</p>
+          </Section>
 
         </div>
 
