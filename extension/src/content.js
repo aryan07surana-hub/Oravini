@@ -2,11 +2,14 @@
 (() => {
   if (window.top !== window || window.__oraviniRec) return;
   window.__oraviniRec = true;
+  document.documentElement.setAttribute("data-oravini-extension", "1"); // lets oravini.com detect that the extension is installed
   let host, root, timer, state = { status: "idle" }, menuOpen = false;
   const SIZES = { sm: 120, md: 168, lg: 220 };
+  let launcherPos = null, launcherHidden = false, lMenu = false;
   let bubble = { shape: "circle", size: "md", mirror: true, pos: null };
   const loadBubble = () => chrome.storage.local.get("settings").then(({ settings }) => {
     const s = settings || {}; bubble = { shape: s.bubbleShape || "circle", size: s.bubbleSize || "md", mirror: s.bubbleMirror !== false, pos: s.bubblePos || null };
+    if (s.launcherPos && !launcherPos) launcherPos = s.launcherPos;
   });
   const saveBubble = async (patch) => {
     Object.assign(bubble, patch);
@@ -35,7 +38,10 @@
   .menu button.o{width:auto;height:auto;border-radius:8px;padding:6px 9px;font:600 12px system-ui;background:#eff4ff}
   .menu button.o.on{background:#2563eb;color:#fff}
   .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:2147483647;background:#0f172a;color:#fff;padding:12px 18px;border-radius:12px;font:500 14px system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.3)}
-  .toast b{color:#93c5fd}`;
+  .toast b{color:#93c5fd}
+  .ln{position:fixed;z-index:2147483645;width:48px;height:48px;border-radius:50%;background:#2563eb;color:#fff;display:grid;place-items:center;cursor:grab;box-shadow:0 8px 24px rgba(37,99,235,.45);touch-action:none;user-select:none;font:800 20px system-ui}
+  .ln:hover{background:#1d4ed8}.lm{position:fixed;z-index:2147483645;background:#fff;border:1px solid #dbe4f5;border-radius:14px;padding:6px;box-shadow:0 8px 30px rgba(37,99,235,.25);display:grid;gap:2px;font:600 13px system-ui,sans-serif;color:#0f172a}
+  .lm button{all:unset;cursor:pointer;padding:9px 14px;border-radius:9px}.lm button:hover{background:#eff4ff}.lm .x{color:#64748b;font-size:11px}`;
   const I = {
     cam: '<svg viewBox="0 0 24 24"><path d="M4 6h10a2 2 0 012 2v1.5l4-2.5v10l-4-2.5V16a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2z"/></svg>',
     pause: '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>',
@@ -50,7 +56,53 @@
     root.innerHTML = `<style>${css}</style><div id="ui"></div>`;
     document.documentElement.append(host);
   }
-  function unmount() { clearInterval(timer); host?.remove(); host = root = null; }
+  function unmount() { clearInterval(timer); host?.remove(); host = root = null; renderLauncher(); }
+  // ── idle launcher: draggable button, bottom-left by default, on any page ──
+  const launcherOn = () => state.status === "idle" && !launcherHidden;
+  let lhost, lroot;
+  function renderLauncher() {
+    if (!launcherOn()) { lhost?.remove(); lhost = lroot = null; return; }
+    if (!lhost) {
+      lhost = document.createElement("oravini-launcher"); lroot = lhost.attachShadow({ mode: "open" });
+      lroot.innerHTML = `<style>${css}</style><div class="ln" id="ln" title="Oravini: drag to move, click to record">O</div>`;
+      document.documentElement.append(lhost); wireLauncher();
+    }
+    placeLauncher();
+  }
+  function placeLauncher() {
+    const el = lroot?.getElementById("ln"); if (!el) return;
+    const p = launcherPos || { x: 20, y: window.innerHeight - 68 };
+    el.style.left = Math.min(Math.max(0, p.x), window.innerWidth - 48) + "px"; el.style.top = Math.min(Math.max(0, p.y), window.innerHeight - 48) + "px";
+    const m = lroot.getElementById("lm"); if (m) { m.style.left = el.style.left; m.style.top = Math.max(0, parseInt(el.style.top) - 150) + "px"; }
+  }
+  function wireLauncher() {
+    const el = lroot.getElementById("ln"); let moved = false;
+    el.onpointerdown = (e) => {
+      const r = el.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top, sx = e.clientX, sy = e.clientY; moved = false;
+      el.setPointerCapture(e.pointerId); el.style.cursor = "grabbing";
+      el.onpointermove = (m) => {
+        if (Math.abs(m.clientX - sx) + Math.abs(m.clientY - sy) > 4) moved = true;
+        launcherPos = { x: Math.min(Math.max(0, m.clientX - dx), window.innerWidth - 48), y: Math.min(Math.max(0, m.clientY - dy), window.innerHeight - 48) }; placeLauncher();
+      };
+      el.onpointerup = async () => {
+        el.onpointermove = null; el.style.cursor = "grab";
+        if (moved) { const { settings } = await chrome.storage.local.get("settings"); chrome.storage.local.set({ settings: { ...(settings || {}), launcherPos } }); return; }
+        toggleLauncherMenu();
+      };
+    };
+  }
+  function toggleLauncherMenu() {
+    const old = lroot.getElementById("lm"); if (old) { old.remove(); return; }
+    const m = document.createElement("div"); m.className = "lm"; m.id = "lm";
+    m.innerHTML = `<button data-m="screen_cam">Screen + Camera</button><button data-m="screen">Screen only</button><button data-m="cam_only">Camera only</button><button class="x" data-m="hide">Hide on this page</button>`;
+    m.onclick = async (e) => {
+      const mode = e.target.closest("button")?.dataset.m; if (!mode) return; m.remove();
+      if (mode === "hide") { launcherHidden = true; renderLauncher(); return; }
+      const res = await chrome.runtime.sendMessage({ type: "start", mode }).catch((err) => ({ error: String(err) }));
+      if (res?.error) toast(/NOT_SIGNED_IN/.test(res.error) ? "Sign in first: click the Oravini icon in the toolbar." : /CANCELLED/.test(res.error) ? "Recording cancelled." : res.error, 6000);
+    };
+    lroot.append(m); placeLauncher();
+  }
   const fmt = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
   const elapsed = () => (state.status === "paused" ? state.pausedAt : Date.now()) - state.startedAt - (state.pausedMs || 0);
 
@@ -134,9 +186,9 @@
       cam.onpointerup = () => { cam.onpointermove = null; cam.style.cursor = "grab"; saveBubble({ pos: bubble.pos }); };
     };
   }
-  window.addEventListener("resize", applyBubble);
+  window.addEventListener("resize", () => { applyBubble(); placeLauncher(); });
   chrome.storage.onChanged.addListener((c) => { if (c.settings) loadBubble().then(() => { applyBubble(); renderMenu(); }); });
 
-  chrome.runtime.onMessage.addListener((msg) => { if (msg.type === "ui") { state = msg.state; render(); } });
-  loadBubble().then(() => chrome.runtime.sendMessage({ type: "get-state" })).then((s) => { if (s && s.status && s.status !== "idle") { state = s; render(); } }).catch(() => {});
+  chrome.runtime.onMessage.addListener((msg) => { if (msg.type === "ui") { state = msg.state; render(); renderLauncher(); } });
+  loadBubble().then(() => chrome.runtime.sendMessage({ type: "get-state" })).then((s) => { if (s && s.status && s.status !== "idle") { state = s; render(); } renderLauncher(); }).catch(() => {});
 })();
