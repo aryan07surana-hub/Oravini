@@ -36,7 +36,6 @@ const lab = (t: string) => { const m = t.match(/^(\S+)\s+(.*)$/); return m && EP
 
 const GOLD = "#2e78ef";
 const GOLD_BRIGHT = "#4f93ff";
-const CALENDLY = "https://calendly.com/aryan07surana/30min";
 
 /* ───────────────────────────────────────────────────────────
    Scroll-in animation util
@@ -66,65 +65,24 @@ function Anim({ children, delay = 0, from = "translateY(36px)", style = {} }: { 
 }
 
 /* ───────────────────────────────────────────────────────────
-   Strategy "test" modal (qualification quiz)
+   One primary action: Apply to work with us -> #application (the existing four-step form, same tab)
 ─────────────────────────────────────────────────────────── */
-const CALL_QS = [
-  { q: "What's your biggest content challenge right now?", opts: ["Low engagement", "Inconsistent posting", "No clear strategy", "Growing too slowly", "Content ideas dry up"] },
-  { q: "What platform are you primarily on?", opts: ["Instagram", "YouTube", "TikTok", "LinkedIn", "X (Twitter)"] },
-  { q: "What's your current following size?", opts: ["Under 1,000", "1K–10K", "10K–50K", "50K–100K", "100K+"] },
-  { q: "What's your primary goal in the next 90 days?", opts: ["Monetize audience", "Hit follower milestone", "Launch a product", "Get brand deals", "Build consistent content machine"] },
-  { q: "Interested in building your own branded software platform?", opts: ["Yes — definitely", "Maybe — tell me more", "Not right now", "Just here for mentorship"] },
-];
-
-function StrategyModal({ onClose }: { onClose: () => void }) {
-  const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState<string[]>([]);
-  const done = step >= CALL_QS.length;
-  const pick = (opt: string) => { setAnswers(a => [...a, opt]); setStep(s => s + 1); };
-  const softwareInterest = answers[4]?.startsWith("Yes") || answers[4]?.startsWith("Maybe");
-
+const APPLY_ID = "application";
+/** "#apply" was the old id of this section; keep old links working without a second id in the document. */
+const isApplyHash = () => typeof window !== "undefined" && (window.location.hash === `#${APPLY_ID}` || window.location.hash === "#apply");
+function focusApplication(scroll: boolean) {
+  const el = document.getElementById(APPLY_ID);
+  if (!el) return;
+  if (scroll) el.scrollIntoView({ behavior: "auto", block: "start" });
+  el.focus({ preventScroll: true });
+}
+function ApplyCta({ testid, size = "lg" }: { testid: string; size?: "lg" | "md" }) {
   return (
-    <div style={{ position: "fixed", inset: 0, zIndex: 8000, background: "rgba(255,255,255,0.86)", backdropFilter: "blur(16px)", display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
-      <div style={{ background: "#ffffff", border: `1px solid ${GOLD}33`, borderRadius: 24, padding: "44px 40px", maxWidth: 540, width: "100%", position: "relative" }}>
-        <button onClick={onClose} style={{ position: "absolute", top: 16, right: 20, background: "none", border: "none", color: "rgba(16,24,40,0.47)", fontSize: 22, cursor: "pointer" }}>✕</button>
-        {done ? (
-          <div style={{ textAlign: "center" }}>
-            <div style={{ marginBottom: 16, display: "flex", justifyContent: "center", color: "#2e78ef" }}><Ico k="🚀" size={46} /></div>
-            <div style={{ fontSize: 24, fontWeight: 800, color: GOLD, marginBottom: 10 }}>
-              {softwareInterest ? "You're pre-qualified for Scale Your Software!" : "You're pre-qualified!"}
-            </div>
-            <div style={{ color: "rgba(16,24,40,0.67)", fontSize: 14, lineHeight: 1.7, marginBottom: 32 }}>
-              {softwareInterest
-                ? "You're exactly the type of creator we build custom platforms for. Book your free 30-min call — we'll sketch your platform and custom growth plan live."
-                : "You're exactly the type of creator we work with. Book your free 30-min strategy call now — our team will build a custom growth plan for you."}
-            </div>
-            <a href={CALENDLY} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", background: `linear-gradient(135deg, ${GOLD_BRIGHT}, ${GOLD})`, color: "#ffffff", fontWeight: 800, fontSize: 16, borderRadius: 12, padding: "15px 36px", textDecoration: "none" }}>
-              Book My Free Strategy Call →
-            </a>
-          </div>
-        ) : (
-          <>
-            <div style={{ display: "flex", gap: 6, marginBottom: 28 }}>
-              {CALL_QS.map((_, i) => (
-                <div key={i} style={{ flex: 1, height: 3, borderRadius: 99, background: i <= step ? GOLD : "rgba(16,24,40,0.1)", transition: "background 0.3s" }} />
-              ))}
-            </div>
-            <div style={{ fontSize: 11, letterSpacing: "0.15em", color: GOLD, textTransform: "uppercase", marginBottom: 10 }}>Question {step + 1} of {CALL_QS.length}</div>
-            <div style={{ fontSize: 20, fontWeight: 700, color: "#101828", marginBottom: 24, lineHeight: 1.4 }}>{CALL_QS[step].q}</div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              {CALL_QS[step].opts.map(opt => (
-                <button key={opt} onClick={() => pick(opt)}
-                  style={{ background: "rgba(16,24,40,0.04)", border: "1px solid rgba(16,24,40,0.1)", borderRadius: 10, padding: "13px 18px", color: "rgba(16,24,40,0.92)", fontSize: 14, cursor: "pointer", textAlign: "left", fontWeight: 500, transition: "all 0.2s" }}
-                  onMouseEnter={e => { (e.currentTarget).style.border = `1px solid ${GOLD}88`; (e.currentTarget).style.color = GOLD; }}
-                  onMouseLeave={e => { (e.currentTarget).style.border = "1px solid rgba(16,24,40,0.1)"; (e.currentTarget).style.color = "rgba(16,24,40,0.92)"; }}>
-                  {opt}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-      </div>
-    </div>
+    <a href={`#${APPLY_ID}`} data-testid={testid}
+      onClick={() => { requestAnimationFrame(() => focusApplication(false)); }}
+      style={{ display: "inline-block", background: `linear-gradient(135deg, ${GOLD_BRIGHT}, ${GOLD})`, color: "#ffffff", fontWeight: 800, fontSize: size === "lg" ? 16 : 15, borderRadius: 12, padding: size === "lg" ? "16px 40px" : "15px 32px", textDecoration: "none", cursor: "pointer", whiteSpace: "nowrap", boxShadow: "0 14px 34px -14px rgba(46,120,239,0.65)" }}>
+      Apply to work with us
+    </a>
   );
 }
 
@@ -538,6 +496,19 @@ type Msg = { from: "bot" | "user"; text: string; suggest?: string[]; cta?: "stra
 function Chatbot({ onBookStrategy }: { onBookStrategy: () => void }) {
   const [open, setOpen] = useState(false);
   const [showBadge, setShowBadge] = useState(true);
+  // Mobile only: step the launcher aside while an Apply button or the application form is on screen,
+  // so it never covers them (CSS below only applies at <=700px; desktop is unchanged).
+  const [nearApply, setNearApply] = useState(false);
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+    const seen = new Set<Element>();
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
+      setNearApply(seen.size > 0);
+    }, { threshold: 0 });
+    document.querySelectorAll(`[data-testid^="wwu-apply-"], #${APPLY_ID}`).forEach(el => io.observe(el));
+    return () => io.disconnect();
+  }, []);
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([
@@ -609,9 +580,10 @@ function Chatbot({ onBookStrategy }: { onBookStrategy: () => void }) {
   return (
     <>
       {/* Toggle button */}
-      <div style={{ position: "fixed", bottom: 24, right: 24, zIndex: 7000, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 10 }}>
+      <style>{`@media(max-width:700px){ .bv-chat-launch.bv-chat-aside{ display:none !important; } .bv-chat-badge{ display:none !important; } }`}</style>
+      <div className={`bv-chat-launch${nearApply && !open ? " bv-chat-aside" : ""}`} style={{ position: "fixed", bottom: 24, right: 24, zIndex: 7000, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 10 }}>
         {showBadge && !open && (
-          <div style={{ background: "#ffffff", border: `1px solid ${GOLD}33`, borderRadius: 12, padding: "10px 14px", fontSize: 12.5, color: "rgba(16,24,40,0.92)", boxShadow: "0 12px 40px rgba(0,0,0,0.6)", maxWidth: 230, animation: "bvFadeIn 0.5s ease" }}>
+          <div className="bv-chat-badge" style={{ background: "#ffffff", border: `1px solid ${GOLD}33`, borderRadius: 12, padding: "10px 14px", fontSize: 12.5, color: "rgba(16,24,40,0.92)", boxShadow: "0 12px 40px rgba(0,0,0,0.6)", maxWidth: 230, animation: "bvFadeIn 0.5s ease" }}>
             Ask me anything about Tier 5
           </div>
         )}
@@ -681,10 +653,10 @@ function Chatbot({ onBookStrategy }: { onBookStrategy: () => void }) {
                 </div>
                 {m.from === "bot" && m.cta === "strategy" && (
                   <button
-                    onClick={onBookStrategy}
+                    onClick={() => { setOpen(false); onBookStrategy(); }}
                     style={{ background: `${GOLD}18`, border: `1px solid ${GOLD}55`, color: GOLD, fontSize: 12, fontWeight: 700, borderRadius: 10, padding: "8px 14px", cursor: "pointer" }}
                   >
-                    Book a Strategy Call →
+                    Apply to work with us
                   </button>
                 )}
                 {m.from === "bot" && m.suggest && m.suggest.length > 0 && (
@@ -839,7 +811,7 @@ function ROICalculator({ onBookStrategy }: { onBookStrategy: () => void }) {
             onClick={onBookStrategy}
             style={{ marginTop: 8, background: `linear-gradient(135deg, ${GOLD_BRIGHT}, ${GOLD})`, color: "#ffffff", fontWeight: 800, fontSize: 14, border: "none", borderRadius: 12, padding: "13px 22px", cursor: "pointer" }}
           >
-            Unlock This Lift — Book a Call →
+            Apply to work with us
           </button>
         </div>
       </div>
@@ -848,111 +820,6 @@ function ROICalculator({ onBookStrategy }: { onBookStrategy: () => void }) {
         .bv-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 99px; background: ${GOLD_BRIGHT}; border: 2px solid #ffffff; cursor: pointer; box-shadow: 0 0 12px ${GOLD}66; }
         .bv-slider::-moz-range-thumb { width: 18px; height: 18px; border-radius: 99px; background: ${GOLD_BRIGHT}; border: 2px solid #ffffff; cursor: pointer; box-shadow: 0 0 12px ${GOLD}66; }
         @media(max-width: 800px) { .bv-roi-grid { grid-template-columns: 1fr !important; } }
-      `}</style>
-    </div>
-  );
-}
-
-/* ───────────────────────────────────────────────────────────
-   90-Day Timeline with tabs
-─────────────────────────────────────────────────────────── */
-const TIMELINE: Record<"30" | "60" | "90", { heading: string; subhead: string; weeks: { label: string; title: string; body: string }[]; goals: string[] }> = {
-  "30": {
-    heading: "First 30 Days",
-    subhead: "Foundation. Onboarding, audit, strategy locked, content machine live.",
-    weeks: [
-      { label: "Week 1", title: "Onboarding & Discovery", body: "Deep audit of your content, audience, and current offers. We map niche psychology, competitors, and revenue potential." },
-      { label: "Week 2", title: "System Integration", body: "Platform access, AI workers tuned to your voice, integrations connected (email, scheduling, payments, social)." },
-      { label: "Week 3", title: "Strategy Build & Training", body: "Content pillars locked in, hooks library built, posting cadence set. Team + tools trained on your playbook." },
-      { label: "Week 4", title: "Go Live", body: "Content machine launches. Weekly calls kick off. Your feedback loop with the Oravini team is running." },
-    ],
-    goals: ["Niche positioning locked", "3–5 content pillars shipped", "First-month content machine live"],
-  },
-  "60": {
-    heading: "Days 31–60",
-    subhead: "Scale. Double down on what's working, kill what isn't, optimize conversion.",
-    weeks: [
-      { label: "Week 5–6", title: "Data Collection & Analysis", body: "Performance review across posts, profiles, and funnels. We isolate hook patterns, top content types, and conversion drop-offs." },
-      { label: "Week 7–8", title: "Scale & Optimize", body: "3x content output via AI workers, funnel tightening, offer A/B testing, and audience segmentation for targeted messaging." },
-    ],
-    goals: ["3x content output", "~20% conversion lift", "Audience segmented & retargeted"],
-  },
-  "90": {
-    heading: "Days 61–90",
-    subhead: "Monetization. Stack revenue streams and turn content into a real business.",
-    weeks: [
-      { label: "Week 9–12", title: "Advanced Monetization", body: "Offer stacking (courses, coaching, community, brand deals), advanced automation for lead nurture and sales, and launch campaigns." },
-      { label: "Week 13+", title: "Continuous Growth", body: "Repeatable monthly growth cadence. New offers, new distribution channels, new automation loops. This is where compounding kicks in." },
-    ],
-    goals: ["5x content throughput", "~30% more qualified leads", "~25% better close rate"],
-  },
-};
-
-function Timeline() {
-  const [tab, setTab] = useState<"30" | "60" | "90">("30");
-  const data = TIMELINE[tab];
-  return (
-    <div>
-      {/* Tabs */}
-      <div style={{ display: "flex", justifyContent: "center", gap: 8, marginBottom: 36, flexWrap: "wrap" }}>
-        {(["30", "60", "90"] as const).map(t => {
-          const active = tab === t;
-          return (
-            <button
-              key={t}
-              onClick={() => setTab(t)}
-              style={{
-                background: active ? `linear-gradient(135deg, ${GOLD_BRIGHT}, ${GOLD})` : "rgba(16,24,40,0.03)",
-                color: active ? "#ffffff" : "rgba(16,24,40,0.82)",
-                border: active ? "none" : `1px solid ${GOLD}22`,
-                borderRadius: 99,
-                padding: "10px 22px",
-                fontSize: 13,
-                fontWeight: 800,
-                cursor: "pointer",
-                transition: "all 0.2s",
-                letterSpacing: "0.04em",
-              }}
-            >
-              {t === "30" ? "First 30 Days" : t === "60" ? "Days 31–60" : "Days 61–90"}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Content */}
-      <div key={tab} style={{ animation: "bvFadeIn 0.35s ease" }}>
-        <div style={{ textAlign: "center", marginBottom: 36 }}>
-          <div style={{ fontSize: 22, fontWeight: 800, color: "#101828", marginBottom: 8 }}>{data.heading}</div>
-          <div style={{ fontSize: 14, color: "rgba(16,24,40,0.62)", maxWidth: 600, margin: "0 auto", lineHeight: 1.7 }}>{data.subhead}</div>
-        </div>
-
-        <div style={{ display: "grid", gridTemplateColumns: `repeat(${data.weeks.length}, minmax(0, 1fr))`, gap: 16, marginBottom: 28 }} className="bv-timeline-grid">
-          {data.weeks.map(w => (
-            <div key={w.label} style={{ background: "rgba(16,24,40,0.02)", border: `1px solid ${GOLD}18`, borderRadius: 16, padding: "22px 22px", transition: "transform 0.3s, border-color 0.3s" }}
-              onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.transform = "translateY(-4px)"; (e.currentTarget as HTMLDivElement).style.borderColor = `${GOLD}44`; }}
-              onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.transform = "none"; (e.currentTarget as HTMLDivElement).style.borderColor = `${GOLD}18`; }}>
-              <div style={{ fontSize: 10, fontWeight: 800, color: GOLD, background: `${GOLD}18`, display: "inline-block", padding: "3px 10px", borderRadius: 99, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 14 }}>{w.label}</div>
-              <div style={{ fontSize: 15, fontWeight: 800, color: "#101828", marginBottom: 10 }}>{w.title}</div>
-              <div style={{ fontSize: 13, color: "rgba(16,24,40,0.62)", lineHeight: 1.7 }}>{w.body}</div>
-            </div>
-          ))}
-        </div>
-
-        <div style={{ background: `${GOLD}10`, border: `1px solid ${GOLD}33`, borderRadius: 14, padding: "18px 22px", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 18 }}>
-          <div style={{ fontSize: 11, fontWeight: 800, color: GOLD, letterSpacing: "0.15em", textTransform: "uppercase" }}>Milestones</div>
-          <div style={{ display: "flex", gap: 22, flexWrap: "wrap" }}>
-            {data.goals.map(g => (
-              <div key={g} style={{ fontSize: 13, color: "rgba(16,24,40,0.97)", display: "flex", alignItems: "center", gap: 8 }}>
-                <span style={{ color: GOLD, display: "inline-flex", marginRight: 6 }}><Ico k="🎯" size={13} /></span>{g}
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <style>{`
-        @media(max-width: 700px) { .bv-timeline-grid { grid-template-columns: 1fr !important; } }
       `}</style>
     </div>
   );
@@ -1003,11 +870,23 @@ function FAQ() {
 ═══════════════════════════════════════════════════════════ */
 export default function Brandverse() {
   const [, nav] = useLocation();
-  const [showStrategy, setShowStrategy] = useState(false);
   const fromPlan = new URLSearchParams(window.location.search).get("from") === "plan";
   useScrollAnim();
-  useEffect(() => { window.scrollTo(0, 0); }, []);
-  const openStrategy = () => setShowStrategy(true);
+  // Direct #application (or the old #apply) loads at the form with focus; any other URL starts at the top.
+  useEffect(() => {
+    if (!isApplyHash()) { window.scrollTo(0, 0); return; }
+    const go = () => focusApplication(true);
+    const raf = requestAnimationFrame(go), t = setTimeout(go, 350);
+    return () => { cancelAnimationFrame(raf); clearTimeout(t); };
+  }, []);
+  // Back/forward or a typed hash change: land on the form and move focus there too.
+  useEffect(() => {
+    const onHash = () => { if (isApplyHash()) requestAnimationFrame(() => focusApplication(false)); };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+  // The calculator and chat widget keep their own buttons; they now lead to the same application instead of the old quiz.
+  const openApplication = () => { if (isApplyHash()) focusApplication(true); else window.location.hash = APPLY_ID; };
 
   return (
     <div style={{ background: "#ffffff", color: "#101828", fontFamily: "'Inter', system-ui, sans-serif", overflowX: "hidden", position: "relative", zIndex: 1 }}>
@@ -1019,8 +898,8 @@ export default function Brandverse() {
         @keyframes bvTypingDot { 0%,80%,100%{ opacity:0.3; transform:translateY(0); } 40%{ opacity:1; transform:translateY(-3px); } }
         .bv-typing-dot { width:6px; height:6px; border-radius:99px; background:${GOLD}; display:inline-block; animation: bvTypingDot 1.1s infinite ease-in-out; }
         @media (max-width: 639px) and (max-height: 740px) {
-          #apply .wf-navslot { min-height: 0; }
-          #apply .wf-navslot.pin .wf-nav {
+          #application .wf-navslot { min-height: 0; }
+          #application .wf-navslot.pin .wf-nav {
             position: static;
             margin: 26px 0 0;
             padding: 0;
@@ -1029,8 +908,6 @@ export default function Brandverse() {
           }
         }
       `}</style>
-
-      {showStrategy && <StrategyModal onClose={() => setShowStrategy(false)} />}
 
       {/* Navbar */}
       <nav style={{ position: "sticky", top: 0, zIndex: 100, background: "rgba(255,255,255,0.86)", backdropFilter: "blur(20px)", borderBottom: "1px solid rgba(46,120,239,0.08)" }}>
@@ -1053,23 +930,42 @@ export default function Brandverse() {
       </nav>
 
       {/* ── HERO ─────────────────────────────────────── */}
-      <section style={{ padding: "100px 24px 80px", textAlign: "center", position: "relative", overflow: "hidden" }}>
+      <section style={{ padding: "88px 24px 72px", textAlign: "center", position: "relative", overflow: "hidden" }}>
         <div style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
           <div style={{ position: "absolute", width: 700, height: 700, borderRadius: "50%", background: "radial-gradient(circle, rgba(46,120,239,0.07) 0%, transparent 70%)", top: "-20%", left: "50%", transform: "translateX(-50%)", animation: "bvOrb1 14s ease-in-out infinite" }} />
           <div style={{ position: "absolute", width: 500, height: 500, borderRadius: "50%", background: "radial-gradient(circle, rgba(46,120,239,0.05) 0%, transparent 70%)", bottom: "-10%", right: "-10%", animation: "bvOrb2 18s ease-in-out infinite" }} />
           <div style={{ position: "absolute", inset: 0, backgroundImage: "linear-gradient(rgba(46,120,239,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(46,120,239,0.025) 1px, transparent 1px)", backgroundSize: "50px 50px" }} />
         </div>
-        <div style={{ position: "relative", zIndex: 1, animation: "bvFadeIn 0.8s ease 0.2s both" }}>
-          <div style={{ fontSize: 11, letterSpacing: "0.35em", color: GOLD, textTransform: "uppercase", marginBottom: 18 }}>The Team Behind Oravini</div>
-          <h1 style={{ fontSize: "clamp(42px, 7vw, 88px)", fontWeight: 900, letterSpacing: "0.04em", background: `linear-gradient(135deg, ${GOLD_BRIGHT} 0%, ${GOLD} 50%, #1d5fd6 100%)`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", marginBottom: 20, lineHeight: 0.95 }}>
-            ORAVINI
+        <div style={{ position: "relative", zIndex: 1, maxWidth: 860, margin: "0 auto" }}>
+          <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.2em", color: GOLD, textTransform: "uppercase", marginBottom: 20 }}>Oravini Elite · Done with you</div>
+          <h1 style={{ fontSize: "clamp(34px, 5.6vw, 64px)", fontWeight: 900, letterSpacing: "-0.03em", lineHeight: 1.06, color: "#101828", margin: "0 0 22px" }}>
+            {"Turn the audience you've built into a "}<span style={{ color: GOLD }}>business you own</span>{"."}
           </h1>
-          <p style={{ fontSize: "clamp(15px, 2vw, 18px)", color: "rgba(16,24,40,0.62)", maxWidth: 640, margin: "0 auto 40px", lineHeight: 1.8 }}>
-            We build complete growth ecosystems for influencers, consultants, and info product creators — content strategy, offer design, audience monetization, all done with you.
+          <p style={{ fontSize: "clamp(16px, 2vw, 19px)", color: "rgba(16,24,40,0.68)", maxWidth: 700, margin: "0 auto 36px", lineHeight: 1.7 }}>
+            For creators, influencers and coaches with an engaged audience. We help you choose a paid offer, build the funnel and follow-up, and launch it with you, so your audience has a clear way to buy from you.
           </p>
-          <button onClick={openStrategy} style={{ background: `linear-gradient(135deg, ${GOLD_BRIGHT}, ${GOLD})`, color: "#ffffff", fontWeight: 800, fontSize: 16, border: "none", borderRadius: 12, padding: "16px 40px", cursor: "pointer", animation: "bvPulse 2.5s ease 2s infinite" }}>
-            Book a Free Strategy Call →
-          </button>
+          <ApplyCta testid="wwu-apply-hero" />
+        </div>
+      </section>
+
+      {/* ── WHO WE HELP ─────────────────────────────── */}
+      <section aria-labelledby="bv-who-title" style={{ padding: "8px 24px 84px" }}>
+        <div style={{ maxWidth: 980, margin: "0 auto" }}>
+          <h2 id="bv-who-title" style={{ fontSize: "clamp(26px, 4vw, 40px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.02em", textAlign: "center", margin: "0 0 32px" }}>Who we help</h2>
+          <div className="bv-who-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
+            {[
+              { icon: "🚀", title: "Launch your first offer", you: "You have an audience and no paid offer yet.", we: "We help you test one course, coaching package or membership." },
+              { icon: "📈", title: "Fix an offer that already sells", you: "Your sales are inconsistent.", we: "We help you find and fix the gap between your content, your conversations and your sales." },
+            ].map(c => (
+              <div key={c.title} data-testid="wwu-who-card" style={{ background: `${GOLD}08`, border: `1px solid ${GOLD}33`, borderRadius: 20, padding: "28px 26px" }}>
+                <div style={{ marginBottom: 16 }}><IcoTile k={c.icon} size={46} /></div>
+                <h3 style={{ fontSize: 20, fontWeight: 800, color: "#101828", margin: "0 0 10px", lineHeight: 1.25 }}>{c.title}</h3>
+                <p style={{ fontSize: 15, fontWeight: 600, color: "rgba(16,24,40,0.9)", lineHeight: 1.6, margin: "0 0 8px" }}>{c.you}</p>
+                <p style={{ fontSize: 14.5, color: "rgba(16,24,40,0.66)", lineHeight: 1.7, margin: 0 }}>{c.we}</p>
+              </div>
+            ))}
+          </div>
+          <style>{`@media(max-width:700px){ .bv-who-grid{ grid-template-columns:1fr !important; } }`}</style>
         </div>
       </section>
 
@@ -1230,46 +1126,48 @@ export default function Brandverse() {
         </div>
       </section>
 
-      {/* ── 90 DAY TIMELINE ─────────────────────────── */}
-      <section style={{ padding: "100px 24px" }}>
+      {/* ── HOW IT ACTUALLY WORKS (one section; replaces the old roadmap and steps) ──────────── */}
+      <section id="how-it-works" aria-labelledby="bv-how-title" style={{ padding: "96px 24px 88px", borderTop: "1px solid rgba(16,24,40,0.05)", background: "rgba(46,120,239,0.02)" }}>
         <div style={{ maxWidth: 1100, margin: "0 auto" }}>
-          <Anim style={{ textAlign: "center", marginBottom: 48 }}>
-            <div style={{ fontSize: 11, letterSpacing: "0.3em", color: GOLD, textTransform: "uppercase", marginBottom: 14 }}>Roadmap</div>
-            <h2 style={{ fontSize: "clamp(26px, 4vw, 46px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.02em" }}>
-              Your first <span style={{ color: GOLD }}>90 days</span>, mapped
+          <div style={{ textAlign: "center", marginBottom: 44 }}>
+            <h2 id="bv-how-title" style={{ fontSize: "clamp(28px, 4.4vw, 46px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.02em", margin: 0 }}>
+              How it <span style={{ color: GOLD }}>actually works</span>
             </h2>
-          </Anim>
-          <Anim delay={120}>
-            <Timeline />
-          </Anim>
+          </div>
+          <ol className="bv-how-grid" style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(235px, 1fr))", gap: 18 }}>
+            {[
+              { n: "1", title: "Pick the offer", body: "We review demand and draft the offer. You bring your audience's questions and approve it.", out: "A drafted offer you have approved." },
+              { n: "2", title: "Build the funnel and follow-up", body: "We build one agreed route, such as DM to call or webinar to offer. You approve the assets.", out: "One agreed route with approved assets." },
+              { n: "3", title: "Launch together", body: "You publish or teach. We set up the agreed assets and track the first launch.", out: "Your offer live, with the first launch tracked." },
+              { n: "4", title: "Fix what's leaking", body: "We look at where buyers drop off and pick the next fix.", out: "The next fix, chosen from where buyers drop off." },
+            ].map(st => (
+              <li key={st.n} data-testid="wwu-how-step" style={{ background: "#ffffff", border: `1px solid ${GOLD}22`, borderRadius: 18, padding: "26px 22px", display: "flex", flexDirection: "column", gap: 10 }}>
+                <span aria-hidden="true" style={{ width: 34, height: 34, borderRadius: 11, background: `linear-gradient(135deg, ${GOLD_BRIGHT}, ${GOLD})`, color: "#fff", fontWeight: 800, fontSize: 15, display: "grid", placeItems: "center" }}>{st.n}</span>
+                <h3 style={{ fontSize: 18, fontWeight: 800, color: "#101828", margin: "4px 0 0", lineHeight: 1.25 }}>{st.title}</h3>
+                <p style={{ fontSize: 14.5, color: "rgba(16,24,40,0.7)", lineHeight: 1.7, margin: 0 }}>{st.body}</p>
+                <p style={{ fontSize: 13.5, color: "rgba(16,24,40,0.92)", lineHeight: 1.5, margin: "auto 0 0", paddingTop: 12, borderTop: "1px solid rgba(16,24,40,0.08)" }}>
+                  <span style={{ display: "block", fontSize: 11, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: GOLD, marginBottom: 4 }}>Outcome</span>{st.out}
+                </p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
-      {/* ── PROCESS ─────────────────────────── */}
-      <section style={{ padding: "100px 24px", maxWidth: 900, margin: "0 auto" }}>
-        <Anim style={{ textAlign: "center", marginBottom: 64 }}>
-          <div style={{ fontSize: 11, letterSpacing: "0.3em", color: GOLD, textTransform: "uppercase", marginBottom: 14 }}>How It Works</div>
-          <h2 style={{ fontSize: "clamp(26px, 4vw, 46px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.02em" }}>
-            From call to <span style={{ color: GOLD }}>content machine</span>
-          </h2>
-        </Anim>
-        <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
-          {[
-            { step: "01", title: "Free Strategy Call", desc: "We start with a 30-minute deep dive into your niche, audience, and goals. No pitch — just a real diagnosis of where you are and where you can go." },
-            { step: "02", title: "Growth Audit & Mapping", desc: "We analyse your existing content, competitor landscape, and audience psychology to identify the fastest path to growth." },
-            { step: "03", title: "System Build", desc: "We build your custom content system: hooks library, content pillars, posting schedule, and monetisation roadmap." },
-            { step: "04", title: "Execute & Optimise", desc: "We work with you weekly — reviewing content, adjusting the strategy based on data, and pushing for consistent improvement." },
-          ].map(({ step, title, desc }, i) => (
-            <Anim key={step} delay={i * 80}>
-              <div style={{ display: "flex", gap: 28, padding: "36px 0", borderBottom: i < 3 ? "1px solid rgba(16,24,40,0.05)" : "none" }}>
-                <div style={{ fontSize: "clamp(28px, 4vw, 42px)", fontWeight: 900, color: `${GOLD}30`, fontVariantNumeric: "tabular-nums", flexShrink: 0, lineHeight: 1.2 }}>{step}</div>
-                <div>
-                  <div style={{ fontSize: 19, fontWeight: 700, color: "#101828", marginBottom: 10 }}>{title}</div>
-                  <div style={{ fontSize: 14.5, color: "rgba(16,24,40,0.57)", lineHeight: 1.8 }}>{desc}</div>
-                </div>
-              </div>
-            </Anim>
-          ))}
+      {/* ── Application: the original four-step form, directly after the process ─────────── */}
+      <section id={APPLY_ID} tabIndex={-1} aria-labelledby="bv-apply-title" style={{ padding: "90px 24px 110px", scrollMarginTop: 80, outline: "none", background: "linear-gradient(180deg, #ffffff 0%, rgba(46,120,239,0.05) 100%)", borderTop: "1px solid rgba(46,120,239,0.08)", borderBottom: "1px solid rgba(16,24,40,0.05)" }}>
+        <div style={{ maxWidth: 760, margin: "0 auto" }}>
+          <Anim>
+            <div style={{ textAlign: "center", marginBottom: 34 }}>
+              <div style={{ fontSize: 11, letterSpacing: "0.35em", color: GOLD, textTransform: "uppercase", marginBottom: 14 }}>Apply to work with us</div>
+              <h2 id="bv-apply-title" style={{ fontSize: "clamp(28px, 4.5vw, 46px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.03em", margin: 0 }}>Tell us where you are.<br /><span style={{ color: GOLD }}>We'll map the rest.</span></h2>
+            </div>
+          </Anim>
+          <Anim delay={100}>
+            <div style={{ background: "#fff", borderRadius: 24, padding: "clamp(20px, 4vw, 40px)", border: "1px solid rgba(46,120,239,0.14)", boxShadow: "0 30px 70px -30px rgba(46,120,239,0.35)" }}>
+              <WorkWithUsForm embedded />
+            </div>
+          </Anim>
         </div>
       </section>
 
@@ -1315,9 +1213,7 @@ export default function Brandverse() {
                   Scope, timeline, and investment are custom. We discuss it transparently on your strategy call — no pitch, just scoping.
                 </div>
               </div>
-              <button onClick={openStrategy} style={{ background: `linear-gradient(135deg, ${GOLD_BRIGHT}, ${GOLD})`, color: "#ffffff", fontWeight: 800, fontSize: 15, border: "none", borderRadius: 12, padding: "15px 32px", cursor: "pointer", whiteSpace: "nowrap" }}>
-                Bring It Up On Your Call →
-              </button>
+              <ApplyCta testid="wwu-apply-software" size="md" />
             </div>
           </Anim>
         </div>
@@ -1380,7 +1276,7 @@ export default function Brandverse() {
             </p>
           </Anim>
           <Anim delay={120}>
-            <ROICalculator onBookStrategy={openStrategy} />
+            <ROICalculator onBookStrategy={openApplication} />
           </Anim>
         </div>
       </section>
@@ -1410,43 +1306,23 @@ export default function Brandverse() {
         </Anim>
         <Anim delay={200}>
           <p style={{ fontSize: 16, color: "rgba(16,24,40,0.52)", marginBottom: 40, maxWidth: 480, margin: "0 auto 40px", lineHeight: 1.7 }}>
-            We only take a limited number of Tier 5 clients per month. If you're serious about growth, book a call and let's see if we're a fit.
+            We only take a limited number of Tier 5 clients per month. If you're serious about growth, apply and let's see if we're a fit.
           </p>
         </Anim>
         <Anim delay={300}>
           <div style={{ display: "flex", gap: 14, justifyContent: "center", flexWrap: "wrap" }}>
-            <button onClick={openStrategy} style={{ background: `linear-gradient(135deg, ${GOLD_BRIGHT}, ${GOLD})`, color: "#ffffff", fontWeight: 800, fontSize: 16, border: "none", borderRadius: 12, padding: "17px 44px", cursor: "pointer", boxShadow: `0 0 60px rgba(46,120,239,0.2)` }}>
-              Book a Free Strategy Call →
-            </button>
+            <ApplyCta testid="wwu-apply-final" />
             <button onClick={() => nav("/login?tab=register&redirect=audit")} style={{ background: "rgba(16,24,40,0.04)", color: "rgba(16,24,40,0.82)", fontWeight: 600, fontSize: 15, border: "1px solid rgba(16,24,40,0.12)", borderRadius: 12, padding: "17px 32px", cursor: "pointer" }}
               onMouseEnter={e => { e.currentTarget.style.borderColor = `${GOLD}55`; e.currentTarget.style.color = GOLD; }}
               onMouseLeave={e => { e.currentTarget.style.borderColor = "rgba(16,24,40,0.12)"; e.currentTarget.style.color = "rgba(16,24,40,0.82)"; }}>
               Get My Free Audit First →
             </button>
           </div>
-          <p style={{ marginTop: 22, fontSize: 14, color: "rgba(16,24,40,0.55)" }}>Prefer to write to us first? <a href="#apply" onClick={e => { e.preventDefault(); document.getElementById("apply")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} style={{ color: GOLD, fontWeight: 700, textDecoration: "underline" }} data-testid="wwu-apply-link">Send a short application</a></p>
         </Anim>
       </section>
 
       <WwuRevenue />
       <WwuTemplates />
-
-      {/* ── Application (end of page) ─────────────────────────── */}
-      <section id="apply" style={{ padding: "90px 24px 110px", background: "linear-gradient(180deg, #ffffff 0%, rgba(46,120,239,0.05) 100%)", borderTop: "1px solid rgba(46,120,239,0.08)" }}>
-        <div style={{ maxWidth: 760, margin: "0 auto" }}>
-          <Anim>
-            <div style={{ textAlign: "center", marginBottom: 34 }}>
-              <div style={{ fontSize: 11, letterSpacing: "0.35em", color: GOLD, textTransform: "uppercase", marginBottom: 14 }}>Apply to work with us</div>
-              <h2 style={{ fontSize: "clamp(28px, 4.5vw, 46px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.03em", margin: 0 }}>Tell us where you are.<br /><span style={{ color: GOLD }}>We'll map the rest.</span></h2>
-            </div>
-          </Anim>
-          <Anim delay={100}>
-            <div style={{ background: "#fff", borderRadius: 24, padding: "clamp(20px, 4vw, 40px)", border: "1px solid rgba(46,120,239,0.14)", boxShadow: "0 30px 70px -30px rgba(46,120,239,0.35)" }}>
-              <WorkWithUsForm embedded />
-            </div>
-          </Anim>
-        </div>
-      </section>
 
       {/* Footer */}
       <footer style={{ borderTop: "1px solid rgba(16,24,40,0.05)", padding: "36px 24px" }}>
@@ -1465,7 +1341,7 @@ export default function Brandverse() {
       </footer>
 
       {/* Floating Chatbot */}
-      <Chatbot onBookStrategy={openStrategy} />
+      <Chatbot onBookStrategy={openApplication} />
     </div>
   );
 }
